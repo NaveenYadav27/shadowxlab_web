@@ -1009,15 +1009,39 @@ export const threatIntelLab: LabDefinition = {
   ]
 };
 
-// Export all labs
+// Import all module labs
+import { 
+  module1Labs, module2Labs, module3Labs, module4Labs, module5Labs,
+  module7Labs, module8Labs, module10Labs, module12Labs, module13Labs, 
+  module14Labs, module15Labs, module18Labs, module19Labs, 
+  getLabsForModule as getModuleLabs
+} from './allModuleLabs';
+
+// Export all labs combined from original definitions and module labs
 export const allLabs: LabDefinition[] = [
+  // Original comprehensive labs
   alertTriageLab,
   phishingInvestigationLab,
   certInReportingLab,
   logAnalysisLab,
   siemOperationsLab,
   incidentResponseLab,
-  threatIntelLab
+  threatIntelLab,
+  // Module-specific labs
+  ...module1Labs,
+  ...module2Labs,
+  ...module3Labs,
+  ...module4Labs,
+  ...module5Labs,
+  ...module7Labs,
+  ...module8Labs,
+  ...module10Labs,
+  ...module12Labs,
+  ...module13Labs,
+  ...module14Labs,
+  ...module15Labs,
+  ...module18Labs,
+  ...module19Labs
 ];
 
 export const getLabById = (labId: string): LabDefinition | undefined => {
@@ -1025,9 +1049,40 @@ export const getLabById = (labId: string): LabDefinition | undefined => {
 };
 
 export const getLabsByModule = (moduleId: number): LabDefinition[] => {
-  return allLabs.filter(lab => lab.moduleId === moduleId);
+  // First check original labs
+  const originalLabs = allLabs.filter(lab => lab.moduleId === moduleId);
+  // Then get module-specific labs
+  const moduleLabs = getModuleLabs(moduleId);
+  // Combine and dedupe by ID
+  const combined = [...originalLabs];
+  moduleLabs.forEach(lab => {
+    if (!combined.find(l => l.id === lab.id)) {
+      combined.push(lab);
+    }
+  });
+  return combined;
 };
 
 export const getLabsByDifficulty = (difficulty: LabDefinition['difficulty']): LabDefinition[] => {
   return allLabs.filter(lab => lab.difficulty === difficulty);
+};
+
+// Get total labs count per module
+export const getLabCountByModule = (): Record<number, number> => {
+  const counts: Record<number, number> = {};
+  allLabs.forEach(lab => {
+    counts[lab.moduleId] = (counts[lab.moduleId] || 0) + 1;
+  });
+  return counts;
+};
+
+// Get all labs for a stage
+export const getLabsByStage = (stage: 'foundation' | 'controlled' | 'operational' | 'readiness'): LabDefinition[] => {
+  const stageModules: Record<string, number[]> = {
+    foundation: [1, 2, 3, 4, 5, 6],
+    controlled: [7, 8, 9, 10, 11, 12],
+    operational: [13, 14, 15, 16, 17],
+    readiness: [18, 19]
+  };
+  return allLabs.filter(lab => stageModules[stage].includes(lab.moduleId));
 };

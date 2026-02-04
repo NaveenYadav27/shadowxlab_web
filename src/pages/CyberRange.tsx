@@ -684,66 +684,148 @@ const IncidentsPanel: React.FC<{ incidents: any[] }> = ({ incidents }) => (
   </div>
 );
 
-// Compliance Panel
+// Compliance Panel - Enhanced with GRC tools
 const CompliancePanel: React.FC<{
   legalNotices: any[];
   complianceScore: number;
-}> = ({ legalNotices, complianceScore }) => (
-  <div className="space-y-4">
-    <div className="flex items-center justify-between">
-      <h2 className="font-display font-semibold">Compliance & Legal</h2>
-      <div className={cn(
-        "text-sm font-medium",
-        complianceScore >= 90 ? "text-success" : complianceScore >= 70 ? "text-warning" : "text-destructive"
-      )}>
-        Score: {complianceScore}%
-      </div>
-    </div>
+}> = ({ legalNotices, complianceScore }) => {
+  const certInNotice = legalNotices.find(n => n.type === 'cert_in');
+  const dpdpNotice = legalNotices.find(n => n.type === 'dpdp');
+  
+  // Calculate CERT-In timer
+  const getCertInTimer = () => {
+    if (!certInNotice) return null;
+    const now = new Date();
+    const deadline = new Date(certInNotice.deadline);
+    const remainingMs = deadline.getTime() - now.getTime();
+    const remainingMinutes = Math.max(0, Math.floor(remainingMs / 60000));
+    const hours = Math.floor(remainingMinutes / 60);
+    const minutes = remainingMinutes % 60;
+    return { hours, minutes, isUrgent: remainingMinutes < 60, isCritical: remainingMinutes < 30 };
+  };
+  
+  const timer = getCertInTimer();
 
-    <div className="space-y-3">
-      {legalNotices.map(notice => (
-        <div key={notice.id} className={cn(
-          "p-4 rounded-lg border",
-          notice.status === 'overdue' ? "bg-destructive/10 border-destructive/30" :
-          notice.status === 'pending' ? "bg-warning/10 border-warning/30" :
-          "bg-card border-border/50"
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display font-semibold">Compliance & Legal</h2>
+        <div className={cn(
+          "text-sm font-medium",
+          complianceScore >= 90 ? "text-success" : complianceScore >= 70 ? "text-warning" : "text-destructive"
         )}>
-          <div className="flex items-start justify-between mb-2">
+          Score: {complianceScore}%
+        </div>
+      </div>
+
+      {/* CERT-In Timer Widget */}
+      {certInNotice && timer && (
+        <div className={cn(
+          "p-4 rounded-xl border-2",
+          timer.isCritical ? "bg-destructive/10 border-destructive animate-pulse" :
+          timer.isUrgent ? "bg-warning/10 border-warning" :
+          "bg-card border-primary/30"
+        )}>
+          <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className={cn(
-                "px-2 py-0.5 rounded text-xs font-medium uppercase",
-                notice.type === 'cert_in' && "bg-destructive/20 text-destructive",
-                notice.type === 'dpdp' && "bg-warning/20 text-warning",
-                notice.type === 'internal_audit' && "bg-primary/20 text-primary"
-              )}>
-                {notice.type.replace('_', ' ')}
-              </span>
-              <span className="text-xs text-muted-foreground">{notice.id}</span>
+              <Scale className={cn("w-5 h-5", timer.isCritical ? "text-destructive" : "text-primary")} />
+              <span className="font-semibold">CERT-In 6-Hour Deadline</span>
             </div>
-            <span className={cn(
-              "px-2 py-0.5 rounded text-xs font-medium",
-              notice.status === 'pending' && "bg-warning/20 text-warning",
-              notice.status === 'overdue' && "bg-destructive/20 text-destructive",
-              notice.status === 'submitted' && "bg-success/20 text-success"
+            <div className={cn(
+              "px-3 py-1 rounded-lg font-mono font-bold",
+              timer.isCritical ? "bg-destructive text-destructive-foreground" :
+              timer.isUrgent ? "bg-warning text-warning-foreground" :
+              "bg-primary/20 text-primary"
             )}>
-              {notice.status}
-            </span>
+              {timer.hours}h {timer.minutes}m
+            </div>
           </div>
-          <h3 className="font-medium text-sm mb-1">{notice.title}</h3>
-          <p className="text-xs text-muted-foreground mb-2">{notice.description}</p>
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted-foreground">
-              Deadline: {notice.deadline.toLocaleString()}
-            </span>
-            <span>
-              Docs: {notice.submittedDocuments.length}/{notice.requiredDocuments.length}
+          <p className="text-xs text-muted-foreground mb-2">
+            CERT-In Directions 2022 require incident reporting within 6 hours. Non-compliance: Up to ₹1 Crore penalty.
+          </p>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 h-2 bg-secondary rounded-full overflow-hidden">
+              <div 
+                className={cn("h-full", timer.isCritical ? "bg-destructive" : "bg-success")}
+                style={{ width: `${(certInNotice.submittedDocuments.length / certInNotice.requiredDocuments.length) * 100}%` }}
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {certInNotice.submittedDocuments.length}/{certInNotice.requiredDocuments.length} docs
             </span>
           </div>
         </div>
-      ))}
+      )}
+
+      {/* Framework Compliance Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { name: 'ISO 27001', score: 87 },
+          { name: 'NIST CSF', score: 82 },
+          { name: 'PCI-DSS', score: 91 },
+          { name: 'DPDP 2023', score: 68 }
+        ].map(fw => (
+          <div key={fw.name} className="p-3 rounded-lg border border-border/50 bg-card/50">
+            <div className="text-xs text-muted-foreground mb-1">{fw.name}</div>
+            <div className={cn(
+              "text-lg font-bold",
+              fw.score >= 80 ? "text-success" : fw.score >= 60 ? "text-warning" : "text-destructive"
+            )}>
+              {fw.score}%
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Legal Notices */}
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium text-muted-foreground">Active Notices</h3>
+        {legalNotices.map(notice => (
+          <div key={notice.id} className={cn(
+            "p-4 rounded-lg border",
+            notice.status === 'overdue' ? "bg-destructive/10 border-destructive/30" :
+            notice.status === 'pending' ? "bg-warning/10 border-warning/30" :
+            notice.status === 'submitted' ? "bg-success/10 border-success/30" :
+            "bg-card border-border/50"
+          )}>
+            <div className="flex items-start justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <span className={cn(
+                  "px-2 py-0.5 rounded text-xs font-medium uppercase",
+                  notice.type === 'cert_in' && "bg-destructive/20 text-destructive",
+                  notice.type === 'dpdp' && "bg-warning/20 text-warning",
+                  notice.type === 'internal_audit' && "bg-primary/20 text-primary"
+                )}>
+                  {notice.type.replace('_', ' ')}
+                </span>
+                <span className="text-xs text-muted-foreground">{notice.id}</span>
+              </div>
+              <span className={cn(
+                "px-2 py-0.5 rounded text-xs font-medium",
+                notice.status === 'pending' && "bg-warning/20 text-warning",
+                notice.status === 'overdue' && "bg-destructive/20 text-destructive",
+                notice.status === 'submitted' && "bg-success/20 text-success",
+                notice.status === 'in_progress' && "bg-primary/20 text-primary"
+              )}>
+                {notice.status}
+              </span>
+            </div>
+            <h3 className="font-medium text-sm mb-1">{notice.title}</h3>
+            <p className="text-xs text-muted-foreground mb-2">{notice.description}</p>
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">
+                Deadline: {notice.deadline.toLocaleString()}
+              </span>
+              <span>
+                Docs: {notice.submittedDocuments.length}/{notice.requiredDocuments.length}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Labs Panel
 const LabsPanel: React.FC<{
