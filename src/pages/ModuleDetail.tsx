@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -10,11 +10,23 @@ import {
   CheckCircle2, Wrench, Target, BookOpen, Play 
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getLabsByModule } from "@/simulation/labs/labDefinitions";
 
 const ModuleDetail = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const moduleId = parseInt(id || "1");
   const module = getModuleById(moduleId);
+  const moduleLabs = getLabsByModule(moduleId);
+  
+  const handleStartModule = () => {
+    // Navigate to labs page - if module has labs, they'll be available there
+    navigate("/labs");
+  };
+
+  const handlePreviewLabs = () => {
+    navigate("/labs");
+  };
 
   if (!module) {
     return (
@@ -80,12 +92,21 @@ const ModuleDetail = () => {
 
               {/* CTA */}
               <div className="flex flex-wrap gap-4">
-                <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary group">
+                <Button 
+                  size="lg" 
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary group"
+                  onClick={handleStartModule}
+                >
                   <Play className="w-5 h-5 mr-2" />
                   Start Module
                 </Button>
-                <Button size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
-                  Preview Labs
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-primary/30 text-primary hover:bg-primary/10"
+                  onClick={handlePreviewLabs}
+                >
+                  Preview Labs {moduleLabs.length > 0 && `(${moduleLabs.length})`}
                 </Button>
               </div>
             </div>

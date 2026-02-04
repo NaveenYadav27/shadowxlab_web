@@ -1,5 +1,5 @@
 // SHADOWXLAB Lab Engine - Interactive Lab System
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, forwardRef } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Terminal, TerminalLine } from "@/components/ui/Terminal";
@@ -74,7 +74,7 @@ interface LabEngineProps {
   onExit?: () => void;
 }
 
-export const LabEngine: React.FC<LabEngineProps> = ({ lab, onComplete, onExit }) => {
+export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onComplete, onExit }, ref) => {
   const { state, dispatch, completeLabStep, startLab, endLab } = useSimulation();
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
@@ -721,6 +721,7 @@ export const LabEngine: React.FC<LabEngineProps> = ({ lab, onComplete, onExit })
       </div>
     </div>
   );
-};
+});
+LabEngine.displayName = "LabEngine";
 
 export default LabEngine;

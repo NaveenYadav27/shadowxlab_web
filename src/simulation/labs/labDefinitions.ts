@@ -560,11 +560,464 @@ export const certInReportingLab: LabDefinition = {
   ]
 };
 
+// Log Analysis Lab - Module 6
+export const logAnalysisLab: LabDefinition = {
+  id: 'lab-log-analysis-001',
+  title: 'Log Analysis Fundamentals',
+  description: 'Learn to read and interpret various log types including authentication logs, firewall logs, and system events.',
+  moduleId: 6,
+  difficulty: 'beginner',
+  duration: 25,
+  objectives: [
+    'Read and interpret authentication logs',
+    'Identify normal vs. suspicious patterns',
+    'Correlate events across log sources',
+    'Extract relevant evidence'
+  ],
+  prerequisites: ['Module 3: Operating Systems'],
+  passingScore: 70,
+  tags: ['logs', 'analysis', 'fundamentals'],
+  steps: [
+    {
+      id: 0,
+      phase: 'concept',
+      title: 'Why Logs Matter',
+      instruction: 'Logs are the foundation of security monitoring. Every action on a system generates logs - logins, file access, network connections, process execution. As a SOC analyst, logs are your eyes into what happened.',
+      learningOutcome: 'Understand the importance of log analysis in security operations',
+      terminalOutput: [
+        '[INFO] Average organization generates 2TB+ of logs daily',
+        '[INFO] Logs provide: Who, What, When, Where',
+        '[INFO] Critical for detection, investigation, and compliance'
+      ]
+    },
+    {
+      id: 1,
+      phase: 'tool_intro',
+      title: 'Log Types Overview',
+      instruction: 'Common log types you will encounter:\n\n• Authentication Logs (Windows Event ID 4624/4625)\n• Firewall Logs (allowed/denied traffic)\n• DNS Logs (domain queries)\n• Web Proxy Logs (HTTP requests)\n• Endpoint Logs (process execution)',
+      learningOutcome: 'Know the major categories of security-relevant logs',
+      terminalOutput: [
+        '[SIEM] Connected log sources: 47',
+        '[SIEM] Auth logs: Windows AD, Linux PAM',
+        '[SIEM] Network logs: Firewall, Proxy, DNS',
+        '[SIEM] Endpoint logs: EDR agent'
+      ]
+    },
+    {
+      id: 2,
+      phase: 'hands_on',
+      title: 'Read an Authentication Log',
+      instruction: 'Analyze this Windows authentication event:\n\nEvent ID: 4625 (Failed Login)\nUser: admin\nSource IP: 192.168.1.45\nTime: 03:42:15\nLogon Type: 10 (Remote Interactive)\nFailure Reason: Wrong Password\n\nWhat does this tell you?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'correct', label: 'Someone tried to RDP as admin with wrong password at 3AM', isCorrect: true },
+          { id: 'success', label: 'Admin successfully logged in', isCorrect: false },
+          { id: 'normal', label: 'Normal business activity', isCorrect: false },
+          { id: 'local', label: 'Local console login attempt', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Correct! Event 4625 = failed login, Logon Type 10 = RDP, at 3AM = suspicious timing.',
+          incorrect: 'Review the event details. Event 4625 indicates a failed login attempt.'
+        }
+      },
+      learningOutcome: 'Interpret Windows authentication events'
+    },
+    {
+      id: 3,
+      phase: 'hands_on',
+      title: 'Identify Attack Pattern',
+      instruction: 'Here are multiple events from the same source IP:\n\n03:42:15 - 4625 - admin - Failed\n03:42:17 - 4625 - administrator - Failed\n03:42:19 - 4625 - root - Failed\n03:42:21 - 4625 - sa - Failed\n03:42:23 - 4624 - guest - Success\n\nWhat attack pattern is this?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'password_spray', label: 'Password spraying/brute force attack', isCorrect: true },
+          { id: 'normal', label: 'Users having password issues', isCorrect: false },
+          { id: 'maintenance', label: 'IT performing maintenance', isCorrect: false },
+          { id: 'single_user', label: 'One user forgot their password', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Correct! Multiple accounts tried in sequence = credential attack. The guest login success is concerning!',
+          incorrect: 'Multiple different usernames from one IP in quick succession is an attack pattern.'
+        }
+      },
+      learningOutcome: 'Recognize credential attack patterns in logs',
+      consequence: {
+        correct: { message: 'Attack pattern identified!', terminalOutput: ['[ALERT] Credential attack detected'] },
+        incorrect: { message: 'Attack missed - guest account compromised', alertsChange: 2 }
+      }
+    },
+    {
+      id: 4,
+      phase: 'interpret',
+      title: 'Build the Timeline',
+      instruction: 'Good log analysis creates a timeline. Based on the logs, what happened and in what order?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'correct', label: 'Attacker brute-forced accounts, found guest enabled, gained access', isCorrect: true },
+          { id: 'wrong1', label: 'Guest user logged in normally', isCorrect: false },
+          { id: 'wrong2', label: 'Admin performed security testing', isCorrect: false },
+          { id: 'wrong3', label: 'No correlation between events', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Excellent timeline reconstruction! This is exactly what happened.',
+          incorrect: 'Look at the sequence - failed attempts then success on a weak account.'
+        }
+      },
+      learningOutcome: 'Reconstruct attack timelines from log evidence'
+    },
+    {
+      id: 5,
+      phase: 'takeaway',
+      title: 'Lab Complete',
+      instruction: 'You successfully analyzed authentication logs and identified an attack!\n\nKey skills:\n✓ Reading event IDs and logon types\n✓ Identifying suspicious timing\n✓ Recognizing attack patterns\n✓ Building incident timelines\n\nLogs tell a story - your job is to read it.',
+      learningOutcome: 'Apply log analysis skills to detect security incidents',
+      terminalOutput: [
+        '[LAB] Log Analysis Complete',
+        '[LAB] Achievement: Log Detective 🔍'
+      ]
+    }
+  ]
+};
+
+// SIEM Operations Lab - Module 9
+export const siemOperationsLab: LabDefinition = {
+  id: 'lab-siem-ops-001',
+  title: 'SIEM Dashboard Operations',
+  description: 'Master the SIEM interface - queue management, alert filtering, correlation, and dashboard navigation.',
+  moduleId: 9,
+  difficulty: 'beginner',
+  duration: 30,
+  objectives: [
+    'Navigate the SIEM dashboard effectively',
+    'Filter and prioritize alert queues',
+    'Use correlation features',
+    'Create basic saved searches'
+  ],
+  prerequisites: ['Module 6: Logs & Evidence'],
+  passingScore: 70,
+  tags: ['siem', 'dashboard', 'operations'],
+  steps: [
+    {
+      id: 0,
+      phase: 'concept',
+      title: 'SIEM Overview',
+      instruction: 'A SIEM (Security Information and Event Management) collects logs from everywhere, correlates them, and generates alerts. It\'s the central nervous system of a SOC.',
+      learningOutcome: 'Understand SIEM role in security operations',
+      terminalOutput: [
+        '[SIEM] Collecting from 47 log sources',
+        '[SIEM] Processing 50,000 events/second',
+        '[SIEM] Correlation rules active: 312',
+        '[SIEM] Alert queue: 23 pending'
+      ]
+    },
+    {
+      id: 1,
+      phase: 'guided',
+      title: 'Navigate the Alert Queue',
+      instruction: 'The alert queue is your primary workspace. Alerts are color-coded:\n\n🔴 CRITICAL - Respond immediately\n🟠 HIGH - Respond within 1 hour\n🟡 MEDIUM - Respond within 4 hours\n🟢 LOW - Respond within 24 hours\n\nWhich should you investigate first?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'critical', label: 'Critical alerts, then work down by severity', isCorrect: true },
+          { id: 'newest', label: 'Newest alerts regardless of severity', isCorrect: false },
+          { id: 'oldest', label: 'Oldest alerts first', isCorrect: false },
+          { id: 'random', label: 'Whatever looks interesting', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Correct! Always prioritize by severity. Critical threats need immediate response.',
+          incorrect: 'Severity-based prioritization ensures you handle the most dangerous threats first.'
+        }
+      },
+      learningOutcome: 'Apply proper alert prioritization'
+    },
+    {
+      id: 2,
+      phase: 'hands_on',
+      title: 'Filter Your Queue',
+      instruction: 'Your shift focuses on endpoint threats. How would you filter the queue?\n\nOptions:\n• Category: Endpoint\n• Severity: Critical + High\n• Status: New\n• Source: Your assigned hosts',
+      validation: {
+        type: 'multi_select',
+        options: [
+          { id: 'category', label: 'Filter by Category: Endpoint', isCorrect: true },
+          { id: 'severity', label: 'Filter by Severity: Critical + High', isCorrect: true },
+          { id: 'status', label: 'Filter by Status: New (unacknowledged)', isCorrect: true },
+          { id: 'source', label: 'Filter by assigned hosts', isCorrect: true },
+          { id: 'all', label: 'Show all 10,000 alerts', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Great filtering strategy! This focuses your attention effectively.',
+          incorrect: 'Multiple filters help narrow down to relevant, actionable alerts.'
+        }
+      },
+      learningOutcome: 'Use SIEM filters effectively'
+    },
+    {
+      id: 3,
+      phase: 'hands_on',
+      title: 'Investigate with Correlation',
+      instruction: 'You see an alert: "Suspicious PowerShell on WORKSTATION-012"\n\nThe SIEM shows correlated events:\n• Same host: 5 failed logins (2 min ago)\n• Same host: New scheduled task created (1 min ago)\n• Same user: Login from new location (5 min ago)\n\nWhat does correlation tell you?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'attack', label: 'Attack chain: Compromised account → Persistence → Execution', isCorrect: true },
+          { id: 'false', label: 'Likely false positive - too many alerts', isCorrect: false },
+          { id: 'unrelated', label: 'These events are unrelated', isCorrect: false },
+          { id: 'normal', label: 'Normal user behavior', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Excellent! Correlation reveals the attack story: breach → persist → execute.',
+          incorrect: 'Related events on the same host/user often indicate connected malicious activity.'
+        }
+      },
+      learningOutcome: 'Use SIEM correlation to understand attack context',
+      consequence: {
+        correct: { message: 'Attack chain identified via correlation', terminalOutput: ['[SIEM] Correlation: Attack chain confirmed'] },
+        incorrect: { message: 'Missed correlation - investigation incomplete', riskScoreChange: 5 }
+      }
+    },
+    {
+      id: 4,
+      phase: 'takeaway',
+      title: 'SIEM Mastery',
+      instruction: 'You\'ve learned essential SIEM operations!\n\nKey skills:\n✓ Alert prioritization by severity\n✓ Effective queue filtering\n✓ Correlation for context\n✓ Attack chain identification\n\nThe SIEM is your command center - master it.',
+      learningOutcome: 'Operate a SIEM dashboard effectively',
+      terminalOutput: [
+        '[LAB] SIEM Operations Complete',
+        '[LAB] Achievement: Dashboard Commander 📊'
+      ]
+    }
+  ]
+};
+
+// Incident Response Lab - Module 14
+export const incidentResponseLab: LabDefinition = {
+  id: 'lab-ir-001',
+  title: 'Incident Response Workflow',
+  description: 'Practice the full incident response lifecycle from detection to lessons learned.',
+  moduleId: 14,
+  difficulty: 'intermediate',
+  duration: 45,
+  objectives: [
+    'Follow the IR lifecycle (Detect → Contain → Eradicate → Recover)',
+    'Make containment decisions',
+    'Document incident properly',
+    'Conduct post-incident review'
+  ],
+  prerequisites: ['Module 11: Alert Triage', 'Module 12: Escalation'],
+  passingScore: 75,
+  tags: ['incident-response', 'containment', 'ir-lifecycle'],
+  steps: [
+    {
+      id: 0,
+      phase: 'concept',
+      title: 'The IR Lifecycle',
+      instruction: 'Incident Response follows a structured lifecycle:\n\n1. PREPARATION - Before incidents happen\n2. DETECTION & ANALYSIS - Finding and understanding incidents\n3. CONTAINMENT - Stopping the spread\n4. ERADICATION - Removing the threat\n5. RECOVERY - Restoring normal operations\n6. LESSONS LEARNED - Improving for next time',
+      learningOutcome: 'Understand the incident response lifecycle phases',
+      terminalOutput: [
+        '[IR] NIST SP 800-61 Incident Response Framework',
+        '[IR] Your role: L1 analyst in Detection & Containment',
+        '[IR] Remember: Contain FIRST, investigate after'
+      ]
+    },
+    {
+      id: 1,
+      phase: 'hands_on',
+      title: 'Incident Declared',
+      instruction: 'INCIDENT ALERT: Ransomware detected on SERVER-DB01 (database server)\n\nThe malware is actively encrypting files. You have seconds to act.\n\nWhat is your FIRST action?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'isolate', label: 'Isolate the server from the network immediately', isCorrect: true },
+          { id: 'investigate', label: 'Investigate how the ransomware got in', isCorrect: false },
+          { id: 'backup', label: 'Check if backups exist', isCorrect: false },
+          { id: 'call', label: 'Call the server owner to inform them', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Correct! CONTAIN FIRST. Stop the spread before investigating. Every second matters.',
+          incorrect: 'With active ransomware, containment is critical. Stop the spread first!'
+        }
+      },
+      learningOutcome: 'Prioritize containment during active incidents',
+      consequence: {
+        correct: { message: 'Server isolated - encryption stopped!', terminalOutput: ['[IR] SERVER-DB01 isolated from network', '[IR] Encryption halted at 23% of files'] },
+        incorrect: { message: 'Delay allowed encryption to continue', alertsChange: 3, riskScoreChange: 20 }
+      },
+      timeLimit: 30
+    },
+    {
+      id: 2,
+      phase: 'hands_on',
+      title: 'Scope Assessment',
+      instruction: 'Server is isolated. Now assess the scope.\n\nNetwork scan shows:\n• SERVER-DB01: Infected (isolated)\n• SERVER-APP01: Suspicious outbound traffic\n• WORKSTATION-022: Ransomware note on desktop\n• WORKSTATION-023: Normal activity\n\nHow many systems need containment?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'three', label: '3 systems: DB01, APP01, and WORKSTATION-022', isCorrect: true },
+          { id: 'one', label: '1 system: Only DB01', isCorrect: false },
+          { id: 'two', label: '2 systems: DB01 and WS-022', isCorrect: false },
+          { id: 'all', label: 'All systems including WS-023', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Correct! Three systems show signs of compromise. Suspicious traffic from APP01 is a red flag.',
+          incorrect: 'Look for any signs of compromise. Suspicious traffic = potential lateral movement.'
+        }
+      },
+      learningOutcome: 'Accurately scope incident impact'
+    },
+    {
+      id: 3,
+      phase: 'hands_on',
+      title: 'Evidence Preservation',
+      instruction: 'Before eradication, what evidence must be preserved?',
+      validation: {
+        type: 'multi_select',
+        options: [
+          { id: 'memory', label: 'Memory dumps of infected systems', isCorrect: true },
+          { id: 'logs', label: 'All relevant logs before they rotate', isCorrect: true },
+          { id: 'malware', label: 'Ransomware samples', isCorrect: true },
+          { id: 'ransom', label: 'Ransom note content', isCorrect: true },
+          { id: 'lunch', label: 'CCTV footage of the IT area', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Comprehensive evidence collection. This supports root cause analysis and potential legal action.',
+          incorrect: 'Focus on digital evidence directly related to the attack.'
+        }
+      },
+      learningOutcome: 'Preserve evidence during incident response'
+    },
+    {
+      id: 4,
+      phase: 'interpret',
+      title: 'Document the Incident',
+      instruction: 'Complete the incident documentation with critical fields.',
+      validation: {
+        type: 'multi_select',
+        options: [
+          { id: 'timeline', label: 'Complete timeline of events', isCorrect: true },
+          { id: 'iocs', label: 'Indicators of Compromise', isCorrect: true },
+          { id: 'actions', label: 'Actions taken and by whom', isCorrect: true },
+          { id: 'impact', label: 'Business impact assessment', isCorrect: true },
+          { id: 'blame', label: 'Who is at fault', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Professional documentation. This supports lessons learned and future prevention.',
+          incorrect: 'Documentation should be factual and action-focused, not blame-focused.'
+        }
+      },
+      learningOutcome: 'Document incidents professionally'
+    },
+    {
+      id: 5,
+      phase: 'takeaway',
+      title: 'Incident Contained',
+      instruction: 'Excellent work! You successfully contained a ransomware incident.\n\nIR Skills Applied:\n✓ Immediate containment\n✓ Scope assessment\n✓ Evidence preservation\n✓ Professional documentation\n\nNext steps: Eradication, recovery, and lessons learned.',
+      learningOutcome: 'Execute incident response containment effectively',
+      terminalOutput: [
+        '[IR] Incident Contained: RANSOMWARE-2024-001',
+        '[IR] Impact limited: 3 systems, 23% encryption',
+        '[IR] Evidence preserved for analysis',
+        '[IR] Achievement: First Responder 🚨'
+      ]
+    }
+  ]
+};
+
+// Threat Intelligence Lab - Module 5
+export const threatIntelLab: LabDefinition = {
+  id: 'lab-threat-intel-001',
+  title: 'Threat Intelligence Basics',
+  description: 'Learn to consume and apply threat intelligence to enhance detection and response.',
+  moduleId: 5,
+  difficulty: 'beginner',
+  duration: 25,
+  objectives: [
+    'Understand threat intelligence types',
+    'Use IOCs for detection',
+    'Apply TI to investigations',
+    'Contribute to TI sharing'
+  ],
+  prerequisites: ['Module 3: Operating Systems', 'Module 4: Network Fundamentals'],
+  passingScore: 70,
+  tags: ['threat-intelligence', 'iocs', 'detection'],
+  steps: [
+    {
+      id: 0,
+      phase: 'concept',
+      title: 'What is Threat Intelligence?',
+      instruction: 'Threat Intelligence (TI) is knowledge about threats that helps you detect, prevent, and respond to attacks. It transforms raw data into actionable insights.',
+      learningOutcome: 'Define threat intelligence and its purpose',
+      terminalOutput: [
+        '[TI] Threat Intel = Data + Context + Analysis',
+        '[TI] Types: Strategic, Tactical, Operational',
+        '[TI] SOC uses: IOCs, TTPs, Attribution'
+      ]
+    },
+    {
+      id: 1,
+      phase: 'hands_on',
+      title: 'IOC Types',
+      instruction: 'Which of these are valid Indicators of Compromise (IOCs)?',
+      validation: {
+        type: 'multi_select',
+        options: [
+          { id: 'ip', label: 'Malicious IP address: 185.220.101.45', isCorrect: true },
+          { id: 'hash', label: 'File hash: a1b2c3d4e5f6...', isCorrect: true },
+          { id: 'domain', label: 'Malware domain: evil-server.ru', isCorrect: true },
+          { id: 'email', label: 'Phishing sender: attacker@fake.com', isCorrect: true },
+          { id: 'opinion', label: 'Opinion: Russia is attacking us', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'All technical indicators are valid IOCs. Opinions are not.',
+          incorrect: 'IOCs are technical, observable artifacts - not opinions.'
+        }
+      },
+      learningOutcome: 'Identify valid Indicators of Compromise'
+    },
+    {
+      id: 2,
+      phase: 'hands_on',
+      title: 'Apply TI to Detection',
+      instruction: 'You receive this TI alert:\n\n"APT group actively targeting finance sector using:\n• Domain: update-service[.]com\n• IP: 45.77.65.211\n• Technique: Spear phishing with Excel macros"\n\nYour company is in finance. What action?',
+      validation: {
+        type: 'select',
+        options: [
+          { id: 'block', label: 'Add IOCs to blocklists and create detection rules', isCorrect: true },
+          { id: 'ignore', label: 'Ignore - we have antivirus', isCorrect: false },
+          { id: 'wait', label: 'Wait until we see an attack', isCorrect: false },
+          { id: 'panic', label: 'Shut down all email access', isCorrect: false }
+        ],
+        feedback: {
+          correct: 'Proactive blocking! Add to firewall/proxy/email gateway and create SIEM rules.',
+          incorrect: 'Threat intelligence is for proactive defense, not reactive waiting.'
+        }
+      },
+      learningOutcome: 'Apply threat intelligence proactively'
+    },
+    {
+      id: 3,
+      phase: 'takeaway',
+      title: 'TI Enabled',
+      instruction: 'You now understand threat intelligence basics!\n\nKey concepts:\n✓ IOC types (IPs, hashes, domains, emails)\n✓ Proactive application\n✓ Context matters\n✓ Share to protect others',
+      learningOutcome: 'Consume and apply threat intelligence',
+      terminalOutput: [
+        '[LAB] Threat Intelligence Complete',
+        '[LAB] Achievement: Intel Analyst 🎯'
+      ]
+    }
+  ]
+};
+
 // Export all labs
 export const allLabs: LabDefinition[] = [
   alertTriageLab,
   phishingInvestigationLab,
-  certInReportingLab
+  certInReportingLab,
+  logAnalysisLab,
+  siemOperationsLab,
+  incidentResponseLab,
+  threatIntelLab
 ];
 
 export const getLabById = (labId: string): LabDefinition | undefined => {
