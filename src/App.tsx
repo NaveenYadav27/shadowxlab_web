@@ -11,6 +11,7 @@ import CyberRange from "./pages/CyberRange";
 import About from "./pages/About";
 import Assessment from "./pages/Assessment";
 import Dashboard from "./pages/Dashboard";
+import Labs from "./pages/Labs";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ const App = () => (
             <Route path="/curriculum" element={<Curriculum />} />
             <Route path="/modules/:id" element={<ModuleDetail />} />
             <Route path="/cyber-range" element={<CyberRange />} />
+            <Route path="/labs" element={<Labs />} />
             <Route path="/about" element={<About />} />
             <Route path="/assessment" element={<Assessment />} />
             <Route path="/dashboard" element={<Dashboard />} />
