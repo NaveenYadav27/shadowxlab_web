@@ -8,6 +8,8 @@ import Curriculum from "./pages/Curriculum";
 import ModuleDetail from "./pages/ModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import About from "./pages/About";
+import Assessment from "./pages/Assessment";
+import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +26,8 @@ const App = () => (
           <Route path="/modules/:id" element={<ModuleDetail />} />
           <Route path="/cyber-range" element={<CyberRange />} />
           <Route path="/about" element={<About />} />
+          <Route path="/assessment" element={<Assessment />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -1,0 +1,239 @@
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
+import { ProgressTracker, exampleProgress } from "@/components/progress/ProgressTracker";
+import { Button } from "@/components/ui/button";
+import { 
+  Play, BookOpen, Clock, Award, Calendar,
+  ChevronRight, Bell, Flame
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { modules } from "@/data/modules";
+
+const Dashboard = () => {
+  // Find current/next module based on progress
+  const inProgressModule = exampleProgress.find(p => p.status === "in_progress");
+  const nextAvailableModule = exampleProgress.find(p => p.status === "available");
+  const currentModule = inProgressModule 
+    ? modules.find(m => m.id === inProgressModule.moduleId)
+    : nextAvailableModule
+    ? modules.find(m => m.id === nextAvailableModule.moduleId)
+    : modules[0];
+
+  const recentActivity = [
+    { type: "completed", module: "Module 3: Networking", time: "2 days ago" },
+    { type: "started", module: "Module 4: Core Security", time: "Today" },
+    { type: "lab", module: "Lab: CIA Triad Analysis", time: "3 hours ago" },
+    { type: "achievement", module: "Stage 1 Complete!", time: "Yesterday" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="pt-24">
+        {/* Header Section */}
+        <section className="relative py-12 overflow-hidden">
+          <CyberGrid className="absolute inset-0" />
+          <GlowOrb className="top-0 right-1/4" size="lg" />
+
+          <div className="container mx-auto px-4 relative z-10">
+            <div className="flex flex-col lg:flex-row items-start justify-between gap-8">
+              {/* Welcome Message */}
+              <div>
+                <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
+                  Welcome back, <span className="text-primary">Analyst</span>
+                </h1>
+                <p className="text-muted-foreground">
+                  Continue your journey to becoming a SOC L1 analyst.
+                </p>
+              </div>
+
+              {/* Quick Stats */}
+              <div className="flex flex-wrap gap-4">
+                <QuickStat icon={Flame} value="12" label="Day Streak" highlight />
+                <QuickStat icon={Clock} value="23h" label="This Week" />
+                <QuickStat icon={Award} value="91%" label="Avg Score" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Content */}
+        <section className="py-8">
+          <div className="container mx-auto px-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Left Column - Progress & Continue */}
+              <div className="lg:col-span-2 space-y-8">
+                {/* Continue Learning Card */}
+                {currentModule && (
+                  <div className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="text-sm text-primary font-medium mb-2">
+                          {inProgressModule ? "Continue Learning" : "Up Next"}
+                        </div>
+                        <h2 className="font-display text-xl font-bold mb-2">
+                          Module {currentModule.id}: {currentModule.title}
+                        </h2>
+                        <p className="text-sm text-muted-foreground mb-4">
+                          {currentModule.subtitle}
+                        </p>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                          <div className="flex items-center gap-1">
+                            <Clock className="w-4 h-4" />
+                            <span>{currentModule.duration}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <BookOpen className="w-4 h-4" />
+                            <span>{currentModule.labs} Labs</span>
+                          </div>
+                        </div>
+                        <Link to={`/modules/${currentModule.id}`}>
+                          <Button className="bg-primary text-primary-foreground glow-primary">
+                            <Play className="w-4 h-4 mr-2" />
+                            {inProgressModule ? "Continue" : "Start Module"}
+                          </Button>
+                        </Link>
+                      </div>
+                      <div className="hidden md:block">
+                        <div className="w-24 h-24 rounded-xl bg-primary/20 flex items-center justify-center">
+                          <span className="font-mono text-4xl font-bold text-primary/50">
+                            {String(currentModule.id).padStart(2, '0')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Progress Tracker */}
+                <div>
+                  <h2 className="font-display text-xl font-bold mb-6">Your Progress</h2>
+                  <ProgressTracker 
+                    progress={exampleProgress} 
+                    currentStreak={12}
+                    totalHoursSpent={23}
+                  />
+                </div>
+              </div>
+
+              {/* Right Column - Activity & Quick Actions */}
+              <div className="space-y-6">
+                {/* Quick Actions */}
+                <div className="p-6 rounded-xl bg-card border border-border/50">
+                  <h3 className="font-display font-semibold mb-4">Quick Actions</h3>
+                  <div className="space-y-2">
+                    <Link to="/cyber-range">
+                      <ActionButton icon={Play} label="Enter Cyber Range" />
+                    </Link>
+                    <Link to="/assessment">
+                      <ActionButton icon={Award} label="Practice Assessment" />
+                    </Link>
+                    <Link to="/curriculum">
+                      <ActionButton icon={BookOpen} label="View Full Curriculum" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Recent Activity */}
+                <div className="p-6 rounded-xl bg-card border border-border/50">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-display font-semibold">Recent Activity</h3>
+                    <Bell className="w-4 h-4 text-muted-foreground" />
+                  </div>
+                  <div className="space-y-3">
+                    {recentActivity.map((activity, index) => (
+                      <ActivityItem key={index} {...activity} />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Upcoming */}
+                <div className="p-6 rounded-xl bg-card border border-border/50">
+                  <div className="flex items-center gap-2 mb-4">
+                    <Calendar className="w-4 h-4 text-primary" />
+                    <h3 className="font-display font-semibold">What's Next</h3>
+                  </div>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30">
+                      <div className="w-2 h-2 rounded-full bg-primary mt-1.5" />
+                      <div>
+                        <div className="font-medium">Complete Module 4</div>
+                        <div className="text-xs text-muted-foreground">2 labs remaining</div>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30">
+                      <div className="w-2 h-2 rounded-full bg-warning mt-1.5" />
+                      <div>
+                        <div className="font-medium">Stage 1 Assessment</div>
+                        <div className="text-xs text-muted-foreground">After Module 6</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+const QuickStat = ({ 
+  icon: Icon, 
+  value, 
+  label, 
+  highlight = false 
+}: { 
+  icon: any; 
+  value: string; 
+  label: string; 
+  highlight?: boolean;
+}) => (
+  <div className={`flex items-center gap-3 px-4 py-3 rounded-lg border ${
+    highlight ? "bg-primary/10 border-primary/30" : "bg-card/50 border-border/50"
+  }`}>
+    <Icon className={`w-5 h-5 ${highlight ? "text-primary" : "text-muted-foreground"}`} />
+    <div>
+      <div className={`font-bold ${highlight ? "text-primary" : ""}`}>{value}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
+    </div>
+  </div>
+);
+
+const ActionButton = ({ icon: Icon, label }: { icon: any; label: string }) => (
+  <button className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors group">
+    <div className="flex items-center gap-3">
+      <Icon className="w-4 h-4 text-primary" />
+      <span className="text-sm font-medium">{label}</span>
+    </div>
+    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+  </button>
+);
+
+const ActivityItem = ({ type, module, time }: { type: string; module: string; time: string }) => {
+  const typeConfig = {
+    completed: { color: "bg-success", icon: "✓" },
+    started: { color: "bg-primary", icon: "▶" },
+    lab: { color: "bg-info", icon: "🔬" },
+    achievement: { color: "bg-warning", icon: "🏆" }
+  };
+
+  const config = typeConfig[type as keyof typeof typeConfig] || typeConfig.completed;
+
+  return (
+    <div className="flex items-start gap-3 text-sm">
+      <div className={`w-6 h-6 rounded-full ${config.color}/20 flex items-center justify-center flex-shrink-0`}>
+        <span className="text-xs">{config.icon}</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="font-medium truncate">{module}</div>
+        <div className="text-xs text-muted-foreground">{time}</div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;

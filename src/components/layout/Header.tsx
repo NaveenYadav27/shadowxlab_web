@@ -8,6 +8,7 @@ const navItems = [
   { label: "Home", path: "/" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "Cyber Range", path: "/cyber-range" },
+  { label: "Assessment", path: "/assessment" },
   { label: "About", path: "/about" },
 ];
 
@@ -55,12 +56,16 @@ export const Header = () => {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center gap-4">
-            <Button variant="outline" size="sm" className="border-primary/30 text-primary hover:bg-primary/10">
-              Sign In
-            </Button>
-            <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary">
-              Start Training
-            </Button>
+            <Link to="/dashboard">
+              <Button variant="outline" size="sm" className="border-primary/30 text-primary hover:bg-primary/10">
+                Dashboard
+              </Button>
+            </Link>
+            <Link to="/modules/1">
+              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary">
+                Start Training
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -93,12 +98,16 @@ export const Header = () => {
               </Link>
             ))}
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border/50">
-              <Button variant="outline" className="w-full border-primary/30 text-primary hover:bg-primary/10">
-                Sign In
-              </Button>
-              <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                Start Training
-              </Button>
+              <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="outline" className="w-full border-primary/30 text-primary hover:bg-primary/10">
+                  Dashboard
+                </Button>
+              </Link>
+              <Link to="/modules/1" onClick={() => setMobileMenuOpen(false)}>
+                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                  Start Training
+                </Button>
+              </Link>
             </div>
           </nav>
         </div>
