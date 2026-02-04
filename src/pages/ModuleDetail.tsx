@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { getLabsByModule, allLabs } from "@/simulation/labs/labDefinitions";
 import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
+import { ConceptExplorer } from "@/components/modules/ConceptExplorer";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -254,6 +255,9 @@ const ModuleDetail = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Topics */}
               <div className="lg:col-span-2 space-y-8">
+                {/* Concept Explorer (Live) */}
+                <ConceptExplorer module={module} />
+
                 {/* What You'll Learn */}
                 <div className="p-6 rounded-xl bg-background border border-border/50">
                   <div className="flex items-center gap-2 mb-4">
