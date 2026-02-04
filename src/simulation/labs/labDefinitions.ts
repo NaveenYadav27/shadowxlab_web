@@ -1012,8 +1012,9 @@ export const threatIntelLab: LabDefinition = {
 // Import all module labs
 import { 
   module1Labs, module2Labs, module3Labs, module4Labs, module5Labs,
-  module7Labs, module8Labs, module10Labs, module12Labs, module13Labs, 
-  module14Labs, module15Labs, module18Labs, module19Labs, 
+  module6Labs, module7Labs, module8Labs, module9Labs, module10Labs,
+  module11Labs, module12Labs, module13Labs, module14Labs, module15Labs,
+  module16Labs, module17Labs, module18Labs, module19Labs, 
   getLabsForModule as getModuleLabs
 } from './allModuleLabs';
 
@@ -1027,19 +1028,24 @@ export const allLabs: LabDefinition[] = [
   siemOperationsLab,
   incidentResponseLab,
   threatIntelLab,
-  // Module-specific labs
+  // Module-specific labs - ALL 19 modules
   ...module1Labs,
   ...module2Labs,
   ...module3Labs,
   ...module4Labs,
   ...module5Labs,
+  ...module6Labs,
   ...module7Labs,
   ...module8Labs,
+  ...module9Labs,
   ...module10Labs,
+  ...module11Labs,
   ...module12Labs,
   ...module13Labs,
   ...module14Labs,
   ...module15Labs,
+  ...module16Labs,
+  ...module17Labs,
   ...module18Labs,
   ...module19Labs
 ];
