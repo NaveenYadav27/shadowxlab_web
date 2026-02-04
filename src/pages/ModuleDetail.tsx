@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,10 +8,12 @@ import { StageIndicator } from "@/components/ui/StageIndicator";
 import { Button } from "@/components/ui/button";
 import { 
   Clock, FlaskConical, ChevronLeft, ChevronRight, 
-  CheckCircle2, Wrench, Target, BookOpen, Play 
+  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getLabsByModule } from "@/simulation/labs/labDefinitions";
+import { getLabsByModule, allLabs } from "@/simulation/labs/labDefinitions";
+import { LabEngine } from "@/simulation/labs/LabEngine";
+import type { LabDefinition } from "@/simulation/labs/LabEngine";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -19,13 +22,43 @@ const ModuleDetail = () => {
   const module = getModuleById(moduleId);
   const moduleLabs = getLabsByModule(moduleId);
   
+  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+  const [completedLabs, setCompletedLabs] = useState<Set<string>>(new Set());
+  const [labScores, setLabScores] = useState<Record<string, number>>({});
+
   const handleStartModule = () => {
-    // Navigate to labs page - if module has labs, they'll be available there
-    navigate("/labs");
+    // If module has labs, start the first one
+    if (moduleLabs.length > 0) {
+      setActiveLab(moduleLabs[0]);
+    } else {
+      // Navigate to labs to find related labs
+      navigate("/labs");
+    }
   };
 
-  const handlePreviewLabs = () => {
-    navigate("/labs");
+  const handleLabComplete = (score: number) => {
+    if (activeLab) {
+      setCompletedLabs(prev => new Set([...prev, activeLab.id]));
+      setLabScores(prev => ({ ...prev, [activeLab.id]: score }));
+      
+      // Find next lab in this module
+      const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
+      if (currentIndex < moduleLabs.length - 1) {
+        // Auto-advance to next lab after short delay
+        setTimeout(() => {
+          setActiveLab(moduleLabs[currentIndex + 1]);
+        }, 2000);
+      } else {
+        // All labs complete - return to module view
+        setTimeout(() => {
+          setActiveLab(null);
+        }, 3000);
+      }
+    }
+  };
+
+  const handleExitLab = () => {
+    setActiveLab(null);
   };
 
   if (!module) {
@@ -41,9 +74,44 @@ const ModuleDetail = () => {
     );
   }
 
+  // If a lab is active, show the lab engine
+  if (activeLab) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="pt-24 pb-12">
+          <div className="container mx-auto px-4">
+            <div className="mb-6">
+              <Button 
+                variant="ghost" 
+                onClick={handleExitLab}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Module {moduleId}
+              </Button>
+            </div>
+            
+            <LabEngine 
+              lab={activeLab}
+              onComplete={handleLabComplete}
+              onExit={handleExitLab}
+            />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   const prevModule = moduleId > 1 ? getModuleById(moduleId - 1) : null;
   const nextModule = moduleId < modules.length ? getModuleById(moduleId + 1) : null;
   const stageStyle = `stage-${module.stage}` as const;
+
+  // Calculate module progress
+  const moduleProgress = moduleLabs.length > 0 
+    ? Math.round((completedLabs.size / moduleLabs.length) * 100)
+    : 0;
 
   return (
     <div className="min-h-screen bg-background">
@@ -86,8 +154,14 @@ const ModuleDetail = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <FlaskConical className="w-5 h-5 text-primary" />
-                  <span>{module.labs} Hands-on Labs</span>
+                  <span>{moduleLabs.length > 0 ? `${moduleLabs.length} Interactive Labs` : `${module.labs} Labs (Coming Soon)`}</span>
                 </div>
+                {moduleProgress > 0 && (
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-success" />
+                    <span>{moduleProgress}% Complete</span>
+                  </div>
+                )}
               </div>
 
               {/* CTA */}
@@ -98,20 +172,81 @@ const ModuleDetail = () => {
                   onClick={handleStartModule}
                 >
                   <Play className="w-5 h-5 mr-2" />
-                  Start Module
+                  {moduleLabs.length > 0 ? 'Start Learning' : 'View Labs'}
                 </Button>
-                <Button 
-                  size="lg" 
-                  variant="outline" 
-                  className="border-primary/30 text-primary hover:bg-primary/10"
-                  onClick={handlePreviewLabs}
-                >
-                  Preview Labs {moduleLabs.length > 0 && `(${moduleLabs.length})`}
-                </Button>
+                {moduleLabs.length === 0 && (
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="border-primary/30 text-primary hover:bg-primary/10"
+                    onClick={() => navigate("/labs")}
+                  >
+                    Browse All Labs
+                  </Button>
+                )}
               </div>
             </div>
           </div>
         </section>
+
+        {/* Module Labs Section - Only show if module has labs */}
+        {moduleLabs.length > 0 && (
+          <section className="py-12 bg-primary/5 border-y border-primary/20">
+            <div className="container mx-auto px-4">
+              <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-2">
+                <FlaskConical className="w-6 h-6 text-primary" />
+                Module Labs
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {moduleLabs.map((lab, index) => (
+                  <button
+                    key={lab.id}
+                    onClick={() => setActiveLab(lab)}
+                    className={cn(
+                      "text-left p-4 rounded-xl border transition-all group",
+                      completedLabs.has(lab.id)
+                        ? "border-success/30 bg-success/5"
+                        : "border-border/50 bg-card hover:border-primary/30"
+                    )}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className={cn(
+                        "px-2 py-1 rounded text-xs font-medium",
+                        lab.difficulty === 'beginner' && "bg-success/20 text-success",
+                        lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
+                        lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
+                      )}>
+                        {lab.difficulty}
+                      </div>
+                      {completedLabs.has(lab.id) && (
+                        <div className="flex items-center gap-1 text-success text-xs">
+                          <CheckCircle2 className="w-4 h-4" />
+                          {labScores[lab.id]}%
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
+                      Lab {index + 1}: {lab.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
+                      {lab.description}
+                    </p>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {lab.duration} min
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Target className="w-3 h-3" />
+                        {lab.steps.length} steps
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Content Sections */}
         <section className="py-16 bg-card/30">
