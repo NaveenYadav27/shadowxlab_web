@@ -4,10 +4,11 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Terminal, TerminalLine } from "@/components/ui/Terminal";
 import { useSimulation, LabDecision } from '../state/SimulationContext';
+import { LabFlowIndicator, convertLabStepsToFlow } from '@/components/simulation/LabFlowIndicator';
 import { 
   ChevronLeft, ChevronRight, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Lightbulb, AlertTriangle,
-  Clock, Target, Shield, Brain, BookOpen, Award
+  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical
 } from "lucide-react";
 
 // Lab Step Types
@@ -481,38 +482,17 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
       </div>
 
       {/* Main Content */}
-      <div className="grid lg:grid-cols-2 gap-0">
+      <div className="grid lg:grid-cols-5 gap-0">
+        {/* Lab Flow Sidebar */}
+        <div className="lg:col-span-2 p-6 border-r border-border/50 bg-background/30">
+          <LabFlowIndicator 
+            steps={convertLabStepsToFlow(lab.steps, completedSteps, currentStepIndex)}
+            className="sticky top-4"
+          />
+        </div>
+
         {/* Instructions Panel */}
-        <div className="p-6 border-r border-border/50">
-          {/* Step Indicators */}
-          <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2">
-            {lab.steps.map((s, index) => {
-              const PhaseIcon = getPhaseIcon(s.phase);
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => index <= currentStepIndex && setCurrentStepIndex(index)}
-                  disabled={index > currentStepIndex}
-                  className={cn(
-                    "flex items-center justify-center w-8 h-8 rounded-full transition-all flex-shrink-0",
-                    index === currentStepIndex 
-                      ? "bg-primary text-primary-foreground" 
-                      : completedSteps.has(index)
-                      ? "bg-success/20 text-success"
-                      : index < currentStepIndex
-                      ? "bg-secondary text-muted-foreground"
-                      : "bg-secondary/50 text-muted-foreground/50 cursor-not-allowed"
-                  )}
-                >
-                  {completedSteps.has(index) ? (
-                    <CheckCircle2 className="w-4 h-4" />
-                  ) : (
-                    <PhaseIcon className="w-4 h-4" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        <div className="lg:col-span-3 p-6">
 
           {/* Current Step */}
           <div className="space-y-4">
@@ -667,53 +647,53 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
               </Button>
             )}
           </div>
-        </div>
 
-        {/* Simulation Panel */}
-        <div className="p-6 bg-background/30">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="font-display font-semibold">Live Simulation</h4>
-            <div className="flex items-center gap-2 text-sm">
-              <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              <span className="text-muted-foreground">Active</span>
-            </div>
-          </div>
-
-          {/* Custom content for step */}
-          {currentStep.content}
-
-          <Terminal title="lab-console" className="min-h-[300px]">
-            <div className="space-y-1 max-h-[280px] overflow-y-auto">
-              {terminalOutput.map((line, index) => (
-                <TerminalLine key={index} output={line} />
-              ))}
-            </div>
-          </Terminal>
-
-          {/* SOC Metrics Panel */}
-          <div className="mt-4 grid grid-cols-3 gap-2">
-            <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
-              <div className="text-xs text-muted-foreground mb-1">Active Alerts</div>
-              <div className="text-lg font-bold text-warning">{state.metrics.activeAlerts}</div>
-            </div>
-            <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
-              <div className="text-xs text-muted-foreground mb-1">Risk Score</div>
-              <div className={cn(
-                "text-lg font-bold",
-                state.metrics.identityRiskScore > 70 ? "text-destructive" :
-                state.metrics.identityRiskScore > 40 ? "text-warning" : "text-success"
-              )}>
-                {state.metrics.identityRiskScore}
+          {/* Terminal & Metrics Panel */}
+          <div className="mt-6 p-4 rounded-xl bg-background/50 border border-border/30">
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="font-display text-sm font-semibold text-muted-foreground">Live Simulation Console</h4>
+              <div className="flex items-center gap-2 text-xs">
+                <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                <span className="text-muted-foreground">Active</span>
               </div>
             </div>
-            <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
-              <div className="text-xs text-muted-foreground mb-1">SLA Status</div>
-              <div className={cn(
-                "text-lg font-bold",
-                state.metrics.slaCompliance >= 95 ? "text-success" :
-                state.metrics.slaCompliance >= 80 ? "text-warning" : "text-destructive"
-              )}>
-                {state.metrics.slaCompliance}%
+
+            {/* Custom content for step */}
+            {currentStep.content}
+
+            <Terminal title="lab-console" className="min-h-[200px]">
+              <div className="space-y-1 max-h-[180px] overflow-y-auto">
+                {terminalOutput.map((line, index) => (
+                  <TerminalLine key={index} output={line} />
+                ))}
+              </div>
+            </Terminal>
+
+            {/* SOC Metrics Panel */}
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">Active Alerts</div>
+                <div className="text-lg font-bold text-warning">{state.metrics.activeAlerts}</div>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">Risk Score</div>
+                <div className={cn(
+                  "text-lg font-bold",
+                  state.metrics.identityRiskScore > 70 ? "text-destructive" :
+                  state.metrics.identityRiskScore > 40 ? "text-warning" : "text-success"
+                )}>
+                  {state.metrics.identityRiskScore}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
+                <div className="text-xs text-muted-foreground mb-1">SLA Status</div>
+                <div className={cn(
+                  "text-lg font-bold",
+                  state.metrics.slaCompliance >= 95 ? "text-success" :
+                  state.metrics.slaCompliance >= 80 ? "text-warning" : "text-destructive"
+                )}>
+                  {state.metrics.slaCompliance}%
+                </div>
               </div>
             </div>
           </div>
