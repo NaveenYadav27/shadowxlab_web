@@ -1045,6 +1045,727 @@ export const module19Labs: LabDefinition[] = [
   }
 ];
 
+// Module 6: Logs & Evidence
+export const module6Labs: LabDefinition[] = [
+  {
+    id: 'lab-m6-log-anatomy',
+    title: 'Log Anatomy & Structure',
+    description: 'Learn to read and interpret different log formats - the raw material of all SOC investigations.',
+    moduleId: 6,
+    difficulty: 'beginner',
+    duration: 25,
+    objectives: ['Understand log structure', 'Parse log fields', 'Identify log types'],
+    prerequisites: ['Module 1: Companies, Data & SOC'],
+    passingScore: 70,
+    tags: ['logs', 'fundamentals', 'evidence'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'What is a Log?',
+        instruction: 'A log is a timestamped record of an event. Every system generates logs - operating systems, applications, firewalls, web servers. Logs are the SOC analyst\'s primary evidence source.',
+        learningOutcome: 'Understand what logs are and their importance',
+        terminalOutput: [
+          '[INFO] Logs = Digital evidence',
+          '[INFO] Every action leaves a trace',
+          '[INFO] Your job: Find the signal in the noise'
+        ]
+      },
+      {
+        id: 1,
+        phase: 'tool_intro',
+        title: 'Log Structure',
+        instruction: 'Most logs follow this structure:\n\n• TIMESTAMP - When it happened\n• SOURCE - What generated it\n• SEVERITY - How important\n• EVENT TYPE - What category\n• DETAILS - What happened\n\nExample:\n2024-01-15 14:32:41 | AUTH-SERVER | HIGH | LOGIN_FAILURE | user=admin attempts=5',
+        learningOutcome: 'Recognize standard log components',
+        terminalOutput: [
+          '[LOG] Parsing log entry...',
+          '[LOG] Timestamp: 2024-01-15 14:32:41',
+          '[LOG] Source: AUTH-SERVER',
+          '[LOG] Severity: HIGH',
+          '[LOG] Type: LOGIN_FAILURE'
+        ]
+      },
+      {
+        id: 2,
+        phase: 'hands_on',
+        title: 'Parse This Log',
+        instruction: 'Analyze this log entry:\n\n2024-01-15 09:15:33 | FIREWALL-01 | CRITICAL | BLOCK | src=185.220.101.45 dst=10.0.1.50 port=3389\n\nWhat type of activity is this?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'rdp_attack', label: 'Blocked RDP attack from external IP', isCorrect: true },
+            { id: 'normal', label: 'Normal internal traffic', isCorrect: false },
+            { id: 'web', label: 'Web browsing activity', isCorrect: false },
+            { id: 'email', label: 'Email server activity', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Port 3389 = RDP. External IP trying to reach internal host was BLOCKED by firewall.',
+            incorrect: 'Look at: port 3389 (RDP), external source IP, BLOCK action, CRITICAL severity.'
+          }
+        },
+        learningOutcome: 'Interpret firewall log entries'
+      },
+      {
+        id: 3,
+        phase: 'hands_on',
+        title: 'Events vs Alerts vs Incidents',
+        instruction: 'Understand the escalation chain:\n\n• EVENT: Raw log entry (millions daily)\n• ALERT: Event matched a detection rule (thousands daily)\n• INCIDENT: Confirmed security issue requiring response (few daily)\n\nWhat percentage of alerts typically become incidents?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'low', label: '1-5% - Most alerts are false positives', isCorrect: true },
+            { id: 'half', label: '50% - Half are real', isCorrect: false },
+            { id: 'high', label: '90% - Most alerts are real', isCorrect: false },
+            { id: 'all', label: '100% - Every alert is an incident', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Only 1-5% of alerts are true positives. This is why triage skills are critical.',
+            incorrect: 'Most alerts are false positives. A good SOC filters signal from noise.'
+          }
+        },
+        learningOutcome: 'Distinguish events, alerts, and incidents'
+      },
+      {
+        id: 4,
+        phase: 'takeaway',
+        title: 'Log Fundamentals Complete',
+        instruction: 'You now understand log basics!\n\n✓ Logs are timestamped event records\n✓ Standard structure: timestamp, source, severity, type, details\n✓ Events → Alerts → Incidents (escalation chain)\n✓ Most alerts are false positives\n\nYour skill: Finding the real threats in the noise.',
+        learningOutcome: 'Apply log fundamentals to investigations',
+        terminalOutput: ['[LAB] Log Anatomy Lab Complete', '[LAB] Achievement: Evidence Reader 📜']
+      }
+    ]
+  },
+  {
+    id: 'lab-m6-evidence-chain',
+    title: 'Evidence Collection & Chain of Custody',
+    description: 'Learn proper evidence handling procedures for legal and audit compliance.',
+    moduleId: 6,
+    difficulty: 'beginner',
+    duration: 20,
+    objectives: ['Understand chain of custody', 'Document evidence properly', 'Preserve log integrity'],
+    prerequisites: [],
+    passingScore: 70,
+    tags: ['evidence', 'legal', 'compliance'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'Chain of Custody',
+        instruction: 'Chain of custody documents who handled evidence, when, and why. It proves evidence wasn\'t tampered with. Without proper chain of custody, evidence may be inadmissible in legal proceedings.',
+        learningOutcome: 'Understand chain of custody importance',
+        terminalOutput: ['[LEGAL] Evidence integrity is paramount', '[LEGAL] Chain of custody = audit trail']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Document the Evidence',
+        instruction: 'You\'ve found a suspicious file. What information MUST you document?',
+        validation: {
+          type: 'multi_select',
+          options: [
+            { id: 'hash', label: 'File hash (MD5/SHA256)', isCorrect: true },
+            { id: 'location', label: 'Where it was found', isCorrect: true },
+            { id: 'time', label: 'When you found it', isCorrect: true },
+            { id: 'weather', label: 'Current weather', isCorrect: false },
+            { id: 'collector', label: 'Who collected it (you)', isCorrect: true }
+          ],
+          feedback: {
+            correct: 'Perfect! Hash, location, time, and collector are essential for chain of custody.',
+            incorrect: 'Focus on: what (hash), where, when, who'
+          }
+        },
+        learningOutcome: 'Document evidence correctly'
+      },
+      {
+        id: 2,
+        phase: 'takeaway',
+        title: 'Evidence Handling Complete',
+        instruction: 'Evidence handling essentials:\n\n✓ Always hash files before and after collection\n✓ Document who, what, when, where\n✓ Use write-protection when possible\n✓ Maintain detailed logs\n\nProper evidence handling can make or break a legal case.',
+        learningOutcome: 'Apply proper evidence handling',
+        terminalOutput: ['[LAB] Evidence Chain Lab Complete', '[LAB] Achievement: Custody Guardian ⛓️']
+      }
+    ]
+  }
+];
+
+// Module 9: SIEM Fundamentals
+export const module9Labs: LabDefinition[] = [
+  {
+    id: 'lab-m9-siem-navigation',
+    title: 'SIEM Dashboard Navigation',
+    description: 'Learn to navigate the SIEM interface - your primary tool for alert monitoring and investigation.',
+    moduleId: 9,
+    difficulty: 'intermediate',
+    duration: 30,
+    objectives: ['Navigate SIEM interface', 'Understand alert lifecycle', 'Query logs effectively'],
+    prerequisites: ['Module 6: Logs & Evidence'],
+    passingScore: 75,
+    tags: ['siem', 'dashboard', 'navigation'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'What is a SIEM?',
+        instruction: 'SIEM = Security Information and Event Management. It\'s the SOC\'s command center that:\n\n• Collects logs from all sources\n• Normalizes data into common format\n• Applies correlation rules\n• Generates alerts\n• Provides investigation tools',
+        learningOutcome: 'Understand SIEM purpose and capabilities',
+        terminalOutput: [
+          '[SIEM] Initializing dashboard...',
+          '[SIEM] Log sources connected: 47',
+          '[SIEM] Correlation rules active: 312',
+          '[SIEM] Pending alerts: 23'
+        ]
+      },
+      {
+        id: 1,
+        phase: 'tool_intro',
+        title: 'SIEM Key Components',
+        instruction: 'Key SIEM areas:\n\n• ALERT QUEUE - Your inbox of security events\n• LOG SEARCH - Query any data\n• DASHBOARDS - Visual overview\n• CORRELATION - Rule matching\n• CASE MANAGEMENT - Track investigations',
+        learningOutcome: 'Know SIEM interface components',
+        terminalOutput: ['[SIEM] Dashboard: Overview', '[SIEM] Alert Queue: 23 pending', '[SIEM] Critical: 2 | High: 7 | Medium: 14']
+      },
+      {
+        id: 2,
+        phase: 'guided',
+        title: 'Navigate to Alert Queue',
+        instruction: 'The Alert Queue is where you\'ll spend most of your time as L1. Alerts are sorted by:\n\n• SEVERITY: Critical → High → Medium → Low\n• TIME: Newest first (or by SLA)\n• STATUS: New → In Progress → Closed\n\nAlways address Critical alerts first.',
+        expectedAction: 'Navigate to Alert Queue',
+        learningOutcome: 'Understand alert prioritization'
+      },
+      {
+        id: 3,
+        phase: 'hands_on',
+        title: 'Alert Prioritization',
+        instruction: 'Your queue has:\n\n• 3 Low - Port scans (automated)\n• 5 Medium - Failed logins (possible brute force)\n• 2 High - Suspicious PowerShell\n• 1 Critical - Ransomware IOC detected\n\nWhich do you address first?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'critical', label: 'Critical: Ransomware IOC detected', isCorrect: true },
+            { id: 'high', label: 'High: Suspicious PowerShell', isCorrect: false },
+            { id: 'medium', label: 'Medium: Failed logins', isCorrect: false },
+            { id: 'low', label: 'Low: Port scans', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Always Critical first. Ransomware can cause massive damage in minutes.',
+            incorrect: 'Always work highest severity first. Critical > High > Medium > Low.'
+          }
+        },
+        learningOutcome: 'Prioritize alerts by severity'
+      },
+      {
+        id: 4,
+        phase: 'hands_on',
+        title: 'Basic Log Search',
+        instruction: 'You need to find all login events for user "john.doe" in the last 24 hours. Which query is correct?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'correct', label: 'user:john.doe AND event_type:login AND timestamp:>=now-24h', isCorrect: true },
+            { id: 'wrong_time', label: 'user:john.doe AND login', isCorrect: false },
+            { id: 'wrong_field', label: 'name=john.doe', isCorrect: false },
+            { id: 'sql', label: 'SELECT * FROM users WHERE name = "john.doe"', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Specify user, event type, and time range for precise results.',
+            incorrect: 'SIEM queries use field:value syntax with AND/OR operators.'
+          }
+        },
+        learningOutcome: 'Construct basic SIEM queries'
+      },
+      {
+        id: 5,
+        phase: 'takeaway',
+        title: 'SIEM Navigation Complete',
+        instruction: 'SIEM essentials:\n\n✓ SIEM collects, normalizes, correlates, alerts\n✓ Alert Queue is your primary workspace\n✓ Always prioritize by severity\n✓ Use specific queries for investigation\n✓ Document everything',
+        learningOutcome: 'Navigate SIEM effectively',
+        terminalOutput: ['[LAB] SIEM Navigation Complete', '[LAB] Achievement: SIEM Navigator 🎛️']
+      }
+    ]
+  },
+  {
+    id: 'lab-m9-correlation-rules',
+    title: 'Understanding Correlation Rules',
+    description: 'Learn how SIEM correlation rules detect threats by connecting related events.',
+    moduleId: 9,
+    difficulty: 'intermediate',
+    duration: 25,
+    objectives: ['Understand correlation logic', 'Identify rule triggers', 'Reduce false positives'],
+    prerequisites: ['Module 9: SIEM Navigation'],
+    passingScore: 75,
+    tags: ['siem', 'correlation', 'detection'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'What is Correlation?',
+        instruction: 'Correlation connects related events to detect patterns:\n\n• Single failed login = noise\n• 100 failed logins in 5 minutes = brute force\n• Failed login + PowerShell + C2 = attack chain\n\nCorrelation rules turn noise into actionable alerts.',
+        learningOutcome: 'Understand correlation purpose',
+        terminalOutput: ['[SIEM] Correlation engine active', '[SIEM] Rules enabled: 312', '[SIEM] Pattern matching: real-time']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Rule Trigger Analysis',
+        instruction: 'A rule triggered: "Brute Force Detected"\n\nRule logic: 10+ failed logins from same IP in 5 minutes\n\nEvents matched:\n• 25 Event 4625 (failed login) for "administrator" from 185.220.101.45\n\nIs this a true positive?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'tp', label: 'Yes - External IP attacking admin account', isCorrect: true },
+            { id: 'fp', label: 'No - User forgot password', isCorrect: false },
+            { id: 'investigate', label: 'Need to check if IP is internal', isCorrect: false },
+            { id: 'ignore', label: 'Ignore - Too many alerts', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! External IP (185.x) attacking admin = true brute force attempt.',
+            incorrect: 'External IP + admin account + high volume = real attack.'
+          }
+        },
+        learningOutcome: 'Analyze rule triggers for accuracy'
+      },
+      {
+        id: 2,
+        phase: 'takeaway',
+        title: 'Correlation Complete',
+        instruction: 'Correlation essentials:\n\n✓ Rules connect related events\n✓ Thresholds reduce noise\n✓ Multi-stage rules catch attack chains\n✓ Tuning reduces false positives\n✓ Understand the rule to validate the alert',
+        learningOutcome: 'Understand and analyze correlation rules',
+        terminalOutput: ['[LAB] Correlation Rules Complete', '[LAB] Achievement: Pattern Detective 🔍']
+      }
+    ]
+  }
+];
+
+// Module 11: Alert Triage (SOC L1) - Main alert triage already in labDefinitions.ts
+export const module11Labs: LabDefinition[] = [
+  {
+    id: 'lab-m11-false-positive',
+    title: 'False Positive Identification',
+    description: 'Learn to quickly identify and document false positive alerts.',
+    moduleId: 11,
+    difficulty: 'intermediate',
+    duration: 25,
+    objectives: ['Identify FP patterns', 'Document correctly', 'Suggest tuning'],
+    prerequisites: ['Module 9: SIEM Fundamentals'],
+    passingScore: 75,
+    tags: ['triage', 'false-positive', 'tuning'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'What is a False Positive?',
+        instruction: 'A False Positive (FP) is an alert that fires but isn\'t a real threat. Common causes:\n\n• Overly broad detection rules\n• Legitimate but unusual activity\n• IT maintenance/testing\n• Known benign applications',
+        learningOutcome: 'Understand false positive causes',
+        terminalOutput: ['[TRIAGE] FP Rate matters', '[TRIAGE] Too many FPs = Alert fatigue', '[TRIAGE] Goal: Tune rules to reduce noise']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Identify This Alert',
+        instruction: 'Alert: Suspicious PowerShell Execution\n\nDetails:\n• User: svc-backup (service account)\n• Command: powershell.exe -c "Get-WMIObject Win32_ShadowCopy"\n• Time: 02:00 AM\n• Runs: Every night at 02:00\n\nTrue positive or false positive?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'fp', label: 'False Positive - Scheduled backup process', isCorrect: true },
+            { id: 'tp', label: 'True Positive - Ransomware activity', isCorrect: false },
+            { id: 'unknown', label: 'Cannot determine', isCorrect: false },
+            { id: 'escalate', label: 'Escalate immediately', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Service account + scheduled time + backup-related command = legitimate backup.',
+            incorrect: 'Service accounts with scheduled, repeating tasks are usually legitimate. Context matters!'
+          }
+        },
+        learningOutcome: 'Identify scheduled task FPs'
+      },
+      {
+        id: 2,
+        phase: 'hands_on',
+        title: 'Document the FP',
+        instruction: 'For the backup FP, what should you document and recommend?',
+        validation: {
+          type: 'multi_select',
+          options: [
+            { id: 'whitelist', label: 'Recommend whitelisting svc-backup for this rule', isCorrect: true },
+            { id: 'time', label: 'Note the scheduled time pattern (02:00 daily)', isCorrect: true },
+            { id: 'close', label: 'Close as FP with explanation', isCorrect: true },
+            { id: 'ignore', label: 'Just ignore without documentation', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Excellent! Document the pattern, close properly, and recommend tuning.',
+            incorrect: 'Never ignore - always document FPs to help tune detection rules.'
+          }
+        },
+        learningOutcome: 'Document FPs for rule tuning'
+      },
+      {
+        id: 3,
+        phase: 'takeaway',
+        title: 'FP Handling Complete',
+        instruction: 'FP best practices:\n\n✓ Look for patterns (time, user, command)\n✓ Service accounts often trigger FPs\n✓ Scheduled tasks are usually legitimate\n✓ ALWAYS document - helps tuning\n✓ Recommend specific whitelist criteria',
+        learningOutcome: 'Properly handle false positives',
+        terminalOutput: ['[LAB] False Positive Lab Complete', '[LAB] Achievement: Noise Filter 🔇']
+      }
+    ]
+  },
+  {
+    id: 'lab-m11-escalation-practice',
+    title: 'Escalation Decision Practice',
+    description: 'Practice making escalation decisions under time pressure.',
+    moduleId: 11,
+    difficulty: 'intermediate',
+    duration: 30,
+    objectives: ['Make escalation decisions', 'Meet SLA requirements', 'Communicate effectively'],
+    prerequisites: ['Module 10: SOC Operations'],
+    passingScore: 75,
+    tags: ['triage', 'escalation', 'sla'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'When to Escalate',
+        instruction: 'L1 escalates when:\n\n• Confirmed true positive\n• Suspected true positive (critical threat)\n• Beyond L1 skill level\n• SLA at risk\n• Manager/IR team needed\n\nRule: When in doubt about critical threats, escalate!',
+        learningOutcome: 'Know escalation criteria',
+        terminalOutput: ['[SLA] Critical: 15 min response', '[SLA] High: 30 min response', '[SLA] Medium: 4 hour response']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Escalation Scenario 1',
+        instruction: 'Alert: Multiple hosts beaconing to known C2 server\nTime elapsed: 8 minutes\nSLA: 15 minutes for Critical\n\nYou\'re 70% sure it\'s real. Action?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'escalate', label: 'Escalate NOW - C2 traffic is critical', isCorrect: true },
+            { id: 'investigate', label: 'Keep investigating until 100% sure', isCorrect: false },
+            { id: 'wait', label: 'Wait for more evidence', isCorrect: false },
+            { id: 'close', label: 'Close - Only 70% confident', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! C2 traffic is critical. 70% confidence + critical threat = escalate immediately.',
+            incorrect: 'For critical threats, don\'t wait for 100% certainty. Escalate and investigate in parallel.'
+          }
+        },
+        learningOutcome: 'Escalate critical threats promptly'
+      },
+      {
+        id: 2,
+        phase: 'takeaway',
+        title: 'Escalation Mastery',
+        instruction: 'Escalation wisdom:\n\n✓ Critical threats: Escalate first, investigate in parallel\n✓ SLA is a hard deadline\n✓ Incomplete info is okay for critical escalations\n✓ Better safe than sorry\n✓ Document your reasoning',
+        learningOutcome: 'Make sound escalation decisions',
+        terminalOutput: ['[LAB] Escalation Practice Complete', '[LAB] Achievement: Decision Maker ⚡']
+      }
+    ]
+  }
+];
+
+// Module 16: GRC & Compliance
+export const module16Labs: LabDefinition[] = [
+  {
+    id: 'lab-m16-certin-reporting',
+    title: 'CERT-In Incident Reporting',
+    description: 'Practice the mandatory 6-hour incident reporting requirement under CERT-In 2022 directions.',
+    moduleId: 16,
+    difficulty: 'intermediate',
+    duration: 35,
+    objectives: ['Understand CERT-In requirements', 'Complete incident reports', 'Meet reporting deadlines'],
+    prerequisites: ['Module 14: Incident Response'],
+    passingScore: 80,
+    tags: ['grc', 'certin', 'compliance', 'legal'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'CERT-In 2022 Directions',
+        instruction: 'India\'s CERT-In 2022 requires reporting of cyber incidents within 6 HOURS. Reportable incidents include:\n\n• Data breaches\n• Ransomware attacks\n• Website defacement\n• Malware attacks\n• Phishing campaigns\n• Unauthorized access',
+        learningOutcome: 'Know CERT-In reporting requirements',
+        terminalOutput: [
+          '[LEGAL] CERT-In Direction 70B/2022',
+          '[LEGAL] Mandatory 6-hour reporting window',
+          '[LEGAL] Non-compliance: Legal consequences'
+        ]
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Incident Classification',
+        instruction: 'Scenario: Ransomware encrypted 50 employee workstations.\n\nIs this CERT-In reportable?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'yes', label: 'YES - Ransomware is specifically listed', isCorrect: true },
+            { id: 'no', label: 'NO - Only report if data was stolen', isCorrect: false },
+            { id: 'maybe', label: 'Only if we pay the ransom', isCorrect: false },
+            { id: 'internal', label: 'Handle internally only', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Ransomware is explicitly listed. Report within 6 hours.',
+            incorrect: 'Ransomware must be reported regardless of outcome.'
+          }
+        },
+        learningOutcome: 'Classify CERT-In reportable incidents'
+      },
+      {
+        id: 2,
+        phase: 'hands_on',
+        title: 'Report Content',
+        instruction: 'Your CERT-In report must include:',
+        validation: {
+          type: 'multi_select',
+          options: [
+            { id: 'date', label: 'Date and time of incident', isCorrect: true },
+            { id: 'systems', label: 'Affected systems and count', isCorrect: true },
+            { id: 'type', label: 'Type of cyber incident', isCorrect: true },
+            { id: 'response', label: 'Initial response actions taken', isCorrect: true },
+            { id: 'salary', label: 'Employee salaries', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Include: when, what systems, what type, and response actions.',
+            incorrect: 'Focus on incident details: time, systems, type, and response.'
+          }
+        },
+        learningOutcome: 'Prepare CERT-In report content'
+      },
+      {
+        id: 3,
+        phase: 'takeaway',
+        title: 'CERT-In Compliance Complete',
+        instruction: 'CERT-In essentials:\n\n✓ 6-hour reporting deadline\n✓ Ransomware ALWAYS reportable\n✓ Include: time, systems, type, response\n✓ Non-compliance has legal consequences\n✓ SOC initiates, GRC completes',
+        learningOutcome: 'Meet CERT-In reporting requirements',
+        terminalOutput: ['[LAB] CERT-In Reporting Complete', '[LAB] Achievement: Compliance Champion 📋']
+      }
+    ]
+  },
+  {
+    id: 'lab-m16-dpdp-breach',
+    title: 'DPDP Breach Notification',
+    description: 'Practice data breach notification requirements under India\'s DPDP Act 2023.',
+    moduleId: 16,
+    difficulty: 'intermediate',
+    duration: 30,
+    objectives: ['Understand DPDP requirements', 'Identify personal data breaches', 'Draft notifications'],
+    prerequisites: ['Module 16: CERT-In Reporting'],
+    passingScore: 80,
+    tags: ['grc', 'dpdp', 'privacy', 'legal'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'DPDP Act 2023 Overview',
+        instruction: 'India\'s Digital Personal Data Protection Act 2023 requires:\n\n• Notification to Data Protection Board for breaches\n• Notification to affected data principals (individuals)\n• Timely disclosure of breach details\n• Documentation of response actions',
+        learningOutcome: 'Understand DPDP breach requirements',
+        terminalOutput: ['[LEGAL] DPDP Act 2023 active', '[LEGAL] Personal data breach notification mandatory']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Is This a DPDP Breach?',
+        instruction: 'Scenario: Attacker accessed database containing:\n\n• 10,000 customer names\n• Email addresses\n• Phone numbers\n• Purchase history\n\nDPDP reportable?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'yes', label: 'YES - Personal data was compromised', isCorrect: true },
+            { id: 'no', label: 'NO - No passwords were stolen', isCorrect: false },
+            { id: 'internal', label: 'Only if customers complain', isCorrect: false },
+            { id: 'maybe', label: 'Depends on attacker intent', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Names, emails, phones = personal data. Access = breach. Report required.',
+            incorrect: 'Any personal data compromise requires notification under DPDP.'
+          }
+        },
+        learningOutcome: 'Identify DPDP-reportable breaches'
+      },
+      {
+        id: 2,
+        phase: 'takeaway',
+        title: 'DPDP Compliance Complete',
+        instruction: 'DPDP essentials:\n\n✓ Personal data = name, contact, any identifying info\n✓ Breach = unauthorized access to personal data\n✓ Notify Board AND affected individuals\n✓ Document everything\n✓ SOC identifies, Legal/DPO manages notification',
+        learningOutcome: 'Apply DPDP breach requirements',
+        terminalOutput: ['[LAB] DPDP Breach Lab Complete', '[LAB] Achievement: Privacy Protector 🔐']
+      }
+    ]
+  }
+];
+
+// Module 17: Real-World SOC Use Cases - Phishing lab already in labDefinitions.ts
+export const module17Labs: LabDefinition[] = [
+  {
+    id: 'lab-m17-ransomware-response',
+    title: 'Ransomware Incident Response',
+    description: 'Respond to a ransomware incident from detection through containment.',
+    moduleId: 17,
+    difficulty: 'advanced',
+    duration: 45,
+    objectives: ['Detect ransomware indicators', 'Execute containment', 'Preserve evidence', 'Coordinate response'],
+    prerequisites: ['Module 14: Incident Response', 'Module 12: EDR'],
+    passingScore: 80,
+    tags: ['ransomware', 'incident-response', 'containment'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'Ransomware Detection',
+        instruction: 'Ransomware indicators:\n\n• Mass file modifications (.encrypted, .locked)\n• Shadow copy deletion (vssadmin delete shadows)\n• Known ransomware process names\n• Ransom note file creation\n• Encryption-related API calls',
+        learningOutcome: 'Recognize ransomware indicators',
+        terminalOutput: ['[THREAT] Ransomware is time-critical', '[THREAT] Every minute = more encrypted files']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Detect the Attack',
+        instruction: 'EDR alert: RANSOMWARE-BEHAVIOR on WORKSTATION-042\n\nProcess: svchost.exe (fake)\nBehavior: 500+ files modified in 2 minutes\nExtension changes: .xlsx → .locked\n\nConfirm threat type:',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'ransomware', label: 'CONFIRMED RANSOMWARE - Begin containment', isCorrect: true },
+            { id: 'fp', label: 'False positive - normal activity', isCorrect: false },
+            { id: 'malware', label: 'Malware but not ransomware', isCorrect: false },
+            { id: 'investigate', label: 'Need 30 more minutes to decide', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Mass file modification + extension change = ransomware. Containment NOW.',
+            incorrect: 'File encryption + extension change is definitive ransomware. Act immediately!'
+          }
+        },
+        learningOutcome: 'Confirm ransomware with high confidence',
+        consequence: {
+          correct: { message: 'Attack confirmed - proceeding to containment' },
+          incorrect: { message: 'Delay allowed more files to be encrypted', alertsChange: 5 }
+        }
+      },
+      {
+        id: 2,
+        phase: 'hands_on',
+        title: 'Containment Action',
+        instruction: 'WORKSTATION-042 is encrypting files. What\'s your FIRST containment action?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'isolate', label: 'Network isolate the host immediately', isCorrect: true },
+            { id: 'shutdown', label: 'Hard shutdown the system', isCorrect: false },
+            { id: 'antivirus', label: 'Run antivirus scan', isCorrect: false },
+            { id: 'reboot', label: 'Reboot into safe mode', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Network isolation prevents lateral spread while preserving evidence.',
+            incorrect: 'Network isolation stops spread without destroying evidence. Shutdown loses memory evidence.'
+          }
+        },
+        learningOutcome: 'Execute proper containment',
+        consequence: {
+          correct: { 
+            message: 'Host isolated - lateral movement prevented',
+            terminalOutput: ['[CONTAINMENT] WORKSTATION-042 network isolated', '[CONTAINMENT] Threat contained to single host']
+          },
+          incorrect: { 
+            message: 'Ransomware spreading to other hosts',
+            alertsChange: 10,
+            riskScoreChange: 25
+          }
+        }
+      },
+      {
+        id: 3,
+        phase: 'interpret',
+        title: 'Escalation & Reporting',
+        instruction: 'Ransomware contained to one host. Who must be notified?',
+        validation: {
+          type: 'multi_select',
+          options: [
+            { id: 'l2', label: 'L2 SOC / IR Team', isCorrect: true },
+            { id: 'manager', label: 'SOC Manager', isCorrect: true },
+            { id: 'legal', label: 'Legal/Compliance (for CERT-In)', isCorrect: true },
+            { id: 'ceo', label: 'CEO immediately', isCorrect: false },
+            { id: 'police', label: 'Call police first', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! IR team for response, manager for awareness, legal for CERT-In compliance.',
+            incorrect: 'Focus on technical response team and compliance obligations.'
+          }
+        },
+        learningOutcome: 'Execute proper escalation'
+      },
+      {
+        id: 4,
+        phase: 'takeaway',
+        title: 'Ransomware Response Complete',
+        instruction: 'Ransomware response:\n\n✓ Detect: File encryption patterns\n✓ Confirm: Extension changes, ransom notes\n✓ Contain: Network isolation (don\'t shutdown)\n✓ Escalate: IR team + Legal\n✓ Report: CERT-In within 6 hours',
+        learningOutcome: 'Execute complete ransomware response',
+        terminalOutput: ['[LAB] Ransomware Response Complete', '[LAB] Achievement: Ransomware Responder 🛡️']
+      }
+    ]
+  },
+  {
+    id: 'lab-m17-insider-threat',
+    title: 'Insider Threat Investigation',
+    description: 'Investigate a suspected insider threat involving data exfiltration.',
+    moduleId: 17,
+    difficulty: 'advanced',
+    duration: 40,
+    objectives: ['Identify insider threat indicators', 'Investigate data access', 'Preserve evidence', 'Handle sensitivity'],
+    prerequisites: ['Module 7: OS Log Analysis', 'Module 8: Network Logs'],
+    passingScore: 80,
+    tags: ['insider-threat', 'data-loss', 'investigation'],
+    steps: [
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'Insider Threat Indicators',
+        instruction: 'Insider threats are tricky because actions look legitimate. Watch for:\n\n• Unusual access times\n• Large data downloads\n• Access to unneeded files\n• USB usage after hours\n• Email to personal accounts\n• Resignation + data access spike',
+        learningOutcome: 'Recognize insider threat patterns',
+        terminalOutput: ['[INSIDER] Authorized user, unauthorized intent', '[INSIDER] Harder to detect than external attacks']
+      },
+      {
+        id: 1,
+        phase: 'hands_on',
+        title: 'Analyze the Behavior',
+        instruction: 'HR flagged employee "Sarah Chen" - resignation submitted yesterday.\n\nLast 24h activity:\n• Accessed 150 customer files (normally 10/day)\n• Downloaded 2GB data at 11 PM\n• USB device connected at 11:15 PM\n• VPN connection from home\n\nSuspicious?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'suspicious', label: 'Highly suspicious - data exfiltration indicators', isCorrect: true },
+            { id: 'normal', label: 'Normal end-of-job wrap-up', isCorrect: false },
+            { id: 'wait', label: 'Wait for more evidence', isCorrect: false },
+            { id: 'ignore', label: 'HR shouldn\'t have flagged this', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Resignation + access spike + after-hours USB = classic exfiltration pattern.',
+            incorrect: 'Resignation + unusual data access + USB + late hours = major red flags.'
+          }
+        },
+        learningOutcome: 'Identify insider threat patterns'
+      },
+      {
+        id: 2,
+        phase: 'interpret',
+        title: 'Investigation Approach',
+        instruction: 'How do you proceed with insider investigation?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'coordinate', label: 'Coordinate with HR and Legal before confronting', isCorrect: true },
+            { id: 'confront', label: 'Immediately confront Sarah', isCorrect: false },
+            { id: 'block', label: 'Block her access without telling anyone', isCorrect: false },
+            { id: 'ignore', label: 'Wait until she leaves', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Insider investigations need HR/Legal coordination due to sensitivity.',
+            incorrect: 'Insider investigations have legal/HR implications - coordinate first!'
+          }
+        },
+        learningOutcome: 'Handle insider investigations properly'
+      },
+      {
+        id: 3,
+        phase: 'takeaway',
+        title: 'Insider Threat Complete',
+        instruction: 'Insider threat handling:\n\n✓ Correlate: resignation + access patterns\n✓ Document: All evidence before action\n✓ Coordinate: HR and Legal involvement\n✓ Preserve: Don\'t tip off the insider\n✓ DPDP: May require breach notification',
+        learningOutcome: 'Investigate insider threats appropriately',
+        terminalOutput: ['[LAB] Insider Threat Lab Complete', '[LAB] Achievement: Internal Investigator 🕵️']
+      }
+    ]
+  }
+];
+
 // Export all labs combined
 export const allModuleLabs = {
   1: module1Labs,
@@ -1052,13 +1773,18 @@ export const allModuleLabs = {
   3: module3Labs,
   4: module4Labs,
   5: module5Labs,
+  6: module6Labs,
   7: module7Labs,
   8: module8Labs,
+  9: module9Labs,
   10: module10Labs,
+  11: module11Labs,
   12: module12Labs,
   13: module13Labs,
   14: module14Labs,
   15: module15Labs,
+  16: module16Labs,
+  17: module17Labs,
   18: module18Labs,
   19: module19Labs
 };
