@@ -1,557 +1,841 @@
-import { useState } from "react";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
+// SHADOWXLAB SOC Control Room - The Main Operational Interface
+// This is the CORE of the simulator - a fully functional SOC dashboard
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { CyberGrid } from "@/components/ui/CyberGrid";
 import { Terminal, TerminalLine } from "@/components/ui/Terminal";
-import { AlertInvestigator, exampleAlert } from "@/components/simulation/AlertInvestigator";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Shield, Monitor, Database, Activity, Bell, 
-  Users, AlertTriangle, CheckCircle, Clock,
-  TrendingUp, Lock, Zap, ChevronRight, Play
+  Shield, Monitor, Activity, Bell, Users, AlertTriangle, 
+  CheckCircle, Clock, TrendingUp, Lock, ChevronRight, 
+  Play, Pause, RefreshCw, FileText, Eye, Send, X, 
+  Inbox, Database, Network, Terminal as TerminalIcon,
+  ArrowLeft, AlertCircle, Scale, UserCheck, HardDrive
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useSimulation } from "@/simulation/state/SimulationContext";
-import { allLabs } from "@/simulation/labs/labDefinitions";
+import type { SIEMAlert } from "@/simulation/data/logs";
+import { allLabs, getLabsByModule } from "@/simulation/labs/labDefinitions";
+import { LabEngine } from "@/simulation/labs/LabEngine";
 
 const CyberRange = () => {
   const navigate = useNavigate();
-  const { state } = useSimulation();
-  const [activeTab, setActiveTab] = useState<"dashboard" | "investigate" | "labs">("dashboard");
-  const [selectedAlert, setSelectedAlert] = useState<number | null>(null);
+  const { state, dispatch, triageAlert, escalateAlert, acknowledgeMessage } = useSimulation();
+  
+  const [activePanel, setActivePanel] = useState<"alerts" | "logs" | "incidents" | "compliance" | "lab">("alerts");
+  const [selectedAlert, setSelectedAlert] = useState<SIEMAlert | null>(null);
+  const [triageNotes, setTriageNotes] = useState("");
+  const [activeLab, setActiveLab] = useState<string | null>(null);
+  const [showMessagePanel, setShowMessagePanel] = useState(false);
 
-  // Use real alerts from simulation state
-  const simulationAlerts = state.alerts.slice(0, 5).map((alert, index) => ({
-    id: index + 1,
-    severity: alert.severity === 'critical' ? 'high' as const : alert.severity,
-    title: alert.name,
-    source: alert.source,
-    time: getRelativeTime(alert.timestamp)
-  }));
+  // Auto-refresh data periodically
+  useEffect(() => {
+    if (!state.isRunning) return;
+    const interval = setInterval(() => {
+      dispatch({ type: 'UPDATE_SLA_TIMERS' });
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [state.isRunning, dispatch]);
 
-  // Fallback if no alerts
-  const alerts = simulationAlerts.length > 0 ? simulationAlerts : [
-    { id: 1, severity: "high" as const, title: "Suspicious PowerShell Activity", source: "EDR-001", time: "2 min ago" },
-    { id: 2, severity: "medium" as const, title: "Multiple Failed Login Attempts", source: "SIEM-AUTH", time: "5 min ago" },
-    { id: 3, severity: "low" as const, title: "Unusual DNS Query Pattern", source: "DNS-MON", time: "8 min ago" },
-  ];
+  // Handle alert triage
+  const handleTriageSubmit = useCallback((status: SIEMAlert['status']) => {
+    if (!selectedAlert) return;
+    triageAlert(selectedAlert.id, status, triageNotes);
+    setSelectedAlert(null);
+    setTriageNotes("");
+  }, [selectedAlert, triageNotes, triageAlert]);
 
-  return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="pt-24">
-        {/* Hero */}
-        <section className="relative py-12 overflow-hidden">
-          <CyberGrid className="absolute inset-0" animated />
-          <GlowOrb className="top-0 left-1/4" size="lg" />
-          <GlowOrb className="bottom-0 right-1/4" size="md" />
+  // Handle escalation
+  const handleEscalate = useCallback(() => {
+    if (!selectedAlert) return;
+    escalateAlert(selectedAlert.id, "L2 SOC Team");
+    setSelectedAlert(null);
+    setTriageNotes("");
+  }, [selectedAlert, escalateAlert]);
 
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-3xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 mb-6">
-                <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                <span className="text-sm text-primary font-medium">Visual Cyber Range Active</span>
-              </div>
+  // Get lab to run
+  const labToRun = activeLab ? allLabs.find(l => l.id === activeLab) : null;
 
-              <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
-                SOC <span className="text-primary text-glow">Command Center</span>
-              </h1>
-              <p className="text-lg text-muted-foreground mb-6">
-                Experience a fully visual Security Operations Center. Monitor threats, analyze alerts, 
-                and respond to incidents in our immersive cyber range simulation.
-              </p>
-
-              {/* Tab Navigation */}
-              <div className="flex justify-center gap-2 mb-8">
-                <TabButton 
-                  active={activeTab === "dashboard"} 
-                  onClick={() => setActiveTab("dashboard")}
-                  icon={Monitor}
-                  label="Dashboard"
-                />
-                <TabButton 
-                  active={activeTab === "investigate"} 
-                  onClick={() => setActiveTab("investigate")}
-                  icon={AlertTriangle}
-                  label="Investigate"
-                />
-                <TabButton 
-                  active={activeTab === "labs"} 
-                  onClick={() => setActiveTab("labs")}
-                  icon={Play}
-                  label="Labs"
-                />
-              </div>
+  // If running a lab, show full-screen lab engine
+  if (labToRun) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
+          <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+            <Button variant="ghost" size="sm" onClick={() => setActiveLab(null)}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Exit Lab
+            </Button>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              <span className="text-sm font-medium">Lab Active</span>
             </div>
           </div>
-        </section>
+        </div>
+        <main className="pt-14 pb-8">
+          <div className="container mx-auto px-4">
+            <LabEngine 
+              lab={labToRun}
+              onComplete={(score) => {
+                setActiveLab(null);
+              }}
+              onExit={() => setActiveLab(null)}
+            />
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-        {/* Main Content Based on Tab */}
-        {activeTab === "dashboard" && (
-          <section className="py-8 relative">
-            <div className="container mx-auto px-4">
-              {/* Dashboard using real metrics */}
-              <div className="max-w-6xl mx-auto border-glow rounded-2xl bg-card/50 backdrop-blur-sm overflow-hidden">
-                {/* Dashboard Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-border/50 bg-secondary/30">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-2">
-                      <Shield className="w-6 h-6 text-primary" />
-                      <span className="font-display font-semibold">SHADOWXLAB SOC</span>
-                    </div>
-                    <div className="hidden md:flex items-center gap-2 text-sm text-muted-foreground">
-                      <span className="w-2 h-2 rounded-full bg-success" />
-                      <span>All Systems Operational</span>
+  const { metrics, alerts, authLogs, networkLogs, incidents, managerMessages, legalNotices, slaTimers } = state;
+  const unreadMessages = managerMessages.filter(m => !m.isRead).length;
+  const breachedSLAs = slaTimers.filter(t => t.isBreached).length;
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* SOC Header */}
+      <header className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
+        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/')}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Exit SOC
+            </Button>
+            <div className="hidden md:flex items-center gap-2">
+              <Shield className="w-5 h-5 text-primary" />
+              <span className="font-display font-semibold">SHADOWXLAB SOC</span>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            {/* Simulation Controls */}
+            <div className="flex items-center gap-2 border-r border-border/50 pr-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => dispatch({ type: 'TOGGLE_SIMULATION' })}
+              >
+                {state.isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => dispatch({ type: 'REFRESH_DATA' })}
+              >
+                <RefreshCw className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Message Indicator */}
+            <button 
+              onClick={() => setShowMessagePanel(!showMessagePanel)}
+              className={cn(
+                "relative p-2 rounded-lg transition-colors",
+                unreadMessages > 0 ? "bg-warning/20 text-warning" : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Inbox className="w-5 h-5" />
+              {unreadMessages > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-warning text-[10px] font-bold flex items-center justify-center text-warning-foreground">
+                  {unreadMessages}
+                </span>
+              )}
+            </button>
+
+            {/* Time */}
+            <div className="font-mono text-sm text-muted-foreground">
+              {state.currentTime.toLocaleTimeString('en-IN', { hour12: false })}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main SOC Interface */}
+      <main className="flex-1 pt-14 flex">
+        {/* Left Sidebar - Metrics & Quick Actions */}
+        <aside className="w-64 border-r border-border/50 bg-card/30 p-4 hidden lg:block overflow-y-auto">
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">
+            SOC Metrics
+          </h3>
+          
+          <div className="space-y-3">
+            <MetricWidget
+              icon={AlertTriangle}
+              label="Active Alerts"
+              value={metrics.activeAlerts}
+              color={metrics.criticalAlerts > 0 ? "destructive" : "warning"}
+              detail={`${metrics.criticalAlerts} critical, ${metrics.highAlerts} high`}
+            />
+            <MetricWidget
+              icon={Clock}
+              label="Avg MTTR"
+              value={`${metrics.averageMTTR}m`}
+              color="primary"
+              detail="Mean time to respond"
+            />
+            <MetricWidget
+              icon={TrendingUp}
+              label="SLA Compliance"
+              value={`${metrics.slaCompliance}%`}
+              color={metrics.slaCompliance >= 95 ? "success" : "warning"}
+              detail={breachedSLAs > 0 ? `${breachedSLAs} breached` : "All within SLA"}
+            />
+            <MetricWidget
+              icon={UserCheck}
+              label="Identity Risk"
+              value={metrics.identityRiskScore}
+              color={metrics.identityRiskScore >= 70 ? "destructive" : metrics.identityRiskScore >= 40 ? "warning" : "success"}
+              detail="Risk score (0-100)"
+            />
+            <MetricWidget
+              icon={Scale}
+              label="Compliance"
+              value={`${metrics.complianceScore}%`}
+              color={metrics.complianceScore >= 90 ? "success" : "warning"}
+              detail="Overall score"
+            />
+            <MetricWidget
+              icon={AlertCircle}
+              label="Open Incidents"
+              value={metrics.openIncidents}
+              color={metrics.openIncidents > 0 ? "warning" : "success"}
+              detail="Active investigations"
+            />
+          </div>
+
+          {/* Quick Lab Access */}
+          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-8 mb-4">
+            Quick Labs
+          </h3>
+          <div className="space-y-2">
+            {allLabs.slice(0, 3).map(lab => (
+              <button
+                key={lab.id}
+                onClick={() => setActiveLab(lab.id)}
+                className="w-full text-left p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              >
+                <div className="text-sm font-medium truncate">{lab.title}</div>
+                <div className="text-xs text-muted-foreground">{lab.duration}m • Module {lab.moduleId}</div>
+              </button>
+            ))}
+            <Button variant="ghost" size="sm" className="w-full" onClick={() => navigate('/labs')}>
+              View All Labs →
+            </Button>
+          </div>
+        </aside>
+
+        {/* Main Content Area */}
+        <div className="flex-1 flex flex-col overflow-hidden">
+          {/* Tab Navigation */}
+          <div className="border-b border-border/50 bg-card/30 px-4">
+            <div className="flex items-center gap-2 h-12 overflow-x-auto">
+              <TabButton active={activePanel === "alerts"} onClick={() => setActivePanel("alerts")} icon={Bell} label="Alerts" badge={metrics.activeAlerts} />
+              <TabButton active={activePanel === "logs"} onClick={() => setActivePanel("logs")} icon={TerminalIcon} label="Logs" />
+              <TabButton active={activePanel === "incidents"} onClick={() => setActivePanel("incidents")} icon={AlertCircle} label="Incidents" badge={metrics.openIncidents} />
+              <TabButton active={activePanel === "compliance"} onClick={() => setActivePanel("compliance")} icon={Scale} label="Compliance" badge={legalNotices.filter(n => n.status === 'pending').length} />
+              <TabButton active={activePanel === "lab"} onClick={() => setActivePanel("lab")} icon={Play} label="Labs" />
+            </div>
+          </div>
+
+          {/* Panel Content */}
+          <div className="flex-1 overflow-hidden flex">
+            {/* Main Panel */}
+            <div className="flex-1 overflow-y-auto p-4">
+              {activePanel === "alerts" && (
+                <AlertsPanel 
+                  alerts={alerts}
+                  slaTimers={slaTimers}
+                  selectedAlert={selectedAlert}
+                  onSelectAlert={setSelectedAlert}
+                />
+              )}
+              
+              {activePanel === "logs" && (
+                <LogsPanel 
+                  authLogs={authLogs}
+                  networkLogs={networkLogs}
+                />
+              )}
+              
+              {activePanel === "incidents" && (
+                <IncidentsPanel incidents={incidents} />
+              )}
+              
+              {activePanel === "compliance" && (
+                <CompliancePanel 
+                  legalNotices={legalNotices}
+                  complianceScore={metrics.complianceScore}
+                />
+              )}
+              
+              {activePanel === "lab" && (
+                <LabsPanel 
+                  labs={allLabs}
+                  onStartLab={(labId) => setActiveLab(labId)}
+                />
+              )}
+            </div>
+
+            {/* Right Panel - Alert Details / Investigation */}
+            {selectedAlert && activePanel === "alerts" && (
+              <div className="w-96 border-l border-border/50 bg-card/30 p-4 overflow-y-auto">
+                <AlertDetailPanel
+                  alert={selectedAlert}
+                  triageNotes={triageNotes}
+                  onNotesChange={setTriageNotes}
+                  onTriage={handleTriageSubmit}
+                  onEscalate={handleEscalate}
+                  onClose={() => setSelectedAlert(null)}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* Manager Messages Panel */}
+      {showMessagePanel && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-secondary/30">
+              <h3 className="font-semibold">Messages</h3>
+              <Button variant="ghost" size="sm" onClick={() => setShowMessagePanel(false)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="max-h-96 overflow-y-auto p-4 space-y-3">
+              {managerMessages.map(msg => (
+                <div 
+                  key={msg.id}
+                  className={cn(
+                    "p-4 rounded-lg border transition-colors cursor-pointer",
+                    msg.isRead 
+                      ? "bg-secondary/20 border-border/50" 
+                      : "bg-warning/10 border-warning/30"
+                  )}
+                  onClick={() => acknowledgeMessage(msg.id)}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="text-sm font-medium">{msg.from}</div>
+                    <div className={cn(
+                      "px-2 py-0.5 rounded text-xs font-medium",
+                      msg.priority === 'critical' && "bg-destructive/20 text-destructive",
+                      msg.priority === 'urgent' && "bg-warning/20 text-warning",
+                      msg.priority === 'normal' && "bg-secondary text-muted-foreground"
+                    )}>
+                      {msg.priority}
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <Clock className="w-4 h-4" />
-                    <span className="font-mono">{state.currentTime.toLocaleTimeString('en-IN')}</span>
-                  </div>
-                </div>
-
-                {/* Dashboard Body */}
-                <div className="p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                    <MetricCard 
-                      icon={AlertTriangle} 
-                      label="Active Alerts" 
-                      value={String(state.metrics.activeAlerts)} 
-                      trend={`${state.metrics.criticalAlerts} critical`} 
-                      color="warning" 
-                    />
-                    <MetricCard 
-                      icon={CheckCircle} 
-                      label="Resolved Today" 
-                      value={String(state.metrics.resolvedToday)} 
-                      trend="+8" 
-                      color="success" 
-                    />
-                    <MetricCard 
-                      icon={Clock} 
-                      label="Avg MTTR" 
-                      value={`${state.metrics.averageMTTR}m`} 
-                      trend="-5m" 
-                      color="info" 
-                    />
-                    <MetricCard 
-                      icon={TrendingUp} 
-                      label="SLA Met" 
-                      value={`${state.metrics.slaCompliance}%`} 
-                      trend="+0.4%" 
-                      color="success" 
-                    />
-                  </div>
-
-                  {/* Additional metrics row */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="p-4 rounded-xl bg-background/50 border border-border/50">
-                      <div className="text-xs text-muted-foreground mb-1">Identity Risk Score</div>
-                      <div className="flex items-center gap-2">
-                        <div className={cn(
-                          "text-2xl font-bold",
-                          state.metrics.identityRiskScore >= 70 ? "text-destructive" :
-                          state.metrics.identityRiskScore >= 40 ? "text-warning" : "text-success"
-                        )}>
-                          {state.metrics.identityRiskScore}
-                        </div>
-                        <div className="text-xs text-muted-foreground">/100</div>
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-xl bg-background/50 border border-border/50">
-                      <div className="text-xs text-muted-foreground mb-1">Compliance Score</div>
-                      <div className="flex items-center gap-2">
-                        <div className={cn(
-                          "text-2xl font-bold",
-                          state.metrics.complianceScore >= 90 ? "text-success" :
-                          state.metrics.complianceScore >= 70 ? "text-warning" : "text-destructive"
-                        )}>
-                          {state.metrics.complianceScore}%
-                        </div>
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-xl bg-background/50 border border-border/50">
-                      <div className="text-xs text-muted-foreground mb-1">Open Incidents</div>
-                      <div className="flex items-center gap-2">
-                        <div className="text-2xl font-bold text-warning">
-                          {state.metrics.openIncidents}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Alert Queue Preview */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="rounded-xl bg-background/50 border border-border/50 overflow-hidden">
-                      <div className="px-4 py-3 border-b border-border/50 flex items-center justify-between">
-                        <h3 className="font-display font-semibold text-sm flex items-center gap-2">
-                          <Bell className="w-4 h-4 text-primary" />
-                          Alert Queue
-                        </h3>
-                        <button 
-                          className="text-xs text-primary hover:text-primary/80"
-                          onClick={() => setActiveTab("investigate")}
-                        >
-                          View All →
-                        </button>
-                      </div>
-                      <div className="p-4 space-y-3">
-                        {alerts.slice(0, 3).map((alert) => (
-                          <AlertItem 
-                            key={alert.id}
-                            {...alert}
-                            onClick={() => {
-                              setSelectedAlert(alert.id);
-                              setActiveTab("investigate");
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-background/50 border border-border/50 overflow-hidden">
-                      <div className="px-4 py-3 border-b border-border/50">
-                        <h3 className="font-display font-semibold text-sm flex items-center gap-2">
-                          <Activity className="w-4 h-4 text-primary" />
-                          Live Activity Feed
-                        </h3>
-                      </div>
-                      <div className="p-4">
-                        <Terminal title="activity-stream" className="text-xs">
-                          <div className="space-y-1">
-                            {state.authLogs.slice(0, 5).map((log, i) => (
-                              <TerminalLine 
-                                key={i}
-                                output={`[${log.timestamp.toLocaleTimeString()}] ${log.eventType} - ${log.username} from ${log.sourceIP}`} 
-                              />
-                            ))}
-                          </div>
-                        </Terminal>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Manager Messages */}
-                  {state.managerMessages.length > 0 && (
-                    <div className="mt-6 p-4 rounded-xl bg-warning/10 border border-warning/30">
-                      <div className="flex items-start gap-3">
-                        <Users className="w-5 h-5 text-warning mt-0.5" />
-                        <div>
-                          <div className="text-sm font-medium text-warning">
-                            {state.managerMessages[0].from}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {state.managerMessages[0].message}
-                          </div>
-                        </div>
-                      </div>
+                  <div className="text-sm font-medium mb-1">{msg.subject}</div>
+                  <div className="text-sm text-muted-foreground">{msg.message}</div>
+                  {msg.responseDeadline && (
+                    <div className="mt-2 text-xs text-warning">
+                      Response needed by: {msg.responseDeadline.toLocaleTimeString()}
                     </div>
                   )}
                 </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {activeTab === "investigate" && (
-          <section className="py-8 relative">
-            <div className="container mx-auto px-4">
-              <div className="max-w-6xl mx-auto">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {/* Alert List */}
-                  <div className="lg:col-span-1">
-                    <div className="rounded-xl bg-card border border-border/50 overflow-hidden sticky top-24">
-                      <div className="px-4 py-3 border-b border-border/50">
-                        <h3 className="font-display font-semibold flex items-center gap-2">
-                          <Bell className="w-4 h-4 text-primary" />
-                          Alert Queue ({alerts.length})
-                        </h3>
-                      </div>
-                      <div className="p-4 space-y-2 max-h-[500px] overflow-y-auto">
-                        {alerts.map((alert) => (
-                          <div
-                            key={alert.id}
-                            onClick={() => setSelectedAlert(alert.id)}
-                            className={cn(
-                              "cursor-pointer transition-all",
-                              selectedAlert === alert.id && "ring-2 ring-primary rounded-lg"
-                            )}
-                          >
-                            <AlertItem {...alert} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Alert Details */}
-                  <div className="lg:col-span-2">
-                    {selectedAlert ? (
-                      <AlertInvestigator 
-                        alert={exampleAlert}
-                        onTriage={(decision) => {
-                          console.log("Triage decision:", decision);
-                          setSelectedAlert(null);
-                        }}
-                      />
-                    ) : (
-                      <div className="h-full flex items-center justify-center p-12 rounded-xl border border-dashed border-border/50 bg-card/30">
-                        <div className="text-center">
-                          <AlertTriangle className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-                          <h3 className="font-display font-semibold mb-2">Select an Alert</h3>
-                          <p className="text-sm text-muted-foreground">
-                            Click on an alert from the queue to begin investigation
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {activeTab === "labs" && (
-          <section className="py-8 relative">
-            <div className="container mx-auto px-4">
-              <div className="max-w-4xl mx-auto">
-                <div className="mb-6 flex justify-between items-center">
-                  <h2 className="font-display text-xl font-semibold">Interactive Labs</h2>
-                  <Button onClick={() => navigate("/labs")} variant="outline" size="sm">
-                    View All Labs →
-                  </Button>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {allLabs.slice(0, 4).map((lab) => (
-                    <button 
-                      key={lab.id} 
-                      onClick={() => navigate("/labs")}
-                      className="text-left p-6 rounded-xl bg-card border border-border/50 hover:border-primary/30 transition-all group"
-                    >
-                      <div className="flex items-start justify-between mb-4">
-                        <div className={cn(
-                          "px-2 py-1 rounded text-xs font-medium",
-                          lab.difficulty === "beginner" && "bg-success/20 text-success",
-                          lab.difficulty === "intermediate" && "bg-warning/20 text-warning",
-                          lab.difficulty === "advanced" && "bg-destructive/20 text-destructive"
-                        )}>
-                          {lab.difficulty}
-                        </div>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Clock className="w-3 h-3" />
-                          {lab.duration} min
-                        </div>
-                      </div>
-                      <h3 className="font-display font-semibold mb-2 group-hover:text-primary transition-colors">
-                        {lab.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                        {lab.description}
-                      </p>
-                      <div className="flex items-center text-primary text-sm font-medium">
-                        Start Lab <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Range Features */}
-        <section className="py-16 bg-card/30">
-          <div className="container mx-auto px-4">
-            <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
-              Cyber Range <span className="text-primary">Capabilities</span>
-            </h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              <FeatureCard 
-                icon={Monitor}
-                title="Visual SOC Console"
-                description="Full graphical interface simulating real SOC dashboards and tools."
-              />
-              <FeatureCard 
-                icon={Database}
-                title="Log Visualization"
-                description="See logs come alive with visual representations of events and patterns."
-              />
-              <FeatureCard 
-                icon={Shield}
-                title="Attack Simulations"
-                description="Safe, replay-based attack scenarios from real-world incidents."
-              />
-              <FeatureCard 
-                icon={Users}
-                title="Team Dynamics"
-                description="Experience manager communications, escalations, and SLA pressure."
-              />
-              <FeatureCard 
-                icon={Zap}
-                title="SOAR Integration"
-                description="Practice with automated playbooks and human-in-loop decisions."
-              />
-              <FeatureCard 
-                icon={Lock}
-                title="Compliance Triggers"
-                description="Handle legal notices, CERT-In reports, and audit requests."
-              />
+              ))}
             </div>
           </div>
-        </section>
-
-        {/* CTA */}
-        <section className="py-16 relative">
-          <CyberGrid className="absolute inset-0 opacity-50" />
-          <div className="container mx-auto px-4 relative z-10 text-center">
-            <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
-              Ready to Enter the <span className="text-primary">Range</span>?
-            </h2>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Start with Module 1 and progressively unlock more advanced simulations as you build your skills.
-            </p>
-            <Link to="/modules/1">
-              <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary">
-                Start Training Now
-              </Button>
-            </Link>
-          </div>
-        </section>
-      </main>
-      <Footer />
+        </div>
+      )}
     </div>
   );
 };
 
-// Helper function for relative time
+// ========== Sub-Components ==========
+
+// Tab Button
+const TabButton: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  icon: React.ElementType;
+  label: string;
+  badge?: number;
+}> = ({ active, onClick, icon: Icon, label, badge }) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      "flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
+      active 
+        ? "bg-primary text-primary-foreground" 
+        : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+    )}
+  >
+    <Icon className="w-4 h-4" />
+    {label}
+    {badge !== undefined && badge > 0 && (
+      <span className={cn(
+        "ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold",
+        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-warning/20 text-warning"
+      )}>
+        {badge}
+      </span>
+    )}
+  </button>
+);
+
+// Metric Widget
+const MetricWidget: React.FC<{
+  icon: React.ElementType;
+  label: string;
+  value: number | string;
+  color: "success" | "warning" | "destructive" | "primary";
+  detail: string;
+}> = ({ icon: Icon, label, value, color, detail }) => {
+  const colorClasses = {
+    success: "text-success",
+    warning: "text-warning",
+    destructive: "text-destructive",
+    primary: "text-primary"
+  };
+
+  return (
+    <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
+      <div className="flex items-center gap-2 mb-1">
+        <Icon className={cn("w-4 h-4", colorClasses[color])} />
+        <span className="text-xs text-muted-foreground">{label}</span>
+      </div>
+      <div className={cn("text-xl font-bold", colorClasses[color])}>{value}</div>
+      <div className="text-[10px] text-muted-foreground">{detail}</div>
+    </div>
+  );
+};
+
+// Alerts Panel
+const AlertsPanel: React.FC<{
+  alerts: SIEMAlert[];
+  slaTimers: { alertId: string; remainingMinutes: number; isBreached: boolean }[];
+  selectedAlert: SIEMAlert | null;
+  onSelectAlert: (alert: SIEMAlert) => void;
+}> = ({ alerts, slaTimers, selectedAlert, onSelectAlert }) => {
+  const getSLATimer = (alertId: string) => slaTimers.find(t => t.alertId === alertId);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display font-semibold">Alert Queue</h2>
+        <div className="text-sm text-muted-foreground">
+          {alerts.filter(a => a.status === 'new').length} new • {alerts.filter(a => a.status === 'in_progress').length} in progress
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {alerts.map(alert => {
+          const timer = getSLATimer(alert.id);
+          return (
+            <div
+              key={alert.id}
+              onClick={() => onSelectAlert(alert)}
+              className={cn(
+                "p-4 rounded-lg border cursor-pointer transition-all",
+                selectedAlert?.id === alert.id 
+                  ? "bg-primary/10 border-primary/50" 
+                  : "bg-card hover:bg-card/80 border-border/50 hover:border-primary/30",
+                alert.status === 'resolved' && "opacity-50"
+              )}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <SeverityBadge severity={alert.severity} />
+                    <StatusBadge status={alert.status} />
+                    {timer?.isBreached && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-destructive/20 text-destructive">
+                        SLA BREACH
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-medium text-sm mb-1 truncate">{alert.name}</h3>
+                  <p className="text-xs text-muted-foreground line-clamp-1">{alert.description}</p>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-muted-foreground">
+                    {getRelativeTime(alert.timestamp)}
+                  </div>
+                  {timer && !timer.isBreached && (
+                    <div className={cn(
+                      "text-xs font-mono mt-1",
+                      timer.remainingMinutes <= 5 ? "text-destructive" : "text-muted-foreground"
+                    )}>
+                      SLA: {timer.remainingMinutes}m
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                <span>Source: {alert.source}</span>
+                {alert.hostname && <span>Host: {alert.hostname}</span>}
+                {alert.username && <span>User: {alert.username}</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// Alert Detail Panel
+const AlertDetailPanel: React.FC<{
+  alert: SIEMAlert;
+  triageNotes: string;
+  onNotesChange: (notes: string) => void;
+  onTriage: (status: SIEMAlert['status']) => void;
+  onEscalate: () => void;
+  onClose: () => void;
+}> = ({ alert, triageNotes, onNotesChange, onTriage, onEscalate, onClose }) => (
+  <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <h3 className="font-semibold">Alert Investigation</h3>
+      <Button variant="ghost" size="sm" onClick={onClose}>
+        <X className="w-4 h-4" />
+      </Button>
+    </div>
+
+    <div className="space-y-3">
+      <div>
+        <div className="text-xs text-muted-foreground mb-1">Alert Name</div>
+        <div className="text-sm font-medium">{alert.name}</div>
+      </div>
+      <div>
+        <div className="text-xs text-muted-foreground mb-1">Description</div>
+        <div className="text-sm">{alert.description}</div>
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <div className="text-xs text-muted-foreground mb-1">Severity</div>
+          <SeverityBadge severity={alert.severity} />
+        </div>
+        <div>
+          <div className="text-xs text-muted-foreground mb-1">Category</div>
+          <div className="text-sm">{alert.category}</div>
+        </div>
+      </div>
+      {alert.mitreAttackIds.length > 0 && (
+        <div>
+          <div className="text-xs text-muted-foreground mb-1">MITRE ATT&CK</div>
+          <div className="flex flex-wrap gap-1">
+            {alert.mitreAttackIds.map(id => (
+              <span key={id} className="px-2 py-0.5 rounded text-xs bg-secondary">{id}</span>
+            ))}
+          </div>
+        </div>
+      )}
+      {alert.iocIndicators.length > 0 && (
+        <div>
+          <div className="text-xs text-muted-foreground mb-1">IOC Indicators</div>
+          <div className="space-y-1">
+            {alert.iocIndicators.slice(0, 3).map((ioc, i) => (
+              <div key={i} className="text-xs font-mono bg-secondary/50 px-2 py-1 rounded truncate">{ioc}</div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <div>
+      <div className="text-xs text-muted-foreground mb-2">Triage Notes</div>
+      <textarea
+        value={triageNotes}
+        onChange={(e) => onNotesChange(e.target.value)}
+        placeholder="Document your investigation findings..."
+        className="w-full h-24 px-3 py-2 rounded-lg bg-secondary/50 border border-border/50 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary"
+      />
+    </div>
+
+    <div className="space-y-2">
+      <div className="text-xs text-muted-foreground">Triage Decision</div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button size="sm" variant="outline" className="border-success/30 text-success hover:bg-success/10" onClick={() => onTriage('false_positive')}>
+          False Positive
+        </Button>
+        <Button size="sm" variant="outline" className="border-warning/30 text-warning hover:bg-warning/10" onClick={() => onTriage('in_progress')}>
+          Investigate
+        </Button>
+        <Button size="sm" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10" onClick={() => onTriage('resolved')}>
+          Resolved
+        </Button>
+        <Button size="sm" className="bg-destructive text-destructive-foreground" onClick={onEscalate}>
+          Escalate
+        </Button>
+      </div>
+    </div>
+  </div>
+);
+
+// Logs Panel
+const LogsPanel: React.FC<{
+  authLogs: any[];
+  networkLogs: any[];
+}> = ({ authLogs, networkLogs }) => {
+  const [logType, setLogType] = useState<"auth" | "network">("auth");
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display font-semibold">Log Viewer</h2>
+        <div className="flex gap-2">
+          <Button 
+            size="sm" 
+            variant={logType === "auth" ? "default" : "outline"}
+            onClick={() => setLogType("auth")}
+          >
+            <UserCheck className="w-4 h-4 mr-1" />
+            Auth
+          </Button>
+          <Button 
+            size="sm" 
+            variant={logType === "network" ? "default" : "outline"}
+            onClick={() => setLogType("network")}
+          >
+            <Network className="w-4 h-4 mr-1" />
+            Network
+          </Button>
+        </div>
+      </div>
+
+      <Terminal title={logType === "auth" ? "auth-logs" : "network-logs"} className="max-h-[500px] overflow-y-auto">
+        <div className="space-y-1 text-xs font-mono">
+          {logType === "auth" && authLogs.slice(0, 20).map((log, i) => (
+            <div key={i} className={cn(
+              "px-2 py-1 rounded",
+              log.isAnomalous ? "bg-destructive/10 text-destructive" : ""
+            )}>
+              <span className="text-muted-foreground">[{log.timestamp.toLocaleTimeString()}]</span>
+              {" "}
+              <span className={log.result === 'failure' ? "text-destructive" : "text-success"}>
+                {log.eventType}
+              </span>
+              {" "}
+              <span>user={log.username}</span>
+              {" "}
+              <span className="text-muted-foreground">src={log.sourceIP}</span>
+              {log.reason && <span className="text-warning"> reason="{log.reason}"</span>}
+            </div>
+          ))}
+          {logType === "network" && networkLogs.slice(0, 20).map((log, i) => (
+            <div key={i} className={cn(
+              "px-2 py-1 rounded",
+              log.category === 'malicious' ? "bg-destructive/10 text-destructive" :
+              log.category === 'suspicious' ? "bg-warning/10 text-warning" : ""
+            )}>
+              <span className="text-muted-foreground">[{log.timestamp.toLocaleTimeString()}]</span>
+              {" "}
+              <span>{log.sourceIP}</span>
+              <span className="text-muted-foreground">:{log.sourcePort}</span>
+              {" → "}
+              <span>{log.destIP}</span>
+              <span className="text-muted-foreground">:{log.destPort}</span>
+              {" "}
+              <span className={log.action === 'deny' ? "text-destructive" : "text-success"}>
+                [{log.action}]
+              </span>
+              {log.threatIndicator && <span className="text-destructive"> ⚠ {log.threatIndicator}</span>}
+            </div>
+          ))}
+        </div>
+      </Terminal>
+    </div>
+  );
+};
+
+// Incidents Panel
+const IncidentsPanel: React.FC<{ incidents: any[] }> = ({ incidents }) => (
+  <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <h2 className="font-display font-semibold">Incident Board</h2>
+      <div className="text-sm text-muted-foreground">
+        {incidents.filter(i => i.status !== 'closed').length} open incidents
+      </div>
+    </div>
+
+    <div className="space-y-3">
+      {incidents.map(incident => (
+        <div key={incident.id} className="p-4 rounded-lg bg-card border border-border/50">
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <SeverityBadge severity={incident.severity} />
+              <span className="text-xs text-muted-foreground">{incident.id}</span>
+            </div>
+            <span className={cn(
+              "px-2 py-0.5 rounded text-xs font-medium",
+              incident.status === 'closed' && "bg-success/20 text-success",
+              incident.status === 'analyzing' && "bg-warning/20 text-warning",
+              incident.status === 'containing' && "bg-primary/20 text-primary",
+              incident.status === 'detected' && "bg-destructive/20 text-destructive"
+            )}>
+              {incident.status}
+            </span>
+          </div>
+          <h3 className="font-medium text-sm mb-1">{incident.title}</h3>
+          <p className="text-xs text-muted-foreground mb-2">{incident.description}</p>
+          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+            <span>Category: {incident.category}</span>
+            <span>Assets: {incident.affectedAssets.length}</span>
+            {incident.isCertInReportable && (
+              <span className="text-destructive font-medium">CERT-In Reportable</span>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// Compliance Panel
+const CompliancePanel: React.FC<{
+  legalNotices: any[];
+  complianceScore: number;
+}> = ({ legalNotices, complianceScore }) => (
+  <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <h2 className="font-display font-semibold">Compliance & Legal</h2>
+      <div className={cn(
+        "text-sm font-medium",
+        complianceScore >= 90 ? "text-success" : complianceScore >= 70 ? "text-warning" : "text-destructive"
+      )}>
+        Score: {complianceScore}%
+      </div>
+    </div>
+
+    <div className="space-y-3">
+      {legalNotices.map(notice => (
+        <div key={notice.id} className={cn(
+          "p-4 rounded-lg border",
+          notice.status === 'overdue' ? "bg-destructive/10 border-destructive/30" :
+          notice.status === 'pending' ? "bg-warning/10 border-warning/30" :
+          "bg-card border-border/50"
+        )}>
+          <div className="flex items-start justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <span className={cn(
+                "px-2 py-0.5 rounded text-xs font-medium uppercase",
+                notice.type === 'cert_in' && "bg-destructive/20 text-destructive",
+                notice.type === 'dpdp' && "bg-warning/20 text-warning",
+                notice.type === 'internal_audit' && "bg-primary/20 text-primary"
+              )}>
+                {notice.type.replace('_', ' ')}
+              </span>
+              <span className="text-xs text-muted-foreground">{notice.id}</span>
+            </div>
+            <span className={cn(
+              "px-2 py-0.5 rounded text-xs font-medium",
+              notice.status === 'pending' && "bg-warning/20 text-warning",
+              notice.status === 'overdue' && "bg-destructive/20 text-destructive",
+              notice.status === 'submitted' && "bg-success/20 text-success"
+            )}>
+              {notice.status}
+            </span>
+          </div>
+          <h3 className="font-medium text-sm mb-1">{notice.title}</h3>
+          <p className="text-xs text-muted-foreground mb-2">{notice.description}</p>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground">
+              Deadline: {notice.deadline.toLocaleString()}
+            </span>
+            <span>
+              Docs: {notice.submittedDocuments.length}/{notice.requiredDocuments.length}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+// Labs Panel
+const LabsPanel: React.FC<{
+  labs: any[];
+  onStartLab: (labId: string) => void;
+}> = ({ labs, onStartLab }) => (
+  <div className="space-y-4">
+    <div className="flex items-center justify-between">
+      <h2 className="font-display font-semibold">Training Labs</h2>
+      <div className="text-sm text-muted-foreground">
+        {labs.length} available
+      </div>
+    </div>
+
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {labs.map(lab => (
+        <button
+          key={lab.id}
+          onClick={() => onStartLab(lab.id)}
+          className="text-left p-4 rounded-lg bg-card border border-border/50 hover:border-primary/30 transition-all group"
+        >
+          <div className="flex items-center gap-2 mb-2">
+            <span className={cn(
+              "px-2 py-0.5 rounded text-xs font-medium",
+              lab.difficulty === 'beginner' && "bg-success/20 text-success",
+              lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
+              lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
+            )}>
+              {lab.difficulty}
+            </span>
+            <span className="text-xs text-muted-foreground">Module {lab.moduleId}</span>
+          </div>
+          <h3 className="font-medium text-sm mb-1 group-hover:text-primary transition-colors">{lab.title}</h3>
+          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">{lab.description}</p>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Clock className="w-3 h-3" />
+              {lab.duration}m
+            </span>
+            <span className="flex items-center gap-1">
+              <CheckCircle className="w-3 h-3" />
+              {lab.steps.length} steps
+            </span>
+          </div>
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
+// Helper Components
+const SeverityBadge: React.FC<{ severity: string }> = ({ severity }) => {
+  const classes = {
+    critical: "bg-destructive/20 text-destructive border-destructive/30",
+    high: "bg-warning/20 text-warning border-warning/30",
+    medium: "bg-primary/20 text-primary border-primary/30",
+    low: "bg-secondary text-muted-foreground border-border/50"
+  };
+
+  return (
+    <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border", classes[severity as keyof typeof classes])}>
+      {severity}
+    </span>
+  );
+};
+
+const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
+  const classes = {
+    new: "bg-primary/20 text-primary",
+    in_progress: "bg-warning/20 text-warning",
+    escalated: "bg-destructive/20 text-destructive",
+    resolved: "bg-success/20 text-success",
+    false_positive: "bg-secondary text-muted-foreground"
+  };
+
+  return (
+    <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-medium", classes[status as keyof typeof classes])}>
+      {status.replace('_', ' ')}
+    </span>
+  );
+};
+
 function getRelativeTime(date: Date): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   
   if (diffMins < 1) return "just now";
-  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffMins < 60) return `${diffMins}m ago`;
   const diffHours = Math.floor(diffMins / 60);
   if (diffHours < 24) return `${diffHours}h ago`;
   return `${Math.floor(diffHours / 24)}d ago`;
 }
-
-const TabButton = ({ 
-  active, 
-  onClick, 
-  icon: Icon, 
-  label 
-}: { 
-  active: boolean; 
-  onClick: () => void; 
-  icon: any; 
-  label: string;
-}) => (
-  <button
-    onClick={onClick}
-    className={cn(
-      "flex items-center gap-2 px-4 py-2 rounded-lg transition-all",
-      active 
-        ? "bg-primary text-primary-foreground" 
-        : "bg-secondary/50 text-muted-foreground hover:bg-secondary"
-    )}
-  >
-    <Icon className="w-4 h-4" />
-    <span className="text-sm font-medium">{label}</span>
-  </button>
-);
-
-const MetricCard = ({ 
-  icon: Icon, 
-  label, 
-  value, 
-  trend, 
-  color 
-}: { 
-  icon: any; 
-  label: string; 
-  value: string; 
-  trend: string; 
-  color: 'success' | 'warning' | 'info'; 
-}) => {
-  const colors = {
-    success: "text-success",
-    warning: "text-warning",
-    info: "text-info"
-  };
-
-  return (
-    <div className="p-4 rounded-xl bg-background/50 border border-border/50">
-      <div className="flex items-center justify-between mb-2">
-        <Icon className={cn("w-5 h-5", colors[color])} />
-        <span className={cn("text-xs", colors[color])}>{trend}</span>
-      </div>
-      <div className="text-2xl font-bold mb-1">{value}</div>
-      <div className="text-xs text-muted-foreground">{label}</div>
-    </div>
-  );
-};
-
-const AlertItem = ({ 
-  severity, 
-  title, 
-  source, 
-  time, 
-  onClick 
-}: { 
-  severity: "high" | "medium" | "low"; 
-  title: string; 
-  source: string; 
-  time: string; 
-  onClick?: () => void;
-}) => {
-  const severityColors = {
-    high: "bg-destructive/20 text-destructive border-destructive/30",
-    medium: "bg-warning/20 text-warning border-warning/30",
-    low: "bg-info/20 text-info border-info/30"
-  };
-
-  return (
-    <div 
-      onClick={onClick}
-      className="p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-all cursor-pointer"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className={cn(
-              "px-1.5 py-0.5 rounded text-[10px] font-medium border",
-              severityColors[severity]
-            )}>
-              {severity.toUpperCase()}
-            </span>
-            <span className="text-xs text-muted-foreground">{source}</span>
-          </div>
-          <div className="text-sm font-medium truncate">{title}</div>
-        </div>
-        <div className="text-xs text-muted-foreground whitespace-nowrap">{time}</div>
-      </div>
-    </div>
-  );
-};
-
-const FeatureCard = ({ 
-  icon: Icon, 
-  title, 
-  description 
-}: { 
-  icon: any; 
-  title: string; 
-  description: string; 
-}) => (
-  <div className="p-6 rounded-xl bg-card border border-border/50 hover:border-primary/30 transition-all group">
-    <Icon className="w-8 h-8 text-primary mb-4 group-hover:scale-110 transition-transform" />
-    <h3 className="font-display font-semibold mb-2">{title}</h3>
-    <p className="text-sm text-muted-foreground">{description}</p>
-  </div>
-);
 
 export default CyberRange;
