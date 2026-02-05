@@ -32,6 +32,30 @@ const ModuleDetail = () => {
   const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<string | null>(null);
 
+  // Tool to Lab mapping - explicit mapping for accurate simulator launching
+  const toolToLabMapping: Record<string, string> = {
+    // Module 1
+    "Virtual Company Tour": "lab-m1-soc-roles",
+    "Data Classification Simulator": "lab-m1-data-classification",
+    "SOC Role Explorer": "lab-m1-soc-roles",
+    // Module 2
+    "Hardware Visualizer": "lab-m2-process-explorer",
+    "OS Comparison Lab": "lab-m2-process-explorer",
+    "Process Explorer Simulator": "lab-m2-process-explorer",
+    // Module 3
+    "Network Topology Visualizer": "lab-m3-network-traffic",
+    "Packet Flow Simulator": "lab-m3-network-traffic",
+    "Traffic Pattern Analyzer": "lab-m3-network-traffic",
+    // Module 4
+    "Risk Calculator": "lab-m4-cia-triad",
+    "Threat Modeling Tool": "lab-m4-cia-triad",
+    "Vulnerability Scanner Demo": "lab-m4-cia-triad",
+    // Module 5
+    "Threat Actor Database": "lab-m5-malware-types",
+    "Malware Sandbox": "lab-m5-malware-types",
+    "Attack Chain Visualizer": "lab-m5-malware-types",
+  };
+
   const handleStartModule = () => {
     // If module has labs, start the first one
     if (moduleLabs.length > 0) {
@@ -376,11 +400,22 @@ const ModuleDetail = () => {
                         <Button
                           size="sm"
                           onClick={() => {
-                            // Find related lab for this tool
-                            const relatedLab = moduleLabs.find(lab => 
-                              lab.title.toLowerCase().includes(activeSimulator.toLowerCase().split(' ')[0]) ||
-                              lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag))
-                            ) || moduleLabs[0];
+                            // Find related lab using explicit mapping first, then fallback
+                            const mappedLabId = toolToLabMapping[activeSimulator];
+                            let relatedLab = mappedLabId 
+                              ? moduleLabs.find(lab => lab.id === mappedLabId) || allLabs.find(lab => lab.id === mappedLabId)
+                              : null;
+                            
+                            // Fallback: fuzzy match by tags or title keywords
+                            if (!relatedLab) {
+                              relatedLab = moduleLabs.find(lab => 
+                                lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag)) ||
+                                activeSimulator.toLowerCase().split(' ').some(word => 
+                                  lab.title.toLowerCase().includes(word) && word.length > 3
+                                )
+                              ) || moduleLabs[0];
+                            }
+                            
                             if (relatedLab) {
                               setActiveLab(relatedLab);
                               setActiveSimulator(null);
