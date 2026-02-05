@@ -1,21 +1,31 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+// SignIn Page - Email/password login with registration link
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
-import { Shield, LogIn } from "lucide-react";
+import { LogIn, UserPlus } from "lucide-react";
 import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 
-const Login = () => {
+const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { signIn } = useAuth();
+  const { signIn, user, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (!loading && user) {
+      const from = location.state?.from?.pathname || "/dashboard";
+      navigate(from, { replace: true });
+    }
+  }, [user, loading, navigate, location]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,20 +35,28 @@ const Login = () => {
 
     if (error) {
       toast({
-        title: "Login Failed",
+        title: "Sign In Failed",
         description: error.message,
         variant: "destructive",
       });
     } else {
       toast({
         title: "Welcome back!",
-        description: "You have successfully logged in.",
+        description: "You have successfully signed in.",
       });
-      navigate("/dashboard");
+      // Navigation handled by useEffect when user state updates
     }
 
     setIsLoading(false);
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-pulse text-primary">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center relative overflow-hidden gradient-hero">
@@ -107,12 +125,17 @@ const Login = () => {
             </Button>
           </form>
 
-          {/* Info */}
-          <div className="mt-6 text-center">
-            <p className="text-xs text-muted-foreground flex items-center justify-center gap-2">
-              <Shield className="w-3 h-3" />
-              Student accounts are created by administrators
+          {/* Register Link */}
+          <div className="mt-6 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Don't have an account?
             </p>
+            <Link to="/register">
+              <Button variant="outline" className="w-full">
+                <UserPlus className="w-4 h-4 mr-2" />
+                Create Account
+              </Button>
+            </Link>
           </div>
         </div>
       </div>
@@ -120,4 +143,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default SignIn;
