@@ -16,6 +16,7 @@ const navLinks = [
   { label: "Curriculum", path: "/curriculum" },
   { label: "Labs", path: "/labs" },
   { label: "Cyber Range", path: "/cyber-range" },
+  { label: "Reviews", path: "/reviews" },
   { label: "Dashboard", path: "/dashboard" },
   { label: "About", path: "/about" },
 ];
@@ -407,13 +408,22 @@ const Index = () => {
               </p>
             </motion.div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-10">
               {testimonials.map((testimonial, index) => (
                 <motion.div key={testimonial.name} variants={fadeInUp}>
                   <TestimonialCard {...testimonial} />
                 </motion.div>
               ))}
             </div>
+
+            <motion.div variants={fadeInUp} className="text-center">
+              <Link to="/reviews">
+                <Button variant="outline" size="lg" className="border-primary/30">
+                  View All 100+ Student Reviews
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </motion.div>
           </motion.div>
         </div>
       </section>
