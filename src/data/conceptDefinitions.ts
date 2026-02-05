@@ -6,12 +6,31 @@ export interface ConceptDefinition {
   definition: string;
   keyPoints: string[];
   visualExample?: {
-    type: 'diagram' | 'list' | 'comparison' | 'flow';
+    type: 'diagram' | 'list' | 'comparison' | 'flow' | 'ascii-soc' | 'matrix';
     title: string;
     items: string[];
   };
   realWorldExample: string;
   whyItMatters: string;
+  // Framework mappings
+  frameworks?: {
+    name: string;
+    reference: string;
+  }[];
+  // Cross-domain integration
+  domainIntegration?: {
+    soc?: string;
+    grc?: string;
+    dataSecurity?: string;
+    iam?: string;
+    ai?: string;
+  };
+  // Operational context - makes learner feel like employee
+  operationalContext?: {
+    shiftRelevance: string;
+    analystAction: string;
+    escalationTrigger?: string;
+  };
 }
 
 export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
@@ -19,91 +38,239 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
   1: [
     {
       topic: "What is a company's IT infrastructure?",
-      definition: "IT infrastructure is the complete set of hardware, software, networks, and services that enable a business to operate digitally. It includes everything from employee laptops to cloud servers, databases, and the networks connecting them.",
+      definition: "As a SOC analyst, you're protecting the company's complete digital ecosystem—every server, workstation, network device, and cloud service. When an alert fires, you need to instantly understand what asset is at risk and its business importance.",
       keyPoints: [
-        "Hardware: Servers, workstations, network devices, storage systems",
-        "Software: Operating systems, applications, databases, security tools",
-        "Network: Routers, switches, firewalls, VPNs, internet connections",
-        "Services: Email, file sharing, cloud applications, authentication systems"
+        "Critical assets: Domain controllers, database servers, backup systems",
+        "High-value targets: Email servers, file shares, ERP systems",
+        "Endpoints: User workstations, laptops, mobile devices",
+        "Network infrastructure: Firewalls, routers, VPN gateways",
+        "Cloud resources: AWS/Azure VMs, SaaS applications, storage buckets"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'IT Infrastructure Layers',
-        items: ['Users & Endpoints', 'Applications & Services', 'Network & Security', 'Servers & Storage', 'Cloud & Data Centers']
+        type: 'ascii-soc',
+        title: 'SOC Asset Visibility Dashboard',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  ASSET INVENTORY        │ Status │ Risk │ Last Seen        │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  DC01 (Domain Ctrl)     │ 🟢 UP  │ CRIT │ 2 sec ago        │',
+          '│  SQLPROD01 (Database)   │ 🟢 UP  │ HIGH │ 5 sec ago        │',
+          '│  WORKSTATION-015        │ 🔴 ISOL│ HIGH │ Alert pending    │',
+          '│  FW-EDGE-01 (Firewall)  │ 🟢 UP  │ CRIT │ 1 sec ago        │',
+          '│  BACKUP-SRV-01          │ 🟢 UP  │ HIGH │ 10 sec ago       │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "A bank's IT infrastructure includes ATMs, branch computers, core banking servers, the network connecting all branches, mobile banking apps, and the security systems protecting customer data.",
-      whyItMatters: "SOC analysts must understand infrastructure to identify what assets are at risk, trace attack paths, and prioritize incidents based on business impact."
+      realWorldExample: "Alert fires on WORKSTATION-015. Within 30 seconds, you check the asset inventory: it belongs to Finance dept, handles payment processing, and connects to SQLPROD01. This context immediately elevates the priority—potential access to financial data.",
+      whyItMatters: "Your first question on any alert: 'What is this asset and what can it access?' Infrastructure knowledge turns a generic alert into actionable intelligence.",
+      frameworks: [
+        { name: "NIST CSF", reference: "ID.AM - Asset Management" },
+        { name: "ISO 27001", reference: "A.8 - Asset Management" },
+        { name: "CIS Controls", reference: "Control 1 - Hardware Inventory" }
+      ],
+      domainIntegration: {
+        soc: "Asset criticality drives alert priority and SLA timers",
+        grc: "Asset registers required for compliance audits (ISO 27001 A.8)",
+        dataSecurity: "Crown jewels mapping shows which assets hold sensitive data",
+        iam: "Asset ownership determines who to contact during incidents"
+      },
+      operationalContext: {
+        shiftRelevance: "Asset dashboard is your first stop when triaging any alert",
+        analystAction: "Identify asset criticality → Check data classification → Assess blast radius",
+        escalationTrigger: "Critical asset compromise = immediate L2 escalation"
+      }
     },
     {
       topic: "Types of business data and their value",
-      definition: "Business data includes all information an organization collects, processes, and stores. Different data types have different sensitivity levels and require appropriate protection based on their value to the business and regulatory requirements.",
+      definition: "Every alert you investigate potentially involves company data. Understanding data classification instantly tells you: How bad could this be? What compliance obligations kick in? Who needs to be notified?",
       keyPoints: [
-        "PII (Personally Identifiable Information): Names, addresses, ID numbers",
-        "Financial Data: Account numbers, transactions, credit card details",
-        "Intellectual Property: Trade secrets, source code, designs",
-        "Operational Data: Business processes, internal communications"
+        "PII: Personal data triggering DPDP Act 72-hour notification",
+        "Financial: Payment data under PCI-DSS, RBI guidelines",
+        "Healthcare: Patient records with strict retention requirements",
+        "IP: Trade secrets, source code—existential business risk",
+        "Credentials: Passwords, keys—enable further compromise"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Data Classification Levels',
-        items: ['🔴 Restricted: Customer financial data, passwords', '🟠 Confidential: Employee records, internal reports', '🟡 Internal: Company policies, meeting notes', '🟢 Public: Marketing materials, public announcements']
+        type: 'ascii-soc',
+        title: 'Data Exposure Risk Panel',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  DATA CLASSIFICATION         │ Records │ Exposure Risk     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🔴 RESTRICTED               │         │                   │',
+          '│    Customer PII              │ 45,000  │ DPDP 72h trigger  │',
+          '│    Payment Card Data         │ 12,000  │ PCI-DSS breach    │',
+          '│  🟠 CONFIDENTIAL             │         │                   │',
+          '│    Employee Records          │ 2,500   │ Internal HR       │',
+          '│    Source Code               │ --      │ IP Theft risk     │',
+          '│  🟡 INTERNAL                 │         │                   │',
+          '│    Business Documents        │ 150K    │ Competitive risk  │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "A hospital stores patient medical records (highly sensitive PII), staff schedules (internal), and public health guidelines (public). A breach of patient data has severe legal and reputational consequences.",
-      whyItMatters: "When triaging alerts, understanding data classification helps prioritize: an alert involving customer payment data is more critical than one involving public marketing content."
+      realWorldExample: "DLP alert: User downloading bulk records from customer database. You check classification—45,000 PII records. This isn't just an alert; it's a potential DPDP Act violation requiring legal notification within 72 hours if confirmed.",
+      whyItMatters: "Data classification determines incident severity. Same exfiltration behavior—marketing PDFs vs customer PII—completely different response urgency and legal obligations.",
+      frameworks: [
+        { name: "DPDP Act 2023", reference: "Section 8 - Breach Notification" },
+        { name: "ISO 27001", reference: "A.8.2 - Information Classification" },
+        { name: "PCI-DSS", reference: "Requirement 3 - Protect Stored Data" },
+        { name: "NIST CSF", reference: "ID.AM-5 - Resources Prioritized" }
+      ],
+      domainIntegration: {
+        soc: "Data at risk determines alert priority and response playbook",
+        grc: "Breach reporting timelines: CERT-In 6h, DPDP 72h, PCI immediate",
+        dataSecurity: "DLP policies monitor classified data movement",
+        iam: "Data access requires role-based permissions verification"
+      },
+      operationalContext: {
+        shiftRelevance: "Check data classification on every confirmed incident",
+        analystAction: "Identify data type → Check compliance triggers → Document scope",
+        escalationTrigger: "Any PII or payment data = mandatory legal/compliance notification"
+      }
     },
     {
       topic: "Introduction to the SOC concept",
-      definition: "A Security Operations Center (SOC) is a centralized unit that monitors, detects, analyzes, and responds to cybersecurity incidents 24/7. It serves as the organization's first line of defense against cyber threats.",
+      definition: "This is your operations center. Right now, you're sitting at a console watching live feeds from every security tool in the company. Alerts stream in, SLA timers tick, and your decisions protect thousands of employees and customers.",
       keyPoints: [
-        "Continuous monitoring of security events across all systems",
-        "Detection of threats through log analysis and alerting",
-        "Investigation and analysis of potential security incidents",
-        "Response coordination and incident containment",
-        "Reporting and compliance documentation"
+        "24/7/365 operations—threats don't respect business hours",
+        "Centralized visibility across all security tools",
+        "Alert triage: distinguish real threats from noise",
+        "Incident response: contain, eradicate, recover",
+        "Documentation: every action creates audit trail"
       ],
       visualExample: {
-        type: 'flow',
-        title: 'SOC Workflow',
-        items: ['Collect Logs → Detect Anomalies → Investigate Alerts → Respond to Incidents → Document & Report']
+        type: 'ascii-soc',
+        title: 'SOC Operations Dashboard',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  SOC STATUS                   Shift: Day │ Analyst: You    │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🔴 CRITICAL ALERTS:  2       │ SLA: 15 min remaining      │',
+          '│  🟠 HIGH ALERTS:      5       │ SLA: 28 min remaining      │',
+          '│  🟡 MEDIUM ALERTS:    12      │ SLA: 1h 45m remaining      │',
+          '│  🟢 LOW ALERTS:       34      │ SLA: 4h remaining          │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  MTTD: 4.2 min │ MTTR: 18 min │ SLA Compliance: 98.2%      │',
+          '│  Open Incidents: 1   │ Pending Escalations: 0             │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "When an employee clicks a phishing link, the SOC detects the malicious connection, isolates the affected workstation, investigates the scope of compromise, and coordinates with IT to remediate.",
-      whyItMatters: "The SOC is where you'll work as an analyst. Understanding its purpose helps you see how your daily tasks—triaging alerts, investigating incidents—contribute to protecting the organization."
+      realWorldExample: "08:00 shift start. You inherit 2 critical alerts from night shift—PowerShell execution on finance workstation. SLA timer shows 15 minutes remaining. Night shift notes indicate possible lateral movement. Your move.",
+      whyItMatters: "This dashboard is your reality. Every metric matters—SLA breaches affect the team, missed detections have consequences. Your decisions directly impact company security posture.",
+      frameworks: [
+        { name: "NIST CSF", reference: "DE.AE - Anomalies and Events" },
+        { name: "ISO 27001", reference: "A.16 - Incident Management" },
+        { name: "MITRE ATT&CK", reference: "Used for threat classification" },
+        { name: "CERT-In 2022", reference: "6-hour reporting requirement" }
+      ],
+      domainIntegration: {
+        soc: "Central hub integrating all security domains",
+        grc: "Compliance dashboard tracks reporting deadlines",
+        dataSecurity: "DLP alerts feed into SOC queue",
+        iam: "Identity anomalies trigger SOC investigation",
+        ai: "ML-based alert scoring reduces analyst fatigue"
+      },
+      operationalContext: {
+        shiftRelevance: "Dashboard is your primary interface every shift",
+        analystAction: "Monitor queue → Triage by severity/SLA → Investigate → Respond",
+        escalationTrigger: "Critical SLA approaching + complex attack = escalate immediately"
+      }
     },
     {
       topic: "SOC team roles and responsibilities",
-      definition: "A SOC operates with a tiered structure where analysts at different levels handle increasingly complex tasks. This structure ensures efficient handling of the high volume of alerts while allowing expertise to be applied where needed.",
+      definition: "You're part of a team. L1 analysts triage and escalate, L2 investigates and contains, L3 hunts and develops detections. Knowing when to escalate—and when not to—is a critical skill.",
       keyPoints: [
-        "L1 Analyst: First response, alert triage, initial classification",
-        "L2 Analyst: Deep investigation, incident response, correlation",
-        "L3 Analyst: Threat hunting, malware analysis, advanced forensics",
-        "SOC Manager: Team coordination, process improvement, stakeholder communication",
-        "Threat Intelligence: Research, IOC management, threat landscape tracking"
+        "L1 (You): First response, 100+ alerts/day, triage decisions",
+        "L2: Deep investigation, incident handling, 10-20 cases/day",
+        "L3: Threat hunting, malware analysis, detection engineering",
+        "SOC Manager: Escalation point, stakeholder communication",
+        "Know your boundaries: escalate complex, don't sit on critical"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'SOC Tier Structure',
-        items: ['L1: Triage 100+ alerts/day → escalate confirmed threats', 'L2: Investigate 10-20 incidents/day → contain and remediate', 'L3: Hunt for unknown threats → develop detection rules']
+        type: 'ascii-soc',
+        title: 'Escalation Matrix',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  ESCALATION DECISION TREE                                  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Alert Severity   │ Your Action           │ Escalate When  │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  🔴 CRITICAL      │ Immediate triage      │ Always notify  │',
+          '│  🟠 HIGH          │ Triage within SLA     │ If confirmed   │',
+          '│  🟡 MEDIUM        │ Queue-based           │ If complex     │',
+          '│  🟢 LOW           │ Batch processing      │ If pattern     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ⚠️ ESCALATE IF: Unknown malware, lateral movement,        │',
+          '│     data exfil, executive asset, or you need help          │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "An L1 analyst sees an alert about unusual PowerShell activity. After initial triage confirms it's suspicious, they escalate to L2 who discovers it's part of a larger attack chain and coordinates containment.",
-      whyItMatters: "Knowing your role and the roles of others helps you understand what decisions you own, when to escalate, and how to communicate effectively with your team."
+      realWorldExample: "PowerShell alert on WORKSTATION-015. You confirm suspicious parent process (Word.exe → cmd.exe → powershell.exe). This is beyond standard triage—potential attack chain. You escalate to L2 with your findings, not waiting to 'figure it out yourself.'",
+      whyItMatters: "Escalating appropriately isn't weakness—it's professionalism. Sitting on a critical alert to 'learn more' while attackers move laterally is a career-ending mistake.",
+      frameworks: [
+        { name: "NIST SP 800-61", reference: "Incident Response Team Roles" },
+        { name: "ISO 27001", reference: "A.6 - Organization of Information Security" }
+      ],
+      domainIntegration: {
+        soc: "Tiered structure enables scalable 24/7 coverage",
+        grc: "Escalation procedures documented for audit evidence",
+        iam: "Role-based access—L1 can't make L3 changes"
+      },
+      operationalContext: {
+        shiftRelevance: "Your L2 is your safety net—use them appropriately",
+        analystAction: "Triage → Document findings → Escalate with context if needed",
+        escalationTrigger: "Confirmed threat, complex attack, approaching SLA, or uncertainty"
+      }
     },
     {
       topic: "Basic governance and compliance awareness",
-      definition: "Governance provides the framework of policies and procedures that guide SOC operations. Compliance ensures the organization meets legal and regulatory requirements for security and data protection.",
+      definition: "When you confirm a data breach, a compliance clock starts ticking. CERT-In: 6 hours. DPDP Act: 72 hours. Missing these deadlines has legal consequences for the company—and your documentation is the evidence.",
       keyPoints: [
-        "Security policies define what must be protected and how",
-        "Incident response procedures guide consistent handling",
-        "Regulatory requirements (DPDP, CERT-In) impose legal obligations",
-        "Audit trails provide evidence of proper handling",
-        "SLAs define response time expectations"
+        "CERT-In 2022: 6-hour mandatory reporting for cyber incidents",
+        "DPDP Act 2023: 72-hour breach notification to Data Protection Board",
+        "IT Act 2000: Legal framework for computer crimes in India",
+        "RBI Guidelines: Financial sector specific requirements",
+        "Your documentation = legal evidence in audits and court"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Key Indian Regulations for SOC',
-        items: ['CERT-In 2022: 6-hour incident reporting requirement', 'DPDP Act 2023: 72-hour breach notification to authority', 'IT Act 2000: Legal framework for cybercrime', 'RBI Guidelines: Financial sector security requirements']
+        type: 'ascii-soc',
+        title: 'Compliance Timer Dashboard',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  COMPLIANCE DEADLINES                    INC-2024-0042     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ⏱️ CERT-In 6-Hour Report                                   │',
+          '│     Status: ACTIVE        Deadline: 14:32 IST              │',
+          '│     Time Remaining: 4h 12m ████████░░░░░░░░                │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ⏱️ DPDP 72-Hour Notification                               │',
+          '│     Status: PENDING       Deadline: Tomorrow 08:32 IST     │',
+          '│     Time Remaining: 68h 12m ██░░░░░░░░░░░░░░               │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  📋 Required: Incident summary, affected data count,       │',
+          '│      containment actions, remediation timeline             │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "When a data breach is confirmed, the SOC must not only contain the threat but also ensure proper documentation for CERT-In reporting within 6 hours and potential DPDP notification within 72 hours.",
-      whyItMatters: "SOC analysts must understand that their work has legal implications. Proper documentation during incidents can protect both the organization and individuals from regulatory penalties."
+      realWorldExample: "Confirmed breach at 08:32. CERT-In clock starts NOW. You have until 14:32 to file initial report. Legal team needs your incident summary, scope assessment, and containment status. Every minute of documentation matters.",
+      whyItMatters: "This isn't bureaucracy—it's law. Your accurate, timestamped notes become the official record. Sloppy documentation = compliance failure = regulatory penalties.",
+      frameworks: [
+        { name: "CERT-In 2022", reference: "Directions under IT Act - 6hr reporting" },
+        { name: "DPDP Act 2023", reference: "Section 8 - 72hr breach notification" },
+        { name: "IT Act 2000", reference: "Sections 43, 66, 72A" },
+        { name: "ISO 27001", reference: "A.18 - Compliance" }
+      ],
+      domainIntegration: {
+        soc: "SOC documentation feeds compliance reporting",
+        grc: "Compliance team uses your incident data for regulatory filings",
+        dataSecurity: "Data classification determines which regulations apply",
+        iam: "Access logs prove who touched what data"
+      },
+      operationalContext: {
+        shiftRelevance: "Compliance timers may start during your shift",
+        analystAction: "Confirm breach → Check data type → Identify regulations → Start timer",
+        escalationTrigger: "Any confirmed data breach = immediate legal/compliance notification"
+      }
     }
   ],
 
@@ -111,93 +278,228 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
   2: [
     {
       topic: "Computer hardware fundamentals",
-      definition: "Computer hardware consists of the physical components that make up a computing system. Understanding hardware helps analysts recognize asset types, assess criticality, and understand potential attack surfaces.",
+      definition: "Every alert you investigate involves hardware—servers, workstations, network devices. When an endpoint is compromised, you need to know: Is this a high-value server or a test machine? Does it have access to sensitive data?",
       keyPoints: [
-        "CPU: Processes instructions, can be targeted for cryptomining",
-        "RAM: Temporary memory, contains running processes and sensitive data",
-        "Storage: Hard drives/SSDs store persistent data, target for ransomware",
-        "Network Interface: Connects to network, entry/exit point for attacks",
-        "Peripherals: USB devices, potential malware vectors"
+        "CPU: High usage = cryptomining indicator; check process list",
+        "RAM: Running malware lives here; memory forensics reveals secrets",
+        "Storage: Ransomware target; check for mass file modifications",
+        "Network: Entry/exit point; lateral movement requires network",
+        "USB: Removable media = malware vector; policy violations"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'Security-Relevant Components',
-        items: ['CPU → Cryptomining indicators', 'RAM → Memory forensics', 'Storage → Ransomware targets', 'NIC → Network traffic analysis', 'USB → Removable media policies']
+        type: 'ascii-soc',
+        title: 'Endpoint Health Monitor',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  WORKSTATION-015 │ Finance Dept │ Owner: john.doe          │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Component   │ Status  │ Alert                             │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  CPU         │ 98% 🔴  │ Potential cryptomining detected   │',
+          '│  Memory      │ 4.2 GB  │ Suspicious process in memory      │',
+          '│  Disk I/O    │ HIGH 🟠 │ Unusual write activity            │',
+          '│  Network     │ ACTIVE  │ Outbound to unknown IP            │',
+          '│  USB         │ BLOCKED │ Removable media policy            │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "When investigating a cryptomining alert, analysts look for high CPU usage. When analyzing malware, memory forensics can reveal decrypted payloads. Understanding hardware helps interpret these indicators.",
-      whyItMatters: "Asset criticality depends partly on hardware—a database server with large storage needs different protection than a workstation. Hardware understanding helps assess impact and scope."
+      realWorldExample: "Alert: CPU at 98% on WORKSTATION-015 during non-business hours. You check—no legitimate process should be maxing CPU at 2 AM. Memory analysis reveals crypto miner. Asset belongs to finance—potential access to payment systems.",
+      whyItMatters: "Hardware indicators tell the story. CPU spike + network activity + disk writes = active compromise. Knowing what's normal for each asset type helps you spot what's not.",
+      frameworks: [
+        { name: "NIST CSF", reference: "ID.AM-1 - Physical Devices Inventoried" },
+        { name: "CIS Controls", reference: "Control 1 - Hardware Asset Inventory" },
+        { name: "ISO 27001", reference: "A.8.1 - Asset Inventory" }
+      ],
+      domainIntegration: {
+        soc: "EDR provides real-time hardware health and alerts",
+        dataSecurity: "DLP monitors USB and removable storage",
+        iam: "Device trust level affects access decisions"
+      },
+      operationalContext: {
+        shiftRelevance: "Hardware anomalies often first sign of compromise",
+        analystAction: "Check CPU/memory → Review processes → Correlate network → Assess impact",
+        escalationTrigger: "Critical asset hardware anomaly + network activity"
+      }
     },
     {
       topic: "What is an operating system?",
-      definition: "An operating system (OS) is software that manages computer hardware and provides services for applications. It controls user access, file systems, processes, and network connectivity—all areas that generate security-relevant logs.",
+      definition: "The OS generates the logs you analyze every shift. Authentication events, process execution, file access—it all flows from Windows Event Log or Linux syslog. Master the OS, master the logs.",
       keyPoints: [
-        "Manages hardware resources (CPU, memory, storage)",
-        "Provides user authentication and access control",
-        "Runs and monitors processes and services",
-        "Handles file system permissions",
-        "Generates security event logs"
+        "Authentication: OS logs every login attempt (success/failure)",
+        "Authorization: OS enforces who can access what",
+        "Process management: Every execution is logged",
+        "File system: Access attempts generate audit events",
+        "Network stack: Connections logged for forensics"
       ],
       visualExample: {
-        type: 'flow',
-        title: 'OS Security Functions',
-        items: ['User Login → Authentication Logs', 'File Access → Audit Trails', 'Process Execution → Event Logs', 'Network Connection → Connection Logs']
+        type: 'ascii-soc',
+        title: 'OS Event Flow to SIEM',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  WINDOWS HOST                          │ SIEM CORRELATION   │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  User Login ──────────────────────────→ Event ID 4624       │',
+          '│  Failed Login ─────────────────────────→ Event ID 4625      │',
+          '│  Process Start ────────────────────────→ Event ID 4688      │',
+          '│  PowerShell Exec ──────────────────────→ Event ID 4104      │',
+          '│  File Access ──────────────────────────→ Event ID 4663      │',
+          '│  Account Created ──────────────────────→ Event ID 4720      │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  💡 These events are your investigation evidence            │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "When a user logs in, the OS authenticates them and logs the event. When they open a file, the OS checks permissions and may log the access. These logs are what SOC analysts review.",
-      whyItMatters: "Every security event originates at the OS level. Understanding how operating systems work helps you interpret logs, understand attack techniques, and recognize anomalies."
+      realWorldExample: "Investigating a potential breach: You pull Event ID 4624 (successful login) followed by 4688 (process creation) showing cmd.exe spawn from Word.exe. The OS logged every step of the attack chain—you just need to read it.",
+      whyItMatters: "Your investigation power comes from OS logs. Know the critical Event IDs, know where Linux logs live, and you can reconstruct any attack timeline.",
+      frameworks: [
+        { name: "NIST CSF", reference: "DE.CM-7 - Monitoring for Unauthorized Activity" },
+        { name: "CIS Controls", reference: "Control 8 - Audit Log Management" },
+        { name: "MITRE ATT&CK", reference: "Data Sources: Process, Authentication" }
+      ],
+      domainIntegration: {
+        soc: "OS logs are primary data source for SIEM alerts",
+        iam: "Authentication logs prove identity actions",
+        ai: "ML baselines normal OS behavior to detect anomalies"
+      },
+      operationalContext: {
+        shiftRelevance: "Every investigation starts with OS logs",
+        analystAction: "Identify key events → Build timeline → Correlate across hosts",
+        escalationTrigger: "Suspicious process chain or privilege escalation events"
+      }
     },
     {
       topic: "Windows vs Linux basics",
-      definition: "Windows and Linux are the two primary operating systems in enterprise environments. Each has distinct security features, log formats, and common attack vectors that analysts must understand.",
+      definition: "Most companies run both. Windows dominates endpoints and AD; Linux runs servers and cloud. Different attack techniques, different logs, different indicators—you need both.",
       keyPoints: [
-        "Windows: Dominant in enterprises, uses Event Viewer, Active Directory integration",
-        "Linux: Common for servers, uses syslog, text-based configuration",
-        "Windows logs: Event IDs (4624=login success, 4625=login failure)",
-        "Linux logs: /var/log/auth.log, /var/log/syslog",
-        "Different attack techniques for each platform"
+        "Windows: Event Viewer, Event IDs, PowerShell logging, Registry",
+        "Linux: /var/log/*, syslog, bash history, cron jobs",
+        "Windows attacks: PowerShell, WMI, Mimikatz, PsExec",
+        "Linux attacks: Cronjob persistence, SSH keys, webshells",
+        "Cloud: Often Linux containers—same log sources"
       ],
       visualExample: {
-        type: 'comparison',
-        title: 'Windows vs Linux for SOC',
-        items: ['Windows Event ID 4625 ↔ Linux "Failed password" in auth.log', 'Windows PowerShell logging ↔ Linux bash history', 'Windows Registry ↔ Linux config files', 'Active Directory ↔ LDAP/local users']
+        type: 'ascii-soc',
+        title: 'Platform Attack Signatures',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  WINDOWS INDICATORS          │ LINUX INDICATORS            │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Event 4625: Failed login    │ "Failed password" auth.log  │',
+          '│  Event 4688: Process create  │ auditd execve records       │',
+          '│  PowerShell encoded command  │ Base64 in bash history      │',
+          '│  Scheduled Task creation     │ Crontab modification        │',
+          '│  Registry Run key            │ .bashrc or systemd service  │',
+          '│  LSASS memory access         │ /etc/shadow read attempt    │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🎯 Same attack goals, different technical indicators      │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "A brute force attack shows as multiple Event ID 4625 on Windows or repeated 'Failed password' entries in Linux auth.log. Same attack, different log formats.",
-      whyItMatters: "Most enterprises run both Windows and Linux. As an analyst, you'll need to investigate incidents on both platforms, requiring familiarity with each logging system."
+      realWorldExample: "Brute force attack: On Windows you see Event ID 4625 (failed login) x 500 in 10 minutes. On the Linux jump server, same attack shows as 'Failed password for user admin from 185.220.100.243' repeated in auth.log.",
+      whyItMatters: "Attackers don't care what OS runs—they exploit whatever's vulnerable. You need to recognize attack patterns on both platforms or you'll miss half the threats.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "Platform-specific techniques (Windows/Linux)" },
+        { name: "CIS Benchmarks", reference: "Windows & Linux hardening guides" }
+      ],
+      domainIntegration: {
+        soc: "SIEM normalizes both Windows events and syslog",
+        iam: "AD (Windows) and LDAP (Linux) authentication correlation"
+      },
+      operationalContext: {
+        shiftRelevance: "Alerts come from both platforms—be ready for either",
+        analystAction: "Identify OS → Use correct log sources → Apply right detection logic",
+        escalationTrigger: "Attack spanning both Windows and Linux = coordinated threat"
+      }
     },
     {
       topic: "Processes, services, and applications",
-      definition: "Processes are running programs, services are background processes that start automatically, and applications are user-facing software. Understanding their normal behavior helps identify malicious activity.",
+      definition: "Process trees tell the attack story. Word.exe spawning cmd.exe spawning PowerShell? That's not document editing—that's a macro-based attack. Know your process relationships.",
       keyPoints: [
-        "Processes: Running instances of programs with unique PIDs",
-        "Parent-child relationships: How processes spawn other processes",
-        "Services: Background processes (Windows Services, Linux daemons)",
-        "Common legitimate processes vs. suspicious names/locations",
-        "Process trees help trace attack chains"
+        "Parent-child: Normal processes have expected parents",
+        "Location: svchost.exe should be in System32, not Temp",
+        "Arguments: Encoded commands, suspicious flags are red flags",
+        "Services: Auto-start programs—attackers love persistence here",
+        "Process hollowing: Legitimate name, malicious code inside"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'Process Tree Example',
-        items: ['explorer.exe (user shell)', '  └── outlook.exe (email)', '      └── cmd.exe ⚠️ (suspicious child)', '          └── powershell.exe ⚠️ (attack chain)']
+        type: 'ascii-soc',
+        title: 'Suspicious vs Normal Process Trees',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  🟢 NORMAL PROCESS TREE      │ 🔴 SUSPICIOUS PROCESS TREE   │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  explorer.exe               │ winword.exe                  │',
+          '│  └── chrome.exe             │ └── cmd.exe ⚠️               │',
+          '│      └── chrome.exe         │     └── powershell.exe ⚠️   │',
+          '│          (child tabs)       │         └── certutil.exe ⚠️ │',
+          '│                             │             (downloading)    │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ✓ Browser spawns tabs      │ ✗ Word spawning shells =     │',
+          '│  ✓ Expected hierarchy       │   MACRO ATTACK in progress   │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "Word.exe spawning cmd.exe which then runs PowerShell is highly suspicious—legitimate Word documents don't need command line access. This process tree pattern indicates a likely macro-based attack.",
-      whyItMatters: "EDR alerts often show process trees. Recognizing normal vs. abnormal parent-child relationships is essential for triage—it's the difference between false positive and confirmed threat."
+      realWorldExample: "EDR alert: powershell.exe with parent cmd.exe with parent WINWORD.EXE. You don't need more context—this is a document-based attack executing right now. Isolate the endpoint, contain the threat.",
+      whyItMatters: "Process trees are your fastest triage tool. One glance at parent-child relationships tells you: false positive or real attack? Normal IT activity or malicious execution?",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1059 - Command & Scripting Interpreter" },
+        { name: "MITRE ATT&CK", reference: "T1055 - Process Injection" }
+      ],
+      domainIntegration: {
+        soc: "EDR provides process trees in alert context",
+        ai: "ML baselines normal process relationships"
+      },
+      operationalContext: {
+        shiftRelevance: "Process tree analysis is daily triage work",
+        analystAction: "Check parent → Verify location → Review arguments → Decide action",
+        escalationTrigger: "Confirmed malicious execution chain"
+      }
     },
     {
       topic: "Understanding assets in security context",
-      definition: "An asset is any resource of value to the organization—hardware, software, data, or people. Security focuses on identifying, classifying, and protecting assets based on their criticality to business operations.",
+      definition: "Not all alerts are equal. A suspicious login on the Domain Controller demands immediate action. The same alert on a test VM can wait. Asset context determines your response priority.",
       keyPoints: [
-        "Asset inventory: Knowing what you have before you can protect it",
-        "Asset classification: Critical, high, medium, low based on business impact",
-        "Asset ownership: Who is responsible for each asset",
-        "Asset relationships: Dependencies between systems",
-        "Crown jewels: Most critical assets requiring highest protection"
+        "Critical: Domain Controllers, databases with PII, backup systems",
+        "High: Email servers, file shares, production web servers",
+        "Medium: Standard workstations, development servers",
+        "Low: Test environments, guest networks, sandboxes",
+        "Crown jewels: If compromised, business fails (protect above all)"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Asset Criticality Examples',
-        items: ['🔴 Critical: Domain controller, core database server', '🟠 High: Email server, file server, ERP system', '🟡 Medium: Developer workstations, test servers', '🟢 Low: Guest WiFi, marketing displays']
+        type: 'ascii-soc',
+        title: 'Asset Criticality Decision Matrix',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  ALERT PRIORITY = THREAT SEVERITY × ASSET CRITICALITY      │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│                    │ 🟢 LOW  │ 🟡 MED  │ 🟠 HIGH │ 🔴 CRIT  │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  🟢 Low threat     │ Queue   │ Queue   │ Today   │ Now     │',
+          '│  🟡 Med threat     │ Queue   │ Today   │ Now     │ NOW     │',
+          '│  🟠 High threat    │ Today   │ Now     │ NOW     │ ESCALATE│',
+          '│  🔴 Critical threat│ Now     │ NOW     │ ESCALATE│ ESCALATE│',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Your SLA and response urgency depends on this matrix      │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "An alert on a domain controller gets immediate attention because it controls all user authentication. The same alert on a test server might be lower priority—asset criticality drives triage decisions.",
-      whyItMatters: "When you see an alert, the first question is often 'what asset is affected?' Understanding asset criticality helps you prioritize and assess business impact immediately."
+      realWorldExample: "Two identical alerts: suspicious outbound connection. One from SQLPROD-01 (customer database)—drop everything, investigate now. One from DEV-SANDBOX-03—it's in your queue, but finish the critical alert first.",
+      whyItMatters: "Asset criticality is your triage multiplier. A low-severity alert on a critical asset might be more urgent than a high-severity alert on a test machine.",
+      frameworks: [
+        { name: "NIST CSF", reference: "ID.AM - Asset Management" },
+        { name: "ISO 27001", reference: "A.8.1 - Responsibility for Assets" },
+        { name: "COBIT", reference: "APO02 - Managed Strategy" }
+      ],
+      domainIntegration: {
+        soc: "Asset criticality integrated into SIEM alert scoring",
+        grc: "Asset inventory required for compliance audits",
+        dataSecurity: "Data classification linked to asset hosting it"
+      },
+      operationalContext: {
+        shiftRelevance: "First thing to check on any alert: what asset is affected?",
+        analystAction: "Identify asset → Check criticality → Apply priority matrix → Respond",
+        escalationTrigger: "Any confirmed threat on critical asset"
+      }
     }
   ],
 
@@ -205,93 +507,234 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
   3: [
     {
       topic: "What is a network?",
-      definition: "A network is a collection of connected devices that can communicate and share resources. For SOC analysts, networks are both the battlefield where attacks occur and the source of crucial evidence through traffic logs.",
+      definition: "The network is your battlefield. Every attack traverses it—initial access, lateral movement, data exfiltration. Firewall logs, netflow data, DNS queries—these reveal attack paths you can't see at the endpoint.",
       keyPoints: [
-        "LAN: Local network within a building or campus",
-        "WAN: Wide area network connecting remote locations",
-        "Network provides connectivity—and attack paths",
-        "All network traffic can potentially be logged and analyzed",
-        "Network segmentation limits blast radius of attacks"
+        "Perimeter: Internet boundary, firewall logs show all in/out",
+        "Internal: East-west traffic between systems (lateral movement)",
+        "DMZ: Semi-trusted zone for public-facing services",
+        "Segmentation: Controls that limit attacker movement",
+        "Visibility: You can only defend what you can see"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'Enterprise Network Zones',
-        items: ['Internet (Untrusted)', '  ↓ Firewall', 'DMZ (Web servers, email gateways)', '  ↓ Firewall', 'Internal Network (Workstations, servers)', '  ↓ Segmentation', 'Critical Zone (Databases, domain controllers)']
+        type: 'ascii-soc',
+        title: 'Network Zones & Attack Paths',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│                    INTERNET (UNTRUSTED)                    │',
+          '│                           ▼                                │',
+          '│  ┌─────────────── PERIMETER FIREWALL ─────────────────┐    │',
+          '│  │   📋 All inbound/outbound traffic logged here      │    │',
+          '│  └────────────────────────────────────────────────────┘    │',
+          '│                           ▼                                │',
+          '│  ┌─── DMZ ───┐    ┌─── INTERNAL ───┐   ┌─── CRITICAL ──┐  │',
+          '│  │ Web, Mail │ ─→ │  Workstations  │ ─→│ DC, Database  │  │',
+          '│  │ VPN GW    │    │  File shares   │   │ Backup        │  │',
+          '│  └───────────┘    └────────────────┘   └───────────────┘  │',
+          '│        ⚠️ Attacker goal: Reach CRITICAL from entry point  │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "An attacker compromises a workstation in the general network. Network segmentation prevents direct access to the database zone, forcing them to find another path—giving SOC more time to detect.",
-      whyItMatters: "Understanding network architecture helps you trace attack paths, understand what an attacker could access from a compromised system, and identify lateral movement."
+      realWorldExample: "Phishing email compromises a workstation in Internal zone. Attacker tries to reach SQLPROD in Critical zone. Segmentation blocks direct access, forcing SMB attempts you detect as lateral movement. Network architecture bought you detection time.",
+      whyItMatters: "When you see an alert, immediately think: where is this in the network? What can the attacker reach from there? What's the shortest path to crown jewels?",
+      frameworks: [
+        { name: "NIST CSF", reference: "PR.AC-5 - Network Integrity Protection" },
+        { name: "Zero Trust", reference: "Micro-segmentation principles" },
+        { name: "CIS Controls", reference: "Control 12 - Network Infrastructure" }
+      ],
+      domainIntegration: {
+        soc: "Network logs show attacker movement between zones",
+        dataSecurity: "Sensitive data zones require extra monitoring",
+        iam: "Network access depends on identity and device trust"
+      },
+      operationalContext: {
+        shiftRelevance: "Network context required for every investigation",
+        analystAction: "Identify zone → Check allowed paths → Detect anomalous traffic",
+        escalationTrigger: "Traffic reaching critical zone from compromised source"
+      }
     },
     {
       topic: "IP addresses as digital identity",
-      definition: "An IP address is a unique numerical identifier assigned to each device on a network. Like a physical address, it tells you where network traffic is coming from and going to—essential for tracking threats.",
+      definition: "Every alert contains IPs. Internal IP tells you which asset. External IP tells you threat intel match. Geographic location reveals impossible travel. Master IP analysis and you can trace any attack.",
       keyPoints: [
-        "IPv4: 192.168.1.100 (4 octets, 0-255 each)",
-        "Private ranges: 10.x.x.x, 172.16-31.x.x, 192.168.x.x",
-        "Public IPs: Internet-facing, can be geographically located",
-        "Dynamic vs static assignment",
-        "IP can change, so correlation with user/hostname matters"
+        "Private: 10.x, 172.16-31.x, 192.168.x = internal (your network)",
+        "Public: Everything else = external (internet)",
+        "Threat intel: Check external IPs against IOC databases",
+        "Geo-location: Connections from unexpected countries = suspicious",
+        "Correlation: IP + timestamp + user = complete picture"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Reading IP Addresses',
-        items: ['10.0.1.22 → Internal workstation (10.x.x.x = private)', '203.0.113.50 → External/public IP', '192.168.1.1 → Likely gateway/router', '127.0.0.1 → Localhost (same machine)']
+        type: 'ascii-soc',
+        title: 'IP Intelligence Panel',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  CONNECTION ANALYSIS                                       │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Source: 10.0.1.22          │ INTERNAL │ WORKSTATION-015   │',
+          '│  Dest:   185.220.100.243    │ EXTERNAL │ TOR EXIT NODE 🔴  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  THREAT INTEL MATCH:                                       │',
+          '│  ✗ Known C2 server (Cobalt Strike)                         │',
+          '│  ✗ Associated with ransomware campaigns                    │',
+          '│  ✗ Country: RU (no business relationship)                  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🔴 VERDICT: Active C2 communication - ISOLATE IMMEDIATELY │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "Alert shows connection from 10.0.1.22 to 185.220.100.243 (known malicious IP). The internal IP helps identify the compromised workstation; the external IP confirms threat intelligence match.",
-      whyItMatters: "Every network alert contains IP addresses. Quickly recognizing internal vs external, and understanding what IPs represent, is fundamental to log analysis and investigation."
+      realWorldExample: "Alert: Outbound connection from 10.0.1.22 to 185.220.100.243. You check threat intel—known Cobalt Strike C2. Check geo—Russia, no business there. Check internal—Finance workstation. This is active compromise requiring immediate isolation.",
+      whyItMatters: "IP analysis is your investigation starting point. Internal IP = your affected asset. External IP = threat intel lookup. The combination tells you exactly what you're dealing with.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0011 - Command and Control" },
+        { name: "NIST CSF", reference: "DE.CM-1 - Network Monitoring" }
+      ],
+      domainIntegration: {
+        soc: "SIEM enriches IPs with threat intel automatically",
+        grc: "IP logs provide audit trail for compliance",
+        ai: "ML detects anomalous IP connection patterns"
+      },
+      operationalContext: {
+        shiftRelevance: "Every alert investigation involves IP analysis",
+        analystAction: "Identify IPs → Check internal/external → Threat intel lookup → Geo check",
+        escalationTrigger: "Confirmed C2 communication or known malicious IP"
+      }
     },
     {
       topic: "Common protocols (TCP, UDP, HTTP, DNS)",
-      definition: "Protocols are standardized rules for communication between devices. Different protocols serve different purposes, and understanding them helps identify what type of activity is occurring—and whether it's normal.",
+      definition: "Port 443 is normal web traffic. Port 4444 outbound? That's Metasploit default. DNS queries to suspicious domains? Data exfiltration. Protocol knowledge reveals attack techniques hiding in plain sight.",
       keyPoints: [
-        "TCP (port 80, 443, 22, 3389): Reliable, connection-based, most traffic",
-        "UDP (port 53, 123): Fast, connectionless, DNS and time sync",
-        "HTTP/HTTPS (80/443): Web traffic, application layer",
-        "DNS (53): Domain name resolution, often abused for tunneling",
-        "SMB (445): File sharing, common lateral movement path"
+        "HTTP/S (80/443): Web traffic—normal but check destinations",
+        "DNS (53): Name resolution—tunneling abuses this",
+        "SMB (445): File sharing—lateral movement favorite",
+        "RDP (3389): Remote desktop—ransomware entry point",
+        "Suspicious: 4444, 8080, high ports outbound"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Common Ports & Protocols',
-        items: ['Port 22 (SSH): Remote Linux administration', 'Port 80/443 (HTTP/S): Web browsing', 'Port 53 (DNS): Name resolution', 'Port 3389 (RDP): Windows remote desktop', 'Port 445 (SMB): File sharing']
+        type: 'ascii-soc',
+        title: 'Protocol Risk Assessment',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  PORT/PROTOCOL      │ NORMAL USE        │ ATTACK ABUSE     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  443 (HTTPS)        │ Web browsing      │ C2 over TLS      │',
+          '│  53 (DNS)           │ Name resolution   │ DNS tunneling    │',
+          '│  445 (SMB)          │ File sharing      │ Lateral movement │',
+          '│  3389 (RDP)         │ Remote admin      │ Ransomware entry │',
+          '│  22 (SSH)           │ Linux admin       │ Brute force      │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🔴 SUSPICIOUS OUTBOUND                                     │',
+          '│  4444, 5555, 8888   │ Not standard      │ Default C2 ports │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "Seeing DNS traffic (port 53) with unusually long domain names or high frequency to a single domain suggests DNS tunneling—data exfiltration hidden in legitimate-looking protocol.",
-      whyItMatters: "When reviewing firewall or network logs, protocol and port tell you what type of communication occurred. This context is essential for determining if traffic is normal or suspicious."
+      realWorldExample: "Firewall log: WORKSTATION-015 connecting outbound on port 4444. That's Metasploit's default port. Even if traffic is encrypted, the port choice alone is a massive red flag. Investigate immediately.",
+      whyItMatters: "Attackers hide in legitimate protocols (DNS, HTTPS) but often make mistakes with ports. Know the normal ports, and abnormal ones jump out immediately.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1071 - Application Layer Protocol" },
+        { name: "MITRE ATT&CK", reference: "T1572 - Protocol Tunneling" }
+      ],
+      domainIntegration: {
+        soc: "Firewall logs show all protocol/port combinations",
+        dataSecurity: "DLP inspects protocols for data in transit",
+        ai: "ML detects protocol anomalies and tunneling"
+      },
+      operationalContext: {
+        shiftRelevance: "Protocol analysis is core network investigation skill",
+        analystAction: "Check port → Verify expected protocol → Analyze payload/behavior",
+        escalationTrigger: "Non-standard ports outbound or protocol abuse detected"
+      }
     },
     {
       topic: "Normal vs abnormal traffic patterns",
-      definition: "Normal traffic follows predictable patterns based on business hours, user behavior, and application needs. Anomalies—deviations from these patterns—often indicate attacks, misconfigurations, or policy violations.",
+      definition: "Finance workstation connecting to banking sites during business hours? Normal. Same workstation uploading 5GB to cloud storage at 2 AM? That's your alert. Baselines reveal the anomalies attackers can't hide.",
       keyPoints: [
-        "Baseline: Understand what 'normal' looks like first",
-        "Time-based: Traffic at 3 AM when office is closed",
-        "Volume-based: Sudden large data transfers",
-        "Destination-based: Connections to new/unusual IPs or countries",
-        "Protocol-based: Unexpected protocols or port usage"
+        "Time: Business hours normal; 2 AM = suspicious",
+        "Volume: Baseline data transfer; spikes = exfiltration?",
+        "Destination: Known vs unknown, expected vs unexpected",
+        "Frequency: Beaconing patterns (regular callbacks)",
+        "Direction: Servers don't initiate outbound connections"
       ],
       visualExample: {
-        type: 'list',
-        title: 'Traffic Anomaly Examples',
-        items: ['⚠️ 5 GB upload at 2 AM → Potential data exfiltration', '⚠️ Connection to IP in country with no business presence', '⚠️ Internal server connecting outbound on port 4444', '⚠️ 10,000 DNS queries in 1 hour to same domain', '✓ Normal: Workstation → proxy → internet during business hours']
+        type: 'ascii-soc',
+        title: 'Traffic Baseline Analysis',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  WORKSTATION-015 TRAFFIC PROFILE                           │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Baseline (30-day avg)   │ Today                           │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  Data out: 50 MB/day     │ Data out: 4.8 GB 🔴             │',
+          '│  Peak hours: 9AM-6PM     │ Activity: 2:15 AM 🔴            │',
+          '│  Top dest: Office 365    │ Top dest: unknown.ru 🔴         │',
+          '│  DNS queries: 500/day    │ DNS queries: 12,000 🔴          │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ⚠️ ANOMALY SCORE: 94/100 - Multiple baseline violations   │',
+          '│  🎯 Recommended: Investigate for data exfiltration         │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "A finance department workstation normally accesses internal ERP and banking sites. Suddenly it connects to a VPS in Eastern Europe on a non-standard port—this deviation warrants investigation.",
-      whyItMatters: "Most attacks create anomalies. Training your eye to spot deviations from normal patterns is a core SOC skill that applies across all alert types."
+      realWorldExample: "UEBA alert: WORKSTATION-015 transferred 4.8GB outbound at 2:15 AM. Normal baseline is 50MB during business hours. Destination is cloud storage in Russia. This is textbook data exfiltration—act now.",
+      whyItMatters: "Attackers can't avoid creating anomalies. Legitimate users have predictable patterns. Deviations from baseline are your detection opportunity—if you know what normal looks like.",
+      frameworks: [
+        { name: "NIST CSF", reference: "DE.AE-1 - Baseline Network Operations" },
+        { name: "MITRE ATT&CK", reference: "TA0010 - Exfiltration" }
+      ],
+      domainIntegration: {
+        soc: "UEBA tools automate baseline and anomaly detection",
+        dataSecurity: "DLP correlates with traffic volume anomalies",
+        ai: "ML essential for baseline learning and anomaly scoring"
+      },
+      operationalContext: {
+        shiftRelevance: "Anomaly-based alerts are daily occurrence",
+        analystAction: "Review baseline → Identify deviation → Assess context → Investigate",
+        escalationTrigger: "High-confidence anomaly on critical asset"
+      }
     },
     {
       topic: "Network segmentation basics",
-      definition: "Network segmentation divides a network into isolated zones to limit the spread of attacks. If one segment is compromised, segmentation prevents easy access to other parts of the network.",
+      definition: "Segmentation is your ally. When an endpoint is compromised, good segmentation means the attacker can't reach the database server directly. That forced path gives you more detection opportunities.",
       keyPoints: [
-        "Zones: DMZ, internal, guest, critical infrastructure",
         "VLANs: Virtual separation at network layer",
-        "Firewalls: Control traffic between segments",
-        "Least privilege: Only allow necessary connections",
-        "Reduces blast radius of successful attacks"
+        "Firewall rules: Control traffic between segments",
+        "Micro-segmentation: Zero Trust at workload level",
+        "Blast radius: Segmentation limits spread",
+        "Detection: Forced paths create monitoring points"
       ],
       visualExample: {
-        type: 'diagram',
-        title: 'Segmented Network',
-        items: ['Internet ←→ DMZ (public services)', 'DMZ ←→ App Zone (application servers)', 'App Zone ←→ Data Zone (databases)', 'All ←→ Management Zone (monitoring, backup)', '⛔ Guest WiFi isolated from all internal zones']
+        type: 'ascii-soc',
+        title: 'Segmentation Impact on Attacks',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  ATTACK PATH COMPARISON                                    │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ❌ FLAT NETWORK (No segmentation)                          │',
+          '│  Workstation ────────────────────────→ Database            │',
+          '│              Direct access, no visibility                  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ✓ SEGMENTED NETWORK                                       │',
+          '│  Workstation ─→ [FW Log] ─→ App ─→ [FW Log] ─→ Database   │',
+          '│              Each hop = detection opportunity              │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  🎯 Segmentation forces attackers through monitored paths  │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
       },
-      realWorldExample: "Ransomware encrypts files on infected workstation. Good segmentation means the malware can't reach the backup servers or domain controller, limiting damage and enabling recovery.",
-      whyItMatters: "When investigating alerts, segmentation helps you assess scope: 'Can the attacker reach critical assets from here?' Understanding network zones informs containment decisions."
+      realWorldExample: "Ransomware compromises workstation in user segment. With proper segmentation, it can't directly access the backup server in the management segment. The forced path through the firewall gives you logs and time to detect and contain.",
+      whyItMatters: "Segmentation determines investigation scope. If a workstation is compromised, your first question: what segments can it reach? What's the blast radius?",
+      frameworks: [
+        { name: "NIST CSF", reference: "PR.AC-5 - Network Integrity" },
+        { name: "Zero Trust", reference: "Core micro-segmentation principle" },
+        { name: "PCI-DSS", reference: "Requirement 1 - Network Segmentation" }
+      ],
+      domainIntegration: {
+        soc: "Firewall between segments provides detection logs",
+        grc: "Segmentation required for PCI-DSS scope reduction",
+        dataSecurity: "Sensitive data in isolated segments"
+      },
+      operationalContext: {
+        shiftRelevance: "Segmentation context needed for blast radius assessment",
+        analystAction: "Identify compromised segment → Map accessible targets → Contain if needed",
+        escalationTrigger: "Lateral movement crossing segment boundaries"
+      }
     }
   ],
 
