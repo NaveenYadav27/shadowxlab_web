@@ -1,13 +1,14 @@
 // Accept Invitation - User accepts admin invitation for full access
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-Deno.serve(async (req) => {
+serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -15,113 +16,59 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(
-        JSON.stringify({ error: "Unauthorized" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Unauthorized" }), 
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
-
-    const supabaseAuth = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
-
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claims, error: claimsError } = await supabaseAuth.auth.getClaims(token);
-    if (claimsError || !claims?.claims) {
-      return new Response(
-        JSON.stringify({ error: "Unauthorized" }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const userId = claims.claims.sub as string;
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Check for pending invitation
-    const { data: invitation } = await supabase
-      .from("admin_invitations")
-      .select("*")
-      .eq("user_id", userId)
-      .eq("status", "pending")
-      .maybeSingle();
-
-    if (!invitation) {
-      return new Response(
-        JSON.stringify({ error: "No pending invitation found" }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), 
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    // Accept the invitation
+    const { data: invitation } = await supabase
+      .from("admin_invitations").select("*")
+      .eq("user_id", user.id).eq("status", "pending").maybeSingle();
+
+    if (!invitation) {
+      return new Response(JSON.stringify({ error: "No pending invitation" }), 
+        { status: 404, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+
     const { error: updateError } = await supabase
-      .from("admin_invitations")
-      .update({
-        status: "accepted",
-        accepted_at: new Date().toISOString(),
-      })
+      .from("admin_invitations").update({ status: "accepted", accepted_at: new Date().toISOString() })
       .eq("id", invitation.id);
 
     if (updateError) {
       console.error("Invitation update error:", updateError);
-      return new Response(
-        JSON.stringify({ error: "Failed to accept invitation" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Failed to accept invitation" }), 
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    // Ensure user has student role (for full access tracking)
     const { data: existingRole } = await supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", userId)
-      .maybeSingle();
+      .from("user_roles").select("id").eq("user_id", user.id).maybeSingle();
 
     if (!existingRole) {
-      await supabase.from("user_roles").insert({
-        user_id: userId,
-        role: "student",
-      });
+      await supabase.from("user_roles").insert({ user_id: user.id, role: "student" });
     }
 
-    // Log audit events
     await supabase.from("audit_log").insert([
-      {
-        user_id: userId,
-        event_type: "ADMIN_INVITE_ACCEPTED",
-        metadata: { 
-          invitation_id: invitation.id,
-          invited_by: invitation.invited_by,
-        },
-      },
-      {
-        user_id: userId,
-        event_type: "FULL_ACCESS_GRANTED",
-        metadata: { 
-          access_level: invitation.access_level,
-          granted_at: new Date().toISOString(),
-        },
-      },
+      { user_id: user.id, event_type: "ADMIN_INVITE_ACCEPTED", metadata: { invitation_id: invitation.id } },
+      { user_id: user.id, event_type: "FULL_ACCESS_GRANTED", metadata: { access_level: invitation.access_level } },
     ]);
 
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: "Full access granted",
-        access_level: invitation.access_level,
-      }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ success: true, access_level: invitation.access_level }), 
+      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } });
   } catch (error) {
     console.error("Accept invitation error:", error);
-    return new Response(
-      JSON.stringify({ error: "Internal server error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "Internal server error" }), 
+      { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } });
   }
 });
