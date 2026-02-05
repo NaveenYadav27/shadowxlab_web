@@ -1,19 +1,21 @@
 // SHADOWXLAB SOC Simulator - Entry Point
-// NOT a landing page - This is where the SOC shift begins
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useSimulation } from "@/simulation/state/SimulationContext";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { cn } from "@/lib/utils";
 import { 
   Shield, Play, Clock, AlertTriangle, Users, 
   Activity, Target, Award, ChevronRight, Zap,
-  FileText, Bell, TrendingUp
+  FileText, Bell, TrendingUp, LogIn, LogOut, Settings
 } from "lucide-react";
+import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user, isAdmin, signOut, loading: authLoading } = useAuth();
   const { state, dispatch } = useSimulation();
   const [isStarting, setIsStarting] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -26,7 +28,6 @@ const Index = () => {
 
   const handleStartShift = () => {
     setIsStarting(true);
-    // Refresh simulation data for a fresh shift
     dispatch({ type: 'REFRESH_DATA' });
     dispatch({ type: 'TOGGLE_SIMULATION', payload: true });
     
@@ -39,6 +40,10 @@ const Index = () => {
     navigate('/cyber-range');
   };
 
+  const handleSignOut = async () => {
+    await signOut();
+  };
+
   const { metrics, studentProgress, managerMessages, legalNotices } = state;
   const unreadMessages = managerMessages.filter(m => !m.isRead).length;
   const pendingCompliance = legalNotices.filter(n => n.status === 'pending').length;
@@ -49,21 +54,48 @@ const Index = () => {
       <header className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Shield className="w-8 h-8 text-primary" />
+            <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-10 h-10 object-contain" />
             <div>
               <h1 className="font-display font-bold text-lg tracking-tight">SHADOWXLAB</h1>
-              <p className="text-xs text-muted-foreground">SOC Training Simulator</p>
+              <p className="text-xs text-muted-foreground">Centre for Cybersecurity Excellence</p>
             </div>
           </div>
           
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-4">
             <div className="hidden md:flex items-center gap-2 text-sm">
               <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
               <span className="text-muted-foreground">Systems Online</span>
             </div>
-            <div className="font-mono text-sm text-muted-foreground">
+            <div className="hidden md:block font-mono text-sm text-muted-foreground">
               {currentTime.toLocaleTimeString('en-IN', { hour12: false })}
             </div>
+            
+            {/* Auth Buttons */}
+            {!authLoading && (
+              user ? (
+                <div className="flex items-center gap-2">
+                  {isAdmin && (
+                    <Link to="/admin">
+                      <Button variant="ghost" size="sm" className="text-primary">
+                        <Settings className="w-4 h-4 mr-1" />
+                        Admin
+                      </Button>
+                    </Link>
+                  )}
+                  <Button variant="outline" size="sm" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-1" />
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <Link to="/login">
+                  <Button size="sm" className="bg-primary text-primary-foreground">
+                    <LogIn className="w-4 h-4 mr-1" />
+                    Sign In
+                  </Button>
+                </Link>
+              )
+            )}
           </div>
         </div>
       </header>
