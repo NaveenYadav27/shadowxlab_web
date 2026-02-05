@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -8,13 +8,14 @@ import { StageIndicator } from "@/components/ui/StageIndicator";
 import { Button } from "@/components/ui/button";
 import { 
   Clock, FlaskConical, ChevronLeft, ChevronRight, 
-  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft
+  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft, Award, Trophy, X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLabsByModule, allLabs } from "@/simulation/labs/labDefinitions";
 import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { ConceptExplorer } from "@/components/modules/ConceptExplorer";
+import { useToast } from "@/hooks/use-toast";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -22,10 +23,14 @@ const ModuleDetail = () => {
   const moduleId = parseInt(id || "1");
   const module = getModuleById(moduleId);
   const moduleLabs = getLabsByModule(moduleId);
+  const { toast } = useToast();
   
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [completedLabs, setCompletedLabs] = useState<Set<string>>(new Set());
   const [labScores, setLabScores] = useState<Record<string, number>>({});
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
+  const [activeSimulator, setActiveSimulator] = useState<string | null>(null);
 
   const handleStartModule = () => {
     // If module has labs, start the first one
@@ -37,29 +42,56 @@ const ModuleDetail = () => {
     }
   };
 
-  const handleLabComplete = (score: number) => {
+  const handleLabComplete = (score: number, timeSpent: number = 0) => {
     if (activeLab) {
       setCompletedLabs(prev => new Set([...prev, activeLab.id]));
       setLabScores(prev => ({ ...prev, [activeLab.id]: score }));
       
+      // Show completion modal
+      setLastLabScore({ score, labTitle: activeLab.title, timeSpent });
+      setShowCompletionModal(true);
+      
+      // Show toast notification
+      toast({
+        title: score >= 70 ? "🎉 Lab Completed!" : "Lab Finished",
+        description: score >= 70 
+          ? `Excellent work! You scored ${score}% on ${activeLab.title}`
+          : `You scored ${score}%. Consider retrying for a better score.`,
+        variant: score >= 70 ? "default" : "destructive",
+      });
+      
       // Find next lab in this module
       const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
+      // Don't auto-advance - let user decide via modal
+    }
+  };
+
+  const handleContinueToNextLab = useCallback(() => {
+    if (activeLab) {
+      const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
       if (currentIndex < moduleLabs.length - 1) {
-        // Auto-advance to next lab after short delay
-        setTimeout(() => {
-          setActiveLab(moduleLabs[currentIndex + 1]);
-        }, 2000);
+        setShowCompletionModal(false);
+        setActiveLab(moduleLabs[currentIndex + 1]);
       } else {
-        // All labs complete - return to module view
-        setTimeout(() => {
-          setActiveLab(null);
-        }, 3000);
+        setShowCompletionModal(false);
+        setActiveLab(null);
       }
     }
+  }, [activeLab, moduleLabs]);
+
+  const handleReturnToModule = useCallback(() => {
+    setShowCompletionModal(false);
+    setActiveLab(null);
+  }, []);
+
+  // Tool/Simulator click handlers
+  const handleToolClick = (toolName: string) => {
+    setActiveSimulator(toolName);
   };
 
   const handleExitLab = () => {
     setActiveLab(null);
+    setShowCompletionModal(false);
   };
 
   if (!module) {
@@ -322,11 +354,59 @@ const ModuleDetail = () => {
                   </div>
                   <ul className="space-y-2">
                     {module.tools.map((tool, index) => (
-                      <li key={index} className="text-sm text-muted-foreground px-3 py-2 rounded-lg bg-secondary/30">
-                        {tool}
+                      <li key={index}>
+                        <button
+                          onClick={() => handleToolClick(tool)}
+                          className={cn(
+                            "w-full text-left text-sm px-3 py-2 rounded-lg transition-all",
+                            "bg-secondary/30 hover:bg-primary/10 hover:text-primary",
+                            "border border-transparent hover:border-primary/30",
+                            activeSimulator === tool && "bg-primary/20 text-primary border-primary/40"
+                          )}
+                        >
+                          {tool}
+                        </button>
                       </li>
                     ))}
                   </ul>
+                  {activeSimulator && (
+                    <div className="mt-4 p-3 rounded-lg bg-primary/10 border border-primary/20">
+                      <p className="text-sm text-primary mb-2">Launch "{activeSimulator}"?</p>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => {
+                            // Find related lab for this tool
+                            const relatedLab = moduleLabs.find(lab => 
+                              lab.title.toLowerCase().includes(activeSimulator.toLowerCase().split(' ')[0]) ||
+                              lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag))
+                            ) || moduleLabs[0];
+                            if (relatedLab) {
+                              setActiveLab(relatedLab);
+                              setActiveSimulator(null);
+                            } else {
+                              toast({
+                                title: "Simulator Loading...",
+                                description: `${activeSimulator} will be available in upcoming labs.`,
+                              });
+                              setActiveSimulator(null);
+                            }
+                          }}
+                          className="bg-primary text-primary-foreground"
+                        >
+                          <Play className="w-3 h-3 mr-1" />
+                          Launch
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => setActiveSimulator(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Integrations */}
@@ -387,6 +467,97 @@ const ModuleDetail = () => {
         </section>
       </main>
       <Footer />
+      
+      {/* Lab Completion Modal */}
+      {showCompletionModal && lastLabScore && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+          <div className="relative w-full max-w-md mx-4 p-6 rounded-2xl bg-card border border-border shadow-2xl animate-fade-in-up">
+            {/* Close Button */}
+            <button
+              onClick={handleReturnToModule}
+              className="absolute top-4 right-4 p-2 rounded-lg hover:bg-secondary/50 transition-colors"
+            >
+              <X className="w-5 h-5 text-muted-foreground" />
+            </button>
+
+            {/* Trophy Icon */}
+            <div className="flex justify-center mb-6">
+              <div className={cn(
+                "w-20 h-20 rounded-full flex items-center justify-center",
+                lastLabScore.score >= 70 
+                  ? "bg-success/20 text-success" 
+                  : "bg-warning/20 text-warning"
+              )}>
+                {lastLabScore.score >= 70 ? (
+                  <Trophy className="w-10 h-10" />
+                ) : (
+                  <Award className="w-10 h-10" />
+                )}
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="text-center mb-6">
+              <h2 className="font-display text-2xl font-bold mb-2">
+                {lastLabScore.score >= 70 ? "Lab Completed!" : "Lab Finished"}
+              </h2>
+              <p className="text-muted-foreground mb-4">{lastLabScore.labTitle}</p>
+              
+              {/* Score Display */}
+              <div className={cn(
+                "inline-flex items-center gap-2 px-4 py-2 rounded-full text-lg font-bold",
+                lastLabScore.score >= 90 ? "bg-success/20 text-success" :
+                lastLabScore.score >= 70 ? "bg-primary/20 text-primary" :
+                "bg-warning/20 text-warning"
+              )}>
+                <CheckCircle2 className="w-5 h-5" />
+                Score: {lastLabScore.score}%
+              </div>
+              
+              {lastLabScore.score < 70 && (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  You need 70% to pass. Try again?
+                </p>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-col gap-2">
+              {activeLab && moduleLabs.findIndex(l => l.id === activeLab.id) < moduleLabs.length - 1 && (
+                <Button
+                  onClick={handleContinueToNextLab}
+                  className="w-full bg-primary text-primary-foreground"
+                >
+                  Continue to Next Lab
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              )}
+              {lastLabScore.score < 70 && (
+                <Button
+                  onClick={() => {
+                    setShowCompletionModal(false);
+                    // Reset and restart the same lab
+                    const currentLab = activeLab;
+                    setActiveLab(null);
+                    setTimeout(() => setActiveLab(currentLab), 100);
+                  }}
+                  variant="outline"
+                  className="w-full"
+                >
+                  Retry Lab
+                </Button>
+              )}
+              <Button
+                onClick={handleReturnToModule}
+                variant="ghost"
+                className="w-full"
+              >
+                Return to Module Overview
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
