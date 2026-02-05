@@ -11,25 +11,30 @@ export const useAuth = () => {
 
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [role, setRole] = useState<UserRole>(null);
+
+  // "loading" = authentication/bootstrap only (session/user).
+  // It must NOT include role/profile enrichment.
   const [loading, setLoading] = useState(true);
+
+  const [role, setRole] = useState<UserRole>(null);
+  const [roleLoading, setRoleLoading] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    const safeSetLoading = (value: boolean) => {
+    const setAuthState = (nextSession: Session | null) => {
       if (!active) return;
-      setLoading(value);
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
     };
 
-    // Hard cap: never allow UI to hang forever on boot.
-    // If auth init is blocked (network, storage, listener), we fail "open" into unauthenticated state.
-    const bootTimeout = window.setTimeout(() => {
-      console.error("[auth] bootstrap timeout: forcing loading=false");
-      safeSetLoading(false);
-    }, 5000);
-
     const fetchRole = async (userId: string) => {
+      if (!active) return;
+
+      setRoleLoading(true);
+      setRoleError(null);
+
       try {
         const { data, error } = await supabase
           .from("user_roles")
@@ -40,40 +45,39 @@ export const useAuth = () => {
         if (!active) return;
 
         if (error) {
-          console.error("[auth] role fetch error:", error);
           setRole(null);
+          setRoleError(error.message ?? "Role fetch failed");
           return;
         }
 
         setRole((data?.role as UserRole) ?? null);
-      } catch (error) {
+      } catch (err) {
         if (!active) return;
-        console.error("[auth] role fetch unexpected:", error);
         setRole(null);
+        setRoleError(err instanceof Error ? err.message : "Role fetch failed");
+      } finally {
+        if (!active) return;
+        setRoleLoading(false);
       }
     };
-
-    console.info("[auth] bootstrap start");
 
     // Listener first, then initial session fetch.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.info("[auth] state change:", event, { hasSession: !!session });
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // Auth state MUST resolve immediately; enrichment is background.
+      setAuthState(nextSession);
+      if (active) setLoading(false);
 
-      try {
-        setSession(session);
-        setUser(session?.user ?? null);
+      if (event === "SIGNED_IN" && nextSession?.user) {
+        void fetchRole(nextSession.user.id);
+      }
 
-        if (session?.user) {
-          await fetchRole(session.user.id);
-        } else {
-          if (!active) return;
-          setRole(null);
-        }
-      } finally {
-        safeSetLoading(false);
-        window.clearTimeout(bootTimeout);
+      if (event === "SIGNED_OUT") {
+        if (!active) return;
+        setRole(null);
+        setRoleError(null);
+        setRoleLoading(false);
       }
     });
 
@@ -84,35 +88,27 @@ export const useAuth = () => {
           console.error("[auth] getSession error:", error);
         }
 
-        const session = data?.session ?? null;
-        if (!active) return;
-
-        console.info("[auth] getSession resolved", { hasSession: !!session });
-
-        setSession(session);
-        setUser(session?.user ?? null);
-
-        if (session?.user) {
-          await fetchRole(session.user.id);
-        } else {
-          if (!active) return;
-          setRole(null);
-        }
+        const nextSession = data?.session ?? null;
+        setAuthState(nextSession);
       } catch (error) {
-        if (!active) return;
         console.error("[auth] getSession unexpected:", error);
+        if (!active) return;
         setSession(null);
         setUser(null);
         setRole(null);
+        setRoleError(error instanceof Error ? error.message : "Session bootstrap failed");
       } finally {
-        safeSetLoading(false);
-        window.clearTimeout(bootTimeout);
+        if (!active) return;
+        setLoading(false);
+
+        // Background enrichment (do not block routing)
+        const uid = (await supabase.auth.getUser()).data.user?.id;
+        if (uid) void fetchRole(uid);
       }
     })();
 
     return () => {
       active = false;
-      window.clearTimeout(bootTimeout);
       subscription.unsubscribe();
     };
   }, []);
@@ -133,10 +129,15 @@ export const useAuth = () => {
   return {
     user,
     session,
-    role,
     loading,
+
+    role,
+    roleLoading,
+    roleError,
+
     signIn,
     signOut,
+
     isAdmin,
     isStudent,
     isAuthenticated: !!user,

@@ -9,9 +9,10 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps) => {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, loading, isAdmin, roleLoading } = useAuth();
   const location = useLocation();
 
+  // Auth bootstrap only: do not block on role/profile enrichment.
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -24,13 +25,25 @@ export const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRout
   }
 
   if (!user) {
-    // Redirect to login with return path
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requireAdmin && !isAdmin) {
-    // Redirect non-admins away from admin pages
-    return <Navigate to="/dashboard" replace />;
+  // Admin gate ONLY inside admin routes.
+  if (requireAdmin) {
+    if (roleLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <p className="text-muted-foreground">Checking permissions...</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (!isAdmin) {
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return <>{children}</>;
