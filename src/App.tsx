@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SimulationProvider } from "./simulation/state/SimulationContext";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import Index from "./pages/Index";
 import Curriculum from "./pages/Curriculum";
 import ModuleDetail from "./pages/ModuleDetail";
@@ -27,18 +28,35 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
+            {/* Public Routes */}
             <Route path="/" element={<Index />} />
             <Route path="/curriculum" element={<Curriculum />} />
-            <Route path="/modules/:id" element={<ModuleDetail />} />
-            <Route path="/cyber-range" element={<CyberRange />} />
-            <Route path="/labs" element={<Labs />} />
             <Route path="/about" element={<About />} />
-            <Route path="/assessment" element={<Assessment />} />
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/admin" element={<AdminPanel />} />
             <Route path="/reviews" element={<Reviews />} />
-            <Route path="*" element={<NotFound />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Protected Routes - Require Login */}
+            <Route path="/modules/:id" element={
+              <ProtectedRoute><ModuleDetail /></ProtectedRoute>
+            } />
+            <Route path="/cyber-range" element={
+              <ProtectedRoute><CyberRange /></ProtectedRoute>
+            } />
+            <Route path="/labs" element={
+              <ProtectedRoute><Labs /></ProtectedRoute>
+            } />
+            <Route path="/assessment" element={
+              <ProtectedRoute><Assessment /></ProtectedRoute>
+            } />
+            <Route path="/dashboard" element={
+              <ProtectedRoute><Dashboard /></ProtectedRoute>
+            } />
+            
+            {/* Admin Only Routes */}
+            <Route path="/admin" element={
+              <ProtectedRoute requireAdmin><AdminPanel /></ProtectedRoute>
+            } />
+            
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

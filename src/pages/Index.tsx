@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
+import { CyberGrid, GlowOrb, FloatingParticles, DataStreams, CircuitLines } from "@/components/ui/CyberGrid";
 import { cn } from "@/lib/utils";
 import { 
   Shield, ChevronRight, LogIn, LogOut, Settings, Menu, X,
@@ -195,9 +195,15 @@ const Index = () => {
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        {/* Enhanced Background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-background via-secondary/20 to-background" />
         <CyberGrid className="absolute inset-0" animated />
-        <GlowOrb className="top-1/4 left-1/4" size="lg" />
-        <GlowOrb className="bottom-1/4 right-1/4" size="md" />
+        <FloatingParticles className="absolute inset-0" count={30} />
+        <DataStreams className="absolute inset-0 opacity-30" />
+        <CircuitLines className="absolute inset-0" />
+        <GlowOrb className="top-1/4 left-1/4 animate-pulse" size="lg" />
+        <GlowOrb className="bottom-1/3 right-1/3" size="md" />
+        <GlowOrb className="top-1/2 right-1/4 opacity-30" size="sm" />
 
         <div className="container mx-auto px-4 py-12 md:py-20 relative z-10">
           <motion.div 
