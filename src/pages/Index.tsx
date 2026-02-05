@@ -22,22 +22,40 @@ const navLinks = [
 
 const testimonials = [
   {
-    name: "Priya Sharma",
-    role: "SOC Analyst at TechSecure",
-    quote: "SHADOWXLAB transformed my career. Going from zero knowledge to a job-ready SOC Analyst in just 3 months was incredible. The hands-on simulations made all the difference.",
-    avatar: "PS"
+    name: "Harsh Singh Rajput",
+    role: "Cybersecurity - SOC Analyst",
+    quote: "He teaches using real-world examples, which makes every concept easy to understand. His way of explaining things makes learning smooth and enjoyable.",
+    avatar: "HS"
   },
   {
-    name: "Rahul Verma",
-    role: "Security Engineer at CyberDefend",
-    quote: "The realistic SOC environment at SHADOWXLAB prepared me for exactly what I face daily. No other training comes close to this level of immersion.",
-    avatar: "RV"
+    name: "Balaji G",
+    role: "Cybersecurity - SOC Analyst",
+    quote: "You explained every concept very clearly with real-time examples, which made learning easy and interesting. Your teaching style is friendly and motivating, and it helped us gain confidence in the subject.",
+    avatar: "BG"
   },
   {
-    name: "Ananya Patel",
-    role: "Junior Security Analyst",
-    quote: "As someone with no IT background, I was worried. But the visual-first approach and step-by-step guidance made complex concepts easy to grasp. Highly recommended!",
-    avatar: "AP"
+    name: "Anish Kumar",
+    role: "Cybersecurity - SOC Analyst",
+    quote: "Every topic is explained clearly and in detail, making complex concepts easy to understand. The instructor takes time to address each student's doubts one-on-one. The learning environment is very supportive.",
+    avatar: "AK"
+  },
+  {
+    name: "Aluru Venkata Abhinava Sujeevan",
+    role: "Cybersecurity - SOC Analyst",
+    quote: "The way sir explains concepts are next level, even the most complex topic in networking is explained clearly with most relevant real life examples which helps me understand the concept very clearly.",
+    avatar: "AV"
+  },
+  {
+    name: "Akshat Sahu",
+    role: "Cyber Security",
+    quote: "It has been a truly enriching experience. The way the concepts were explained—striking a perfect balance between theoretical understanding and practical application—greatly helped us grasp the topics more effectively.",
+    avatar: "AS"
+  },
+  {
+    name: "Sukanya Budala",
+    role: "Cyber Security",
+    quote: "The hands-on labs sessions have helped me retain the concepts for a longer time, and the breakout room sessions have improved my communication skills. The training was well-structured and engaging.",
+    avatar: "SB"
   }
 ];
 
@@ -389,7 +407,7 @@ const Index = () => {
               </p>
             </motion.div>
 
-            <div className="grid md:grid-cols-3 gap-6 md:gap-8 max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
               {testimonials.map((testimonial, index) => (
                 <motion.div key={testimonial.name} variants={fadeInUp}>
                   <TestimonialCard {...testimonial} />
