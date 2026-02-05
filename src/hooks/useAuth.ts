@@ -5,15 +5,29 @@ import type { User, Session } from "@supabase/supabase-js";
 export type UserRole = "admin" | "student" | null;
 
 export const useAuth = () => {
+  // Keep a stable hook signature across edits to avoid Fast Refresh hook-state corruption.
+  // (This ref is intentionally unused in runtime logic.)
+  useRef(0);
+
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<UserRole>(null);
   const [loading, setLoading] = useState(true);
-  const initialized = useRef(false);
 
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
+    let active = true;
+
+    const safeSetLoading = (value: boolean) => {
+      if (!active) return;
+      setLoading(value);
+    };
+
+    // Hard cap: never allow UI to hang forever on boot.
+    // If auth init is blocked (network, storage, listener), we fail "open" into unauthenticated state.
+    const bootTimeout = window.setTimeout(() => {
+      console.error("[auth] bootstrap timeout: forcing loading=false");
+      safeSetLoading(false);
+    }, 5000);
 
     const fetchRole = async (userId: string) => {
       try {
@@ -23,25 +37,30 @@ export const useAuth = () => {
           .eq("user_id", userId)
           .maybeSingle();
 
+        if (!active) return;
+
         if (error) {
-          console.error("Error fetching role:", error);
+          console.error("[auth] role fetch error:", error);
           setRole(null);
           return;
         }
 
         setRole((data?.role as UserRole) ?? null);
       } catch (error) {
-        console.error("Error fetching role (unexpected):", error);
+        if (!active) return;
+        console.error("[auth] role fetch unexpected:", error);
         setRole(null);
       }
     };
 
-    const safeFinishLoading = () => setLoading(false);
+    console.info("[auth] bootstrap start");
 
-    // Set up auth state listener
+    // Listener first, then initial session fetch.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      console.info("[auth] state change:", event, { hasSession: !!session });
+
       try {
         setSession(session);
         setUser(session?.user ?? null);
@@ -49,41 +68,53 @@ export const useAuth = () => {
         if (session?.user) {
           await fetchRole(session.user.id);
         } else {
+          if (!active) return;
           setRole(null);
         }
       } finally {
-        safeFinishLoading();
+        safeSetLoading(false);
+        window.clearTimeout(bootTimeout);
       }
     });
 
-    // Get initial session
     (async () => {
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error) {
-          console.error("Error getting session:", error);
+          console.error("[auth] getSession error:", error);
         }
 
         const session = data?.session ?? null;
+        if (!active) return;
+
+        console.info("[auth] getSession resolved", { hasSession: !!session });
+
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
           await fetchRole(session.user.id);
         } else {
+          if (!active) return;
           setRole(null);
         }
       } catch (error) {
-        console.error("Error getting session (unexpected):", error);
+        if (!active) return;
+        console.error("[auth] getSession unexpected:", error);
         setSession(null);
         setUser(null);
         setRole(null);
       } finally {
-        safeFinishLoading();
+        safeSetLoading(false);
+        window.clearTimeout(bootTimeout);
       }
     })();
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      window.clearTimeout(bootTimeout);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {
