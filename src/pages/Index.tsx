@@ -54,7 +54,7 @@ const Index = () => {
       <header className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-[70px] h-[70px] object-contain" />
+            <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-[100px] h-[100px] object-contain" />
             <div>
               <h1 className="font-display font-bold text-lg tracking-tight">SHADOWXLAB</h1>
               <p className="text-xs text-muted-foreground">Centre for Cybersecurity Excellence</p>
