@@ -48,12 +48,68 @@ const ModuleDetail = () => {
     "Traffic Pattern Analyzer": "lab-m3-network-traffic",
     // Module 4
     "Risk Calculator": "lab-m4-cia-triad",
-    "Threat Modeling Tool": "lab-m4-cia-triad",
-    "Vulnerability Scanner Demo": "lab-m4-cia-triad",
+    "CIA Triad Simulator": "lab-m4-cia-triad",
+    "Attack Surface Mapper": "lab-m4-cia-triad",
     // Module 5
-    "Threat Actor Database": "lab-m5-malware-types",
-    "Malware Sandbox": "lab-m5-malware-types",
-    "Attack Chain Visualizer": "lab-m5-malware-types",
+    "Malware Behavior Visualizer": "lab-m5-malware-types",
+    "Phishing Simulator": "lab-m5-malware-types",
+    "Attack Chain Animator": "lab-m5-malware-types",
+    // Module 6
+    "Log Structure Visualizer": "lab-m6-log-anatomy",
+    "Event Classifier": "lab-m6-log-anatomy",
+    "Evidence Chain Builder": "lab-m6-evidence-chain",
+    // Module 7
+    "Windows Event Viewer Sim": "lab-m7-windows-events",
+    "Linux Log Parser": "lab-m7-windows-events",
+    "Auth Pattern Analyzer": "lab-m7-windows-events",
+    // Module 8
+    "Firewall Log Viewer": "lab-m8-lateral-movement",
+    "DNS Query Analyzer": "lab-m8-lateral-movement",
+    "Traffic Flow Mapper": "lab-m8-lateral-movement",
+    // Module 9
+    "SIEM Dashboard Simulator": "lab-m9-siem-navigation",
+    "Correlation Rule Builder": "lab-m9-correlation-rules",
+    "Alert Queue Manager": "lab-m9-siem-navigation",
+    // Module 10
+    "Shift Simulator": "lab-m10-shift-handover",
+    "SLA Tracker": "lab-m10-shift-handover",
+    "Handover Template Builder": "lab-m10-shift-handover",
+    // Module 11
+    "Triage Workbench": "lab-m11-false-positive",
+    "Classification Matrix": "lab-m11-false-positive",
+    "Escalation Flow Builder": "lab-m11-escalation-practice",
+    // Module 12
+    "EDR Console Simulator": "lab-m12-edr-investigation",
+    "Process Tree Viewer": "lab-m12-edr-investigation",
+    "Timeline Builder": "lab-m12-edr-investigation",
+    // Module 13
+    "ATT&CK Navigator": "lab-m13-mitre-attack",
+    "IOC Feed Manager": "lab-m13-mitre-attack",
+    "Intelligence Platform Sim": "lab-m13-mitre-attack",
+    // Module 14
+    "IR Playbook Runner": "lab-m14-ir-workflow",
+    "Evidence Collector": "lab-m14-ir-workflow",
+    "Communication Hub": "lab-m14-ir-workflow",
+    // Module 15
+    "Playbook Designer": "lab-m15-soar-playbooks",
+    "SOAR Simulator": "lab-m15-soar-playbooks",
+    "Automation Impact Analyzer": "lab-m15-soar-playbooks",
+    // Module 16
+    "Compliance Dashboard": "lab-m16-certin-reporting",
+    "Legal Timer Simulator": "lab-m16-certin-reporting",
+    "Audit Evidence Generator": "lab-m16-dpdp-breach",
+    // Module 17
+    "Scenario Engine": "lab-m17-phishing-response",
+    "Multi-Tool Investigation Platform": "lab-m17-ransomware-response",
+    "Impact Calculator": "lab-m17-insider-threat",
+    // Module 18
+    "Live SOC Simulator": "lab-m18-soc-shift",
+    "Pressure Timer": "lab-m18-soc-shift",
+    "Communication Center": "lab-m18-soc-shift",
+    // Module 19
+    "Assessment Platform": "lab-m19-interview-prep",
+    "Interview Simulator": "lab-m19-interview-prep",
+    "Career Planner": "lab-m19-interview-prep",
   };
 
   const handleStartModule = () => {
