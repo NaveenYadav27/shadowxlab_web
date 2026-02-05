@@ -14,6 +14,171 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_invitations: {
+        Row: {
+          accepted_at: string | null
+          access_level: Database["public"]["Enums"]["access_level"]
+          id: string
+          invited_at: string
+          invited_by: string
+          status: Database["public"]["Enums"]["invitation_status"]
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          access_level?: Database["public"]["Enums"]["access_level"]
+          id?: string
+          invited_at?: string
+          invited_by: string
+          status?: Database["public"]["Enums"]["invitation_status"]
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          access_level?: Database["public"]["Enums"]["access_level"]
+          id?: string
+          invited_at?: string
+          invited_by?: string
+          status?: Database["public"]["Enums"]["invitation_status"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      audit_log: {
+        Row: {
+          country: string | null
+          created_at: string
+          event_type: Database["public"]["Enums"]["audit_event_type"]
+          id: string
+          metadata: Json | null
+          reason: string | null
+          user_id: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          event_type: Database["public"]["Enums"]["audit_event_type"]
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          event_type?: Database["public"]["Enums"]["audit_event_type"]
+          id?: string
+          metadata?: Json | null
+          reason?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      demo_access: {
+        Row: {
+          created_at: string
+          demo_end_time: string | null
+          demo_expired: boolean
+          demo_lab_ids_accessed: string[]
+          demo_start_time: string | null
+          demo_time_used_seconds: number
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          demo_end_time?: string | null
+          demo_expired?: boolean
+          demo_lab_ids_accessed?: string[]
+          demo_start_time?: string | null
+          demo_time_used_seconds?: number
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          demo_end_time?: string | null
+          demo_expired?: boolean
+          demo_lab_ids_accessed?: string[]
+          demo_start_time?: string | null
+          demo_time_used_seconds?: number
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mentor_feedback: {
+        Row: {
+          decision_errors: string | null
+          id: string
+          recommendation: Database["public"]["Enums"]["mentor_recommendation"]
+          struggle_areas: string | null
+          submitted_at: string
+          submitted_by: string
+          suitability_assessment: string | null
+          user_id: string
+        }
+        Insert: {
+          decision_errors?: string | null
+          id?: string
+          recommendation: Database["public"]["Enums"]["mentor_recommendation"]
+          struggle_areas?: string | null
+          submitted_at?: string
+          submitted_by: string
+          suitability_assessment?: string | null
+          user_id: string
+        }
+        Update: {
+          decision_errors?: string | null
+          id?: string
+          recommendation?: Database["public"]["Enums"]["mentor_recommendation"]
+          struggle_areas?: string | null
+          submitted_at?: string
+          submitted_by?: string
+          suitability_assessment?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      otp_rate_limits: {
+        Row: {
+          blocked_until: string | null
+          created_at: string
+          id: string
+          last_otp_sent_at: string | null
+          mobile_number: string
+          otp_sent_count_10min: number
+          otp_sent_count_24hr: number
+          updated_at: string
+          verification_attempts: number
+        }
+        Insert: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          last_otp_sent_at?: string | null
+          mobile_number: string
+          otp_sent_count_10min?: number
+          otp_sent_count_24hr?: number
+          updated_at?: string
+          verification_attempts?: number
+        }
+        Update: {
+          blocked_until?: string | null
+          created_at?: string
+          id?: string
+          last_otp_sent_at?: string | null
+          mobile_number?: string
+          otp_sent_count_10min?: number
+          otp_sent_count_24hr?: number
+          updated_at?: string
+          verification_attempts?: number
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           created_at: string
@@ -50,6 +215,51 @@ export type Database = {
         }
         Relationships: []
       }
+      user_profiles: {
+        Row: {
+          blocked_at: string | null
+          blocked_reason: string | null
+          created_at: string
+          email_verified: boolean
+          id: string
+          is_blocked: boolean
+          mobile_country_code: string | null
+          mobile_number: string | null
+          mobile_verified: boolean
+          registration_country: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          created_at?: string
+          email_verified?: boolean
+          id?: string
+          is_blocked?: boolean
+          mobile_country_code?: string | null
+          mobile_number?: string | null
+          mobile_verified?: boolean
+          registration_country?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
+          created_at?: string
+          email_verified?: boolean
+          id?: string
+          is_blocked?: boolean
+          mobile_country_code?: string | null
+          mobile_number?: string | null
+          mobile_verified?: boolean
+          registration_country?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -71,11 +281,45 @@ export type Database = {
         }
         Relationships: []
       }
+      visitor_feedback: {
+        Row: {
+          biggest_challenge: string
+          commitment_level: Database["public"]["Enums"]["commitment_level"]
+          experience_level: Database["public"]["Enums"]["experience_level"]
+          id: string
+          primary_goal: Database["public"]["Enums"]["primary_goal"]
+          seriousness_score: number
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          biggest_challenge: string
+          commitment_level: Database["public"]["Enums"]["commitment_level"]
+          experience_level: Database["public"]["Enums"]["experience_level"]
+          id?: string
+          primary_goal: Database["public"]["Enums"]["primary_goal"]
+          seriousness_score?: number
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          biggest_challenge?: string
+          commitment_level?: Database["public"]["Enums"]["commitment_level"]
+          experience_level?: Database["public"]["Enums"]["experience_level"]
+          id?: string
+          primary_goal?: Database["public"]["Enums"]["primary_goal"]
+          seriousness_score?: number
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      has_full_access: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -83,9 +327,39 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_submitted_feedback: { Args: { _user_id: string }; Returns: boolean }
+      is_demo_eligible: { Args: { _user_id: string }; Returns: boolean }
+      is_fully_verified: { Args: { _user_id: string }; Returns: boolean }
+      is_user_blocked: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
+      access_level: "demo" | "full"
       app_role: "admin" | "student"
+      audit_event_type:
+        | "USER_REGISTERED"
+        | "EMAIL_VERIFIED"
+        | "MOBILE_VERIFIED"
+        | "OTP_SENT"
+        | "OTP_RATE_LIMIT_TRIGGERED"
+        | "VISITOR_FEEDBACK_SUBMITTED"
+        | "SERIOUSNESS_SCORE_CALCULATED"
+        | "DEMO_STARTED"
+        | "DEMO_TIME_EXCEEDED"
+        | "MENTOR_FEEDBACK_SUBMITTED"
+        | "ADMIN_INVITE_SENT"
+        | "ADMIN_INVITE_ACCEPTED"
+        | "FULL_ACCESS_GRANTED"
+        | "ACCESS_DENIED"
+        | "USER_BLOCKED"
+      commitment_level: "exploring" | "serious" | "actively_preparing"
+      experience_level: "student" | "fresher" | "professional" | "lead_manager"
+      invitation_status: "pending" | "accepted" | "rejected"
+      mentor_recommendation: "invite" | "reject" | "needs_review"
+      primary_goal:
+        | "job_ready"
+        | "certification"
+        | "career_switch"
+        | "upskilling"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -213,7 +487,35 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      access_level: ["demo", "full"],
       app_role: ["admin", "student"],
+      audit_event_type: [
+        "USER_REGISTERED",
+        "EMAIL_VERIFIED",
+        "MOBILE_VERIFIED",
+        "OTP_SENT",
+        "OTP_RATE_LIMIT_TRIGGERED",
+        "VISITOR_FEEDBACK_SUBMITTED",
+        "SERIOUSNESS_SCORE_CALCULATED",
+        "DEMO_STARTED",
+        "DEMO_TIME_EXCEEDED",
+        "MENTOR_FEEDBACK_SUBMITTED",
+        "ADMIN_INVITE_SENT",
+        "ADMIN_INVITE_ACCEPTED",
+        "FULL_ACCESS_GRANTED",
+        "ACCESS_DENIED",
+        "USER_BLOCKED",
+      ],
+      commitment_level: ["exploring", "serious", "actively_preparing"],
+      experience_level: ["student", "fresher", "professional", "lead_manager"],
+      invitation_status: ["pending", "accepted", "rejected"],
+      mentor_recommendation: ["invite", "reject", "needs_review"],
+      primary_goal: [
+        "job_ready",
+        "certification",
+        "career_switch",
+        "upskilling",
+      ],
     },
   },
 } as const
