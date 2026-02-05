@@ -17,22 +17,32 @@ export const useAuth = () => {
 
     const fetchRole = async (userId: string) => {
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", userId)
           .maybeSingle();
 
+        if (error) {
+          console.error("Error fetching role:", error);
+          setRole(null);
+          return;
+        }
+
         setRole((data?.role as UserRole) ?? null);
       } catch (error) {
-        console.error("Error fetching role:", error);
+        console.error("Error fetching role (unexpected):", error);
         setRole(null);
       }
     };
 
+    const safeFinishLoading = () => setLoading(false);
+
     // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      try {
         setSession(session);
         setUser(session?.user ?? null);
 
@@ -41,22 +51,37 @@ export const useAuth = () => {
         } else {
           setRole(null);
         }
-
-        setLoading(false);
+      } finally {
+        safeFinishLoading();
       }
-    );
+    });
 
     // Get initial session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
+    (async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error("Error getting session:", error);
+        }
 
-      if (session?.user) {
-        await fetchRole(session.user.id);
+        const session = data?.session ?? null;
+        setSession(session);
+        setUser(session?.user ?? null);
+
+        if (session?.user) {
+          await fetchRole(session.user.id);
+        } else {
+          setRole(null);
+        }
+      } catch (error) {
+        console.error("Error getting session (unexpected):", error);
+        setSession(null);
+        setUser(null);
+        setRole(null);
+      } finally {
+        safeFinishLoading();
       }
-
-      setLoading(false);
-    });
+    })();
 
     return () => subscription.unsubscribe();
   }, []);
