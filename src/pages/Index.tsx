@@ -30,10 +30,15 @@ const Index = () => {
       <header className="fixed top-0 w-full z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-[100px] h-[100px] object-contain" />
+            <div className="relative">
+              <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-[100px] h-[100px] object-contain drop-shadow-[0_0_15px_hsl(var(--primary)/0.5)]" />
+              <div className="absolute inset-0 bg-primary/20 blur-2xl rounded-full -z-10" />
+            </div>
             <div>
-              <h1 className="font-display font-bold text-xl tracking-tight">SHADOWXLAB</h1>
-              <p className="text-xs text-muted-foreground">Centre for Cybersecurity Excellence</p>
+              <h1 className="font-display font-bold text-2xl tracking-tight text-glow">
+                SHADOW<span className="text-primary">X</span>LAB
+              </h1>
+              <p className="text-sm font-medium text-primary/80 tracking-wide">Centre for Cybersecurity Excellence</p>
             </div>
           </div>
           
