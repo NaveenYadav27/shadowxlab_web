@@ -85,69 +85,21 @@ export const ProtectedRoute = ({
 
   // Check if user has full access (invited and accepted)
   if (verificationState.hasFullAccess) {
-    // Full access users can access everything
     return <>{children}</>;
   }
 
-  // Verification state machine for non-full-access users
   // Step 1: Email verification required (for all routes)
   if (!verificationState.emailVerified && location.pathname !== "/verify-email") {
     return <Navigate to="/verify-email" replace />;
   }
 
-  // Step 2: Mobile verification - TEMPORARILY DISABLED
-  // if (verificationState.emailVerified && !verificationState.mobileVerified && location.pathname !== "/verify-mobile") {
-  //   return <Navigate to="/verify-mobile" replace />;
-  // }
-
   // ============================================================
-  // ACCESS LOGIC (after email verified):
-  // - Dashboard, Curriculum browsing: NO feedback required
-  // - Demo, Cyber Range, Labs: Feedback required first
-  // - Full curriculum access (starting labs): Requires invitation
+  // SIMPLIFIED ACCESS: Email verified = Full access
+  // No feedback gate, no demo limits for registered users
   // ============================================================
 
-  // Routes requiring full access (curriculum with lab access)
-  if (requireFullAccess) {
-    // Non-invited users can VIEW curriculum but not start labs
-    // This flag means they're trying to access full features
-    if (!verificationState.hasFullAccess) {
-      // Not invited - redirect based on their state
-      if (verificationState.demoEligible || verificationState.demoStarted) {
-        return <Navigate to="/demo" replace />;
-      }
-      if (verificationState.demoExpired) {
-        return <Navigate to="/invite-pending" replace />;
-      }
-      // Haven't done feedback yet - but let them browse, redirect when trying to access demo
-      // For now, just show invite-pending if no demo access
-      if (!verificationState.feedbackSubmitted) {
-        // They haven't done feedback and trying to access full content
-        // Redirect to demo flow which will gate feedback
-        return <Navigate to="/demo" replace />;
-      }
-      return <Navigate to="/invite-pending" replace />;
-    }
-    return <>{children}</>;
-  }
-
-  // Demo-allowed routes (Demo, Cyber Range, Labs pages) - require feedback first
-  if (allowDemo) {
-    // Must have feedback submitted to access demo/labs
-    if (!verificationState.feedbackSubmitted && location.pathname !== "/visitor-feedback") {
-      return <Navigate to="/visitor-feedback" replace />;
-    }
-    
-    // Demo expired → invite pending
-    if (verificationState.demoExpired && location.pathname !== "/invite-pending") {
-      return <Navigate to="/invite-pending" replace />;
-    }
-    
-    return <>{children}</>;
-  }
-
-  // Standard protected routes (Dashboard, Curriculum browsing, etc.)
-  // Only require email verification - accessible without feedback
+  // Admin-only check already handled above
+  // Once email is verified, user has full access to everything
   return <>{children}</>;
 };
 
