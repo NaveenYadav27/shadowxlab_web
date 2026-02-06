@@ -247,6 +247,7 @@ export type Database = {
           blocked_at: string | null
           blocked_reason: string | null
           created_at: string
+          display_name: string | null
           email_verified: boolean
           id: string
           is_blocked: boolean
@@ -261,6 +262,7 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          display_name?: string | null
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
@@ -275,6 +277,7 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          display_name?: string | null
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
