@@ -31,8 +31,8 @@ const VerifyEmail = () => {
         .update({ email_verified: true })
         .eq("user_id", user.id)
         .then(() => {
-          // Redirect after short delay
-          setTimeout(() => navigate("/verify-mobile"), 2000);
+          // Redirect to dashboard after email verification (mobile verification disabled)
+          setTimeout(() => navigate("/dashboard"), 2000);
         });
     }
   }, [user, loading, navigate]);
@@ -75,9 +75,9 @@ const VerifyEmail = () => {
       
       toast({
         title: "Email Verified!",
-        description: "Redirecting to mobile verification...",
+        description: "Redirecting to dashboard...",
       });
-      setTimeout(() => navigate("/verify-mobile"), 1500);
+      setTimeout(() => navigate("/dashboard"), 1500);
     } else {
       toast({
         title: "Not Yet Verified",
@@ -117,7 +117,7 @@ const VerifyEmail = () => {
                 Email Verified!
               </h1>
               <p className="text-muted-foreground">
-                Redirecting to mobile verification...
+                Redirecting to dashboard...
               </p>
             </>
           ) : (
