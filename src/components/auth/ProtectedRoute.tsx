@@ -90,7 +90,7 @@ export const ProtectedRoute = ({
   }
 
   // Verification state machine for non-full-access users
-  // Step 1: Email verification required
+  // Step 1: Email verification required (for all routes)
   if (!verificationState.emailVerified && location.pathname !== "/verify-email") {
     return <Navigate to="/verify-email" replace />;
   }
@@ -100,49 +100,46 @@ export const ProtectedRoute = ({
   //   return <Navigate to="/verify-mobile" replace />;
   // }
 
-  // Step 3: Feedback submission required
-  if (
-    verificationState.emailVerified && 
-    verificationState.mobileVerified && 
-    !verificationState.feedbackSubmitted && 
-    location.pathname !== "/visitor-feedback"
-  ) {
-    return <Navigate to="/visitor-feedback" replace />;
-  }
+  // ============================================================
+  // NEW LOGIC: Dashboard and basic routes accessible without feedback
+  // Feedback is only required for protected content (labs, demo, etc.)
+  // ============================================================
 
-  // Step 4: Demo expired → invite pending
-  if (
-    verificationState.emailVerified && 
-    verificationState.mobileVerified && 
-    verificationState.feedbackSubmitted && 
-    verificationState.demoExpired &&
-    location.pathname !== "/invite-pending"
-  ) {
-    return <Navigate to="/invite-pending" replace />;
-  }
-
-  // Routes requiring full access (not demo)
-  if (requireFullAccess && !verificationState.hasFullAccess) {
-    if (verificationState.demoEligible || verificationState.demoStarted) {
-      return <Navigate to="/demo" replace />;
-    }
-    return <Navigate to="/invite-pending" replace />;
-  }
-
-  // Demo-allowed routes
-  if (allowDemo) {
-    // Check if user can access demo content
-    if (!verificationState.demoEligible && !verificationState.demoStarted && !verificationState.hasFullAccess) {
+  // Routes requiring full access (curriculum, modules, labs, etc.)
+  if (requireFullAccess) {
+    // Full access requires invitation
+    if (!verificationState.hasFullAccess) {
+      // Check if demo eligible
+      if (verificationState.demoEligible || verificationState.demoStarted) {
+        return <Navigate to="/demo" replace />;
+      }
+      // Check if feedback not yet submitted - need it for demo eligibility
       if (!verificationState.feedbackSubmitted) {
         return <Navigate to="/visitor-feedback" replace />;
       }
-      if (verificationState.demoExpired) {
-        return <Navigate to="/invite-pending" replace />;
-      }
+      // Demo expired, waiting for invite
+      return <Navigate to="/invite-pending" replace />;
     }
     return <>{children}</>;
   }
 
+  // Demo-allowed routes - require feedback first
+  if (allowDemo) {
+    // Must have feedback submitted to access demo
+    if (!verificationState.feedbackSubmitted && location.pathname !== "/visitor-feedback") {
+      return <Navigate to="/visitor-feedback" replace />;
+    }
+    
+    // Demo expired → invite pending
+    if (verificationState.demoExpired && location.pathname !== "/invite-pending") {
+      return <Navigate to="/invite-pending" replace />;
+    }
+    
+    return <>{children}</>;
+  }
+
+  // Standard protected routes (Dashboard, etc.) - only require email verification
+  // User can browse Dashboard, view curriculum overview, etc. without feedback
   return <>{children}</>;
 };
 
