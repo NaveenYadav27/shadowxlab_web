@@ -58,25 +58,32 @@ export const modules: Module[] = [
     subtitle: "Understanding the Digital Enterprise",
     description: "Begin your journey by understanding why organizations need security. Learn what data means to a business, why it's valuable, and how a Security Operations Center (SOC) protects it.",
     stage: 'foundation',
-    duration: "4 hours",
-    labs: 3,
+    duration: "6 hours",
+    labs: 5,
     topics: [
       "What is a company's IT infrastructure?",
       "Types of business data and their value",
+      "Business impact of cyber incidents",
       "Introduction to the SOC concept",
-      "SOC team roles and responsibilities",
+      "SOC team roles and responsibilities (L1, L2, L3, IR, Manager)",
+      "SOC vs IT Support vs NOC",
       "Basic governance and compliance awareness"
     ],
-    tools: ["Virtual Company Tour", "Data Classification Simulator", "SOC Role Explorer"],
+    tools: ["Virtual Company Tour", "Business Impact Simulator", "Data Classification Simulator", "SOC Control Room", "SOC Role Explorer"],
     outcomes: [
       "Explain why organizations need security operations",
       "Identify different types of business-critical data",
-      "Describe the purpose and structure of a SOC"
+      "Quantify business impact of cyber incidents",
+      "Describe the purpose and structure of a SOC",
+      "Distinguish between SOC, IT Support, and NOC",
+      "Understand L1, L2, L3, IR, and SOC Manager responsibilities"
     ],
     labFlow: [
       { step: "Visual Walkthrough", description: "Tour a virtual company and its data assets" },
+      { step: "Business Impact Simulation", description: "Experience how cyber incidents affect revenue, operations, and reputation" },
       { step: "Classification Exercise", description: "Categorize sample business data by sensitivity" },
-      { step: "Role Play", description: "Experience different SOC roles in simulated scenarios" }
+      { step: "SOC Control Room", description: "Enter a simulated SOC and route alerts to the right teams" },
+      { step: "Role Play", description: "Experience L1, L2, L3, IR, and Manager roles during an incident" }
     ],
     integrations: { soc: true, grc: true, iam: false, dataSecurity: true, ai: false }
   },
