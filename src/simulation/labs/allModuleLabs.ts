@@ -3,6 +3,676 @@ import { LabDefinition } from './LabEngine';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
+  // NEW LAB 1: Business Impact Simulation
+  {
+    id: 'lab-m1-business-impact-simulation',
+    title: 'How a Company Runs on IT & Data – Business Impact Simulation',
+    description: 'Experience how IT systems and data drive business operations. Simulate cyber incidents and observe real business consequences: revenue loss, operational downtime, compliance risk, and reputation damage.',
+    moduleId: 1,
+    difficulty: 'beginner',
+    duration: 35,
+    objectives: [
+      'Understand how IT infrastructure enables business operations',
+      'Identify critical systems and data types in an enterprise',
+      'Classify data by business value and sensitivity',
+      'Connect cyber incidents to measurable business impact',
+      'Communicate security impact to non-technical stakeholders'
+    ],
+    prerequisites: [],
+    passingScore: 70,
+    tags: ['business-impact', 'data-value', 'enterprise', 'fundamentals', 'risk'],
+    steps: [
+      // Phase 1: Concept Visualization
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'The Digital Enterprise',
+        instruction: 'Modern companies run entirely on IT and data. From payroll to customer orders, from inventory to communications - every business function depends on digital systems. When these systems fail, business stops.',
+        learningOutcome: 'Understand the critical dependency between business operations and IT systems',
+        terminalOutput: [
+          '[ENTERPRISE] Welcome to TechCorp Industries',
+          '[ENTERPRISE] Sector: Financial Services / E-Commerce',
+          '[ENTERPRISE] Employees: 2,500 | Customers: 150,000',
+          '[ENTERPRISE] Annual Revenue: ₹250 Crore',
+          '[ENTERPRISE] Daily Transactions: 12,000+'
+        ]
+      },
+      {
+        id: 1,
+        phase: 'concept',
+        title: 'Core Business Systems',
+        instruction: 'TechCorp operates on these critical IT systems:\n\n• ERP System - Finance, HR, Payroll\n• CRM Platform - Customer data, sales pipeline\n• E-commerce Portal - Online orders, payments\n• Database Servers - All business records\n• Email & Communication - Internal coordination\n• Payment Gateway - Transaction processing\n\nEach system holds different types of valuable data.',
+        learningOutcome: 'Identify core IT systems that power a business',
+        terminalOutput: [
+          '[SYSTEMS] Mapping TechCorp infrastructure...',
+          '[SYSTEMS] ERP: SAP (Finance, HR, Operations)',
+          '[SYSTEMS] CRM: Salesforce (150K customer records)',
+          '[SYSTEMS] E-Commerce: Custom Portal (₹2Cr daily volume)',
+          '[SYSTEMS] Database: Oracle (50TB business data)',
+          '[SYSTEMS] Email: Microsoft 365 (2,500 users)'
+        ]
+      },
+      // Phase 2: Tool Introduction
+      {
+        id: 2,
+        phase: 'tool_intro',
+        title: 'Business Data Inventory',
+        instruction: 'Every organization has different categories of data:\n\n• CUSTOMER DATA - Names, addresses, payment info, purchase history\n• FINANCIAL DATA - Revenue, expenses, bank details, tax records\n• OPERATIONAL DATA - Inventory, supply chain, logistics\n• EMPLOYEE DATA - PII, salary, performance records\n• INTELLECTUAL PROPERTY - Trade secrets, product designs\n\nEach type has different value and requires different protection.',
+        learningOutcome: 'Categorize business data types and their characteristics',
+        terminalOutput: [
+          '[DATA] Scanning TechCorp data assets...',
+          '[DATA] Customer Records: 150,000 profiles',
+          '[DATA] Financial Records: 5 years of transactions',
+          '[DATA] Employee Records: 2,500 personnel files',
+          '[DATA] IP Assets: 45 proprietary algorithms',
+          '[DATA] Total Data Volume: 50TB'
+        ]
+      },
+      {
+        id: 3,
+        phase: 'tool_intro',
+        title: 'Data Value Matrix',
+        instruction: 'Data value is measured by:\n\n• REVENUE IMPACT - Direct money lost if unavailable\n• REGULATORY RISK - Fines for breaches (DPDP, PCI-DSS)\n• OPERATIONAL NECESSITY - Can business function without it?\n• RECOVERY DIFFICULTY - How hard to recreate if lost?\n• COMPETITIVE ADVANTAGE - Does it provide market edge?\n\nHigh-value data = high-priority protection.',
+        learningOutcome: 'Understand how to assess data value to a business',
+        terminalOutput: [
+          '[VALUATION] Data Value Assessment Framework',
+          '[VALUATION] Revenue Impact: ₹0 - ₹10Cr+ per incident',
+          '[VALUATION] Regulatory Fines: Up to 4% of global turnover',
+          '[VALUATION] Recovery Time: Hours to impossible',
+          '[VALUATION] Competitive Risk: Moderate to Critical'
+        ]
+      },
+      // Phase 3: Guided Navigation
+      {
+        id: 4,
+        phase: 'guided',
+        title: 'Identify Critical Systems',
+        instruction: 'You are reviewing TechCorp\'s systems. The CFO asks: "Which system, if it went down for 24 hours, would hurt us most?"\n\n• ERP System (Finance/Payroll)\n• E-commerce Portal (Customer Orders)\n• Email System (Internal Communication)\n• CRM Platform (Sales Pipeline)\n\nConsider: What generates revenue? What affects customers directly?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'ecommerce', label: 'E-commerce Portal - Direct revenue and customer impact', isCorrect: true, feedback: 'Correct! 24 hours down = ₹2Cr lost revenue + damaged customer trust' },
+            { id: 'erp', label: 'ERP System - Internal operations', isCorrect: false, feedback: 'Important, but internal impact. Employees can work around for a day.' },
+            { id: 'email', label: 'Email System - Communication', isCorrect: false, feedback: 'Inconvenient but not revenue-critical for 24 hours.' },
+            { id: 'crm', label: 'CRM Platform - Sales tracking', isCorrect: false, feedback: 'Sales can use backup methods temporarily.' }
+          ],
+          feedback: {
+            correct: 'Exactly! Customer-facing revenue systems are typically most critical. ₹2Cr/day in lost orders plus reputation damage.',
+            incorrect: 'Think about what directly generates revenue and impacts customers.'
+          }
+        },
+        learningOutcome: 'Prioritize systems by business criticality'
+      },
+      {
+        id: 5,
+        phase: 'guided',
+        title: 'Classify by Sensitivity',
+        instruction: 'The Data Protection Officer asks you to classify this data:\n\n"Credit card numbers and CVVs stored for recurring customer payments"\n\nUsing standard classification: PUBLIC | INTERNAL | CONFIDENTIAL | RESTRICTED',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'restricted', label: 'RESTRICTED - Regulated data with legal implications', isCorrect: true },
+            { id: 'confidential', label: 'CONFIDENTIAL - Business sensitive', isCorrect: false },
+            { id: 'internal', label: 'INTERNAL - Employee access', isCorrect: false },
+            { id: 'public', label: 'PUBLIC - Can be shared', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Payment card data is PCI-DSS regulated. Breach = massive fines + liability.',
+            incorrect: 'Payment card data has strict legal requirements under PCI-DSS. Always RESTRICTED.'
+          }
+        },
+        learningOutcome: 'Apply data classification to regulated data'
+      },
+      // Phase 4: Demo - Watch incident unfold
+      {
+        id: 6,
+        phase: 'demo',
+        title: 'Incident Simulation: Ransomware Attack',
+        instruction: 'SCENARIO: It\'s Monday morning. TechCorp\'s systems are behaving strangely. Watch what happens...\n\n08:15 - Employees report slow logins\n08:32 - File server becomes unresponsive\n08:45 - Ransom note appears on screens\n09:00 - E-commerce portal goes offline\n09:15 - Customer service flooded with calls\n\nThis is a ransomware attack in progress.',
+        learningOutcome: 'Observe how a cyber incident unfolds in a real enterprise',
+        terminalOutput: [
+          '[ALERT] 08:15 - Multiple authentication delays detected',
+          '[ALERT] 08:32 - File server CPU at 100% - encryption in progress',
+          '[CRITICAL] 08:45 - RANSOMWARE DETECTED: LockBit 3.0',
+          '[CRITICAL] 09:00 - E-commerce portal OFFLINE',
+          '[CRITICAL] 09:15 - Customer complaint volume: 340% above normal',
+          '[IMPACT] Business operations severely degraded'
+        ]
+      },
+      // Phase 5: Hands-On - Assess Impact
+      {
+        id: 7,
+        phase: 'hands_on',
+        title: 'Calculate Revenue Impact',
+        instruction: 'The attack has encrypted the e-commerce database. The portal is down.\n\nTechCorp stats:\n• Daily e-commerce revenue: ₹2 Crore\n• Recovery time estimate: 3 days\n• Customer orders affected: 36,000\n\nWhat is the DIRECT revenue loss from 3 days of downtime?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: '6cr', label: '₹6 Crore (₹2Cr × 3 days)', isCorrect: true },
+            { id: '2cr', label: '₹2 Crore (one day only)', isCorrect: false },
+            { id: '10cr', label: '₹10 Crore (estimated total)', isCorrect: false },
+            { id: '50l', label: '₹50 Lakh (partial impact)', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! ₹6 Crore in direct lost sales. But this is just the beginning...',
+            incorrect: 'Calculate: Daily revenue × Number of days down = Direct loss'
+          }
+        },
+        learningOutcome: 'Quantify direct financial impact of system downtime',
+        consequence: {
+          correct: { 
+            message: 'Revenue impact calculated correctly', 
+            terminalOutput: ['[FINANCE] Direct Loss: ₹6,00,00,000', '[FINANCE] This excludes indirect costs...'] 
+          },
+          incorrect: { 
+            message: 'Underestimated impact - executives not informed properly', 
+            riskScoreChange: 5 
+          }
+        }
+      },
+      {
+        id: 8,
+        phase: 'hands_on',
+        title: 'Assess Operational Disruption',
+        instruction: 'Beyond revenue, the attack causes:\n\n• 2,500 employees cannot access work systems\n• Payroll processing delayed (payday is Friday)\n• Supply chain orders cannot be placed\n• Customer service operating on backup phones only\n\nWhich operational impact creates the HIGHEST urgency?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'payroll', label: 'Payroll delay - Employee financial hardship + legal obligations', isCorrect: true, feedback: 'Employees depend on timely payment. Labour laws require it.' },
+            { id: 'supply', label: 'Supply chain - Stock depletion', isCorrect: false, feedback: 'Important but usually has days of buffer inventory.' },
+            { id: 'customer', label: 'Customer service - Reduced capacity', isCorrect: false, feedback: 'Frustrating but manageable short-term.' },
+            { id: 'access', label: 'Employee system access - Productivity loss', isCorrect: false, feedback: 'Significant but not the highest urgency.' }
+          ],
+          feedback: {
+            correct: 'Correct! Payroll affects employee livelihood directly and has legal implications. HR and Finance must have backup plans.',
+            incorrect: 'Consider which impact affects people\'s immediate wellbeing and has legal requirements.'
+          }
+        },
+        learningOutcome: 'Identify highest-priority operational impacts'
+      },
+      {
+        id: 9,
+        phase: 'hands_on',
+        title: 'Evaluate Compliance Risk',
+        instruction: 'TechCorp discovers that customer payment data may have been accessed during the attack.\n\nRegulatory implications:\n• DPDP Act (India) - Data breach notification required\n• PCI-DSS - Payment card breach investigation\n• CERT-In - 6-hour incident reporting requirement\n\nWhat is the FIRST compliance action required?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'certin', label: 'Report to CERT-In within 6 hours', isCorrect: true },
+            { id: 'customers', label: 'Email all customers immediately', isCorrect: false },
+            { id: 'pci', label: 'Contact PCI assessor for audit', isCorrect: false },
+            { id: 'wait', label: 'Wait until attack is fully contained', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! CERT-In requires notification within 6 hours of detecting a cyber incident. Non-compliance = penalties.',
+            incorrect: 'Check regulatory timelines. Which body requires the fastest notification in India?'
+          }
+        },
+        learningOutcome: 'Understand compliance obligations during security incidents',
+        consequence: {
+          correct: { 
+            message: 'Compliance deadline identified correctly', 
+            terminalOutput: ['[COMPLIANCE] CERT-In notification deadline: 6 hours', '[COMPLIANCE] Legal team notified'] 
+          },
+          incorrect: { 
+            message: 'Missed compliance deadline - regulatory penalty risk', 
+            riskScoreChange: 15 
+          }
+        }
+      },
+      {
+        id: 10,
+        phase: 'hands_on',
+        title: 'Calculate Reputation Damage',
+        instruction: 'News of the breach spreads:\n\n• Tech news sites report the incident\n• Social media complaints trend\n• Competitors highlight their security\n• Stock price drops 8%\n\n36,000 affected customers consider switching. If 20% leave permanently (avg. lifetime value ₹15,000 each), what is the customer loss?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: '10cr', label: '₹10.8 Crore (7,200 customers × ₹15,000)', isCorrect: true },
+            { id: '5cr', label: '₹5.4 Crore (3,600 customers)', isCorrect: false },
+            { id: '1cr', label: '₹1 Crore (rough estimate)', isCorrect: false },
+            { id: '54cr', label: '₹54 Crore (all affected customers)', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Long-term customer loss often exceeds immediate incident costs. Reputation damage is real business impact.',
+            incorrect: 'Calculate: 36,000 × 20% = customers leaving. Then multiply by lifetime value.'
+          }
+        },
+        learningOutcome: 'Quantify long-term reputation and customer impact'
+      },
+      // Phase 6: Interpretation
+      {
+        id: 11,
+        phase: 'interpret',
+        title: 'Complete Impact Assessment',
+        instruction: 'Compile the total business impact:\n\n• Direct Revenue Loss: ₹6 Crore\n• Customer Lifetime Value Loss: ₹10.8 Crore\n• Regulatory Fines (potential): ₹2-4 Crore\n• Recovery Costs (IT, PR, Legal): ₹1.5 Crore\n• Stock Value Drop: ~₹20 Crore market cap\n\nTotal potential impact: ₹40+ Crore from ONE incident.\n\nThis is why cybersecurity exists.',
+        learningOutcome: 'Compile comprehensive business impact assessment',
+        terminalOutput: [
+          '[IMPACT] ============================================',
+          '[IMPACT] TOTAL BUSINESS IMPACT ASSESSMENT',
+          '[IMPACT] ============================================',
+          '[IMPACT] Direct Revenue Loss:      ₹6,00,00,000',
+          '[IMPACT] Customer Churn Loss:      ₹10,80,00,000',
+          '[IMPACT] Potential Fines:          ₹3,00,00,000',
+          '[IMPACT] Recovery Costs:           ₹1,50,00,000',
+          '[IMPACT] Market Cap Impact:        ₹20,00,00,000',
+          '[IMPACT] ============================================',
+          '[IMPACT] TOTAL ESTIMATED IMPACT:   ₹41,30,00,000+',
+          '[IMPACT] ============================================'
+        ]
+      },
+      {
+        id: 12,
+        phase: 'interpret',
+        title: 'Prepare Management Summary',
+        instruction: 'The CEO needs a one-page summary. What key message should you emphasize?\n\nRemember: Executives care about business outcomes, not technical details.',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'business', label: 'A 3-day system outage cost us ₹40+ Crore in revenue, customer trust, and regulatory risk', isCorrect: true },
+            { id: 'technical', label: 'LockBit 3.0 ransomware exploited an unpatched vulnerability in our edge systems', isCorrect: false },
+            { id: 'blame', label: 'IT department failed to apply patches and should be held accountable', isCorrect: false },
+            { id: 'hopeful', label: 'We recovered systems within 3 days which is industry standard', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Lead with business impact. Executives act on business risk, not technical details.',
+            incorrect: 'Executives need business language: money, customers, risk. Save technical details for IT discussions.'
+          }
+        },
+        learningOutcome: 'Communicate security impact in business terms'
+      },
+      // Phase 7: Takeaway
+      {
+        id: 13,
+        phase: 'takeaway',
+        title: 'Lab Complete - Business Impact Mastery',
+        instruction: 'Congratulations! You now understand the real business case for cybersecurity.\n\nKEY LESSONS:\n✓ IT systems are the backbone of modern business\n✓ Data has measurable financial value\n✓ Cyber incidents cause cascading business damage\n✓ Impact includes: Revenue, Operations, Compliance, Reputation\n✓ Security is a business investment, not just IT expense\n\nThis is why organizations need SOCs. This is why YOUR role matters.',
+        learningOutcome: 'Internalize the business justification for cybersecurity',
+        terminalOutput: [
+          '[LAB] =============================================',
+          '[LAB] LAB COMPLETE: Business Impact Simulation',
+          '[LAB] =============================================',
+          '[LAB] You quantified ₹40+ Crore in potential damage',
+          '[LAB] You identified critical systems and data',
+          '[LAB] You communicated impact to executives',
+          '[LAB] =============================================',
+          '[LAB] Achievement Unlocked: Business Defender 💼',
+          '[LAB] ============================================='
+        ]
+      }
+    ]
+  },
+  // NEW LAB 2: SOC Control Room & Roles
+  {
+    id: 'lab-m1-soc-control-room-roles',
+    title: 'SOC Control Room & Roles – Who Does What During an Incident',
+    description: 'Enter a simulated Security Operations Center and understand the distinct roles of L1, L2, L3 analysts, Incident Responders, and SOC Manager. Learn how SOC differs from IT Support and NOC through hands-on alert routing exercises.',
+    moduleId: 1,
+    difficulty: 'beginner',
+    duration: 40,
+    objectives: [
+      'Distinguish SOC from IT Support and NOC',
+      'Understand L1, L2, L3 analyst responsibilities',
+      'Learn the role of Incident Responders and SOC Manager',
+      'Practice alert routing to the correct team',
+      'Understand escalation workflow and handoffs'
+    ],
+    prerequisites: [],
+    passingScore: 70,
+    tags: ['soc', 'roles', 'control-room', 'escalation', 'workflow'],
+    steps: [
+      // Phase 1: Concept Visualization
+      {
+        id: 0,
+        phase: 'concept',
+        title: 'Welcome to the SOC Control Room',
+        instruction: 'A Security Operations Center (SOC) is the nerve center of an organization\'s security. Think of it as a control room - like air traffic control, but for cyber threats. Multiple screens, real-time alerts, and trained analysts working 24/7/365 to protect the business.',
+        learningOutcome: 'Understand the SOC as a mission-critical control room',
+        terminalOutput: [
+          '[SOC] ==========================================',
+          '[SOC] SHADOWXLAB Security Operations Center',
+          '[SOC] ==========================================',
+          '[SOC] Status: OPERATIONAL (24/7/365)',
+          '[SOC] Current Shift: Day Shift (08:00-16:00 IST)',
+          '[SOC] Analysts on duty: 8',
+          '[SOC] Active alerts: 47',
+          '[SOC] Open incidents: 3',
+          '[SOC] =========================================='
+        ]
+      },
+      {
+        id: 1,
+        phase: 'concept',
+        title: 'SOC vs IT Support vs NOC',
+        instruction: 'Three different teams handle three different problems:\n\n🔒 SOC (Security Operations Center)\n→ Handles: Security threats, breaches, malware, suspicious activity\n→ Mission: Protect the organization from attacks\n\n🔧 IT Support (Help Desk)\n→ Handles: Password resets, software issues, hardware problems\n→ Mission: Keep employees productive\n\n🌐 NOC (Network Operations Center)\n→ Handles: Network uptime, bandwidth, connectivity issues\n→ Mission: Keep systems available\n\nDifferent problems, different expertise.',
+        learningOutcome: 'Clearly differentiate SOC, IT Support, and NOC functions',
+        terminalOutput: [
+          '[TEAMS] Organization Security & IT Structure',
+          '[SOC]  → Security threats, intrusions, malware',
+          '[IT]   → User support, access requests, hardware',
+          '[NOC]  → Network health, uptime, performance'
+        ]
+      },
+      // Phase 2: Tool Introduction
+      {
+        id: 2,
+        phase: 'tool_intro',
+        title: 'The SOC Team Structure',
+        instruction: 'The SOC is organized in tiers based on skill and responsibility:\n\n🟢 L1 Analyst (Tier 1) - First Line\n• Monitor alert queues 24/7\n• Initial triage and classification\n• Escalate when needed\n• Document everything\n\n🟡 L2 Analyst (Tier 2) - Deep Investigation\n• Investigate escalated alerts\n• Correlate logs across systems\n• Determine attack scope\n• Recommend actions\n\n🔴 L3 Analyst (Tier 3) - Expert/Specialist\n• Handle advanced threats\n• Threat hunting\n• Tool engineering\n• Mentor junior analysts',
+        learningOutcome: 'Understand L1/L2/L3 analyst hierarchy and responsibilities',
+        terminalOutput: [
+          '[TEAM] SOC Staffing - Current Shift',
+          '[L1]   Analysts: 4 (Alert monitoring)',
+          '[L2]   Analysts: 2 (Investigation)',
+          '[L3]   Specialist: 1 (Advanced threats)',
+          '[MGR]  SOC Manager: 1 (Operations oversight)'
+        ]
+      },
+      {
+        id: 3,
+        phase: 'tool_intro',
+        title: 'Incident Response & SOC Manager',
+        instruction: '🚨 Incident Responder (IR Team)\n• Activated for confirmed serious incidents\n• Containment: Stop the bleeding\n• Eradication: Remove the threat\n• Recovery: Restore normal operations\n• Works closely with L3 and management\n\n👔 SOC Manager\n• Oversees all SOC operations\n• Ensures SLA compliance\n• Communicates with business leadership\n• Makes escalation decisions\n• Manages team performance\n\nDuring a major incident, all these roles work together as a coordinated response team.',
+        learningOutcome: 'Understand Incident Response and SOC Manager roles',
+        terminalOutput: [
+          '[IR]   Incident Response Team: On standby',
+          '[IR]   MTTD Target: <15 minutes',
+          '[IR]   MTTR Target: <4 hours',
+          '[MGR]  Manager: Overseeing 3 active incidents'
+        ]
+      },
+      // Phase 3: Guided Navigation
+      {
+        id: 4,
+        phase: 'guided',
+        title: 'Route This Alert: Scenario 1',
+        instruction: 'INCOMING TICKET:\n"Employee reports: \'I forgot my password and can\'t login to my workstation\'"\n\nWhich team should handle this?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'it', label: 'IT Support - This is a standard help desk request', isCorrect: true },
+            { id: 'soc', label: 'SOC - Could be an account compromise', isCorrect: false },
+            { id: 'noc', label: 'NOC - Login system might be down', isCorrect: false },
+            { id: 'ir', label: 'Incident Response - Potential security incident', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Password resets are IT Support\'s domain. No security threat indicated.',
+            incorrect: 'A simple forgotten password is not a security event. IT Support handles user access issues.'
+          }
+        },
+        learningOutcome: 'Correctly route non-security issues away from SOC'
+      },
+      {
+        id: 5,
+        phase: 'guided',
+        title: 'Route This Alert: Scenario 2',
+        instruction: 'INCOMING ALERT:\n"SIEM Alert: Multiple failed login attempts from external IP 185.220.101.45 targeting admin account, followed by successful login"\n\nWhich team should handle this?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'soc', label: 'SOC - This is a potential account compromise', isCorrect: true },
+            { id: 'it', label: 'IT Support - User needs password reset', isCorrect: false },
+            { id: 'noc', label: 'NOC - External IP connection issue', isCorrect: false },
+            { id: 'none', label: 'No team - Normal login activity', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Brute force followed by successful login is a potential compromise. SOC must investigate immediately.',
+            incorrect: 'Failed logins from external IP + eventual success = classic credential attack pattern. This is SOC territory.'
+          }
+        },
+        learningOutcome: 'Identify security alerts that require SOC attention'
+      },
+      {
+        id: 6,
+        phase: 'guided',
+        title: 'Route This Alert: Scenario 3',
+        instruction: 'INCOMING TICKET:\n"Network monitoring shows: Core switch in Building B is showing 95% packet loss. Users in that building cannot access any applications."\n\nWhich team should handle this?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'noc', label: 'NOC - This is a network infrastructure issue', isCorrect: true },
+            { id: 'soc', label: 'SOC - Could be a DDoS attack', isCorrect: false },
+            { id: 'it', label: 'IT Support - Users need help connecting', isCorrect: false },
+            { id: 'all', label: 'All teams together', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Hardware/infrastructure issues go to NOC. If they suspect malicious cause, they\'ll loop in SOC.',
+            incorrect: 'Network equipment failures are NOC responsibility. They diagnose hardware vs attack.'
+          }
+        },
+        learningOutcome: 'Distinguish network operations issues from security issues'
+      },
+      // Phase 4: Demo - SOC in Action
+      {
+        id: 7,
+        phase: 'demo',
+        title: 'Watch: Incident Response Flow',
+        instruction: 'Observe how a real security incident flows through the SOC:\n\n09:15 - L1 ANALYST sees alert: "Malware detected on WORKSTATION-042"\n09:17 - L1 performs initial triage: Confirms alert, gathers context\n09:22 - L1 escalates to L2: "Confirmed malware, needs deeper investigation"\n09:35 - L2 ANALYST investigates: Finds lateral movement to 3 other hosts\n09:48 - L2 escalates to L3 + IR: "Active intrusion, multiple hosts compromised"\n09:55 - INCIDENT RESPONSE takes lead: Initiates containment\n10:00 - SOC MANAGER briefs CISO: Business impact assessment\n\nNotice how each role adds value and passes to the next.',
+        learningOutcome: 'Observe the complete incident escalation workflow',
+        terminalOutput: [
+          '[09:15] L1 Alert: Malware detected - WORKSTATION-042',
+          '[09:17] L1 Triage: Confirmed - Not false positive',
+          '[09:22] L1→L2 Escalation: Ticket INC-2024-0847',
+          '[09:35] L2 Finding: Lateral movement to 3 hosts',
+          '[09:48] L2→L3+IR Escalation: Active intrusion',
+          '[09:55] IR Team: Containment initiated',
+          '[10:00] SOC MGR: Executive briefing in progress',
+          '[STATUS] Incident response coordinated across all tiers'
+        ]
+      },
+      // Phase 5: Hands-On - Role Simulation
+      {
+        id: 8,
+        phase: 'hands_on',
+        title: 'L1 Analyst Task: Initial Triage',
+        instruction: 'You are the L1 Analyst. A new alert appears:\n\n"Suspicious PowerShell execution detected"\nHost: WORKSTATION-015\nUser: john.doe (Finance Department)\nTime: 14:32 (Business hours)\nCommand: powershell.exe -enc [Base64 encoded]\n\nAs L1, what is your FIRST action?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'context', label: 'Gather context: Check user, host, and recent activity', isCorrect: true },
+            { id: 'escalate', label: 'Immediately escalate to L2', isCorrect: false },
+            { id: 'close', label: 'Close as false positive - user is in Finance', isCorrect: false },
+            { id: 'block', label: 'Block the user account immediately', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! L1 gathers context before deciding. Is this normal for this user? What triggered it?',
+            incorrect: 'L1 should gather context first. Premature actions waste time or cause harm.'
+          }
+        },
+        learningOutcome: 'Apply L1 analyst initial response methodology',
+        consequence: {
+          correct: { 
+            message: 'Good L1 discipline - context first', 
+            terminalOutput: ['[L1] Gathering context on WORKSTATION-015 and john.doe...'] 
+          },
+          incorrect: { 
+            message: 'Skipped context gathering - investigation hampered', 
+            riskScoreChange: 5 
+          }
+        }
+      },
+      {
+        id: 9,
+        phase: 'hands_on',
+        title: 'L1 Decision: Escalate or Close?',
+        instruction: 'You gathered context:\n\n• john.doe is NOT an IT admin\n• Finance users typically don\'t use PowerShell\n• Encoded commands are common in attacks\n• Host had 3 failed logins earlier today from external IP\n\nBased on this evidence, what do you do?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'escalate', label: 'Escalate to L2 - Multiple red flags warrant investigation', isCorrect: true },
+            { id: 'close', label: 'Close as benign - It\'s during business hours', isCorrect: false },
+            { id: 'wait', label: 'Wait and monitor for more alerts', isCorrect: false },
+            { id: 'call', label: 'Call john.doe to ask if he ran PowerShell', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Non-admin + unexpected tool + encoded command + prior failed logins = escalate.',
+            incorrect: 'Multiple indicators together are red flags. Don\'t wait when evidence points to compromise.'
+          }
+        },
+        learningOutcome: 'Make appropriate escalation decisions based on evidence',
+        consequence: {
+          correct: { 
+            message: 'Proper escalation - L2 takes over', 
+            terminalOutput: ['[L1→L2] Escalation: INC-2024-0891', '[L2] Acknowledged. Starting deep investigation.'] 
+          },
+          incorrect: { 
+            message: 'Delayed escalation - threat has more time to spread', 
+            alertsChange: 2,
+            riskScoreChange: 10 
+          }
+        }
+      },
+      {
+        id: 10,
+        phase: 'hands_on',
+        title: 'L2 Analyst Task: Deep Investigation',
+        instruction: 'You are now the L2 Analyst. You received the escalation.\n\nYour investigation reveals:\n• The encoded command downloads a file from an external server\n• That server is on a known malware blacklist\n• Similar activity detected on 2 more workstations in Finance\n\nWhat is your assessment?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'malware', label: 'Active malware infection spreading laterally - escalate to L3/IR', isCorrect: true },
+            { id: 'suspicious', label: 'Suspicious but not confirmed - continue monitoring', isCorrect: false },
+            { id: 'falsepositive', label: 'Likely false positive - external servers are common', isCorrect: false },
+            { id: 'partial', label: 'Escalate only for the original host', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Download from known-bad + lateral movement = confirmed attack. Time for containment.',
+            incorrect: 'Known malware infrastructure + spreading to multiple hosts = confirmed threat requiring immediate response.'
+          }
+        },
+        learningOutcome: 'Perform L2-level threat assessment and correlation',
+        consequence: {
+          correct: { 
+            message: 'L2 correctly identified attack scope', 
+            terminalOutput: ['[L2→L3/IR] CRITICAL: Active intrusion with lateral movement', '[IR] Containment team activated'] 
+          },
+          incorrect: { 
+            message: 'Underestimated threat - infection spreading to more hosts', 
+            alertsChange: 3,
+            riskScoreChange: 15 
+          }
+        }
+      },
+      {
+        id: 11,
+        phase: 'hands_on',
+        title: 'Incident Responder: Containment',
+        instruction: 'You are the Incident Responder. Three workstations are confirmed infected.\n\nAffected hosts:\n• WORKSTATION-015 (john.doe)\n• WORKSTATION-018 (jane.smith)\n• WORKSTATION-021 (bob.wilson)\n\nWhat is your FIRST containment action?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'isolate', label: 'Isolate all three hosts from the network immediately', isCorrect: true },
+            { id: 'antivirus', label: 'Run antivirus scan on all three hosts', isCorrect: false },
+            { id: 'reimage', label: 'Reimage the machines right away', isCorrect: false },
+            { id: 'interview', label: 'Interview the users to understand what happened', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Network isolation stops lateral movement and data exfiltration. Contain first, investigate second.',
+            incorrect: 'During active intrusion, stop the bleeding first. Isolation prevents further spread.'
+          }
+        },
+        learningOutcome: 'Apply incident response containment principles',
+        consequence: {
+          correct: { 
+            message: 'Hosts isolated - lateral movement stopped', 
+            terminalOutput: ['[IR] WORKSTATION-015: ISOLATED', '[IR] WORKSTATION-018: ISOLATED', '[IR] WORKSTATION-021: ISOLATED', '[IR] Lateral movement contained'] 
+          },
+          incorrect: { 
+            message: 'Delayed isolation - malware spread to 2 more hosts', 
+            alertsChange: 2,
+            riskScoreChange: 20 
+          }
+        }
+      },
+      {
+        id: 12,
+        phase: 'hands_on',
+        title: 'SOC Manager: Business Communication',
+        instruction: 'You are the SOC Manager. The CISO calls: "We have a board meeting in 1 hour. What do I tell them?"\n\nIncident status:\n• 3 workstations isolated\n• Finance department affected\n• No evidence of data exfiltration YET\n• Investigation ongoing\n\nWhat do you advise the CISO to communicate?',
+        validation: {
+          type: 'select',
+          options: [
+            { id: 'transparent', label: 'Active incident contained, 3 systems isolated, investigation ongoing, no confirmed data loss yet', isCorrect: true },
+            { id: 'minimize', label: 'Minor security event, nothing to worry about, IT is handling it', isCorrect: false },
+            { id: 'panic', label: 'Major breach, all Finance data may be compromised, prepare for worst', isCorrect: false },
+            { id: 'defer', label: 'Too early to say anything, wait until investigation is complete', isCorrect: false }
+          ],
+          feedback: {
+            correct: 'Correct! Honest, factual, proportionate. State what you know, what you don\'t, and what you\'re doing.',
+            incorrect: 'Executive communication requires honesty + proportionality. Neither panic nor minimization serves the business.'
+          }
+        },
+        learningOutcome: 'Communicate security incidents to business leadership appropriately'
+      },
+      // Phase 6: Interpretation
+      {
+        id: 13,
+        phase: 'interpret',
+        title: 'Role Responsibility Map',
+        instruction: 'Review the complete role responsibility mapping:\n\n🟢 L1 ANALYST\n• Alert monitoring (24/7)\n• Initial triage (5-10 minutes per alert)\n• Context gathering\n• Escalation to L2\n• Documentation\n\n🟡 L2 ANALYST\n• Deep investigation (30-60 minutes)\n• Log correlation across systems\n• Scope determination\n• Recommend response actions\n• Escalate to L3/IR\n\n🔴 L3 ANALYST / IR\n• Advanced threat handling\n• Containment execution\n• Remediation planning\n• Post-incident analysis\n\n👔 SOC MANAGER\n• Operations oversight\n• SLA compliance\n• Executive communication\n• Resource management',
+        learningOutcome: 'Internalize complete SOC role responsibilities',
+        terminalOutput: [
+          '[ROLES] =========================================',
+          '[ROLES] SOC RESPONSIBILITY MATRIX',
+          '[ROLES] =========================================',
+          '[L1]    Monitor → Triage → Escalate → Document',
+          '[L2]    Investigate → Correlate → Assess → Recommend',
+          '[L3/IR] Hunt → Contain → Remediate → Analyze',
+          '[MGR]   Oversee → Ensure SLAs → Communicate',
+          '[ROLES] ========================================='
+        ]
+      },
+      {
+        id: 14,
+        phase: 'interpret',
+        title: 'Escalation Flow Diagram',
+        instruction: 'The escalation flow ensures nothing falls through the cracks:\n\nALERT → L1 (Triage)\n        ↓\n    Is it real? → NO → Close with documentation\n        ↓ YES\n    L2 (Investigate)\n        ↓\n    Is it serious? → NO → Close with findings\n        ↓ YES\n    L3/IR (Respond)\n        ↓\n    Contain → Eradicate → Recover\n        ↓\n    Post-Incident Review\n\nAt every stage: DOCUMENT. COMMUNICATE. HANDOFF PROPERLY.',
+        learningOutcome: 'Understand complete alert-to-resolution workflow',
+        terminalOutput: [
+          '[FLOW] Alert lifecycle tracked: INC-2024-0891',
+          '[FLOW] L1 Triage: 09:15 (5 min)',
+          '[FLOW] L2 Investigation: 09:22 (26 min)',
+          '[FLOW] IR Containment: 09:55 (initiated)',
+          '[FLOW] Total MTTD: 7 minutes',
+          '[FLOW] SLA Status: MET'
+        ]
+      },
+      {
+        id: 15,
+        phase: 'interpret',
+        title: 'What Happens When Roles Fail',
+        instruction: 'When any role fails to perform, business impact follows:\n\n• L1 MISSES ALERT → Threat grows undetected\n• L1 WRONG ESCALATION → L2 wasted on false positive\n• L2 MISSES SCOPE → Partial containment, threat returns\n• IR DELAYS CONTAINMENT → Data exfiltration continues\n• MANAGER MISCOMMUNICATES → Business makes wrong decisions\n\nEvery role is accountable. Every handoff matters.',
+        learningOutcome: 'Understand accountability and consequences at each role',
+        terminalOutput: [
+          '[WARNING] Role failure = Increased business impact',
+          '[WARNING] L1 miss → +4 hours threat dwell time',
+          '[WARNING] L2 scope error → 40% threat resurfaces',
+          '[WARNING] IR delay → 65% increase in damage',
+          '[WARNING] Documentation gaps → Repeat incidents'
+        ]
+      },
+      // Phase 7: Takeaway
+      {
+        id: 16,
+        phase: 'takeaway',
+        title: 'Lab Complete - SOC Roles Mastery',
+        instruction: 'Congratulations! You now understand how a SOC operates.\n\nKEY LESSONS:\n✓ SOC ≠ IT Support ≠ NOC - Different missions\n✓ L1: First eyes on alerts - triage and escalate\n✓ L2: Deep investigation - correlate and assess\n✓ L3/IR: Handle serious threats - contain and remediate\n✓ SOC Manager: Oversee operations and communicate\n✓ Every role adds value in the chain\n✓ Documentation and handoffs are critical\n\nYou\'re training to be L1. The first line of defense.',
+        learningOutcome: 'Internalize SOC team structure and your role in it',
+        terminalOutput: [
+          '[LAB] =============================================',
+          '[LAB] LAB COMPLETE: SOC Control Room & Roles',
+          '[LAB] =============================================',
+          '[LAB] You routed alerts to correct teams',
+          '[LAB] You performed L1/L2/IR/Manager tasks',
+          '[LAB] You understand the escalation workflow',
+          '[LAB] =============================================',
+          '[LAB] Achievement Unlocked: SOC Operator 🎯',
+          '[LAB] ============================================='
+        ]
+      }
+    ]
+  },
+  // EXISTING LAB: Data Classification (preserved)
   {
     id: 'lab-m1-data-classification',
     title: 'Data Classification Exercise',
