@@ -19,6 +19,15 @@ function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
+// Simple hash function for OTP (using Web Crypto API)
+async function hashOTP(otp: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(otp);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function sendTwilioSMS(to: string, body: string): Promise<{ success: boolean; error?: string }> {
   const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
   const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
@@ -145,6 +154,7 @@ serve(async (req: Request): Promise<Response> => {
 
     const otp = generateOTP();
     const otpExpiry = new Date(now.getTime() + 10 * 60 * 1000);
+    const otpHash = await hashOTP(otp);
 
     // Send SMS via Twilio
     const smsResult = await sendTwilioSMS(
@@ -161,9 +171,21 @@ serve(async (req: Request): Promise<Response> => {
       mobile_number: body.mobile_number, mobile_country_code: body.country_code,
     }).eq("user_id", user.id);
 
+    // Delete any existing pending OTP for this user
+    await supabase.from("pending_otp_verifications").delete().eq("user_id", user.id);
+
+    // Store hashed OTP in secure table (service-role only access)
+    await supabase.from("pending_otp_verifications").insert({
+      user_id: user.id,
+      mobile_number: body.mobile_number,
+      otp_hash: otpHash,
+      expires_at: otpExpiry.toISOString(),
+    });
+
+    // Log OTP sent event WITHOUT the actual OTP code
     await supabase.from("audit_log").insert({
       user_id: user.id, event_type: "OTP_SENT",
-      metadata: { mobile_number: body.mobile_number, expires_at: otpExpiry.toISOString(), _dev_otp: otp },
+      metadata: { mobile_number: body.mobile_number, expires_at: otpExpiry.toISOString() },
     });
 
     return new Response(JSON.stringify({ success: true, expires_in_minutes: 10 }), 
