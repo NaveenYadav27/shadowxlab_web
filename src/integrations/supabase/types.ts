@@ -143,69 +143,6 @@ export type Database = {
         }
         Relationships: []
       }
-      otp_rate_limits: {
-        Row: {
-          blocked_until: string | null
-          created_at: string
-          id: string
-          last_otp_sent_at: string | null
-          mobile_number: string
-          otp_sent_count_10min: number
-          otp_sent_count_24hr: number
-          updated_at: string
-          verification_attempts: number
-        }
-        Insert: {
-          blocked_until?: string | null
-          created_at?: string
-          id?: string
-          last_otp_sent_at?: string | null
-          mobile_number: string
-          otp_sent_count_10min?: number
-          otp_sent_count_24hr?: number
-          updated_at?: string
-          verification_attempts?: number
-        }
-        Update: {
-          blocked_until?: string | null
-          created_at?: string
-          id?: string
-          last_otp_sent_at?: string | null
-          mobile_number?: string
-          otp_sent_count_10min?: number
-          otp_sent_count_24hr?: number
-          updated_at?: string
-          verification_attempts?: number
-        }
-        Relationships: []
-      }
-      pending_otp_verifications: {
-        Row: {
-          created_at: string
-          expires_at: string
-          id: string
-          mobile_number: string
-          otp_hash: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          expires_at: string
-          id?: string
-          mobile_number: string
-          otp_hash: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          expires_at?: string
-          id?: string
-          mobile_number?: string
-          otp_hash?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       students: {
         Row: {
           created_at: string
@@ -251,9 +188,6 @@ export type Database = {
           email_verified: boolean
           id: string
           is_blocked: boolean
-          mobile_country_code: string | null
-          mobile_number: string | null
-          mobile_verified: boolean
           registration_country: string | null
           updated_at: string
           user_id: string
@@ -266,9 +200,6 @@ export type Database = {
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
-          mobile_country_code?: string | null
-          mobile_number?: string | null
-          mobile_verified?: boolean
           registration_country?: string | null
           updated_at?: string
           user_id: string
@@ -281,9 +212,6 @@ export type Database = {
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
-          mobile_country_code?: string | null
-          mobile_number?: string | null
-          mobile_verified?: boolean
           registration_country?: string | null
           updated_at?: string
           user_id?: string
@@ -407,9 +335,6 @@ export type Database = {
       audit_event_type:
         | "USER_REGISTERED"
         | "EMAIL_VERIFIED"
-        | "MOBILE_VERIFIED"
-        | "OTP_SENT"
-        | "OTP_RATE_LIMIT_TRIGGERED"
         | "VISITOR_FEEDBACK_SUBMITTED"
         | "SERIOUSNESS_SCORE_CALCULATED"
         | "DEMO_STARTED"
@@ -561,9 +486,6 @@ export const Constants = {
       audit_event_type: [
         "USER_REGISTERED",
         "EMAIL_VERIFIED",
-        "MOBILE_VERIFIED",
-        "OTP_SENT",
-        "OTP_RATE_LIMIT_TRIGGERED",
         "VISITOR_FEEDBACK_SUBMITTED",
         "SERIOUSNESS_SCORE_CALCULATED",
         "DEMO_STARTED",
