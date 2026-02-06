@@ -95,10 +95,10 @@ export const ProtectedRoute = ({
     return <Navigate to="/verify-email" replace />;
   }
 
-  // Step 2: Mobile verification required
-  if (verificationState.emailVerified && !verificationState.mobileVerified && location.pathname !== "/verify-mobile") {
-    return <Navigate to="/verify-mobile" replace />;
-  }
+  // Step 2: Mobile verification - TEMPORARILY DISABLED
+  // if (verificationState.emailVerified && !verificationState.mobileVerified && location.pathname !== "/verify-mobile") {
+  //   return <Navigate to="/verify-mobile" replace />;
+  // }
 
   // Step 3: Feedback submission required
   if (
