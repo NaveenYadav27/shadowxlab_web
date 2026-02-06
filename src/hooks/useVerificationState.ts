@@ -77,7 +77,8 @@ export const useVerificationState = (user: User | null): VerificationState => {
 
       // Check email verification from Supabase auth
       const emailVerified = profile?.email_verified ?? user.email_confirmed_at !== null;
-      const mobileVerified = profile?.mobile_verified ?? false;
+      // Mobile verification TEMPORARILY DISABLED - treat as always verified
+      const mobileVerified = true; // profile?.mobile_verified ?? false;
       const isBlocked = profile?.is_blocked ?? false;
       const feedbackSubmitted = !!feedback;
 
