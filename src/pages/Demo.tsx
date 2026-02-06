@@ -66,10 +66,11 @@ const Demo = () => {
         navigate("/verify-email");
         return;
       }
-      if (!verificationState.mobileVerified) {
-        navigate("/verify-mobile");
-        return;
-      }
+      // Mobile verification DISABLED
+      // if (!verificationState.mobileVerified) {
+      //   navigate("/verify-mobile");
+      //   return;
+      // }
       if (!verificationState.feedbackSubmitted) {
         navigate("/visitor-feedback");
         return;
