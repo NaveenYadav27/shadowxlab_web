@@ -1,31 +1,43 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
-import { ProgressTracker, exampleProgress } from "@/components/progress/ProgressTracker";
+import { ProgressTracker } from "@/components/progress/ProgressTracker";
 import { Button } from "@/components/ui/button";
 import { 
   Play, BookOpen, Clock, Award, Calendar,
-  ChevronRight, Bell, Flame
+  ChevronRight, Bell, Flame, Loader2
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { modules } from "@/data/modules";
+import { useUserProgress } from "@/hooks/useUserProgress";
 
 const Dashboard = () => {
-  // Find current/next module based on progress
-  const inProgressModule = exampleProgress.find(p => p.status === "in_progress");
-  const nextAvailableModule = exampleProgress.find(p => p.status === "available");
+  const { progress, loading } = useUserProgress();
+
+  // Find current/next module based on user's actual progress
+  const inProgressModule = progress.find(p => p.status === "in_progress");
+  const nextAvailableModule = progress.find(p => p.status === "available");
   const currentModule = inProgressModule 
     ? modules.find(m => m.id === inProgressModule.moduleId)
     : nextAvailableModule
     ? modules.find(m => m.id === nextAvailableModule.moduleId)
     : modules[0];
 
-  const recentActivity = [
-    { type: "completed", module: "Module 3: Networking", time: "2 days ago" },
-    { type: "started", module: "Module 4: Core Security", time: "Today" },
-    { type: "lab", module: "Lab: CIA Triad Analysis", time: "3 hours ago" },
-    { type: "achievement", module: "Stage 1 Complete!", time: "Yesterday" },
-  ];
+  // Calculate real stats from user progress
+  const completedModules = progress.filter(p => p.status === "completed").length;
+  const completedWithScores = progress.filter(p => p.status === "completed" && p.score);
+  const avgScore = completedWithScores.length > 0
+    ? Math.round(completedWithScores.reduce((acc, p) => acc + (p.score || 0), 0) / completedWithScores.length)
+    : 0;
+
+  // Show loading state while fetching user progress
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -110,9 +122,9 @@ const Dashboard = () => {
                 <div>
                   <h2 className="font-display text-xl font-bold mb-6">Your Progress</h2>
                   <ProgressTracker 
-                    progress={exampleProgress} 
-                    currentStreak={12}
-                    totalHoursSpent={23}
+                    progress={progress} 
+                    currentStreak={0}
+                    totalHoursSpent={0}
                   />
                 </div>
               </div>
@@ -142,9 +154,24 @@ const Dashboard = () => {
                     <Bell className="w-4 h-4 text-muted-foreground" />
                   </div>
                   <div className="space-y-3">
-                    {recentActivity.map((activity, index) => (
-                      <ActivityItem key={index} {...activity} />
-                    ))}
+                    {completedModules === 0 ? (
+                      <p className="text-sm text-muted-foreground">No activity yet. Start your first module!</p>
+                    ) : (
+                      progress
+                        .filter(p => p.status === "completed" || p.status === "in_progress")
+                        .slice(0, 4)
+                        .map((p, index) => {
+                          const mod = modules.find(m => m.id === p.moduleId);
+                          return (
+                            <ActivityItem 
+                              key={index}
+                              type={p.status === "completed" ? "completed" : "started"}
+                              module={`Module ${p.moduleId}: ${mod?.title || ""}`}
+                              time={p.completedAt ? new Date(p.completedAt).toLocaleDateString() : "In progress"}
+                            />
+                          );
+                        })
+                    )}
                   </div>
                 </div>
 
