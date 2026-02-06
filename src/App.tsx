@@ -15,6 +15,7 @@ import Reviews from "./pages/Reviews";
 import SignIn from "./pages/SignIn";
 import Register from "./pages/Register";
 import SetPassword from "./pages/SetPassword";
+import ForgotPassword from "./pages/ForgotPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import VerifyMobile from "./pages/VerifyMobile";
 import VisitorFeedback from "./pages/VisitorFeedback";
@@ -55,6 +56,7 @@ const App = () => (
             <Route path="/login" element={<SignIn />} />
             <Route path="/register" element={<Register />} />
             <Route path="/set-password" element={<SetPassword />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             
             {/* Verification Flow Routes (require auth but not full verification) */}
             <Route path="/verify-email" element={
