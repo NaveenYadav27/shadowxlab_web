@@ -88,7 +88,6 @@ const AdminPanel = () => {
 
   // Create student form
   const [newEmail, setNewEmail] = useState("");
-  const [newPassword, setNewPassword] = useState("");
   const [newFullName, setNewFullName] = useState("");
 
   // Mentor feedback form
@@ -168,7 +167,6 @@ const AdminPanel = () => {
     const response = await supabase.functions.invoke("create-student", {
       body: {
         email: newEmail,
-        password: newPassword,
         fullName: newFullName || undefined,
       },
     });
@@ -176,16 +174,15 @@ const AdminPanel = () => {
     if (response.error || response.data?.error) {
       toast({
         title: "Error",
-        description: response.data?.error || response.error?.message || "Failed to create student",
+        description: response.data?.error || response.error?.message || "Failed to invite student",
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Success",
-        description: `Student account created for ${newEmail}`,
+        title: "Invitation Sent",
+        description: `Invitation email sent to ${newEmail}. They'll set their own password.`,
       });
       setNewEmail("");
-      setNewPassword("");
       setNewFullName("");
       fetchUsers();
     }
@@ -490,10 +487,10 @@ const AdminPanel = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <UserPlus className="w-5 h-5 text-primary" />
-                    Create Student
+                    Invite Student
                   </CardTitle>
                   <CardDescription>
-                    Add a new student account with full access
+                    Send an invitation email - student will set their own password
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -518,21 +515,12 @@ const AdminPanel = () => {
                         required
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="password">Password *</Label>
-                      <Input
-                        id="password"
-                        type="password"
-                        placeholder="••••••••"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        required
-                        minLength={6}
-                      />
-                    </div>
                     <Button type="submit" className="w-full" disabled={isCreating}>
-                      {isCreating ? "Creating..." : "Create Account"}
+                      {isCreating ? "Sending Invitation..." : "Send Invitation"}
                     </Button>
+                    <p className="text-xs text-muted-foreground text-center">
+                      Student will receive an email to set their password
+                    </p>
                   </form>
                 </CardContent>
               </Card>
