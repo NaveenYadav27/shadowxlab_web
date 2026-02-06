@@ -2,13 +2,19 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SimulationProvider } from "./simulation/state/SimulationContext";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
-// Public pages (auth flow)
+// Public pages
+import Index from "./pages/Index";
+import About from "./pages/About";
+import Reviews from "./pages/Reviews";
+
+// Auth pages
 import SignIn from "./pages/SignIn";
 import Register from "./pages/Register";
+import SetPassword from "./pages/SetPassword";
 import VerifyEmail from "./pages/VerifyEmail";
 import VerifyMobile from "./pages/VerifyMobile";
 import VisitorFeedback from "./pages/VisitorFeedback";
@@ -39,13 +45,16 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            {/* Redirect root to sign in */}
-            <Route path="/" element={<Navigate to="/signin" replace />} />
+            {/* Public Homepage */}
+            <Route path="/" element={<Index />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/reviews" element={<Reviews />} />
             
             {/* Public Auth Routes */}
             <Route path="/signin" element={<SignIn />} />
-            <Route path="/login" element={<Navigate to="/signin" replace />} />
+            <Route path="/login" element={<SignIn />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/set-password" element={<SetPassword />} />
             
             {/* Verification Flow Routes (require auth but not full verification) */}
             <Route path="/verify-email" element={
