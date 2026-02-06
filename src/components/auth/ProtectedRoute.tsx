@@ -101,31 +101,39 @@ export const ProtectedRoute = ({
   // }
 
   // ============================================================
-  // NEW LOGIC: Dashboard and basic routes accessible without feedback
-  // Feedback is only required for protected content (labs, demo, etc.)
+  // ACCESS LOGIC (after email verified):
+  // - Dashboard, Curriculum browsing: NO feedback required
+  // - Demo, Cyber Range, Labs: Feedback required first
+  // - Full curriculum access (starting labs): Requires invitation
   // ============================================================
 
-  // Routes requiring full access (curriculum, modules, labs, etc.)
+  // Routes requiring full access (curriculum with lab access)
   if (requireFullAccess) {
-    // Full access requires invitation
+    // Non-invited users can VIEW curriculum but not start labs
+    // This flag means they're trying to access full features
     if (!verificationState.hasFullAccess) {
-      // Check if demo eligible
+      // Not invited - redirect based on their state
       if (verificationState.demoEligible || verificationState.demoStarted) {
         return <Navigate to="/demo" replace />;
       }
-      // Check if feedback not yet submitted - need it for demo eligibility
-      if (!verificationState.feedbackSubmitted) {
-        return <Navigate to="/visitor-feedback" replace />;
+      if (verificationState.demoExpired) {
+        return <Navigate to="/invite-pending" replace />;
       }
-      // Demo expired, waiting for invite
+      // Haven't done feedback yet - but let them browse, redirect when trying to access demo
+      // For now, just show invite-pending if no demo access
+      if (!verificationState.feedbackSubmitted) {
+        // They haven't done feedback and trying to access full content
+        // Redirect to demo flow which will gate feedback
+        return <Navigate to="/demo" replace />;
+      }
       return <Navigate to="/invite-pending" replace />;
     }
     return <>{children}</>;
   }
 
-  // Demo-allowed routes - require feedback first
+  // Demo-allowed routes (Demo, Cyber Range, Labs pages) - require feedback first
   if (allowDemo) {
-    // Must have feedback submitted to access demo
+    // Must have feedback submitted to access demo/labs
     if (!verificationState.feedbackSubmitted && location.pathname !== "/visitor-feedback") {
       return <Navigate to="/visitor-feedback" replace />;
     }
@@ -138,8 +146,8 @@ export const ProtectedRoute = ({
     return <>{children}</>;
   }
 
-  // Standard protected routes (Dashboard, etc.) - only require email verification
-  // User can browse Dashboard, view curriculum overview, etc. without feedback
+  // Standard protected routes (Dashboard, Curriculum browsing, etc.)
+  // Only require email verification - accessible without feedback
   return <>{children}</>;
 };
 

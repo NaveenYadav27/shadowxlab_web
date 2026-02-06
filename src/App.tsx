@@ -72,18 +72,23 @@ const App = () => (
             <Route path="/dashboard" element={
               <ProtectedRoute><Dashboard /></ProtectedRoute>
             } />
+            {/* Curriculum browsing - viewable without feedback/invitation */}
             <Route path="/curriculum" element={
-              <ProtectedRoute requireFullAccess><Curriculum /></ProtectedRoute>
+              <ProtectedRoute><Curriculum /></ProtectedRoute>
             } />
             <Route path="/modules/:id" element={
-              <ProtectedRoute requireFullAccess><ModuleDetail /></ProtectedRoute>
+              <ProtectedRoute><ModuleDetail /></ProtectedRoute>
             } />
+            
+            {/* Demo/Lab access - requires feedback first */}
             <Route path="/cyber-range" element={
-              <ProtectedRoute requireFullAccess><CyberRange /></ProtectedRoute>
+              <ProtectedRoute allowDemo><CyberRange /></ProtectedRoute>
             } />
             <Route path="/labs" element={
-              <ProtectedRoute requireFullAccess><Labs /></ProtectedRoute>
+              <ProtectedRoute allowDemo><Labs /></ProtectedRoute>
             } />
+            
+            {/* Assessment - requires full access (invitation) */}
             <Route path="/assessment" element={
               <ProtectedRoute requireFullAccess><Assessment /></ProtectedRoute>
             } />
