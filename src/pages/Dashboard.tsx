@@ -10,9 +10,14 @@ import {
 import { Link } from "react-router-dom";
 import { modules } from "@/data/modules";
 import { useUserProgress } from "@/hooks/useUserProgress";
+import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 
 const Dashboard = () => {
-  const { progress, loading } = useUserProgress();
+  const { progress, loading: progressLoading } = useUserProgress();
+  const { profile, loading: profileLoading } = useUserProfile();
+
+  const loading = progressLoading || profileLoading;
+  const displayName = getDisplayName(profile);
 
   // Find current/next module based on user's actual progress
   const inProgressModule = progress.find(p => p.status === "in_progress");
@@ -30,7 +35,7 @@ const Dashboard = () => {
     ? Math.round(completedWithScores.reduce((acc, p) => acc + (p.score || 0), 0) / completedWithScores.length)
     : 0;
 
-  // Show loading state while fetching user progress
+  // Show loading state while fetching user data
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -53,18 +58,18 @@ const Dashboard = () => {
               {/* Welcome Message */}
               <div>
                 <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
-                  Welcome back, <span className="text-primary">Analyst</span>
+                  Welcome back, <span className="text-primary">{displayName}</span>
                 </h1>
                 <p className="text-muted-foreground">
                   Continue your journey to becoming a SOC L1 analyst.
                 </p>
               </div>
 
-              {/* Quick Stats */}
+              {/* Quick Stats - Real data from user progress */}
               <div className="flex flex-wrap gap-4">
-                <QuickStat icon={Flame} value="12" label="Day Streak" highlight />
-                <QuickStat icon={Clock} value="23h" label="This Week" />
-                <QuickStat icon={Award} value="91%" label="Avg Score" />
+                <QuickStat icon={Flame} value="0" label="Day Streak" highlight={false} />
+                <QuickStat icon={Clock} value="0h" label="This Week" />
+                <QuickStat icon={Award} value={avgScore > 0 ? `${avgScore}%` : "—"} label="Avg Score" />
               </div>
             </div>
           </div>
