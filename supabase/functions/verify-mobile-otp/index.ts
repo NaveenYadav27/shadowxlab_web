@@ -10,6 +10,15 @@ const corsHeaders = {
 
 const MAX_VERIFICATION_ATTEMPTS = 5;
 
+// Simple hash function for OTP (using Web Crypto API)
+async function hashOTP(otp: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(otp);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -68,21 +77,21 @@ serve(async (req: Request): Promise<Response> => {
         { status: 429, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    const { data: otpEvent } = await supabase
-      .from("audit_log").select("metadata, created_at")
-      .eq("user_id", user.id).eq("event_type", "OTP_SENT")
-      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    // Get pending OTP from secure table
+    const { data: pendingOtp } = await supabase
+      .from("pending_otp_verifications")
+      .select("otp_hash, expires_at")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-    if (!otpEvent) {
+    if (!pendingOtp) {
       return new Response(JSON.stringify({ error: "No OTP found" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    const metadata = otpEvent.metadata as Record<string, unknown>;
-    const storedOtp = metadata._dev_otp as string;
-    const expiresAt = metadata.expires_at as string;
-
-    if (new Date() > new Date(expiresAt)) {
+    if (new Date() > new Date(pendingOtp.expires_at)) {
+      // Clean up expired OTP
+      await supabase.from("pending_otp_verifications").delete().eq("user_id", user.id);
       return new Response(JSON.stringify({ error: "OTP expired" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
@@ -92,11 +101,15 @@ serve(async (req: Request): Promise<Response> => {
         .update({ verification_attempts: rateLimit.verification_attempts + 1 }).eq("id", rateLimit.id);
     }
 
-    if (body.otp !== storedOtp) {
+    // Hash the provided OTP and compare with stored hash
+    const providedOtpHash = await hashOTP(body.otp);
+    if (providedOtpHash !== pendingOtp.otp_hash) {
       return new Response(JSON.stringify({ error: "Invalid OTP" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
+    // OTP verified - clean up and mark mobile as verified
+    await supabase.from("pending_otp_verifications").delete().eq("user_id", user.id);
     await supabase.from("user_profiles").update({ mobile_verified: true }).eq("user_id", user.id);
 
     await supabase.from("audit_log").insert({
