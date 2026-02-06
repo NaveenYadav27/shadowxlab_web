@@ -68,29 +68,24 @@ const App = () => (
               <ProtectedRoute><InvitePending /></ProtectedRoute>
             } />
             
-            {/* Full Access Routes (require invitation acceptance) */}
+            {/* Full Access Routes - email verified = full access */}
             <Route path="/dashboard" element={
               <ProtectedRoute><Dashboard /></ProtectedRoute>
             } />
-            {/* Curriculum browsing - viewable without feedback/invitation */}
             <Route path="/curriculum" element={
               <ProtectedRoute><Curriculum /></ProtectedRoute>
             } />
             <Route path="/modules/:id" element={
               <ProtectedRoute><ModuleDetail /></ProtectedRoute>
             } />
-            
-            {/* Demo/Lab access - requires feedback first */}
             <Route path="/cyber-range" element={
-              <ProtectedRoute allowDemo><CyberRange /></ProtectedRoute>
+              <ProtectedRoute><CyberRange /></ProtectedRoute>
             } />
             <Route path="/labs" element={
-              <ProtectedRoute allowDemo><Labs /></ProtectedRoute>
+              <ProtectedRoute><Labs /></ProtectedRoute>
             } />
-            
-            {/* Assessment - requires full access (invitation) */}
             <Route path="/assessment" element={
-              <ProtectedRoute requireFullAccess><Assessment /></ProtectedRoute>
+              <ProtectedRoute><Assessment /></ProtectedRoute>
             } />
             
             {/* Admin Only Routes */}
