@@ -1,4 +1,4 @@
-// Send Mobile OTP - Validates E.164 format, checks rate limits
+// Send Mobile OTP - Validates E.164 format, checks rate limits, sends via Twilio
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -17,6 +17,46 @@ function isValidE164(phone: string): boolean {
 
 function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+async function sendTwilioSMS(to: string, body: string): Promise<{ success: boolean; error?: string }> {
+  const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+  const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
+  const fromNumber = Deno.env.get("TWILIO_PHONE_NUMBER");
+
+  if (!accountSid || !authToken || !fromNumber) {
+    console.error("Twilio credentials not configured");
+    return { success: false, error: "SMS service not configured" };
+  }
+
+  const url = `https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Messages.json`;
+  const credentials = btoa(`${accountSid}:${authToken}`);
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Authorization": `Basic ${credentials}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        To: to,
+        From: fromNumber,
+        Body: body,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Twilio error:", errorData);
+      return { success: false, error: errorData.message || "Failed to send SMS" };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Twilio request failed:", error);
+    return { success: false, error: "SMS delivery failed" };
+  }
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -106,6 +146,17 @@ serve(async (req: Request): Promise<Response> => {
     const otp = generateOTP();
     const otpExpiry = new Date(now.getTime() + 10 * 60 * 1000);
 
+    // Send SMS via Twilio
+    const smsResult = await sendTwilioSMS(
+      body.mobile_number,
+      `Your SHADOWXLAB verification code is: ${otp}. Valid for 10 minutes.`
+    );
+
+    if (!smsResult.success) {
+      return new Response(JSON.stringify({ error: smsResult.error || "Failed to send OTP" }), 
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+
     await supabase.from("user_profiles").update({
       mobile_number: body.mobile_number, mobile_country_code: body.country_code,
     }).eq("user_id", user.id);
@@ -114,8 +165,6 @@ serve(async (req: Request): Promise<Response> => {
       user_id: user.id, event_type: "OTP_SENT",
       metadata: { mobile_number: body.mobile_number, expires_at: otpExpiry.toISOString(), _dev_otp: otp },
     });
-
-    console.log(`[DEV] OTP for ${body.mobile_number}: ${otp}`);
 
     return new Response(JSON.stringify({ success: true, expires_in_minutes: 10 }), 
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } });
