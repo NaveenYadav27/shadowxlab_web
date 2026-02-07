@@ -58,16 +58,8 @@ const Register = () => {
           variant: "destructive",
         });
       } else if (data.user) {
-        // Create user profile
-        const { error: profileError } = await supabase.from("user_profiles").insert({
-          user_id: data.user.id,
-          email_verified: false,
-          mobile_verified: false,
-        });
-
-        if (profileError) {
-          console.error("Profile creation error:", profileError);
-        }
+        // Profile is created automatically via database trigger (handle_new_user)
+        // No manual insert needed
 
         toast({
           title: "Registration Successful",
