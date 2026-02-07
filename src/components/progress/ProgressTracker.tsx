@@ -1,11 +1,17 @@
 import { cn } from "@/lib/utils";
 import { modules, stageInfo, Stage } from "@/data/modules";
-import { 
-  CheckCircle2, Circle, Lock, Clock, Award,
-  TrendingUp, Target, Flame
+import {
+  CheckCircle2,
+  Circle,
+  Lock,
+  Clock,
+  Award,
+  TrendingUp,
+  Target,
+  Flame,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { getModuleRoute, getCourseColorFromModuleId } from "@/lib/moduleRoutes";
+import { getModuleRoute } from "@/lib/moduleRoutes";
 
 interface ModuleProgress {
   moduleId: number;
