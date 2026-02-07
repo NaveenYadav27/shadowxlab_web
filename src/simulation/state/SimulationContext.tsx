@@ -519,21 +519,28 @@ interface SimulationContextValue {
 
 const SimulationContext = createContext<SimulationContextValue | null>(null);
 
-// Provider
+// Provider - Optimized for minimal compute usage
 export const SimulationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(simulationReducer, null, createInitialState);
 
-  // Real-time simulation tick
+  // Optimized simulation tick - only runs when there's an active lab
+  // This reduces CPU usage to near-zero when idle
   useEffect(() => {
-    if (!state.isRunning) return;
+    // Only tick when simulation is running AND there's an active lab
+    // This prevents unnecessary compute when user is just browsing
+    if (!state.isRunning || !state.activeLab) return;
+
+    // Use a longer interval (5s instead of 1s) when no timed steps
+    const hasTimedStep = state.activeLab && state.activeLab.currentStep >= 0;
+    const tickInterval = hasTimedStep ? 1000 / state.simulationSpeed : 5000;
 
     const interval = setInterval(() => {
       dispatch({ type: 'TICK', payload: { currentTime: new Date() } });
       dispatch({ type: 'UPDATE_SLA_TIMERS' });
-    }, 1000 / state.simulationSpeed);
+    }, tickInterval);
 
     return () => clearInterval(interval);
-  }, [state.isRunning, state.simulationSpeed]);
+  }, [state.isRunning, state.simulationSpeed, state.activeLab]);
 
   // Helper functions
   const triageAlert = useCallback((alertId: string, status: SIEMAlert['status'], notes?: string) => {

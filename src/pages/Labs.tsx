@@ -1,4 +1,4 @@
-// SHADOWXLAB Labs Page - Functional Interactive Labs
+// SHADOWXLAB Labs Page - Functional Interactive Labs with Persistent State
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -8,6 +8,7 @@ import { allLabs, getLabById } from "@/simulation/labs/labDefinitions";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { 
   Play, Clock, Target, Award, ChevronRight, 
   ArrowLeft, Shield, BookOpen, AlertTriangle
@@ -16,15 +17,15 @@ import { Link } from "react-router-dom";
 
 const Labs = () => {
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
-  const [completedLabs, setCompletedLabs] = useState<Set<string>>(new Set());
-  const [labScores, setLabScores] = useState<Record<string, number>>({});
+  
+  // Use persistent state for completions
+  const { completedLabs, labScores, markLabComplete } = useLabCompletions();
 
   const selectedLab = selectedLabId ? getLabById(selectedLabId) : null;
 
   const handleLabComplete = (score: number, timeSpent: number) => {
     if (selectedLabId) {
-      setCompletedLabs(prev => new Set([...prev, selectedLabId]));
-      setLabScores(prev => ({ ...prev, [selectedLabId]: score }));
+      markLabComplete(selectedLabId, score);
     }
   };
 
