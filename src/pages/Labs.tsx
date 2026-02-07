@@ -21,8 +21,8 @@ import { useToast } from "@/hooks/use-toast";
 const Labs = () => {
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
   const { toast } = useToast();
-  const { user } = useAuth();
-  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  const { user, isAdmin } = useAuth();
+  const { isEnrolledIn } = useCourseEnrollment();
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -149,7 +149,7 @@ const Labs = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {allLabs.map((lab) => {
                 const labCourse = getCourseFromLabId(lab.id);
-                const canAccess = !user || (labCourse && isEnrolledIn(labCourse));
+                const canAccess = isAdmin || (!user || (labCourse && isEnrolledIn(labCourse)));
                 return (
                   <LabCard
                     key={lab.id}

@@ -4,14 +4,36 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { modules, stageInfo, Stage, getModulesByStage } from "@/data/modules";
-import { ccnaModules, ccnaStageInfo, CCNAStage, getCCNAModulesByStage } from "@/data/ccnaModules";
-import { itsmModules, itsmStageInfo, ITSMStage, getITSMModulesByStage } from "@/data/itsmModules";
+import {
+  ccnaModules,
+  ccnaStageInfo,
+  type CCNAStage,
+  getCCNAModulesByStage,
+  type CCNAModule,
+} from "@/data/ccnaModules";
+import {
+  itsmModules,
+  itsmStageInfo,
+  type ITSMStage,
+  getITSMModulesByStage,
+  type ITSMModule,
+} from "@/data/itsmModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useAuth } from "@/hooks/useAuth";
-import { Clock, FlaskConical, GraduationCap, Target, Shield, Network, Headset, Lock, CheckCircle2 } from "lucide-react";
+import {
+  Clock,
+  FlaskConical,
+  GraduationCap,
+  Target,
+  Shield,
+  Network,
+  Headset,
+  Lock,
+  CheckCircle2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -25,9 +47,9 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
 
 const Curriculum = () => {
   const activeCourses = getActiveCourses();
-  const [selectedCourse, setSelectedCourse] = useState<CourseCode>('soc');
-  const { user } = useAuth();
-  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  const [selectedCourse, setSelectedCourse] = useState<CourseCode>("soc");
+  const { user, isAdmin } = useAuth();
+  const { isEnrolledIn } = useCourseEnrollment();
   
   // SOC stages
   const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
@@ -93,7 +115,7 @@ const Curriculum = () => {
                 {activeCourses.map((course) => {
                   const colors = getCourseColorClasses(course.code);
                   const isSelected = selectedCourse === course.code;
-                  const enrolled = isEnrolledIn(course.code);
+                  const enrolled = isAdmin || isEnrolledIn(course.code);
                   return (
                     <button
                       key={course.code}
@@ -125,7 +147,7 @@ const Curriculum = () => {
                 {activeCourses.map((course) => {
                   if (course.code !== selectedCourse) return null;
                   const colors = getCourseColorClasses(course.code);
-                  const enrolled = isEnrolledIn(course.code);
+                  const enrolled = isAdmin || isEnrolledIn(course.code);
                   return (
                     <div key={course.code} className={cn("p-4 rounded-lg", colors.bg, colors.border, "border")}>
                       <h2 className={cn("font-display text-xl font-semibold mb-2", colors.text)}>
@@ -141,14 +163,14 @@ const Curriculum = () => {
                           ))}
                         </div>
                       )}
-                      
+
                       {/* Enrollment Status */}
                       {user && (
                         <div className="mt-4 pt-4 border-t border-border/30">
                           {enrolled ? (
                             <div className="flex items-center justify-center gap-2 text-success text-sm">
                               <CheckCircle2 className="w-4 h-4" />
-                              <span>You are enrolled in this course</span>
+                              <span>{isAdmin ? "Admin access: all courses unlocked" : "You are enrolled in this course"}</span>
                             </div>
                           ) : (
                             <div className="flex flex-col items-center gap-2">
@@ -156,14 +178,12 @@ const Curriculum = () => {
                                 <Lock className="w-4 h-4" />
                                 <span>Enrollment required to access labs</span>
                               </div>
-                              <p className="text-xs text-muted-foreground">
-                                Contact an administrator to enroll in this course
-                              </p>
+                              <p className="text-xs text-muted-foreground">Contact an administrator to enroll in this course</p>
                             </div>
                           )}
                         </div>
                       )}
-                      
+
                       {!user && (
                         <div className="mt-4 pt-4 border-t border-border/30">
                           <div className="flex flex-col items-center gap-2">
@@ -349,8 +369,7 @@ const StatCard = ({ icon: Icon, value, label }: { icon: any; value: string; labe
   </div>
 );
 
-// CCNA Module Card
-import { CCNAModule } from "@/data/ccnaModules";
+
 const CCNAModuleCard = ({ module }: { module: CCNAModule }) => (
   <div className="p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
     <div className="flex items-center justify-between mb-3">
@@ -372,8 +391,6 @@ const CCNAModuleCard = ({ module }: { module: CCNAModule }) => (
   </div>
 );
 
-// ITSM Module Card
-import { ITSMModule } from "@/data/itsmModules";
 const ITSMModuleCard = ({ module }: { module: ITSMModule }) => (
   <div className="p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
     <div className="flex items-center justify-between mb-3">
