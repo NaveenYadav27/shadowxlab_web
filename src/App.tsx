@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SimulationProvider } from "./simulation/state/SimulationContext";
+import { SOCEnvironmentProvider } from "./simulation/soc/SOCEnvironment";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 // Public pages
@@ -40,6 +41,7 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <SimulationProvider>
+      <SOCEnvironmentProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -105,6 +107,7 @@ const App = () => (
           </Routes>
         </BrowserRouter>
       </TooltipProvider>
+      </SOCEnvironmentProvider>
     </SimulationProvider>
   </QueryClientProvider>
 );

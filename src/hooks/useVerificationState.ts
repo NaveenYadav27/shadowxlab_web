@@ -50,7 +50,7 @@ export const useVerificationState = (user: User | null): VerificationState => {
       const [profileRes, feedbackRes, demoRes, invitationRes] = await Promise.all([
         supabase
           .from("user_profiles")
-          .select("email_verified, mobile_verified, is_blocked")
+          .select("email_verified, is_blocked")
           .eq("user_id", user.id)
           .maybeSingle(),
         supabase

@@ -26,8 +26,6 @@ import {
 interface UserProfile {
   user_id: string;
   email_verified: boolean;
-  mobile_verified: boolean;
-  mobile_number: string | null;
   registration_country: string | null;
   is_blocked: boolean;
   created_at: string;
@@ -274,7 +272,6 @@ const AdminPanel = () => {
     if (u.demoAccess?.demo_expired) return <Badge variant="outline">Demo Expired</Badge>;
     if (u.demoAccess?.demo_start_time) return <Badge className="bg-warning text-warning-foreground">In Demo</Badge>;
     if (u.feedback) return <Badge variant="outline">Feedback Done</Badge>;
-    if (u.profile?.mobile_verified) return <Badge variant="outline">Mobile Verified</Badge>;
     if (u.profile?.email_verified) return <Badge variant="outline">Email Verified</Badge>;
     return <Badge variant="outline">Registered</Badge>;
   };
