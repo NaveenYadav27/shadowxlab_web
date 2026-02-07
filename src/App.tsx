@@ -90,7 +90,7 @@ const App = () => (
                 <ProtectedRoute><ErrorBoundary><Dashboard /></ErrorBoundary></ProtectedRoute>
               } />
               <Route path="/curriculum" element={
-                <ProtectedRoute><ErrorBoundary><Curriculum /></ErrorBoundary></ProtectedRoute>
+                <ErrorBoundary><Curriculum /></ErrorBoundary>
               } />
               <Route path="/modules/:id" element={
                 <ProtectedRoute><ErrorBoundary><ModuleDetail /></ErrorBoundary></ProtectedRoute>
