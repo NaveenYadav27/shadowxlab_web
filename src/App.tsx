@@ -22,6 +22,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import VisitorFeedback from "./pages/VisitorFeedback";
 import InvitePending from "./pages/InvitePending";
 import Demo from "./pages/Demo";
+import SOCTools from "./pages/SOCTools";
 
 // Protected pages (full access)
 import Dashboard from "./pages/Dashboard";
@@ -72,6 +73,11 @@ const App = () => (
               {/* Demo Route (verified users, no full access yet) */}
               <Route path="/demo" element={
                 <ProtectedRoute allowDemo><Demo /></ProtectedRoute>
+              } />
+
+              {/* SOC Tools (always-on simulator workspace) */}
+              <Route path="/soc-tools" element={
+                <ProtectedRoute><SOCTools /></ProtectedRoute>
               } />
               
               {/* Invite Pending (demo expired, awaiting invitation) */}
