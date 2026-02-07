@@ -53,9 +53,20 @@ const Curriculum = () => {
 
   const initialCourse = useMemo(() => {
     const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh"];
-    return allowed.includes(courseParam as CourseCode)
-      ? (courseParam as CourseCode)
-      : "soc";
+
+    // 1) URL param wins (deep link)
+    if (allowed.includes(courseParam as CourseCode)) {
+      return courseParam as CourseCode;
+    }
+
+    // 2) Fallback: last selection (handles plain /curriculum links)
+    const last = localStorage.getItem("sx_last_course");
+    if (allowed.includes(last as CourseCode)) {
+      return last as CourseCode;
+    }
+
+    // 3) Default
+    return "soc";
   }, [courseParam]);
 
   const [selectedCourse, setSelectedCourse] = useState<CourseCode>(initialCourse);
@@ -66,6 +77,12 @@ const Curriculum = () => {
   useEffect(() => {
     if (courseParam) setSelectedCourse(initialCourse);
   }, [courseParam, initialCourse]);
+
+  // Persist last selection for non-deep-linked entrypoints
+  useEffect(() => {
+    localStorage.setItem("sx_last_course", selectedCourse);
+  }, [selectedCourse]);
+
 
   // SOC stages
   const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
