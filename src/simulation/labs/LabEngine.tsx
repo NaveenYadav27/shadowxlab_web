@@ -1,5 +1,5 @@
-// SHADOWXLAB Lab Engine - Interactive Lab System
-import React, { useState, useEffect, useCallback, forwardRef, useMemo } from 'react';
+// SHADOWXLAB Lab Engine - Interactive Lab System with Persistent State
+import React, { useState, useEffect, useCallback, forwardRef, useMemo, useRef } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Terminal, TerminalLine } from "@/components/ui/Terminal";
@@ -8,10 +8,12 @@ import { LabFlowIndicator, convertLabStepsToFlow } from '@/components/simulation
 import { SOCViewPanel } from '../soc/SOCViewPanel';
 import { generateLabSOCIntegration } from '../soc/labIntegration';
 import { useSOCEnvironment } from '../soc/SOCEnvironment';
+import { useLocalStorage, useLabSession, useLabCompletions } from '@/hooks/useLocalStorage';
+import { SessionRestoreBanner } from '@/components/SessionRestoreBanner';
 import { 
   ChevronLeft, ChevronRight, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Lightbulb, AlertTriangle,
-  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical, Eye
+  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical, Eye, Save
 } from "lucide-react";
 
 // Lab Step Types
@@ -82,6 +84,13 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
   const { state, dispatch, completeLabStep, startLab, endLab } = useSimulation();
   const { setActiveModule, registerLabIntegration } = useSOCEnvironment();
   
+  // Session persistence hooks
+  const { session, saveProgress, clearSession, hasSession } = useLabSession(lab.id);
+  const { markLabComplete } = useLabCompletions();
+  const autoSaveRef = useRef<NodeJS.Timeout | null>(null);
+  const [showRestoreBanner, setShowRestoreBanner] = useState(false);
+  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Set<string>>(new Set());
   const [showSOCView, setShowSOCView] = useState(false);
@@ -111,6 +120,70 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
   const correctDecisions = decisions.filter(d => d.isCorrect).length;
   const totalDecisions = decisions.length;
   const currentScore = totalDecisions > 0 ? Math.round((correctDecisions / totalDecisions) * 100) : 100;
+
+  // Check for existing session on mount
+  useEffect(() => {
+    if (hasSession && !isLabStarted) {
+      setShowRestoreBanner(true);
+    }
+  }, [hasSession, isLabStarted]);
+
+  // Auto-save progress every 5 seconds when lab is active
+  useEffect(() => {
+    if (!isLabStarted) return;
+    
+    const saveCurrentProgress = () => {
+      saveProgress({
+        activeLab: lab.id,
+        currentStepIndex,
+        completedSteps: Array.from(completedSteps),
+        decisions: decisions.map(d => ({
+          stepId: d.stepId,
+          decision: d.decision,
+          isCorrect: d.isCorrect,
+          timestamp: d.timestamp.toISOString()
+        })),
+        startTime: labStartTime?.toISOString() || null,
+        isPaused
+      });
+      setLastSaved(new Date());
+    };
+
+    // Save immediately on any state change
+    saveCurrentProgress();
+
+    // Set up periodic save
+    autoSaveRef.current = setInterval(saveCurrentProgress, 5000);
+
+    return () => {
+      if (autoSaveRef.current) {
+        clearInterval(autoSaveRef.current);
+      }
+    };
+  }, [isLabStarted, currentStepIndex, completedSteps, decisions, labStartTime, isPaused, lab.id, saveProgress]);
+
+  // Restore session handler
+  const handleRestoreSession = useCallback(() => {
+    if (session.activeLab === lab.id) {
+      setCurrentStepIndex(session.currentStepIndex);
+      setCompletedSteps(new Set(session.completedSteps));
+      setDecisions(session.decisions.map(d => ({
+        ...d,
+        timestamp: new Date(d.timestamp)
+      })));
+      setLabStartTime(session.startTime ? new Date(session.startTime) : new Date());
+      setIsLabStarted(true);
+      setShowRestoreBanner(false);
+      
+      setTerminalOutput(prev => [
+        ...prev,
+        `[LAB] ========================================`,
+        `[LAB] Session Restored: ${lab.title}`,
+        `[LAB] Resuming at Step ${session.currentStepIndex + 1}/${lab.steps.length}`,
+        `[LAB] ========================================`
+      ]);
+    }
+  }, [session, lab]);
 
   // Set active module in SOC context when lab starts
   useEffect(() => {
@@ -322,11 +395,18 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
       `[LAB] ========================================`
     ]);
     
+    // Clear session and mark as complete
+    clearSession();
+    markLabComplete(lab.id, currentScore);
+    
     endLab(currentScore);
     onComplete?.(currentScore, timeSpent);
   };
 
   const handleResetLab = () => {
+    // Clear saved session
+    clearSession();
+    
     setCurrentStepIndex(0);
     setCompletedSteps(new Set());
     setDecisions([]);
@@ -336,6 +416,7 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
     setShowHint(false);
     setIsLabStarted(false);
     setLabStartTime(null);
+    setShowRestoreBanner(false);
     setTerminalOutput([
       `[LAB] Environment reset`,
       `[LAB] Ready to restart: ${lab.title}`
@@ -375,6 +456,22 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
       <div className="border-glow rounded-2xl bg-card/50 backdrop-blur-sm overflow-hidden">
         <div className="p-8">
           <div className="max-w-2xl mx-auto text-center">
+            {/* Session Restore Banner */}
+            {showRestoreBanner && (
+              <SessionRestoreBanner
+                labId={lab.id}
+                labTitle={lab.title}
+                stepIndex={session.currentStepIndex}
+                totalSteps={lab.steps.length}
+                onRestore={handleRestoreSession}
+                onDismiss={() => {
+                  setShowRestoreBanner(false);
+                  clearSession();
+                }}
+                className="mb-6 text-left"
+              />
+            )}
+            
             <div className={cn(
               "inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-6",
               lab.difficulty === 'beginner' && "bg-success/20 text-success",

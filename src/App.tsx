@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SimulationProvider } from "./simulation/state/SimulationContext";
 import { SOCEnvironmentProvider } from "./simulation/soc/SOCEnvironment";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 // Public pages
 import Index from "./pages/Index";
@@ -39,77 +40,79 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <SimulationProvider>
-      <SOCEnvironmentProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            {/* Public Homepage */}
-            <Route path="/" element={<Index />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/reviews" element={<Reviews />} />
-            
-            {/* Public Auth Routes */}
-            <Route path="/signin" element={<SignIn />} />
-            <Route path="/login" element={<SignIn />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/set-password" element={<SetPassword />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            
-            {/* Verification Flow Routes (require auth but not full verification) */}
-            <Route path="/verify-email" element={
-              <ProtectedRoute><VerifyEmail /></ProtectedRoute>
-            } />
-            <Route path="/visitor-feedback" element={
-              <ProtectedRoute><VisitorFeedback /></ProtectedRoute>
-            } />
-            
-            {/* Demo Route (verified users, no full access yet) */}
-            <Route path="/demo" element={
-              <ProtectedRoute allowDemo><Demo /></ProtectedRoute>
-            } />
-            
-            {/* Invite Pending (demo expired, awaiting invitation) */}
-            <Route path="/invite-pending" element={
-              <ProtectedRoute><InvitePending /></ProtectedRoute>
-            } />
-            
-            {/* Full Access Routes - email verified = full access */}
-            <Route path="/dashboard" element={
-              <ProtectedRoute><Dashboard /></ProtectedRoute>
-            } />
-            <Route path="/curriculum" element={
-              <ProtectedRoute><Curriculum /></ProtectedRoute>
-            } />
-            <Route path="/modules/:id" element={
-              <ProtectedRoute><ModuleDetail /></ProtectedRoute>
-            } />
-            <Route path="/cyber-range" element={
-              <ProtectedRoute><CyberRange /></ProtectedRoute>
-            } />
-            <Route path="/labs" element={
-              <ProtectedRoute><Labs /></ProtectedRoute>
-            } />
-            <Route path="/assessment" element={
-              <ProtectedRoute><Assessment /></ProtectedRoute>
-            } />
-            
-            {/* Admin Only Routes */}
-            <Route path="/admin" element={
-              <ProtectedRoute requireAdmin><AdminPanel /></ProtectedRoute>
-            } />
-            
-            {/* Catch-all */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-      </SOCEnvironmentProvider>
-    </SimulationProvider>
-  </QueryClientProvider>
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <SimulationProvider>
+        <SOCEnvironmentProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              {/* Public Homepage */}
+              <Route path="/" element={<Index />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/reviews" element={<Reviews />} />
+              
+              {/* Public Auth Routes */}
+              <Route path="/signin" element={<SignIn />} />
+              <Route path="/login" element={<SignIn />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/set-password" element={<SetPassword />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              
+              {/* Verification Flow Routes (require auth but not full verification) */}
+              <Route path="/verify-email" element={
+                <ProtectedRoute><VerifyEmail /></ProtectedRoute>
+              } />
+              <Route path="/visitor-feedback" element={
+                <ProtectedRoute><VisitorFeedback /></ProtectedRoute>
+              } />
+              
+              {/* Demo Route (verified users, no full access yet) */}
+              <Route path="/demo" element={
+                <ProtectedRoute allowDemo><Demo /></ProtectedRoute>
+              } />
+              
+              {/* Invite Pending (demo expired, awaiting invitation) */}
+              <Route path="/invite-pending" element={
+                <ProtectedRoute><InvitePending /></ProtectedRoute>
+              } />
+              
+              {/* Full Access Routes - email verified = full access */}
+              <Route path="/dashboard" element={
+                <ProtectedRoute><ErrorBoundary><Dashboard /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/curriculum" element={
+                <ProtectedRoute><ErrorBoundary><Curriculum /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/modules/:id" element={
+                <ProtectedRoute><ErrorBoundary><ModuleDetail /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/cyber-range" element={
+                <ProtectedRoute><ErrorBoundary><CyberRange /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/labs" element={
+                <ProtectedRoute><ErrorBoundary><Labs /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/assessment" element={
+                <ProtectedRoute><ErrorBoundary><Assessment /></ErrorBoundary></ProtectedRoute>
+              } />
+              
+              {/* Admin Only Routes */}
+              <Route path="/admin" element={
+                <ProtectedRoute requireAdmin><ErrorBoundary><AdminPanel /></ErrorBoundary></ProtectedRoute>
+              } />
+              
+              {/* Catch-all */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+        </SOCEnvironmentProvider>
+      </SimulationProvider>
+    </QueryClientProvider>
+  </ErrorBoundary>
 );
 
 export default App;

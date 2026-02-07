@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -16,6 +16,7 @@ import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { ConceptExplorer } from "@/components/modules/ConceptExplorer";
 import { useToast } from "@/hooks/use-toast";
+import { useLabCompletions } from "@/hooks/useLocalStorage";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -25,9 +26,10 @@ const ModuleDetail = () => {
   const moduleLabs = getLabsByModule(moduleId);
   const { toast } = useToast();
   
+  // Use persistent state for completions
+  const { completedLabs, labScores, markLabComplete } = useLabCompletions();
+  
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
-  const [completedLabs, setCompletedLabs] = useState<Set<string>>(new Set());
-  const [labScores, setLabScores] = useState<Record<string, number>>({});
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<string | null>(null);
@@ -124,8 +126,8 @@ const ModuleDetail = () => {
 
   const handleLabComplete = (score: number, timeSpent: number = 0) => {
     if (activeLab) {
-      setCompletedLabs(prev => new Set([...prev, activeLab.id]));
-      setLabScores(prev => ({ ...prev, [activeLab.id]: score }));
+      // Use persistent storage
+      markLabComplete(activeLab.id, score);
       
       // Show completion modal
       setLastLabScore({ score, labTitle: activeLab.title, timeSpent });
