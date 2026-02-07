@@ -8,7 +8,7 @@ import { StageIndicator } from "@/components/ui/StageIndicator";
 import { Button } from "@/components/ui/button";
 import { 
   Clock, FlaskConical, ChevronLeft, ChevronRight, 
-  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft, Award, Trophy, X
+  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft, Award, Trophy, X, Lock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLabsByModule, allLabs } from "@/simulation/labs/labDefinitions";
@@ -17,6 +17,8 @@ import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { ConceptExplorer } from "@/components/modules/ConceptExplorer";
 import { useToast } from "@/hooks/use-toast";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
+import { useCourseEnrollment, getCourseFromModuleId } from "@/hooks/useCourseEnrollment";
+import { useAuth } from "@/hooks/useAuth";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -25,6 +27,12 @@ const ModuleDetail = () => {
   const module = getModuleById(moduleId);
   const moduleLabs = getLabsByModule(moduleId);
   const { toast } = useToast();
+  const { user } = useAuth();
+  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  
+  // Get the course for this module
+  const moduleCourse = getCourseFromModuleId(moduleId);
+  const canAccessModule = !user || (moduleCourse && isEnrolledIn(moduleCourse));
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -115,6 +123,16 @@ const ModuleDetail = () => {
   };
 
   const handleStartModule = () => {
+    // Check enrollment first
+    if (user && !canAccessModule) {
+      toast({
+        title: "Enrollment required",
+        description: `You need to be enrolled in the ${moduleCourse?.toUpperCase()} course to access this module`,
+        variant: "destructive"
+      });
+      return;
+    }
+    
     // If module has labs, start the first one
     if (moduleLabs.length > 0) {
       setActiveLab(moduleLabs[0]);
@@ -294,15 +312,54 @@ const ModuleDetail = () => {
                 )}
               </div>
 
+              {/* Enrollment Notice */}
+              {user && !canAccessModule && (
+                <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30">
+                  <div className="flex items-center gap-2 text-warning">
+                    <Lock className="w-5 h-5" />
+                    <span className="font-medium">Enrollment Required</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    You need to be enrolled in the {moduleCourse?.toUpperCase()} course to access labs in this module.
+                    Contact an administrator to request enrollment.
+                  </p>
+                </div>
+              )}
+              
+              {!user && (
+                <div className="mb-6 p-4 rounded-lg bg-muted/50 border border-border/50">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Lock className="w-5 h-5" />
+                    <span className="font-medium">Sign in to access labs</span>
+                  </div>
+                  <Link to="/login" className="mt-2 inline-block">
+                    <Button size="sm" variant="outline">Sign In</Button>
+                  </Link>
+                </div>
+              )}
+
               {/* CTA */}
               <div className="flex flex-wrap gap-4">
                 <Button 
                   size="lg" 
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary group"
+                  className={cn(
+                    "bg-primary text-primary-foreground hover:bg-primary/90 glow-primary group",
+                    (user && !canAccessModule) && "opacity-50"
+                  )}
                   onClick={handleStartModule}
+                  disabled={user && !canAccessModule}
                 >
-                  <Play className="w-5 h-5 mr-2" />
-                  {moduleLabs.length > 0 ? 'Start Learning' : 'View Labs'}
+                  {user && !canAccessModule ? (
+                    <>
+                      <Lock className="w-5 h-5 mr-2" />
+                      Locked
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-5 h-5 mr-2" />
+                      {moduleLabs.length > 0 ? 'Start Learning' : 'View Labs'}
+                    </>
+                  )}
                 </Button>
                 {moduleLabs.length === 0 && (
                   <Button 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -8,8 +9,11 @@ import { itsmModules, itsmStageInfo, ITSMStage, getITSMModulesByStage } from "@/
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
-import { Clock, FlaskConical, GraduationCap, Target, Shield, Network, Headset } from "lucide-react";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useAuth } from "@/hooks/useAuth";
+import { Clock, FlaskConical, GraduationCap, Target, Shield, Network, Headset, Lock, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const courseIcons: Record<CourseCode, React.ReactNode> = {
   soc: <Shield className="w-5 h-5" />,
@@ -22,6 +26,8 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
 const Curriculum = () => {
   const activeCourses = getActiveCourses();
   const [selectedCourse, setSelectedCourse] = useState<CourseCode>('soc');
+  const { user } = useAuth();
+  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
   
   // SOC stages
   const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
@@ -87,12 +93,13 @@ const Curriculum = () => {
                 {activeCourses.map((course) => {
                   const colors = getCourseColorClasses(course.code);
                   const isSelected = selectedCourse === course.code;
+                  const enrolled = isEnrolledIn(course.code);
                   return (
                     <button
                       key={course.code}
                       onClick={() => setSelectedCourse(course.code)}
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all",
+                        "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all relative",
                         isSelected
                           ? `${colors.bg} ${colors.text} ${colors.border} ring-2 ring-offset-2 ring-offset-background`
                           : "bg-card/50 border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
@@ -101,6 +108,13 @@ const Curriculum = () => {
                       {courseIcons[course.code]}
                       <span className="font-medium">{course.shortName}</span>
                       <span className="text-xs opacity-70">({course.moduleCount} modules)</span>
+                      {user && (
+                        enrolled ? (
+                          <CheckCircle2 className="w-4 h-4 text-success" />
+                        ) : (
+                          <Lock className="w-4 h-4 text-muted-foreground/50" />
+                        )
+                      )}
                     </button>
                   );
                 })}
@@ -111,6 +125,7 @@ const Curriculum = () => {
                 {activeCourses.map((course) => {
                   if (course.code !== selectedCourse) return null;
                   const colors = getCourseColorClasses(course.code);
+                  const enrolled = isEnrolledIn(course.code);
                   return (
                     <div key={course.code} className={cn("p-4 rounded-lg", colors.bg, colors.border, "border")}>
                       <h2 className={cn("font-display text-xl font-semibold mb-2", colors.text)}>
@@ -124,6 +139,44 @@ const Curriculum = () => {
                               {cert}
                             </span>
                           ))}
+                        </div>
+                      )}
+                      
+                      {/* Enrollment Status */}
+                      {user && (
+                        <div className="mt-4 pt-4 border-t border-border/30">
+                          {enrolled ? (
+                            <div className="flex items-center justify-center gap-2 text-success text-sm">
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>You are enrolled in this course</span>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col items-center gap-2">
+                              <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                                <Lock className="w-4 h-4" />
+                                <span>Enrollment required to access labs</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                Contact an administrator to enroll in this course
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      
+                      {!user && (
+                        <div className="mt-4 pt-4 border-t border-border/30">
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                              <Lock className="w-4 h-4" />
+                              <span>Sign in to access course content</span>
+                            </div>
+                            <Link to="/login">
+                              <Button size="sm" variant="outline" className={cn(colors.border, colors.text)}>
+                                Sign In
+                              </Button>
+                            </Link>
+                          </div>
                         </div>
                       )}
                     </div>

@@ -9,14 +9,20 @@ import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
+import { useCourseEnrollment, getCourseFromLabId } from "@/hooks/useCourseEnrollment";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   Play, Clock, Target, Award, ChevronRight, 
-  ArrowLeft, Shield, BookOpen, AlertTriangle
+  ArrowLeft, Shield, BookOpen, AlertTriangle, Lock
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
 
 const Labs = () => {
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -141,15 +147,38 @@ const Labs = () => {
         <section className="py-12">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {allLabs.map((lab) => (
-                <LabCard
-                  key={lab.id}
-                  lab={lab}
-                  isCompleted={completedLabs.has(lab.id)}
-                  score={labScores[lab.id]}
-                  onClick={() => setSelectedLabId(lab.id)}
-                />
-              ))}
+              {allLabs.map((lab) => {
+                const labCourse = getCourseFromLabId(lab.id);
+                const canAccess = !user || (labCourse && isEnrolledIn(labCourse));
+                return (
+                  <LabCard
+                    key={lab.id}
+                    lab={lab}
+                    isCompleted={completedLabs.has(lab.id)}
+                    score={labScores[lab.id]}
+                    isLocked={user ? !canAccess : false}
+                    onClick={() => {
+                      if (!user) {
+                        toast({
+                          title: "Sign in required",
+                          description: "Please sign in to access labs",
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+                      if (!canAccess) {
+                        toast({
+                          title: "Enrollment required",
+                          description: `You need to be enrolled in the ${labCourse?.toUpperCase()} course to access this lab`,
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+                      setSelectedLabId(lab.id);
+                    }}
+                  />
+                );
+              })}
             </div>
 
             {/* Coming Soon */}
@@ -200,21 +229,30 @@ interface LabCardProps {
   lab: LabDefinition;
   isCompleted: boolean;
   score?: number;
+  isLocked?: boolean;
   onClick: () => void;
 }
 
-const LabCard: React.FC<LabCardProps> = ({ lab, isCompleted, score, onClick }) => {
+const LabCard: React.FC<LabCardProps> = ({ lab, isCompleted, score, isLocked, onClick }) => {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "w-full text-left p-6 rounded-xl border transition-all group",
+        "w-full text-left p-6 rounded-xl border transition-all group relative",
         "bg-card hover:bg-card/80",
+        isLocked && "opacity-60",
         isCompleted 
           ? "border-success/30 bg-success/5" 
           : "border-border/50 hover:border-primary/30"
       )}
     >
+      {/* Lock Overlay */}
+      {isLocked && (
+        <div className="absolute top-3 right-3">
+          <Lock className="w-4 h-4 text-muted-foreground" />
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
         <div className={cn(
@@ -226,7 +264,7 @@ const LabCard: React.FC<LabCardProps> = ({ lab, isCompleted, score, onClick }) =
           {lab.difficulty.charAt(0).toUpperCase() + lab.difficulty.slice(1)}
         </div>
         
-        {isCompleted && (
+        {isCompleted && !isLocked && (
           <div className="flex items-center gap-1 px-2 py-1 rounded bg-success/20 text-success text-xs font-medium">
             <Award className="w-3 h-3" />
             {score}%
@@ -270,8 +308,17 @@ const LabCard: React.FC<LabCardProps> = ({ lab, isCompleted, score, onClick }) =
 
       {/* CTA */}
       <div className="flex items-center text-primary text-sm font-medium">
-        {isCompleted ? 'Retry Lab' : 'Start Lab'}
-        <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+        {isLocked ? (
+          <>
+            <Lock className="w-4 h-4 mr-1" />
+            Enrollment Required
+          </>
+        ) : isCompleted ? (
+          'Retry Lab'
+        ) : (
+          'Start Lab'
+        )}
+        {!isLocked && <ChevronRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />}
       </div>
     </button>
   );
