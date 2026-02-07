@@ -1,8 +1,9 @@
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Shield, Menu, X } from "lucide-react";
+import { Shield, Menu, X, ShieldCheck, User } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const navItems = [
   { label: "Home", path: "/" },
@@ -17,6 +18,7 @@ const navItems = [
 export const Header = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isAdmin } = useAuth();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -58,6 +60,18 @@ export const Header = () => {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center gap-4">
+            {/* Role Badge (debug indicator) */}
+            {user && (
+              <div className={cn(
+                "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium",
+                isAdmin
+                  ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
+                  : "bg-primary/10 text-primary border border-primary/30"
+              )}>
+                {isAdmin ? <ShieldCheck className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+                {isAdmin ? "Admin" : "Student"}
+              </div>
+            )}
             <Link to="/dashboard">
               <Button variant="outline" size="sm" className="border-primary/30 text-primary hover:bg-primary/10">
                 Dashboard
