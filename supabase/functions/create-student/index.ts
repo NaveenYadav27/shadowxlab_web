@@ -7,9 +7,14 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// Valid course codes matching the database enum
+type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm';
+const VALID_COURSES: CourseCode[] = ['soc', 'ccna', 'cissp', 'ceh', 'itsm'];
+
 interface CreateStudentRequest {
   email: string;
   fullName?: string;
+  courses?: CourseCode[]; // MANDATORY - courses to enroll the student in
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -60,7 +65,7 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    const { email, fullName }: CreateStudentRequest = await req.json();
+    const { email, fullName, courses }: CreateStudentRequest = await req.json();
 
     if (!email) {
       return new Response(JSON.stringify({ error: "Email is required" }), {
@@ -69,7 +74,28 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    // Get the origin for redirect URL - use the Supabase project URL as base
+    // ENFORCE: Course assignment is MANDATORY
+    if (!courses || courses.length === 0) {
+      return new Response(JSON.stringify({ 
+        error: "Course assignment is mandatory. Select at least one course." 
+      }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Validate course codes
+    const validCourses = courses.filter(c => VALID_COURSES.includes(c));
+    if (validCourses.length !== courses.length) {
+      return new Response(JSON.stringify({ 
+        error: `Invalid course code(s). Valid codes: ${VALID_COURSES.join(', ')}` 
+      }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    // Get the origin for redirect URL
     const origin = req.headers.get("origin") || supabaseUrl.replace(".supabase.co", ".lovable.app");
     
     // Invite user by email - they'll receive a magic link to set their password
@@ -78,6 +104,7 @@ serve(async (req: Request): Promise<Response> => {
       data: {
         full_name: fullName || null,
         invited_by: adminUser.id,
+        enrolled_courses: validCourses,
       },
     });
 
@@ -123,6 +150,37 @@ serve(async (req: Request): Promise<Response> => {
       console.error("Error creating student record:", studentError);
     }
 
+    // Create user profile with display_name
+    const { error: profileError } = await supabaseAdmin
+      .from("user_profiles")
+      .upsert({
+        user_id: newUser.id,
+        display_name: fullName || null,
+        email_verified: true, // Admin-invited users are pre-verified
+      }, { onConflict: 'user_id' });
+
+    if (profileError) {
+      console.error("Error creating user profile:", profileError);
+    }
+
+    // CRITICAL: Enroll user in selected courses
+    const enrollmentPromises = validCourses.map(courseCode => 
+      supabaseAdmin
+        .from("course_enrollments")
+        .insert({
+          user_id: newUser.id,
+          course_code: courseCode,
+          enrolled_by: adminUser.id,
+          is_active: true,
+        })
+    );
+
+    const enrollmentResults = await Promise.allSettled(enrollmentPromises);
+    const failedEnrollments = enrollmentResults.filter(r => r.status === 'rejected');
+    if (failedEnrollments.length > 0) {
+      console.error("Some course enrollments failed:", failedEnrollments);
+    }
+
     // Create admin invitation record (auto-accepted since admin is adding them directly)
     const { error: invitationError } = await supabaseAdmin
       .from("admin_invitations")
@@ -138,18 +196,23 @@ serve(async (req: Request): Promise<Response> => {
       console.error("Error creating invitation record:", invitationError);
     }
 
-    // Log the event
+    // Log the event with course information
     await supabaseAdmin.from("audit_log").insert({
       user_id: newUser.id,
       event_type: "ADMIN_INVITE_SENT",
-      metadata: { invited_by: adminUser.id, full_name: fullName },
+      metadata: { 
+        invited_by: adminUser.id, 
+        full_name: fullName,
+        enrolled_courses: validCourses,
+      },
     });
 
     return new Response(
       JSON.stringify({
         success: true,
-        message: "Invitation email sent. User must set their password to access the platform.",
+        message: `Invitation email sent. User enrolled in ${validCourses.length} course(s).`,
         user: { id: newUser.id, email: newUser.email },
+        enrolledCourses: validCourses,
       }),
       {
         status: 200,
