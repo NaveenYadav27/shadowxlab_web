@@ -72,7 +72,14 @@ export function useLabSession(labId: string) {
 
   const hasSession =
     session.activeLab === labId &&
-    (session.currentStepIndex > 0 || session.completedSteps.length > 0 || session.decisions.length > 0);
+    (
+      // If they’ve progressed, it’s resumable
+      session.currentStepIndex > 0 ||
+      session.completedSteps.length > 0 ||
+      session.decisions.length > 0 ||
+      // If they started but haven’t acted yet, still resumable
+      session.startTime !== null
+    );
 
   return { session, saveProgress, clearSession, hasSession };
 }
