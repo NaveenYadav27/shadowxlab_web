@@ -300,9 +300,11 @@ const AdminPanel = () => {
     });
 
     if (response.error || response.data?.error) {
+      const errorMessage = response.data?.error || response.error?.message || "Failed to invite student";
+      const isExisting = response.data?.existing === true;
       toast({
-        title: "Error",
-        description: response.data?.error || response.error?.message || "Failed to invite student",
+        title: isExisting ? "User Already Exists" : "Error",
+        description: errorMessage,
         variant: "destructive",
       });
     } else {
