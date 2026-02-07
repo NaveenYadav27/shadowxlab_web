@@ -89,6 +89,7 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
   // Check if user can access a specific module
   // SOC modules: 1-19
   // CCNA modules: 101-115
+  // ITSM modules: 401-410
   const canAccessModule = useCallback((courseCode: CourseCode, moduleId: number): boolean => {
     // Must be enrolled in the course
     if (!isEnrolledIn(courseCode)) {
@@ -100,6 +101,9 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
       return false;
     }
     if (courseCode === 'ccna' && (moduleId < 101 || moduleId > 115)) {
+      return false;
+    }
+    if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) {
       return false;
     }
 
@@ -123,6 +127,7 @@ export const getCourseFromModuleId = (moduleId: number): CourseCode | null => {
   if (moduleId >= 101 && moduleId <= 115) return 'ccna';
   if (moduleId >= 201 && moduleId <= 208) return 'cissp';
   if (moduleId >= 301 && moduleId <= 312) return 'ceh';
+  if (moduleId >= 401 && moduleId <= 410) return 'itsm';
   return null;
 };
 
@@ -131,6 +136,7 @@ export const getCourseFromLabId = (labId: string): CourseCode | null => {
   if (labId.includes('ccna-') || labId.startsWith('lab-ccna-')) return 'ccna';
   if (labId.includes('cissp-')) return 'cissp';
   if (labId.includes('ceh-')) return 'ceh';
+  if (labId.includes('itsm-') || labId.startsWith('lab-itsm-')) return 'itsm';
   // Default: SOC labs (existing lab IDs)
   return 'soc';
 };

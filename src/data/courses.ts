@@ -3,7 +3,7 @@
 // Course type definitions and enrollment utilities
 // ================================================================
 
-export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh';
+export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm';
 
 export interface Course {
   code: CourseCode;
@@ -81,6 +81,21 @@ export const courses: Record<CourseCode, Course> = {
     estimatedHours: 90,
     prerequisites: ['soc'],
     certificationAlignment: ['EC-Council CEH', 'CompTIA PenTest+']
+  },
+  itsm: {
+    code: 'itsm',
+    name: 'IT Service Management',
+    shortName: 'ITSM',
+    description: 'Enterprise IT Service Management covering ITIL framework, incident management, change management, problem management, and service desk operations with SOC integration.',
+    tagline: 'Operational Excellence in IT Services',
+    icon: 'Headset',
+    color: 'violet',
+    isActive: true,
+    moduleCount: 10,
+    labCount: 40,
+    estimatedHours: 60,
+    prerequisites: [],
+    certificationAlignment: ['ITIL 4 Foundation', 'HDI Support Center Analyst']
   }
 };
 
@@ -116,6 +131,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-red-400',
       border: 'border-red-500/30',
       glow: 'shadow-red-500/20'
+    },
+    itsm: {
+      bg: 'bg-violet-500/10',
+      text: 'text-violet-400',
+      border: 'border-violet-500/30',
+      glow: 'shadow-violet-500/20'
     }
   };
   return colorMap[code];
