@@ -11,7 +11,8 @@ import { ccnaModules } from "@/data/ccnaModules";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
-import { Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
@@ -182,24 +183,48 @@ const CCNAModuleDetail = () => {
           </div>
         </section>
 
-        <section className="py-12">
+        <section className="py-12 bg-cyan-500/5 border-y border-cyan-500/20">
           <div className="container mx-auto px-4">
-            <h2 className="font-display text-2xl font-bold mb-4">Labs</h2>
+            <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-2">
+              <FlaskConical className="w-6 h-6 text-cyan-400" />
+              Module Labs
+            </h2>
             {moduleLabs.length === 0 ? (
               <div className="p-6 rounded-lg bg-card/50 border border-border/50 text-muted-foreground">
                 No CCNA labs found for this module yet.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {moduleLabs.map((lab) => (
+                {moduleLabs.map((lab, index) => (
                   <button
                     key={lab.id}
                     onClick={() => setActiveLab(lab)}
-                    className="text-left p-4 rounded-xl border border-border/50 bg-card hover:border-primary/30 transition-all"
+                    className="text-left p-4 rounded-xl border border-cyan-500/30 bg-card hover:border-cyan-400/50 transition-all group"
                   >
-                    <div className="text-xs text-muted-foreground mb-2">{lab.duration} min</div>
-                    <div className="font-semibold mb-1">{lab.title}</div>
-                    <div className="text-sm text-muted-foreground line-clamp-2">{lab.description}</div>
+                    <div className="flex items-start justify-between mb-2">
+                      <div className={cn(
+                        "px-2 py-1 rounded text-xs font-medium",
+                        lab.difficulty === 'beginner' && "bg-success/20 text-success",
+                        lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
+                        lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
+                      )}>
+                        {lab.difficulty}
+                      </div>
+                    </div>
+                    <h3 className="font-semibold mb-1 group-hover:text-cyan-400 transition-colors">
+                      Lab {index + 1}: {lab.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{lab.description}</p>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {lab.duration} min
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Target className="w-3 h-3" />
+                        {lab.steps.length} steps
+                      </span>
+                    </div>
                   </button>
                 ))}
               </div>
