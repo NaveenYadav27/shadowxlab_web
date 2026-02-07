@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -47,10 +47,23 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
 
 const Curriculum = () => {
   const activeCourses = getActiveCourses();
-  const [selectedCourse, setSelectedCourse] = useState<CourseCode>("soc");
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialCourse = useMemo(() => {
+    const c = searchParams.get("course");
+    const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh"];
+    return (allowed.includes(c as CourseCode) ? (c as CourseCode) : "soc");
+  }, [searchParams]);
+
+  const [selectedCourse, setSelectedCourse] = useState<CourseCode>(initialCourse);
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
-  
+
+  // Keep state in sync if user lands via a deep link like /curriculum?course=ccna
+  useEffect(() => {
+    setSelectedCourse(initialCourse);
+  }, [initialCourse]);
+
   // SOC stages
   const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
   
@@ -119,7 +132,10 @@ const Curriculum = () => {
                   return (
                     <button
                       key={course.code}
-                      onClick={() => setSelectedCourse(course.code)}
+                      onClick={() => {
+                        setSelectedCourse(course.code);
+                        setSearchParams({ course: course.code });
+                      }}
                       className={cn(
                         "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all relative",
                         isSelected
