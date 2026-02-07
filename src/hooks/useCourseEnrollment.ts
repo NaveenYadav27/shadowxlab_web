@@ -1,7 +1,7 @@
 // ================================================================
 // useCourseEnrollment - Course-based access control hook
 // Implements strict course isolation: users can only access content
-// for courses they are enrolled in
+// for courses they are enrolled in OR modules they are specifically assigned
 // ================================================================
 
 import { useState, useEffect, useCallback } from 'react';
@@ -15,25 +15,35 @@ interface CourseEnrollment {
   isActive: boolean;
 }
 
+interface ModuleAssignment {
+  moduleId: number;
+  courseCode: CourseCode;
+  isActive: boolean;
+}
+
 interface UseCourseEnrollmentReturn {
   enrollments: CourseEnrollment[];
+  moduleAssignments: ModuleAssignment[];
   loading: boolean;
   error: string | null;
   isEnrolledIn: (courseCode: CourseCode) => boolean;
-  canAccessLab: (courseCode: CourseCode) => boolean;
+  canAccessLab: (courseCode: CourseCode, moduleId?: number) => boolean;
   canAccessModule: (courseCode: CourseCode, moduleId: number) => boolean;
+  isAssignedToModule: (courseCode: CourseCode, moduleId: number) => boolean;
   refetch: () => Promise<void>;
 }
 
 export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
   const { user } = useAuth();
   const [enrollments, setEnrollments] = useState<CourseEnrollment[]>([]);
+  const [moduleAssignments, setModuleAssignments] = useState<ModuleAssignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchEnrollments = useCallback(async () => {
+  const fetchEnrollmentsAndAssignments = useCallback(async () => {
     if (!user) {
       setEnrollments([]);
+      setModuleAssignments([]);
       setLoading(false);
       return;
     }
@@ -42,82 +52,122 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
       setLoading(true);
       setError(null);
 
-      const { data, error: fetchError } = await supabase
-        .from('course_enrollments')
-        .select('course_code, enrolled_at, is_active')
-        .eq('user_id', user.id)
-        .eq('is_active', true);
+      // Fetch both course enrollments and module assignments in parallel
+      const [enrollmentRes, assignmentRes] = await Promise.all([
+        supabase
+          .from('course_enrollments')
+          .select('course_code, enrolled_at, is_active')
+          .eq('user_id', user.id)
+          .eq('is_active', true),
+        supabase
+          .from('user_module_assignments')
+          .select('module_id, course_code, is_active')
+          .eq('user_id', user.id)
+          .eq('is_active', true)
+      ]);
 
-      if (fetchError) {
-        console.error('[useCourseEnrollment] Fetch error:', fetchError);
-        setError(fetchError.message);
+      if (enrollmentRes.error) {
+        console.error('[useCourseEnrollment] Enrollment fetch error:', enrollmentRes.error);
+        setError(enrollmentRes.error.message);
         setEnrollments([]);
-        return;
+      } else {
+        const parsedEnrollments: CourseEnrollment[] = (enrollmentRes.data || []).map(d => ({
+          courseCode: d.course_code as CourseCode,
+          enrolledAt: d.enrolled_at,
+          isActive: d.is_active
+        }));
+        setEnrollments(parsedEnrollments);
       }
 
-      const parsed: CourseEnrollment[] = (data || []).map(d => ({
-        courseCode: d.course_code as CourseCode,
-        enrolledAt: d.enrolled_at,
-        isActive: d.is_active
-      }));
-
-      setEnrollments(parsed);
+      if (assignmentRes.error) {
+        console.error('[useCourseEnrollment] Assignment fetch error:', assignmentRes.error);
+        // Don't set error for assignments - it's optional
+        setModuleAssignments([]);
+      } else {
+        const parsedAssignments: ModuleAssignment[] = (assignmentRes.data || []).map(d => ({
+          moduleId: d.module_id,
+          courseCode: d.course_code as CourseCode,
+          isActive: d.is_active
+        }));
+        setModuleAssignments(parsedAssignments);
+      }
     } catch (err) {
       console.error('[useCourseEnrollment] Unexpected error:', err);
       setError(err instanceof Error ? err.message : 'Failed to load enrollments');
       setEnrollments([]);
+      setModuleAssignments([]);
     } finally {
       setLoading(false);
     }
   }, [user]);
 
   useEffect(() => {
-    fetchEnrollments();
-  }, [fetchEnrollments]);
+    fetchEnrollmentsAndAssignments();
+  }, [fetchEnrollmentsAndAssignments]);
 
-  // Check if user is enrolled in a specific course
+  // Check if user is enrolled in a specific course (full course access)
   const isEnrolledIn = useCallback((courseCode: CourseCode): boolean => {
     return enrollments.some(e => e.courseCode === courseCode && e.isActive);
   }, [enrollments]);
 
-  // Check if user can access labs for a course
-  const canAccessLab = useCallback((courseCode: CourseCode): boolean => {
-    // Must be enrolled in the course
-    return isEnrolledIn(courseCode);
-  }, [isEnrolledIn]);
+  // Check if user is assigned to a specific module
+  const isAssignedToModule = useCallback((courseCode: CourseCode, moduleId: number): boolean => {
+    return moduleAssignments.some(
+      a => a.courseCode === courseCode && a.moduleId === moduleId && a.isActive
+    );
+  }, [moduleAssignments]);
+
+  // Check if user can access labs for a course/module
+  const canAccessLab = useCallback((courseCode: CourseCode, moduleId?: number): boolean => {
+    // Full course enrollment grants access to all labs
+    if (isEnrolledIn(courseCode)) {
+      return true;
+    }
+    // Module-specific assignment grants access to that module's labs
+    if (moduleId !== undefined && isAssignedToModule(courseCode, moduleId)) {
+      return true;
+    }
+    return false;
+  }, [isEnrolledIn, isAssignedToModule]);
 
   // Check if user can access a specific module
   // SOC modules: 1-19
   // CCNA modules: 101-115
   // ITSM modules: 401-410
   const canAccessModule = useCallback((courseCode: CourseCode, moduleId: number): boolean => {
-    // Must be enrolled in the course
-    if (!isEnrolledIn(courseCode)) {
-      return false;
+    // Full course enrollment grants access
+    if (isEnrolledIn(courseCode)) {
+      // Validate module belongs to the course
+      if (courseCode === 'soc' && (moduleId < 1 || moduleId > 19)) {
+        return false;
+      }
+      if (courseCode === 'ccna' && (moduleId < 101 || moduleId > 115)) {
+        return false;
+      }
+      if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) {
+        return false;
+      }
+      return true;
     }
 
-    // Validate module belongs to the course
-    if (courseCode === 'soc' && (moduleId < 1 || moduleId > 19)) {
-      return false;
-    }
-    if (courseCode === 'ccna' && (moduleId < 101 || moduleId > 115)) {
-      return false;
-    }
-    if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) {
-      return false;
+    // Module-specific assignment grants access
+    if (isAssignedToModule(courseCode, moduleId)) {
+      return true;
     }
 
-    return true;
-  }, [isEnrolledIn]);
+    return false;
+  }, [isEnrolledIn, isAssignedToModule]);
 
   return {
     enrollments,
+    moduleAssignments,
     loading,
     error,
     isEnrolledIn,
     canAccessLab,
     canAccessModule,
-    refetch: fetchEnrollments
+    isAssignedToModule,
+    refetch: fetchEnrollmentsAndAssignments
   };
 };
 

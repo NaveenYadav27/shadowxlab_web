@@ -281,6 +281,42 @@ export type Database = {
         }
         Relationships: []
       }
+      user_module_assignments: {
+        Row: {
+          assigned_at: string
+          assigned_by: string | null
+          course_code: Database["public"]["Enums"]["course_type"]
+          created_at: string
+          id: string
+          is_active: boolean
+          module_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          assigned_by?: string | null
+          course_code: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          module_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string | null
+          course_code?: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          module_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_profiles: {
         Row: {
           blocked_at: string | null
@@ -427,6 +463,14 @@ export type Database = {
         Returns: boolean
       }
       has_submitted_feedback: { Args: { _user_id: string }; Returns: boolean }
+      is_assigned_to_module: {
+        Args: {
+          _course_code: Database["public"]["Enums"]["course_type"]
+          _module_id: number
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_demo_eligible: { Args: { _user_id: string }; Returns: boolean }
       is_enrolled_in_course: {
         Args: {
