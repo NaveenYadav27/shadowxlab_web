@@ -60,16 +60,25 @@ export const Header = () => {
 
           {/* CTA Button */}
           <div className="hidden md:flex items-center gap-4">
-            {/* Role Badge (debug indicator) */}
-            {user && (
-              <div className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium",
-                isAdmin
-                  ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                  : "bg-primary/10 text-primary border border-primary/30"
-              )}>
-                {isAdmin ? <ShieldCheck className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
-                {isAdmin ? "Admin" : "Student"}
+            {/* Admin Link - clickable for admins */}
+            {user && isAdmin && (
+              <Link
+                to="/admin"
+                className={cn(
+                  "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-colors",
+                  "bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30",
+                  location.pathname === "/admin" && "bg-amber-500/40"
+                )}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Admin
+              </Link>
+            )}
+            {/* Student Badge - non-clickable */}
+            {user && !isAdmin && (
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary border border-primary/30">
+                <User className="w-3.5 h-3.5" />
+                Student
               </div>
             )}
             <Link to="/dashboard">
