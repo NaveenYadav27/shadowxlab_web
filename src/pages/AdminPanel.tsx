@@ -1,5 +1,5 @@
-// Admin Panel with User Management, Invitations, Module Assignment, and Audit Log
-import { useState, useEffect } from "react";
+// Admin Panel with User Management, Course Enrollment, Module Assignment, and Audit Log
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,12 +21,12 @@ import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { modules } from "@/data/modules";
 import { ccnaModules } from "@/data/ccnaModules";
 import { itsmModules } from "@/data/itsmModules";
+import { courses, getActiveCourses, type CourseCode } from "@/data/courses";
 import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
-import type { CourseCode } from "@/data/courses";
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   Clock, CheckCircle2, XCircle, AlertTriangle,
-  FileText, Ban, BookOpen, GraduationCap
+  FileText, Ban, BookOpen, GraduationCap, Search, Filter
 } from "lucide-react";
 
 interface UserProfile {
@@ -79,13 +79,32 @@ interface ModuleAssignment {
   is_active: boolean;
 }
 
+interface CourseEnrollment {
+  id: string;
+  user_id: string;
+  course_code: string;
+  enrolled_at: string;
+  is_active: boolean;
+}
+
+interface UserProgress {
+  user_id: string;
+  module_id: number;
+  status: string;
+  completed_labs: number;
+  score: number | null;
+}
+
 interface EnrichedUser {
   user_id: string;
-  email?: string;
+  email: string;
+  ssid: string; // Short unique ID for display
   profile: UserProfile | null;
   feedback: VisitorFeedback | null;
   demoAccess: DemoAccess | null;
   invitation: AdminInvitation | null;
+  enrollments: CourseEnrollment[];
+  progress: UserProgress[];
 }
 
 const AdminPanel = () => {
@@ -102,15 +121,25 @@ const AdminPanel = () => {
   const [selectedUserForModules, setSelectedUserForModules] = useState<EnrichedUser | null>(null);
   const [assigningModules, setAssigningModules] = useState(false);
 
-  // Create student form
+  // Create student form - NOW REQUIRES COURSE SELECTION
   const [newEmail, setNewEmail] = useState("");
   const [newFullName, setNewFullName] = useState("");
+  const [selectedCourses, setSelectedCourses] = useState<CourseCode[]>([]);
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [courseFilter, setCourseFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   // Mentor feedback form
   const [mentorStruggle, setMentorStruggle] = useState("");
   const [mentorErrors, setMentorErrors] = useState("");
   const [mentorAssessment, setMentorAssessment] = useState("");
   const [mentorRecommendation, setMentorRecommendation] = useState<string>("");
+
+  // Enrollment management
+  const [selectedUserForEnrollment, setSelectedUserForEnrollment] = useState<EnrichedUser | null>(null);
+  const [enrollingCourse, setEnrollingCourse] = useState(false);
 
   useEffect(() => {
     // Avoid redirecting before role resolution completes
@@ -151,26 +180,58 @@ const AdminPanel = () => {
       return;
     }
 
-    // Fetch related data
     const userIds = profiles.map(p => p.user_id);
 
-    const [feedbackRes, demoRes, invitationRes] = await Promise.all([
+    // Fetch related data in parallel
+    const [feedbackRes, demoRes, invitationRes, enrollmentRes, progressRes] = await Promise.all([
       supabase.from("visitor_feedback").select("*").in("user_id", userIds),
       supabase.from("demo_access").select("*").in("user_id", userIds),
       supabase.from("admin_invitations").select("*").in("user_id", userIds),
+      supabase.from("course_enrollments").select("*").in("user_id", userIds),
+      supabase.from("user_progress").select("*").in("user_id", userIds),
     ]);
+
+    // Also fetch emails from auth.users via edge function or students table
+    const { data: students } = await supabase
+      .from("students")
+      .select("user_id, email, full_name")
+      .in("user_id", userIds);
 
     const feedbackMap = new Map(feedbackRes.data?.map(f => [f.user_id, f]));
     const demoMap = new Map(demoRes.data?.map(d => [d.user_id, d]));
     const invitationMap = new Map(invitationRes.data?.map(i => [i.user_id, i]));
+    const studentMap = new Map(students?.map(s => [s.user_id, s]));
+    
+    // Group enrollments by user
+    const enrollmentsByUser = new Map<string, CourseEnrollment[]>();
+    (enrollmentRes.data || []).forEach(e => {
+      const list = enrollmentsByUser.get(e.user_id) || [];
+      list.push(e);
+      enrollmentsByUser.set(e.user_id, list);
+    });
 
-    const enrichedUsers: EnrichedUser[] = profiles.map(profile => ({
-      user_id: profile.user_id,
-      profile,
-      feedback: feedbackMap.get(profile.user_id) || null,
-      demoAccess: demoMap.get(profile.user_id) || null,
-      invitation: invitationMap.get(profile.user_id) || null,
-    }));
+    // Group progress by user
+    const progressByUser = new Map<string, UserProgress[]>();
+    (progressRes.data || []).forEach(p => {
+      const list = progressByUser.get(p.user_id) || [];
+      list.push(p);
+      progressByUser.set(p.user_id, list);
+    });
+
+    const enrichedUsers: EnrichedUser[] = profiles.map(profile => {
+      const student = studentMap.get(profile.user_id);
+      return {
+        user_id: profile.user_id,
+        email: student?.email || profile.display_name || profile.user_id.slice(0, 8),
+        ssid: `SX-${profile.user_id.slice(0, 6).toUpperCase()}`,
+        profile,
+        feedback: feedbackMap.get(profile.user_id) || null,
+        demoAccess: demoMap.get(profile.user_id) || null,
+        invitation: invitationMap.get(profile.user_id) || null,
+        enrollments: enrollmentsByUser.get(profile.user_id) || [],
+        progress: progressByUser.get(profile.user_id) || [],
+      };
+    });
 
     setUsers(enrichedUsers);
   };
@@ -185,14 +246,56 @@ const AdminPanel = () => {
     setAuditLogs(data || []);
   };
 
+  // Filtered users based on search and filters
+  const filteredUsers = useMemo(() => {
+    return users.filter(u => {
+      // Search filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        const matchesEmail = u.email.toLowerCase().includes(query);
+        const matchesName = u.profile?.display_name?.toLowerCase().includes(query);
+        const matchesSsid = u.ssid.toLowerCase().includes(query);
+        if (!matchesEmail && !matchesName && !matchesSsid) return false;
+      }
+
+      // Course filter
+      if (courseFilter !== "all") {
+        const hasEnrollment = u.enrollments.some(e => e.course_code === courseFilter && e.is_active);
+        if (!hasEnrollment) return false;
+      }
+
+      // Status filter
+      if (statusFilter !== "all") {
+        if (statusFilter === "blocked" && !u.profile?.is_blocked) return false;
+        if (statusFilter === "verified" && !u.profile?.email_verified) return false;
+        if (statusFilter === "demo" && !u.demoAccess?.demo_start_time) return false;
+        if (statusFilter === "enrolled" && u.enrollments.filter(e => e.is_active).length === 0) return false;
+      }
+
+      return true;
+    });
+  }, [users, searchQuery, courseFilter, statusFilter]);
+
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // ENFORCE: Course selection is MANDATORY
+    if (selectedCourses.length === 0) {
+      toast({
+        title: "Course Selection Required",
+        description: "You must assign at least one course to the student.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsCreating(true);
 
     const response = await supabase.functions.invoke("create-student", {
       body: {
         email: newEmail,
         fullName: newFullName || undefined,
+        courses: selectedCourses, // Pass selected courses
       },
     });
 
@@ -205,14 +308,68 @@ const AdminPanel = () => {
     } else {
       toast({
         title: "Invitation Sent",
-        description: `Invitation email sent to ${newEmail}. They'll set their own password.`,
+        description: `Invitation sent to ${newEmail} with ${selectedCourses.length} course(s) assigned.`,
       });
       setNewEmail("");
       setNewFullName("");
+      setSelectedCourses([]);
       fetchUsers();
     }
 
     setIsCreating(false);
+  };
+
+  const handleEnrollInCourse = async (userId: string, courseCode: CourseCode) => {
+    setEnrollingCourse(true);
+    
+    const { error } = await supabase
+      .from("course_enrollments")
+      .upsert({
+        user_id: userId,
+        course_code: courseCode,
+        enrolled_by: user?.id,
+        is_active: true,
+      }, {
+        onConflict: 'user_id,course_code'
+      });
+
+    if (error) {
+      toast({
+        title: "Enrollment Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Course Enrolled",
+        description: `User enrolled in ${courses[courseCode].shortName}`,
+      });
+      fetchUsers();
+    }
+    
+    setEnrollingCourse(false);
+  };
+
+  const handleUnenrollFromCourse = async (userId: string, courseCode: CourseCode) => {
+    const { error } = await supabase
+      .from("course_enrollments")
+      .update({ is_active: false })
+      .eq("user_id", userId)
+      .eq("course_code", courseCode);
+
+    if (error) {
+      toast({
+        title: "Unenroll Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Course Removed",
+        description: `User unenrolled from ${courseCode.toUpperCase()}`,
+      });
+      fetchUsers();
+    }
   };
 
   const handleInviteUser = async (targetUserId: string) => {
@@ -303,6 +460,13 @@ const AdminPanel = () => {
     return <Badge variant="outline">Registered</Badge>;
   };
 
+  const getUserProgressSummary = (u: EnrichedUser) => {
+    const completed = u.progress.filter(p => p.status === "completed").length;
+    const total = u.progress.length || modules.length;
+    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { completed, total, percentage };
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -314,6 +478,8 @@ const AdminPanel = () => {
   if (!isAdmin) {
     return null;
   }
+
+  const activeCourses = getActiveCourses();
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -331,30 +497,315 @@ const AdminPanel = () => {
               <h1 className="font-display text-3xl font-bold">Admin Panel</h1>
             </div>
             <p className="text-muted-foreground">
-              Manage users, module assignments, and view audit logs
+              Manage users, course enrollments, module assignments, and view audit logs
             </p>
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-lg grid-cols-4">
+            <TabsList className="grid w-full max-w-2xl grid-cols-5">
               <TabsTrigger value="users">Users</TabsTrigger>
+              <TabsTrigger value="enrollments">Enrollments</TabsTrigger>
               <TabsTrigger value="modules">Modules</TabsTrigger>
-              <TabsTrigger value="create">Create</TabsTrigger>
-              <TabsTrigger value="audit">Audit Log</TabsTrigger>
+              <TabsTrigger value="create">Invite</TabsTrigger>
+              <TabsTrigger value="audit">Audit</TabsTrigger>
             </TabsList>
 
-            {/* Users Tab */}
+            {/* Users Tab - ENHANCED with Email, SSID, Courses, Progress */}
             <TabsContent value="users">
+              <Card className="border-primary/20 bg-card/80 backdrop-blur">
+                <CardHeader>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle className="flex items-center gap-2">
+                          <Users className="w-5 h-5 text-primary" />
+                          All Users ({filteredUsers.length})
+                        </CardTitle>
+                        <CardDescription>
+                          Complete user visibility with identity, courses, and progress
+                        </CardDescription>
+                      </div>
+                      <Button variant="outline" size="sm" onClick={fetchAllData} disabled={isLoading}>
+                        <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
+                        Refresh
+                      </Button>
+                    </div>
+
+                    {/* Filters */}
+                    <div className="flex flex-wrap gap-4">
+                      <div className="flex-1 min-w-[200px]">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                          <Input
+                            placeholder="Search by email, name, or SSID..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className="pl-10"
+                          />
+                        </div>
+                      </div>
+                      <Select value={courseFilter} onValueChange={setCourseFilter}>
+                        <SelectTrigger className="w-[150px]">
+                          <SelectValue placeholder="Course" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Courses</SelectItem>
+                          {activeCourses.map(c => (
+                            <SelectItem key={c.code} value={c.code}>{c.shortName}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="w-[150px]">
+                          <SelectValue placeholder="Status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Status</SelectItem>
+                          <SelectItem value="enrolled">Enrolled</SelectItem>
+                          <SelectItem value="verified">Verified</SelectItem>
+                          <SelectItem value="demo">In Demo</SelectItem>
+                          <SelectItem value="blocked">Blocked</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {isLoading ? (
+                    <div className="text-center py-8 text-muted-foreground">Loading...</div>
+                  ) : filteredUsers.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">No users match your filters.</div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>User</TableHead>
+                            <TableHead>SSID</TableHead>
+                            <TableHead>Courses</TableHead>
+                            <TableHead>Progress</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead>Last Activity</TableHead>
+                            <TableHead>Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredUsers.map((u) => {
+                            const progressSummary = getUserProgressSummary(u);
+                            return (
+                              <TableRow key={u.user_id}>
+                                <TableCell>
+                                  <div className="flex flex-col">
+                                    <span className="font-medium">{u.profile?.display_name || "—"}</span>
+                                    <span className="text-xs text-muted-foreground">{u.email}</span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <Badge variant="outline" className="font-mono text-xs">
+                                    {u.ssid}
+                                  </Badge>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex flex-wrap gap-1">
+                                    {u.enrollments.filter(e => e.is_active).length === 0 ? (
+                                      <span className="text-xs text-muted-foreground">None</span>
+                                    ) : (
+                                      u.enrollments.filter(e => e.is_active).map(e => (
+                                        <Badge key={e.course_code} variant="secondary" className="text-xs">
+                                          {e.course_code.toUpperCase()}
+                                        </Badge>
+                                      ))
+                                    )}
+                                  </div>
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
+                                      <div 
+                                        className="h-full bg-primary rounded-full transition-all"
+                                        style={{ width: `${progressSummary.percentage}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-xs text-muted-foreground">
+                                      {progressSummary.percentage}%
+                                    </span>
+                                  </div>
+                                </TableCell>
+                                <TableCell>{getStatusBadge(u)}</TableCell>
+                                <TableCell className="text-xs text-muted-foreground">
+                                  {u.profile?.created_at 
+                                    ? new Date(u.profile.created_at).toLocaleDateString()
+                                    : "—"}
+                                </TableCell>
+                                <TableCell>
+                                  <div className="flex gap-1">
+                                    {/* Enrollment Dialog */}
+                                    <Dialog>
+                                      <DialogTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => setSelectedUserForEnrollment(u)}
+                                        >
+                                          <GraduationCap className="w-3 h-3" />
+                                        </Button>
+                                      </DialogTrigger>
+                                      <DialogContent>
+                                        <DialogHeader>
+                                          <DialogTitle>Manage Course Enrollment</DialogTitle>
+                                          <DialogDescription>
+                                            {u.profile?.display_name || u.email} ({u.ssid})
+                                          </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="space-y-4">
+                                          {activeCourses.map(course => {
+                                            const isEnrolled = u.enrollments.some(
+                                              e => e.course_code === course.code && e.is_active
+                                            );
+                                            return (
+                                              <div 
+                                                key={course.code}
+                                                className={`flex items-center justify-between p-3 rounded-lg border ${
+                                                  isEnrolled ? 'bg-primary/10 border-primary' : 'border-border'
+                                                }`}
+                                              >
+                                                <div>
+                                                  <div className="font-medium">{course.name}</div>
+                                                  <div className="text-xs text-muted-foreground">
+                                                    {course.moduleCount} modules • {course.labCount} labs
+                                                  </div>
+                                                </div>
+                                                {isEnrolled ? (
+                                                  <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleUnenrollFromCourse(u.user_id, course.code as CourseCode)}
+                                                  >
+                                                    <XCircle className="w-3 h-3 mr-1" />
+                                                    Remove
+                                                  </Button>
+                                                ) : (
+                                                  <Button
+                                                    size="sm"
+                                                    onClick={() => handleEnrollInCourse(u.user_id, course.code as CourseCode)}
+                                                    disabled={enrollingCourse}
+                                                  >
+                                                    <CheckCircle2 className="w-3 h-3 mr-1" />
+                                                    Enroll
+                                                  </Button>
+                                                )}
+                                              </div>
+                                            );
+                                          })}
+                                        </div>
+                                      </DialogContent>
+                                    </Dialog>
+                                    
+                                    {!u.invitation && u.feedback && (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => handleInviteUser(u.user_id)}
+                                      >
+                                        <Send className="w-3 h-3" />
+                                      </Button>
+                                    )}
+                                    <Dialog>
+                                      <DialogTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          onClick={() => setSelectedUser(u)}
+                                        >
+                                          <FileText className="w-3 h-3" />
+                                        </Button>
+                                      </DialogTrigger>
+                                      <DialogContent>
+                                        <DialogHeader>
+                                          <DialogTitle>Mentor Feedback</DialogTitle>
+                                          <DialogDescription>
+                                            Submit assessment for {u.profile?.display_name || u.email}
+                                          </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="space-y-4">
+                                          <div>
+                                            <Label>Struggle Areas</Label>
+                                            <Textarea
+                                              value={mentorStruggle}
+                                              onChange={(e) => setMentorStruggle(e.target.value)}
+                                              placeholder="Where did the learner struggle?"
+                                            />
+                                          </div>
+                                          <div>
+                                            <Label>Decision Errors</Label>
+                                            <Textarea
+                                              value={mentorErrors}
+                                              onChange={(e) => setMentorErrors(e.target.value)}
+                                              placeholder="What decision errors occurred?"
+                                            />
+                                          </div>
+                                          <div>
+                                            <Label>Suitability Assessment</Label>
+                                            <Textarea
+                                              value={mentorAssessment}
+                                              onChange={(e) => setMentorAssessment(e.target.value)}
+                                              placeholder="Is the learner suitable for full access?"
+                                            />
+                                          </div>
+                                          <div>
+                                            <Label>Recommendation</Label>
+                                            <Select
+                                              value={mentorRecommendation}
+                                              onValueChange={setMentorRecommendation}
+                                            >
+                                              <SelectTrigger>
+                                                <SelectValue placeholder="Select recommendation" />
+                                              </SelectTrigger>
+                                              <SelectContent>
+                                                <SelectItem value="invite">Invite</SelectItem>
+                                                <SelectItem value="reject">Reject</SelectItem>
+                                                <SelectItem value="needs_review">Needs Review</SelectItem>
+                                              </SelectContent>
+                                            </Select>
+                                          </div>
+                                          <Button onClick={handleSubmitMentorFeedback} className="w-full">
+                                            Submit Feedback
+                                          </Button>
+                                        </div>
+                                      </DialogContent>
+                                    </Dialog>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => handleBlockUser(u.user_id, !u.profile?.is_blocked)}
+                                    >
+                                      <Ban className={`w-3 h-3 ${u.profile?.is_blocked ? "text-success" : "text-destructive"}`} />
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* NEW: Enrollments Tab */}
+            <TabsContent value="enrollments">
               <Card className="border-primary/20 bg-card/80 backdrop-blur">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        <Users className="w-5 h-5 text-primary" />
-                        All Users
+                        <GraduationCap className="w-5 h-5 text-primary" />
+                        Course Enrollments
                       </CardTitle>
                       <CardDescription>
-                        {users.length} registered user{users.length !== 1 ? "s" : ""}
+                        Manage which users have access to which courses
                       </CardDescription>
                     </div>
                     <Button variant="outline" size="sm" onClick={fetchAllData} disabled={isLoading}>
@@ -363,145 +814,86 @@ const AdminPanel = () => {
                     </Button>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  {isLoading ? (
-                    <div className="text-center py-8 text-muted-foreground">Loading...</div>
-                  ) : users.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground">No users yet.</div>
-                  ) : (
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>User ID</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Score</TableHead>
-                            <TableHead>Demo</TableHead>
-                            <TableHead>Registered</TableHead>
-                            <TableHead>Actions</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {users.map((u) => (
-                            <TableRow key={u.user_id}>
-                              <TableCell className="font-mono text-xs">
-                                {u.user_id.slice(0, 8)}...
-                              </TableCell>
-                              <TableCell>{getStatusBadge(u)}</TableCell>
-                              <TableCell>
-                                {u.feedback ? (
-                                  <span className={
-                                    u.feedback.seriousness_score >= 70 ? "text-success" :
-                                    u.feedback.seriousness_score >= 40 ? "text-warning" :
-                                    "text-muted-foreground"
-                                  }>
-                                    {u.feedback.seriousness_score}
-                                  </span>
-                                ) : "—"}
-                              </TableCell>
-                              <TableCell>
-                                {u.demoAccess ? (
-                                  <span className="text-xs">
-                                    {Math.floor(u.demoAccess.demo_time_used_seconds / 60)}m
-                                  </span>
-                                ) : "—"}
-                              </TableCell>
-                              <TableCell className="text-xs text-muted-foreground">
-                                {u.profile?.created_at 
-                                  ? new Date(u.profile.created_at).toLocaleDateString()
-                                  : "—"}
-                              </TableCell>
-                              <TableCell>
-                                <div className="flex gap-2">
-                                  {!u.invitation && u.feedback && (
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => handleInviteUser(u.user_id)}
-                                    >
-                                      <Send className="w-3 h-3 mr-1" />
-                                      Invite
-                                    </Button>
-                                  )}
-                                  <Dialog>
-                                    <DialogTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={() => setSelectedUser(u)}
-                                      >
-                                        <FileText className="w-3 h-3" />
-                                      </Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
-                                      <DialogHeader>
-                                        <DialogTitle>Mentor Feedback</DialogTitle>
-                                        <DialogDescription>
-                                          Submit assessment for this user
-                                        </DialogDescription>
-                                      </DialogHeader>
-                                      <div className="space-y-4">
-                                        <div>
-                                          <Label>Struggle Areas</Label>
-                                          <Textarea
-                                            value={mentorStruggle}
-                                            onChange={(e) => setMentorStruggle(e.target.value)}
-                                            placeholder="Where did the learner struggle?"
-                                          />
-                                        </div>
-                                        <div>
-                                          <Label>Decision Errors</Label>
-                                          <Textarea
-                                            value={mentorErrors}
-                                            onChange={(e) => setMentorErrors(e.target.value)}
-                                            placeholder="What decision errors occurred?"
-                                          />
-                                        </div>
-                                        <div>
-                                          <Label>Suitability Assessment</Label>
-                                          <Textarea
-                                            value={mentorAssessment}
-                                            onChange={(e) => setMentorAssessment(e.target.value)}
-                                            placeholder="Is the learner suitable for full access?"
-                                          />
-                                        </div>
-                                        <div>
-                                          <Label>Recommendation</Label>
-                                          <Select
-                                            value={mentorRecommendation}
-                                            onValueChange={setMentorRecommendation}
-                                          >
-                                            <SelectTrigger>
-                                              <SelectValue placeholder="Select recommendation" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                              <SelectItem value="invite">Invite</SelectItem>
-                                              <SelectItem value="reject">Reject</SelectItem>
-                                              <SelectItem value="needs_review">Needs Review</SelectItem>
-                                            </SelectContent>
-                                          </Select>
-                                        </div>
-                                        <Button onClick={handleSubmitMentorFeedback} className="w-full">
-                                          Submit Feedback
-                                        </Button>
-                                      </div>
-                                    </DialogContent>
-                                  </Dialog>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleBlockUser(u.user_id, !u.profile?.is_blocked)}
-                                  >
-                                    <Ban className={`w-3 h-3 ${u.profile?.is_blocked ? "text-success" : "text-destructive"}`} />
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
+                <CardContent className="space-y-6">
+                  {/* Quick Stats */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {activeCourses.map(course => {
+                      const enrolledCount = users.filter(u => 
+                        u.enrollments.some(e => e.course_code === course.code && e.is_active)
+                      ).length;
+                      return (
+                        <div key={course.code} className="p-4 rounded-lg bg-muted/50 border border-border">
+                          <div className="text-2xl font-bold text-primary">{enrolledCount}</div>
+                          <div className="text-sm text-muted-foreground">{course.shortName} Students</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* User Enrollment Manager */}
+                  <div className="space-y-4">
+                    <Label>Quick Enroll User</Label>
+                    <div className="flex gap-4">
+                      <Select
+                        value={selectedUserForEnrollment?.user_id || ""}
+                        onValueChange={(val) => {
+                          const u = users.find(u => u.user_id === val);
+                          setSelectedUserForEnrollment(u || null);
+                        }}
+                      >
+                        <SelectTrigger className="flex-1">
+                          <SelectValue placeholder="Select a user" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {users.map(u => (
+                            <SelectItem key={u.user_id} value={u.user_id}>
+                              {u.profile?.display_name || u.email} ({u.ssid})
+                            </SelectItem>
                           ))}
-                        </TableBody>
-                      </Table>
+                        </SelectContent>
+                      </Select>
                     </div>
-                  )}
+
+                    {selectedUserForEnrollment && (
+                      <div className="p-4 rounded-lg border border-primary/30 bg-primary/5">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <div className="font-medium">{selectedUserForEnrollment.profile?.display_name || selectedUserForEnrollment.email}</div>
+                            <div className="text-xs text-muted-foreground">{selectedUserForEnrollment.ssid}</div>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          {activeCourses.map(course => {
+                            const isEnrolled = selectedUserForEnrollment.enrollments.some(
+                              e => e.course_code === course.code && e.is_active
+                            );
+                            return (
+                              <Button
+                                key={course.code}
+                                variant={isEnrolled ? "default" : "outline"}
+                                className="justify-start"
+                                onClick={() => {
+                                  if (isEnrolled) {
+                handleUnenrollFromCourse(selectedUserForEnrollment.user_id, course.code as CourseCode);
+                                  } else {
+                                    handleEnrollInCourse(selectedUserForEnrollment.user_id, course.code as CourseCode);
+                                  }
+                                }}
+                                disabled={enrollingCourse}
+                              >
+                                {isEnrolled ? (
+                                  <CheckCircle2 className="w-4 h-4 mr-2" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 mr-2 opacity-50" />
+                                )}
+                                {course.shortName}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -543,7 +935,7 @@ const AdminPanel = () => {
                       <SelectContent>
                         {users.map(u => (
                           <SelectItem key={u.user_id} value={u.user_id}>
-                            {u.profile?.display_name || u.user_id.slice(0, 8)}
+                            {u.profile?.display_name || u.email} ({u.ssid})
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -751,8 +1143,11 @@ const AdminPanel = () => {
                                 `Module ${a.module_id}`;
                               return (
                                 <TableRow key={a.id}>
-                                  <TableCell className="font-mono text-xs">
-                                    {userDisplay?.profile?.display_name || a.user_id.slice(0, 8)}
+                                  <TableCell>
+                                    <div className="flex flex-col">
+                                      <span className="text-sm">{userDisplay?.profile?.display_name || userDisplay?.email}</span>
+                                      <span className="text-xs text-muted-foreground">{userDisplay?.ssid}</span>
+                                    </div>
                                   </TableCell>
                                   <TableCell>
                                     <Badge variant="outline">{a.course_code.toUpperCase()}</Badge>
@@ -788,16 +1183,19 @@ const AdminPanel = () => {
               </Card>
             </TabsContent>
 
-            {/* Create Tab */}
+            {/* Create Tab - NOW REQUIRES COURSE SELECTION */}
             <TabsContent value="create">
-              <Card className="max-w-md border-primary/20 bg-card/80 backdrop-blur">
+              <Card className="max-w-lg border-primary/20 bg-card/80 backdrop-blur">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <UserPlus className="w-5 h-5 text-primary" />
                     Invite Student
                   </CardTitle>
                   <CardDescription>
-                    Send an invitation email - student will set their own password
+                    Send an invitation email - student will set their own password.
+                    <span className="block text-warning mt-1">
+                      Course assignment is MANDATORY.
+                    </span>
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -822,11 +1220,58 @@ const AdminPanel = () => {
                         required
                       />
                     </div>
-                    <Button type="submit" className="w-full" disabled={isCreating}>
+                    
+                    {/* MANDATORY: Course Selection */}
+                    <div className="space-y-3">
+                      <Label className="flex items-center gap-2">
+                        Assign Course(s) *
+                        <Badge variant="destructive" className="text-xs">Required</Badge>
+                      </Label>
+                      <div className="space-y-2">
+                        {activeCourses.map(course => (
+                          <label
+                            key={course.code}
+                            className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                              selectedCourses.includes(course.code) 
+                                ? 'bg-primary/10 border-primary' 
+                                : 'border-border hover:bg-muted/50'
+                            }`}
+                          >
+                            <Checkbox
+                              checked={selectedCourses.includes(course.code)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelectedCourses([...selectedCourses, course.code]);
+                                } else {
+                                  setSelectedCourses(selectedCourses.filter(c => c !== course.code));
+                                }
+                              }}
+                            />
+                            <div className="flex-1">
+                              <div className="font-medium">{course.name}</div>
+                              <div className="text-xs text-muted-foreground">
+                                {course.moduleCount} modules • {course.estimatedHours}h
+                              </div>
+                            </div>
+                          </label>
+                        ))}
+                      </div>
+                      {selectedCourses.length === 0 && (
+                        <p className="text-xs text-destructive">
+                          Select at least one course to continue
+                        </p>
+                      )}
+                    </div>
+
+                    <Button 
+                      type="submit" 
+                      className="w-full" 
+                      disabled={isCreating || selectedCourses.length === 0}
+                    >
                       {isCreating ? "Sending Invitation..." : "Send Invitation"}
                     </Button>
                     <p className="text-xs text-muted-foreground text-center">
-                      Student will receive an email to set their password
+                      Student will receive an email to set their password and access assigned courses
                     </p>
                   </form>
                 </CardContent>
@@ -857,24 +1302,30 @@ const AdminPanel = () => {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {auditLogs.map((log) => (
-                          <TableRow key={log.id}>
-                            <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                              {new Date(log.created_at).toLocaleString()}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className="text-xs">
-                                {log.event_type.replace(/_/g, " ")}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="font-mono text-xs">
-                              {log.user_id?.slice(0, 8) || "—"}
-                            </TableCell>
-                            <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
-                              {log.reason || JSON.stringify(log.metadata).slice(0, 50)}
-                            </TableCell>
-                          </TableRow>
-                        ))}
+                        {auditLogs.map((log) => {
+                          const logUser = users.find(u => u.user_id === log.user_id);
+                          return (
+                            <TableRow key={log.id}>
+                              <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                                {new Date(log.created_at).toLocaleString()}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className="text-xs">
+                                  {log.event_type.replace(/_/g, " ")}
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex flex-col">
+                                  <span className="text-xs">{logUser?.email || "—"}</span>
+                                  <span className="text-xs text-muted-foreground">{logUser?.ssid || log.user_id?.slice(0, 8)}</span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
+                                {log.reason || JSON.stringify(log.metadata).slice(0, 50)}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
                       </TableBody>
                     </Table>
                   </div>
