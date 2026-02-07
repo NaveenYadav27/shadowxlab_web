@@ -33,21 +33,28 @@ const Labs = () => {
     setSelectedLabId(null);
   };
 
-  // Get next lab in sequence (within same module or next in allLabs)
+  // Get next lab in sequence (within the same module)
   const getNextLabInSequence = () => {
     if (!selectedLabId) return null;
-    const currentIndex = allLabs.findIndex(l => l.id === selectedLabId);
-    if (currentIndex < allLabs.length - 1) {
-      return allLabs[currentIndex + 1];
+
+    const currentLab = getLabById(selectedLabId);
+    if (!currentLab) return null;
+
+    const moduleLabs = allLabs
+      .filter(l => l.moduleId === currentLab.moduleId)
+      .sort((a, b) => a.id.localeCompare(b.id));
+
+    const currentIndex = moduleLabs.findIndex(l => l.id === selectedLabId);
+    if (currentIndex >= 0 && currentIndex < moduleLabs.length - 1) {
+      return moduleLabs[currentIndex + 1];
     }
+
     return null;
   };
 
   const handleNextLab = () => {
     const nextLab = getNextLabInSequence();
-    if (nextLab) {
-      setSelectedLabId(nextLab.id);
-    }
+    if (nextLab) setSelectedLabId(nextLab.id);
   };
 
   // If a lab is selected, show the lab engine

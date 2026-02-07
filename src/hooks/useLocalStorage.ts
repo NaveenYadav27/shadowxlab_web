@@ -70,7 +70,9 @@ export function useLabSession(labId: string) {
     setSession(prev => ({ ...prev, ...updates }));
   }, [setSession]);
 
-  const hasSession = session.activeLab === labId && session.currentStepIndex > 0;
+  const hasSession =
+    session.activeLab === labId &&
+    (session.currentStepIndex > 0 || session.completedSteps.length > 0 || session.decisions.length > 0);
 
   return { session, saveProgress, clearSession, hasSession };
 }
