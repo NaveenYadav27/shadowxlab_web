@@ -1,9 +1,11 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Shield, Menu, X, ShieldCheck, User } from "lucide-react";
-import { useState } from "react";
+import { Shield, Menu, X, ShieldCheck, User, Play } from "lucide-react";
+import { useState, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useUserProgress } from "@/hooks/useUserProgress";
 
 const navItems = [
   { label: "Home", path: "/" },
@@ -17,8 +19,55 @@ const navItems = [
 
 export const Header = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAdmin } = useAuth();
+  const { enrollments } = useCourseEnrollment();
+  const { progress } = useUserProgress();
+
+  // Determine the "Start/Continue" button behavior
+  const startButtonConfig = useMemo(() => {
+    // Find in-progress module
+    const inProgressModule = progress.find(p => p.status === "in_progress");
+    if (inProgressModule) {
+      return {
+        label: "Continue",
+        path: `/modules/${inProgressModule.moduleId}`,
+        icon: Play
+      };
+    }
+
+    // Find next available module
+    const nextAvailable = progress.find(p => p.status === "available");
+    if (nextAvailable) {
+      return {
+        label: "Start Training",
+        path: `/modules/${nextAvailable.moduleId}`,
+        icon: Play
+      };
+    }
+
+    // No enrollments - go to curriculum
+    const hasEnrollments = enrollments.some(e => e.isActive);
+    if (!hasEnrollments && user) {
+      return {
+        label: "View Curriculum",
+        path: "/curriculum",
+        icon: Play
+      };
+    }
+
+    // Default - start from module 1
+    return {
+      label: "Start Training",
+      path: "/modules/1",
+      icon: Play
+    };
+  }, [progress, enrollments, user]);
+
+  const handleStartClick = useCallback(() => {
+    navigate(startButtonConfig.path);
+  }, [navigate, startButtonConfig.path]);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
@@ -86,11 +135,14 @@ export const Header = () => {
                 Dashboard
               </Button>
             </Link>
-            <Link to="/modules/1">
-              <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary">
-                Start Training
-              </Button>
-            </Link>
+            <Button 
+              size="sm" 
+              className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
+              onClick={handleStartClick}
+            >
+              <startButtonConfig.icon className="w-4 h-4 mr-1" />
+              {startButtonConfig.label}
+            </Button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -122,17 +174,38 @@ export const Header = () => {
                 {item.label}
               </Link>
             ))}
+            {/* Mobile Admin Link */}
+            {user && isAdmin && (
+              <Link
+                to="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  "px-4 py-3 rounded-md text-sm font-medium transition-all duration-200 flex items-center gap-2",
+                  location.pathname === "/admin"
+                    ? "text-amber-400 bg-amber-500/10"
+                    : "text-amber-400 hover:bg-amber-500/10"
+                )}
+              >
+                <ShieldCheck className="w-4 h-4" />
+                Admin Panel
+              </Link>
+            )}
             <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-border/50">
               <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="outline" className="w-full border-primary/30 text-primary hover:bg-primary/10">
                   Dashboard
                 </Button>
               </Link>
-              <Link to="/modules/1" onClick={() => setMobileMenuOpen(false)}>
-                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  Start Training
-                </Button>
-              </Link>
+              <Button 
+                className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleStartClick();
+                }}
+              >
+                <startButtonConfig.icon className="w-4 h-4 mr-1" />
+                {startButtonConfig.label}
+              </Button>
             </div>
           </nav>
         </div>

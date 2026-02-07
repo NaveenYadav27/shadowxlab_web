@@ -2,6 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { ProgressTracker } from "@/components/progress/ProgressTracker";
+import { UserIdentityPanel } from "@/components/user/UserIdentityPanel";
 import { Button } from "@/components/ui/button";
 import { 
   Play, BookOpen, Clock, Award, Calendar,
@@ -11,12 +12,14 @@ import { Link } from "react-router-dom";
 import { modules } from "@/data/modules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 
 const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
   const { profile, loading: profileLoading } = useUserProfile();
+  const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
 
-  const loading = progressLoading || profileLoading;
+  const loading = progressLoading || profileLoading || enrollmentLoading;
   const displayName = getDisplayName(profile);
 
   // Find current/next module based on user's actual progress
@@ -56,13 +59,16 @@ const Dashboard = () => {
           <div className="container mx-auto px-4 relative z-10">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-8">
               {/* Welcome Message */}
-              <div>
+              <div className="flex-1">
                 <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
                   Welcome back, <span className="text-primary">{displayName}</span>
                 </h1>
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground mb-6">
                   Continue your journey to becoming a SOC L1 analyst.
                 </p>
+                
+                {/* User Identity Panel - Persistent across navigation */}
+                <UserIdentityPanel className="max-w-md" />
               </div>
 
               {/* Quick Stats - Real data from user progress */}
