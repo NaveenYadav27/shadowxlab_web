@@ -1,4 +1,5 @@
 // SHADOWXLAB Lab Engine - Interactive Lab System with Persistent State
+// GOVERNANCE: Resume is DEFAULT. Restart ONLY after explicit user confirmation.
 import React, { useState, useEffect, useCallback, forwardRef, useMemo, useRef } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,16 @@ import { generateLabSOCIntegration } from '../soc/labIntegration';
 import { useSOCEnvironment } from '../soc/SOCEnvironment';
 import { useLocalStorage, useLabSession, useLabCompletions } from '@/hooks/useLocalStorage';
 import { SessionRestoreBanner } from '@/components/SessionRestoreBanner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { 
   ChevronLeft, ChevronRight, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Lightbulb, AlertTriangle,
@@ -96,6 +107,7 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
   const [isLabComplete, setIsLabComplete] = useState(false);
   const [finalScore, setFinalScore] = useState(0);
   const [finalTimeSpent, setFinalTimeSpent] = useState(0);
+  const [showResetConfirmation, setShowResetConfirmation] = useState(false);
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Set<string>>(new Set());
@@ -711,7 +723,8 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={handleResetLab}
+            onClick={() => setShowResetConfirmation(true)}
+            title="Restart Lab"
           >
             <RotateCcw className="w-4 h-4" />
           </Button>
@@ -964,6 +977,43 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
           </div>
         </div>
       </div>
+
+      {/* Reset Confirmation Dialog - GOVERNANCE: Explicit confirmation required */}
+      <AlertDialog open={showResetConfirmation} onOpenChange={setShowResetConfirmation}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <RotateCcw className="w-5 h-5 text-warning" />
+              Restart Lab?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="space-y-2">
+              <p>
+                You are about to <span className="font-medium text-foreground">restart "{lab.title}" from the beginning</span>.
+              </p>
+              <p className="text-warning">
+                Your current progress ({completedSteps.size} of {lab.steps.length} steps, {Math.round(progress)}% complete) will be permanently lost.
+              </p>
+              <p>
+                This action cannot be undone.
+              </p>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              Continue Lab
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowResetConfirmation(false);
+                handleResetLab();
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Yes, Restart Lab
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 });
