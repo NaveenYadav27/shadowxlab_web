@@ -35,12 +35,11 @@ export const useUserProfile = (): UseUserProfileReturn => {
       setLoading(true);
       setError(null);
 
-      // Use type assertion for display_name since it was just added to the schema
       const { data, error: fetchError } = await supabase
         .from("user_profiles")
-        .select("display_name, email_verified, mobile_verified")
+        .select("display_name, email_verified")
         .eq("user_id", user.id)
-        .maybeSingle() as { data: { display_name: string | null; email_verified: boolean; mobile_verified: boolean } | null; error: Error | null };
+        .maybeSingle();
 
       if (fetchError) {
         console.error("[useUserProfile] Fetch error:", fetchError);
@@ -59,7 +58,7 @@ export const useUserProfile = (): UseUserProfileReturn => {
         displayName: data?.display_name ?? null,
         email: user.email ?? null,
         emailVerified: data?.email_verified ?? !!user.email_confirmed_at,
-        mobileVerified: data?.mobile_verified ?? false,
+        mobileVerified: false, // Column removed from schema
       });
     } catch (err) {
       console.error("[useUserProfile] Unexpected error:", err);
