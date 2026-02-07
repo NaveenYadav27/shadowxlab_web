@@ -83,6 +83,11 @@ export const ProtectedRoute = ({
     return <>{children}</>;
   }
 
+  // Admins bypass ALL verification gates (not just /admin routes)
+  if (isAdmin) {
+    return <>{children}</>;
+  }
+
   // Check if user has full access (invited and accepted)
   if (verificationState.hasFullAccess) {
     return <>{children}</>;
