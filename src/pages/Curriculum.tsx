@@ -1,16 +1,67 @@
+import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { modules, stageInfo, Stage, getModulesByStage } from "@/data/modules";
+import { ccnaModules, ccnaStageInfo, CCNAStage, getCCNAModulesByStage } from "@/data/ccnaModules";
+import { itsmModules, itsmStageInfo, ITSMStage, getITSMModulesByStage } from "@/data/itsmModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
-import { Clock, FlaskConical, GraduationCap, Target } from "lucide-react";
+import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
+import { Clock, FlaskConical, GraduationCap, Target, Shield, Network, Headset } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const courseIcons: Record<CourseCode, React.ReactNode> = {
+  soc: <Shield className="w-5 h-5" />,
+  ccna: <Network className="w-5 h-5" />,
+  itsm: <Headset className="w-5 h-5" />,
+  cissp: <Shield className="w-5 h-5" />,
+  ceh: <Shield className="w-5 h-5" />,
+};
 
 const Curriculum = () => {
-  const stages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
+  const activeCourses = getActiveCourses();
+  const [selectedCourse, setSelectedCourse] = useState<CourseCode>('soc');
   
-  const totalHours = modules.reduce((acc, m) => acc + parseInt(m.duration), 0);
-  const totalLabs = modules.reduce((acc, m) => acc + m.labs, 0);
+  // SOC stages
+  const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
+  
+  // CCNA stages
+  const ccnaStages: CCNAStage[] = ['fundamentals', 'routing_switching', 'enterprise', 'operations'];
+  
+  // ITSM stages
+  const itsmStages: ITSMStage[] = ['foundations', 'operations', 'service_transition', 'continual_improvement'];
+
+  // Calculate totals based on selected course
+  const getCourseTotals = (courseCode: CourseCode) => {
+    switch (courseCode) {
+      case 'soc':
+        return {
+          modules: modules.length,
+          hours: modules.reduce((acc, m) => acc + parseInt(m.duration), 0),
+          labs: modules.reduce((acc, m) => acc + m.labs, 0),
+          stages: 4
+        };
+      case 'ccna':
+        return {
+          modules: ccnaModules.length,
+          hours: ccnaModules.reduce((acc, m) => acc + parseInt(m.duration), 0),
+          labs: ccnaModules.reduce((acc, m) => acc + m.labs, 0),
+          stages: 4
+        };
+      case 'itsm':
+        return {
+          modules: itsmModules.length,
+          hours: itsmModules.reduce((acc, m) => acc + parseInt(m.duration), 0),
+          labs: itsmModules.reduce((acc, m) => acc + m.labs, 0),
+          stages: 4
+        };
+      default:
+        return { modules: 0, hours: 0, labs: 0, stages: 0 };
+    }
+  };
+
+  const courseTotals = getCourseTotals(selectedCourse);
 
   return (
     <div className="min-h-screen bg-background">
@@ -22,68 +73,215 @@ const Curriculum = () => {
           <GlowOrb className="top-0 right-1/4" size="lg" />
 
           <div className="container mx-auto px-4 relative z-10">
-            <div className="max-w-3xl mx-auto text-center">
+            <div className="max-w-4xl mx-auto text-center">
               <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
                 Complete <span className="text-primary">Training Curriculum</span>
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                19 comprehensive modules taking you from zero knowledge to SOC L1 analyst. 
-                Each module integrates SOC, GRC, IAM, Data Security, and AI concepts organically.
+                Enterprise-grade training programs with hands-on labs and real-world scenarios.
+                Each course integrates practical skills with industry best practices.
               </p>
+
+              {/* Course Selector */}
+              <div className="flex flex-wrap justify-center gap-3 mb-8">
+                {activeCourses.map((course) => {
+                  const colors = getCourseColorClasses(course.code);
+                  const isSelected = selectedCourse === course.code;
+                  return (
+                    <button
+                      key={course.code}
+                      onClick={() => setSelectedCourse(course.code)}
+                      className={cn(
+                        "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all",
+                        isSelected
+                          ? `${colors.bg} ${colors.text} ${colors.border} ring-2 ring-offset-2 ring-offset-background`
+                          : "bg-card/50 border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                      )}
+                    >
+                      {courseIcons[course.code]}
+                      <span className="font-medium">{course.shortName}</span>
+                      <span className="text-xs opacity-70">({course.moduleCount} modules)</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Course Description */}
+              <div className="mb-8">
+                {activeCourses.map((course) => {
+                  if (course.code !== selectedCourse) return null;
+                  const colors = getCourseColorClasses(course.code);
+                  return (
+                    <div key={course.code} className={cn("p-4 rounded-lg", colors.bg, colors.border, "border")}>
+                      <h2 className={cn("font-display text-xl font-semibold mb-2", colors.text)}>
+                        {course.name}
+                      </h2>
+                      <p className="text-muted-foreground text-sm">{course.description}</p>
+                      {course.certificationAlignment.length > 0 && (
+                        <div className="mt-3 flex flex-wrap justify-center gap-2">
+                          {course.certificationAlignment.map((cert) => (
+                            <span key={cert} className="text-xs px-2 py-1 rounded bg-background/50 text-foreground/80">
+                              {cert}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
 
               {/* Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
-                <StatCard icon={GraduationCap} value="19" label="Modules" />
-                <StatCard icon={Clock} value={`${totalHours}+`} label="Hours" />
-                <StatCard icon={FlaskConical} value={`${totalLabs}`} label="Labs" />
-                <StatCard icon={Target} value="4" label="Stages" />
+                <StatCard icon={GraduationCap} value={String(courseTotals.modules)} label="Modules" />
+                <StatCard icon={Clock} value={`${courseTotals.hours}+`} label="Hours" />
+                <StatCard icon={FlaskConical} value={String(courseTotals.labs)} label="Labs" />
+                <StatCard icon={Target} value={String(courseTotals.stages)} label="Stages" />
               </div>
             </div>
           </div>
         </section>
 
-        {/* Stages */}
-        {stages.map((stage, stageIndex) => {
-          const stageModules = getModulesByStage(stage);
-          const info = stageInfo[stage];
+        {/* SOC Course Content */}
+        {selectedCourse === 'soc' && (
+          <>
+            {socStages.map((stage, stageIndex) => {
+              const stageModules = getModulesByStage(stage);
+              const info = stageInfo[stage];
 
-          return (
-            <section key={stage} className="py-16 relative">
-              <div className="container mx-auto px-4">
-                {/* Stage Header */}
-                <div className="flex items-center gap-4 mb-8">
-                  <StageIndicator stage={stage} size="lg" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">{info.description}</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Modules {stageModules[0]?.id}–{stageModules[stageModules.length - 1]?.id}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Module Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {stageModules.map((module, index) => (
-                    <div 
-                      key={module.id}
-                      className="animate-fade-in-up"
-                      style={{ animationDelay: `${index * 100}ms` }}
-                    >
-                      <ModuleCard module={module} />
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    {/* Stage Header */}
+                    <div className="flex items-center gap-4 mb-8">
+                      <StageIndicator stage={stage} size="lg" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">{info.description}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Modules {stageModules[0]?.id}–{stageModules[stageModules.length - 1]?.id}
+                        </p>
+                      </div>
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* Stage Separator */}
-              {stageIndex < stages.length - 1 && (
-                <div className="container mx-auto px-4 mt-16">
-                  <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-                </div>
-              )}
-            </section>
-          );
-        })}
+                    {/* Module Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, index) => (
+                        <div 
+                          key={module.id}
+                          className="animate-fade-in-up"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <ModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stage Separator */}
+                  {stageIndex < socStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16">
+                      <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* CCNA Course Content */}
+        {selectedCourse === 'ccna' && (
+          <>
+            {ccnaStages.map((stage, stageIndex) => {
+              const stageModules = getCCNAModulesByStage(stage);
+              const info = ccnaStageInfo[stage];
+
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    {/* Stage Header */}
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-cyan-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Module Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, index) => (
+                        <div 
+                          key={module.id}
+                          className="animate-fade-in-up"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <CCNAModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stage Separator */}
+                  {stageIndex < ccnaStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16">
+                      <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent" />
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* ITSM Course Content */}
+        {selectedCourse === 'itsm' && (
+          <>
+            {itsmStages.map((stage, stageIndex) => {
+              const stageModules = getITSMModulesByStage(stage);
+              const info = itsmStageInfo[stage];
+
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    {/* Stage Header */}
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-violet-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Module Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, index) => (
+                        <div 
+                          key={module.id}
+                          className="animate-fade-in-up"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <ITSMModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stage Separator */}
+                  {stageIndex < itsmStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16">
+                      <div className="h-px bg-gradient-to-r from-transparent via-violet-500/30 to-transparent" />
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
       </main>
       <Footer />
     </div>
@@ -95,6 +293,52 @@ const StatCard = ({ icon: Icon, value, label }: { icon: any; value: string; labe
     <Icon className="w-5 h-5 text-primary mb-2 mx-auto" />
     <div className="font-display text-2xl font-bold text-foreground">{value}</div>
     <div className="text-xs text-muted-foreground">{label}</div>
+  </div>
+);
+
+// CCNA Module Card
+import { CCNAModule } from "@/data/ccnaModules";
+const CCNAModuleCard = ({ module }: { module: CCNAModule }) => (
+  <div className="p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-3">
+      <span className="text-xs font-mono text-cyan-400">Module {module.id}</span>
+      <span className="text-xs text-muted-foreground">{module.duration}</span>
+    </div>
+    <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-cyan-400 transition-colors">
+      {module.title}
+    </h4>
+    <p className="text-xs text-cyan-400/80 mb-3">{module.subtitle}</p>
+    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <span className="flex items-center gap-1">
+        <FlaskConical className="w-3 h-3" />
+        {module.labs} Labs
+      </span>
+      <span className="text-cyan-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+// ITSM Module Card
+import { ITSMModule } from "@/data/itsmModules";
+const ITSMModuleCard = ({ module }: { module: ITSMModule }) => (
+  <div className="p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-3">
+      <span className="text-xs font-mono text-violet-400">Module {module.id}</span>
+      <span className="text-xs text-muted-foreground">{module.duration}</span>
+    </div>
+    <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-violet-400 transition-colors">
+      {module.title}
+    </h4>
+    <p className="text-xs text-violet-400/80 mb-3">{module.subtitle}</p>
+    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <span className="flex items-center gap-1">
+        <FlaskConical className="w-3 h-3" />
+        {module.labs} Labs
+      </span>
+      <span className="text-violet-400/60">{module.topics.length} Topics</span>
+    </div>
   </div>
 );
 
