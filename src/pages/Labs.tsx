@@ -4,7 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { LabEngine } from "@/simulation/labs/LabEngine";
-import { allLabs, getLabById } from "@/simulation/labs/labDefinitions";
+import { allLabs, getLabById, getLabsByModule } from "@/simulation/labs/labDefinitions";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -24,8 +24,9 @@ const Labs = () => {
   const selectedLab = selectedLabId ? getLabById(selectedLabId) : null;
 
   const handleLabComplete = (score: number, timeSpent: number) => {
+    // LabEngine already persists completion; enforce “completed = 100%” at the page level too
     if (selectedLabId) {
-      markLabComplete(selectedLabId, score);
+      markLabComplete(selectedLabId, 100);
     }
   };
 
@@ -40,9 +41,7 @@ const Labs = () => {
     const currentLab = getLabById(selectedLabId);
     if (!currentLab) return null;
 
-    const moduleLabs = allLabs
-      .filter(l => l.moduleId === currentLab.moduleId)
-      .sort((a, b) => a.id.localeCompare(b.id));
+    const moduleLabs = getLabsByModule(currentLab.moduleId);
 
     const currentIndex = moduleLabs.findIndex(l => l.id === selectedLabId);
     if (currentIndex >= 0 && currentIndex < moduleLabs.length - 1) {

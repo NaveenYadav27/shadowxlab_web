@@ -126,22 +126,23 @@ const ModuleDetail = () => {
 
   const handleLabComplete = (score: number, timeSpent: number = 0) => {
     if (activeLab) {
-      // Use persistent storage
-      markLabComplete(activeLab.id, score);
-      
+      // Enforce “completed = 100%” (score is still shown in the completion UX)
+      markLabComplete(activeLab.id, 100);
+
       // Show completion modal
       setLastLabScore({ score, labTitle: activeLab.title, timeSpent });
       setShowCompletionModal(true);
-      
+
       // Show toast notification
       toast({
         title: score >= 70 ? "🎉 Lab Completed!" : "Lab Finished",
-        description: score >= 70 
-          ? `Excellent work! You scored ${score}% on ${activeLab.title}`
-          : `You scored ${score}%. Consider retrying for a better score.`,
+        description:
+          score >= 70
+            ? `Excellent work! You scored ${score}% on ${activeLab.title}`
+            : `You scored ${score}%. Consider retrying for a better score.`,
         variant: score >= 70 ? "default" : "destructive",
       });
-      
+
       // Find next lab in this module
       const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
       // Don't auto-advance - let user decide via modal
