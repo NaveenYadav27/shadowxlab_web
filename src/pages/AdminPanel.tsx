@@ -1,4 +1,4 @@
-// Admin Panel with User Management, Invitations, and Audit Log
+// Admin Panel with User Management, Invitations, Module Assignment, and Audit Log
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -11,20 +11,27 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
+import { modules } from "@/data/modules";
+import { ccnaModules } from "@/data/ccnaModules";
+import { itsmModules } from "@/data/itsmModules";
+import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
+import type { CourseCode } from "@/data/courses";
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   Clock, CheckCircle2, XCircle, AlertTriangle,
-  FileText, Ban
+  FileText, Ban, BookOpen, GraduationCap
 } from "lucide-react";
 
 interface UserProfile {
   user_id: string;
+  display_name: string | null;
   email_verified: boolean;
   registration_country: string | null;
   is_blocked: boolean;
@@ -64,6 +71,14 @@ interface AuditLogEntry {
   created_at: string;
 }
 
+interface ModuleAssignment {
+  id: string;
+  user_id: string;
+  module_id: number;
+  course_code: string;
+  is_active: boolean;
+}
+
 interface EnrichedUser {
   user_id: string;
   email?: string;
@@ -80,9 +95,12 @@ const AdminPanel = () => {
 
   const [users, setUsers] = useState<EnrichedUser[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [moduleAssignments, setModuleAssignments] = useState<ModuleAssignment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [selectedUser, setSelectedUser] = useState<EnrichedUser | null>(null);
+  const [selectedUserForModules, setSelectedUserForModules] = useState<EnrichedUser | null>(null);
+  const [assigningModules, setAssigningModules] = useState(false);
 
   // Create student form
   const [newEmail, setNewEmail] = useState("");
@@ -108,8 +126,16 @@ const AdminPanel = () => {
 
   const fetchAllData = async () => {
     setIsLoading(true);
-    await Promise.all([fetchUsers(), fetchAuditLogs()]);
+    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments()]);
     setIsLoading(false);
+  };
+
+  const fetchModuleAssignments = async () => {
+    const { data } = await supabase
+      .from("user_module_assignments")
+      .select("*")
+      .order("assigned_at", { ascending: false });
+    setModuleAssignments(data || []);
   };
 
   const fetchUsers = async () => {
@@ -304,13 +330,14 @@ const AdminPanel = () => {
               <h1 className="font-display text-3xl font-bold">Admin Panel</h1>
             </div>
             <p className="text-muted-foreground">
-              Manage users, invitations, and view audit logs
+              Manage users, module assignments, and view audit logs
             </p>
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-md grid-cols-3">
+            <TabsList className="grid w-full max-w-lg grid-cols-4">
               <TabsTrigger value="users">Users</TabsTrigger>
+              <TabsTrigger value="modules">Modules</TabsTrigger>
               <TabsTrigger value="create">Create</TabsTrigger>
               <TabsTrigger value="audit">Audit Log</TabsTrigger>
             </TabsList>
@@ -474,6 +501,288 @@ const AdminPanel = () => {
                       </Table>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Module Assignment Tab */}
+            <TabsContent value="modules">
+              <Card className="border-primary/20 bg-card/80 backdrop-blur">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <BookOpen className="w-5 h-5 text-primary" />
+                        Module Assignments
+                      </CardTitle>
+                      <CardDescription>
+                        Assign specific modules to users (granular access control)
+                      </CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={fetchAllData} disabled={isLoading}>
+                      <RefreshCw className={`w-4 h-4 mr-2 ${isLoading ? "animate-spin" : ""}`} />
+                      Refresh
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* User Selection for Module Assignment */}
+                  <div className="space-y-4">
+                    <Label>Select User to Assign Modules</Label>
+                    <Select
+                      value={selectedUserForModules?.user_id || ""}
+                      onValueChange={(val) => {
+                        const u = users.find(u => u.user_id === val);
+                        setSelectedUserForModules(u || null);
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a user" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {users.map(u => (
+                          <SelectItem key={u.user_id} value={u.user_id}>
+                            {u.profile?.display_name || u.user_id.slice(0, 8)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {selectedUserForModules && (
+                    <div className="space-y-6">
+                      {/* SOC Modules */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold flex items-center gap-2">
+                          <GraduationCap className="w-4 h-4" />
+                          SOC L1 Analyst Modules
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                          {modules.map(mod => {
+                            const isAssigned = moduleAssignments.some(
+                              a => a.user_id === selectedUserForModules.user_id &&
+                                   a.module_id === mod.id &&
+                                   a.course_code === 'soc' &&
+                                   a.is_active
+                            );
+                            return (
+                              <label
+                                key={mod.id}
+                                className={`flex items-center gap-2 p-2 rounded border cursor-pointer transition-colors ${
+                                  isAssigned ? 'bg-primary/10 border-primary' : 'border-border hover:bg-muted/50'
+                                }`}
+                              >
+                                <Checkbox
+                                  checked={isAssigned}
+                                  disabled={assigningModules}
+                                  onCheckedChange={async (checked) => {
+                                    setAssigningModules(true);
+                                    if (checked) {
+                                      await assignModuleToUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'soc' as CourseCode,
+                                        user?.id || ''
+                                      );
+                                    } else {
+                                      await removeModuleFromUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'soc' as CourseCode
+                                      );
+                                    }
+                                    await fetchModuleAssignments();
+                                    setAssigningModules(false);
+                                    toast({
+                                      title: checked ? "Module Assigned" : "Module Removed",
+                                      description: `${mod.title} ${checked ? 'assigned to' : 'removed from'} user.`,
+                                    });
+                                  }}
+                                />
+                                <span className="text-sm">
+                                  {mod.id}. {mod.title}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* CCNA Modules */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold flex items-center gap-2">
+                          <GraduationCap className="w-4 h-4" />
+                          CCNA 200-301 Modules
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                          {ccnaModules.map(mod => {
+                            const isAssigned = moduleAssignments.some(
+                              a => a.user_id === selectedUserForModules.user_id &&
+                                   a.module_id === mod.id &&
+                                   a.course_code === 'ccna' &&
+                                   a.is_active
+                            );
+                            return (
+                              <label
+                                key={mod.id}
+                                className={`flex items-center gap-2 p-2 rounded border cursor-pointer transition-colors ${
+                                  isAssigned ? 'bg-primary/10 border-primary' : 'border-border hover:bg-muted/50'
+                                }`}
+                              >
+                                <Checkbox
+                                  checked={isAssigned}
+                                  disabled={assigningModules}
+                                  onCheckedChange={async (checked) => {
+                                    setAssigningModules(true);
+                                    if (checked) {
+                                      await assignModuleToUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'ccna' as CourseCode,
+                                        user?.id || ''
+                                      );
+                                    } else {
+                                      await removeModuleFromUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'ccna' as CourseCode
+                                      );
+                                    }
+                                    await fetchModuleAssignments();
+                                    setAssigningModules(false);
+                                    toast({
+                                      title: checked ? "Module Assigned" : "Module Removed",
+                                      description: `${mod.title} ${checked ? 'assigned to' : 'removed from'} user.`,
+                                    });
+                                  }}
+                                />
+                                <span className="text-sm">
+                                  {mod.id}. {mod.title}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* ITSM Modules */}
+                      <div className="space-y-3">
+                        <h3 className="font-semibold flex items-center gap-2">
+                          <GraduationCap className="w-4 h-4" />
+                          ITSM Foundation Modules
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                          {itsmModules.map(mod => {
+                            const isAssigned = moduleAssignments.some(
+                              a => a.user_id === selectedUserForModules.user_id &&
+                                   a.module_id === mod.id &&
+                                   a.course_code === 'itsm' &&
+                                   a.is_active
+                            );
+                            return (
+                              <label
+                                key={mod.id}
+                                className={`flex items-center gap-2 p-2 rounded border cursor-pointer transition-colors ${
+                                  isAssigned ? 'bg-primary/10 border-primary' : 'border-border hover:bg-muted/50'
+                                }`}
+                              >
+                                <Checkbox
+                                  checked={isAssigned}
+                                  disabled={assigningModules}
+                                  onCheckedChange={async (checked) => {
+                                    setAssigningModules(true);
+                                    if (checked) {
+                                      await assignModuleToUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'itsm' as CourseCode,
+                                        user?.id || ''
+                                      );
+                                    } else {
+                                      await removeModuleFromUser(
+                                        selectedUserForModules.user_id,
+                                        mod.id,
+                                        'itsm' as CourseCode
+                                      );
+                                    }
+                                    await fetchModuleAssignments();
+                                    setAssigningModules(false);
+                                    toast({
+                                      title: checked ? "Module Assigned" : "Module Removed",
+                                      description: `${mod.title} ${checked ? 'assigned to' : 'removed from'} user.`,
+                                    });
+                                  }}
+                                />
+                                <span className="text-sm">
+                                  {mod.id}. {mod.title}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Current Assignments Table */}
+                  <div className="space-y-3 pt-4 border-t">
+                    <h3 className="font-semibold">Current Module Assignments</h3>
+                    {moduleAssignments.filter(a => a.is_active).length === 0 ? (
+                      <p className="text-sm text-muted-foreground">No module assignments yet.</p>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>User</TableHead>
+                              <TableHead>Course</TableHead>
+                              <TableHead>Module</TableHead>
+                              <TableHead>Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {moduleAssignments.filter(a => a.is_active).map(a => {
+                              const userDisplay = users.find(u => u.user_id === a.user_id);
+                              const modName = 
+                                a.course_code === 'soc' ? modules.find(m => m.id === a.module_id)?.title :
+                                a.course_code === 'ccna' ? ccnaModules.find(m => m.id === a.module_id)?.title :
+                                a.course_code === 'itsm' ? itsmModules.find(m => m.id === a.module_id)?.title :
+                                `Module ${a.module_id}`;
+                              return (
+                                <TableRow key={a.id}>
+                                  <TableCell className="font-mono text-xs">
+                                    {userDisplay?.profile?.display_name || a.user_id.slice(0, 8)}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge variant="outline">{a.course_code.toUpperCase()}</Badge>
+                                  </TableCell>
+                                  <TableCell className="text-sm">
+                                    {a.module_id}. {modName}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={async () => {
+                                        await removeModuleFromUser(a.user_id, a.module_id, a.course_code as CourseCode);
+                                        await fetchModuleAssignments();
+                                        toast({
+                                          title: "Module Removed",
+                                          description: "Assignment has been deactivated.",
+                                        });
+                                      }}
+                                    >
+                                      <XCircle className="w-4 h-4 text-destructive" />
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>
