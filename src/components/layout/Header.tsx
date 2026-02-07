@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useUserProgress } from "@/hooks/useUserProgress";
+import { getModuleRoute } from "@/lib/moduleRoutes";
 
 const navItems = [
   { label: "Home", path: "/" },
@@ -28,40 +29,40 @@ export const Header = () => {
   // Determine the "Start/Continue" button behavior
   const startButtonConfig = useMemo(() => {
     // Find in-progress module
-    const inProgressModule = progress.find(p => p.status === "in_progress");
+    const inProgressModule = progress.find((p) => p.status === "in_progress");
     if (inProgressModule) {
       return {
         label: "Continue",
-        path: `/modules/${inProgressModule.moduleId}`,
-        icon: Play
+        path: getModuleRoute(inProgressModule.moduleId),
+        icon: Play,
       };
     }
 
     // Find next available module
-    const nextAvailable = progress.find(p => p.status === "available");
+    const nextAvailable = progress.find((p) => p.status === "available");
     if (nextAvailable) {
       return {
         label: "Start Training",
-        path: `/modules/${nextAvailable.moduleId}`,
-        icon: Play
+        path: getModuleRoute(nextAvailable.moduleId),
+        icon: Play,
       };
     }
 
     // No enrollments - go to curriculum
-    const hasEnrollments = enrollments.some(e => e.isActive);
+    const hasEnrollments = enrollments.some((e) => e.isActive);
     if (!hasEnrollments && user) {
       return {
         label: "View Curriculum",
         path: "/curriculum",
-        icon: Play
+        icon: Play,
       };
     }
 
-    // Default - start from module 1
+    // Default - go to curriculum (avoid hardcoding SOC module 1)
     return {
-      label: "Start Training",
-      path: "/modules/1",
-      icon: Play
+      label: "View Curriculum",
+      path: "/curriculum",
+      icon: Play,
     };
   }, [progress, enrollments, user]);
 
