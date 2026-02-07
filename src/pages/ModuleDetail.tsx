@@ -166,6 +166,16 @@ const ModuleDetail = () => {
     setActiveLab(null);
   }, []);
 
+  // Get next lab in sequence
+  const getNextLab = useCallback(() => {
+    if (!activeLab) return null;
+    const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
+    if (currentIndex < moduleLabs.length - 1) {
+      return moduleLabs[currentIndex + 1];
+    }
+    return null;
+  }, [activeLab, moduleLabs]);
+
   // Tool/Simulator click handlers
   const handleToolClick = (toolName: string) => {
     setActiveSimulator(toolName);
@@ -191,6 +201,7 @@ const ModuleDetail = () => {
 
   // If a lab is active, show the lab engine
   if (activeLab) {
+    const nextLab = getNextLab();
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -209,7 +220,9 @@ const ModuleDetail = () => {
             
             <LabEngine 
               lab={activeLab}
+              nextLab={nextLab}
               onComplete={handleLabComplete}
+              onNextLab={nextLab ? handleContinueToNextLab : undefined}
               onExit={handleExitLab}
             />
           </div>
@@ -223,9 +236,10 @@ const ModuleDetail = () => {
   const nextModule = moduleId < modules.length ? getModuleById(moduleId + 1) : null;
   const stageStyle = `stage-${module.stage}` as const;
 
-  // Calculate module progress
+  // Calculate module progress - count labs that are in completedLabs set
+  const completedLabCount = moduleLabs.filter(lab => completedLabs.has(lab.id)).length;
   const moduleProgress = moduleLabs.length > 0 
-    ? Math.round((completedLabs.size / moduleLabs.length) * 100)
+    ? Math.round((completedLabCount / moduleLabs.length) * 100)
     : 0;
 
   return (

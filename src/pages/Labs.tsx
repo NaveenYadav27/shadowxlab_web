@@ -33,8 +33,26 @@ const Labs = () => {
     setSelectedLabId(null);
   };
 
+  // Get next lab in sequence (within same module or next in allLabs)
+  const getNextLabInSequence = () => {
+    if (!selectedLabId) return null;
+    const currentIndex = allLabs.findIndex(l => l.id === selectedLabId);
+    if (currentIndex < allLabs.length - 1) {
+      return allLabs[currentIndex + 1];
+    }
+    return null;
+  };
+
+  const handleNextLab = () => {
+    const nextLab = getNextLabInSequence();
+    if (nextLab) {
+      setSelectedLabId(nextLab.id);
+    }
+  };
+
   // If a lab is selected, show the lab engine
   if (selectedLab) {
+    const nextLab = getNextLabInSequence();
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -53,7 +71,9 @@ const Labs = () => {
             
             <LabEngine 
               lab={selectedLab}
+              nextLab={nextLab}
               onComplete={handleLabComplete}
+              onNextLab={nextLab ? handleNextLab : undefined}
               onExit={handleExitLab}
             />
           </div>

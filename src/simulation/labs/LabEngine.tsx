@@ -13,7 +13,8 @@ import { SessionRestoreBanner } from '@/components/SessionRestoreBanner';
 import { 
   ChevronLeft, ChevronRight, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Lightbulb, AlertTriangle,
-  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical, Eye, Save
+  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical, Eye, Save,
+  Trophy, ArrowLeft
 } from "lucide-react";
 
 // Lab Step Types
@@ -76,11 +77,13 @@ export interface LabDefinition {
 // Lab Engine Component
 interface LabEngineProps {
   lab: LabDefinition;
+  nextLab?: LabDefinition | null;
   onComplete?: (score: number, timeSpent: number) => void;
+  onNextLab?: () => void;
   onExit?: () => void;
 }
 
-export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onComplete, onExit }, ref) => {
+export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, nextLab, onComplete, onNextLab, onExit }, ref) => {
   const { state, dispatch, completeLabStep, startLab, endLab } = useSimulation();
   const { setActiveModule, registerLabIntegration } = useSOCEnvironment();
   
@@ -90,6 +93,9 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
   const autoSaveRef = useRef<NodeJS.Timeout | null>(null);
   const [showRestoreBanner, setShowRestoreBanner] = useState(false);
   const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [isLabComplete, setIsLabComplete] = useState(false);
+  const [finalScore, setFinalScore] = useState(0);
+  const [finalTimeSpent, setFinalTimeSpent] = useState(0);
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Set<string>>(new Set());
@@ -386,18 +392,28 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
       ? Math.round((new Date().getTime() - labStartTime.getTime()) / 1000)
       : 0;
     
+    // Mark all steps as completed (100%)
+    const allSteps = new Set(lab.steps.map((_, i) => i));
+    setCompletedSteps(allSteps);
+    
     setTerminalOutput(prev => [
       ...prev,
       `[LAB] ========================================`,
       `[LAB] ✓ Lab Complete!`,
       `[LAB] Final Score: ${currentScore}%`,
+      `[LAB] Progress: 100%`,
       `[LAB] Time Spent: ${Math.floor(timeSpent / 60)}m ${timeSpent % 60}s`,
       `[LAB] ========================================`
     ]);
     
-    // Clear session and mark as complete
+    // Clear session and mark as complete with 100%
     clearSession();
-    markLabComplete(lab.id, currentScore);
+    markLabComplete(lab.id, 100); // Always mark as 100% when completed
+    
+    // Set completion state for showing completion screen
+    setIsLabComplete(true);
+    setFinalScore(currentScore);
+    setFinalTimeSpent(timeSpent);
     
     endLab(currentScore);
     onComplete?.(currentScore, timeSpent);
@@ -449,6 +465,123 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
       default: return 'Step';
     }
   };
+
+  // Lab completion screen
+  if (isLabComplete) {
+    const passed = finalScore >= lab.passingScore;
+    return (
+      <div className="border-glow rounded-2xl bg-card/50 backdrop-blur-sm overflow-hidden">
+        <div className="p-8">
+          <div className="max-w-2xl mx-auto text-center">
+            {/* Success Icon */}
+            <div className={cn(
+              "w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6",
+              passed ? "bg-success/20" : "bg-warning/20"
+            )}>
+              {passed ? (
+                <Trophy className="w-10 h-10 text-success" />
+              ) : (
+                <Award className="w-10 h-10 text-warning" />
+              )}
+            </div>
+            
+            <h1 className="font-display text-3xl font-bold mb-2">
+              {passed ? "Lab Complete!" : "Lab Finished"}
+            </h1>
+            <p className="text-muted-foreground mb-8">
+              {passed 
+                ? "Excellent work! You've successfully completed this lab."
+                : "You finished the lab. Consider retrying for a better score."}
+            </p>
+            
+            {/* Score & Stats */}
+            <div className="grid grid-cols-3 gap-4 mb-8">
+              <div className="p-4 rounded-xl bg-secondary/30 border border-border/50">
+                <div className="text-3xl font-bold text-primary">{finalScore}%</div>
+                <div className="text-xs text-muted-foreground">Your Score</div>
+              </div>
+              <div className="p-4 rounded-xl bg-success/10 border border-success/30">
+                <div className="text-3xl font-bold text-success">100%</div>
+                <div className="text-xs text-muted-foreground">Completed</div>
+              </div>
+              <div className="p-4 rounded-xl bg-secondary/30 border border-border/50">
+                <div className="text-3xl font-bold text-foreground">
+                  {Math.floor(finalTimeSpent / 60)}:{(finalTimeSpent % 60).toString().padStart(2, '0')}
+                </div>
+                <div className="text-xs text-muted-foreground">Time Spent</div>
+              </div>
+            </div>
+
+            {/* Progress Bar showing 100% */}
+            <div className="mb-8">
+              <div className="flex justify-between text-sm mb-2">
+                <span className="text-muted-foreground">Lab Progress</span>
+                <span className="text-success font-medium">100% Complete</span>
+              </div>
+              <div className="h-3 bg-secondary/50 rounded-full overflow-hidden">
+                <div className="h-full bg-success rounded-full w-full transition-all duration-500" />
+              </div>
+            </div>
+            
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setIsLabComplete(false);
+                  handleResetLab();
+                }}
+                className="border-primary/30"
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Retry Lab
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                onClick={onExit}
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Module
+              </Button>
+              
+              {nextLab && onNextLab && (
+                <Button 
+                  onClick={onNextLab}
+                  className="bg-primary text-primary-foreground glow-primary"
+                >
+                  Next Lab
+                  <ChevronRight className="w-4 h-4 ml-2" />
+                </Button>
+              )}
+            </div>
+            
+            {/* Next Lab Preview */}
+            {nextLab && (
+              <div className="mt-8 p-4 rounded-xl bg-primary/5 border border-primary/20 text-left">
+                <div className="flex items-center gap-2 text-sm text-primary font-medium mb-2">
+                  <ChevronRight className="w-4 h-4" />
+                  Up Next
+                </div>
+                <h4 className="font-semibold">{nextLab.title}</h4>
+                <p className="text-sm text-muted-foreground line-clamp-2">{nextLab.description}</p>
+                <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    {nextLab.duration} min
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Target className="w-3 h-3" />
+                    {nextLab.steps.length} steps
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Pre-lab screen
   if (!isLabStarted) {
