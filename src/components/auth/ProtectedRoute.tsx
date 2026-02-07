@@ -17,7 +17,7 @@ export const ProtectedRoute = ({
   requireFullAccess = false,
   allowDemo = false,
 }: ProtectedRouteProps) => {
-  const { user, loading, isAdmin, roleLoading } = useAuth();
+  const { user, loading, isAdmin, roleLoading, roleFetched } = useAuth();
   const location = useLocation();
   const verificationState = useVerificationState(user);
 
@@ -64,7 +64,8 @@ export const ProtectedRoute = ({
 
   // Admin-only routes
   if (requireAdmin) {
-    if (roleLoading) {
+    // Wait for role to be fetched before making admin decision
+    if (roleLoading || !roleFetched) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
           <div className="flex flex-col items-center gap-4">
@@ -84,7 +85,8 @@ export const ProtectedRoute = ({
   }
 
   // Admins bypass ALL verification gates (not just /admin routes)
-  if (isAdmin) {
+  // Only check if role has been fetched to avoid race conditions
+  if (roleFetched && isAdmin) {
     return <>{children}</>;
   }
 

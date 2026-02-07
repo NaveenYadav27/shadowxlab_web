@@ -17,7 +17,9 @@ export const useAuth = () => {
   const [loading, setLoading] = useState(true);
 
   const [role, setRole] = useState<UserRole>(null);
+  // roleLoading should be false initially; we track "role fetched" separately
   const [roleLoading, setRoleLoading] = useState(false);
+  const [roleFetched, setRoleFetched] = useState(false);
   const [roleError, setRoleError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export const useAuth = () => {
       } finally {
         if (!active) return;
         setRoleLoading(false);
+        setRoleFetched(true);
       }
     };
 
@@ -78,6 +81,7 @@ export const useAuth = () => {
         setRole(null);
         setRoleError(null);
         setRoleLoading(false);
+        setRoleFetched(false);
       }
     });
 
@@ -133,6 +137,7 @@ export const useAuth = () => {
 
     role,
     roleLoading,
+    roleFetched,
     roleError,
 
     signIn,
