@@ -89,7 +89,7 @@ interface EnrichedUser {
 }
 
 const AdminPanel = () => {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, roleFetched } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -113,10 +113,11 @@ const AdminPanel = () => {
   const [mentorRecommendation, setMentorRecommendation] = useState<string>("");
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    // Avoid redirecting before role resolution completes
+    if (!loading && roleFetched && !isAdmin) {
       navigate("/");
     }
-  }, [loading, isAdmin, navigate]);
+  }, [loading, roleFetched, isAdmin, navigate]);
 
   useEffect(() => {
     if (isAdmin) {
