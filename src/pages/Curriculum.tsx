@@ -49,20 +49,23 @@ const Curriculum = () => {
   const activeCourses = getActiveCourses();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const courseParam = searchParams.get("course");
+
   const initialCourse = useMemo(() => {
-    const c = searchParams.get("course");
     const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh"];
-    return (allowed.includes(c as CourseCode) ? (c as CourseCode) : "soc");
-  }, [searchParams]);
+    return allowed.includes(courseParam as CourseCode)
+      ? (courseParam as CourseCode)
+      : "soc";
+  }, [courseParam]);
 
   const [selectedCourse, setSelectedCourse] = useState<CourseCode>(initialCourse);
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
 
-  // Keep state in sync if user lands via a deep link like /curriculum?course=ccna
+  // Keep state in sync only when the URL param is actually present/changed
   useEffect(() => {
-    setSelectedCourse(initialCourse);
-  }, [initialCourse]);
+    if (courseParam) setSelectedCourse(initialCourse);
+  }, [courseParam, initialCourse]);
 
   // SOC stages
   const socStages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
