@@ -74,6 +74,108 @@ export type Database = {
         }
         Relationships: []
       }
+      ccna_progress: {
+        Row: {
+          completed_at: string | null
+          completed_labs: number
+          created_at: string
+          id: string
+          module_id: number
+          score: number | null
+          started_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_labs?: number
+          created_at?: string
+          id?: string
+          module_id: number
+          score?: number | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_labs?: number
+          created_at?: string
+          id?: string
+          module_id?: number
+          score?: number | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      course_enrollments: {
+        Row: {
+          course_code: Database["public"]["Enums"]["course_type"]
+          created_at: string
+          enrolled_at: string
+          enrolled_by: string | null
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          course_code: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          enrolled_at?: string
+          enrolled_by?: string | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_code?: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          enrolled_at?: string
+          enrolled_by?: string | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      courses: {
+        Row: {
+          code: Database["public"]["Enums"]["course_type"]
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          code: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          code?: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       demo_access: {
         Row: {
           created_at: string
@@ -326,6 +428,13 @@ export type Database = {
       }
       has_submitted_feedback: { Args: { _user_id: string }; Returns: boolean }
       is_demo_eligible: { Args: { _user_id: string }; Returns: boolean }
+      is_enrolled_in_course: {
+        Args: {
+          _course_code: Database["public"]["Enums"]["course_type"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       is_fully_verified: { Args: { _user_id: string }; Returns: boolean }
       is_user_blocked: { Args: { _user_id: string }; Returns: boolean }
     }
@@ -346,6 +455,7 @@ export type Database = {
         | "ACCESS_DENIED"
         | "USER_BLOCKED"
       commitment_level: "exploring" | "serious" | "actively_preparing"
+      course_type: "soc" | "ccna" | "cissp" | "ceh"
       experience_level: "student" | "fresher" | "professional" | "lead_manager"
       invitation_status: "pending" | "accepted" | "rejected"
       mentor_recommendation: "invite" | "reject" | "needs_review"
@@ -498,6 +608,7 @@ export const Constants = {
         "USER_BLOCKED",
       ],
       commitment_level: ["exploring", "serious", "actively_preparing"],
+      course_type: ["soc", "ccna", "cissp", "ceh"],
       experience_level: ["student", "fresher", "professional", "lead_manager"],
       invitation_status: ["pending", "accepted", "rejected"],
       mentor_recommendation: ["invite", "reject", "needs_review"],
