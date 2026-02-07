@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { getLabsByModule } from "@/simulation/labs/labDefinitions";
-import { ccnaModules } from "@/data/ccnaModules";
+import { ccnaModules, ccnaStageInfo } from "@/data/ccnaModules";
+import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
-import { Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { 
+  Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Network 
+} from "lucide-react";
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
@@ -31,14 +34,15 @@ const CCNAModuleDetail = () => {
   const canAccessModule = isAdmin || !user || isEnrolledIn("ccna");
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+  const [activeTool, setActiveTool] = useState<string | null>(null);
 
   if (!module) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-display font-bold mb-4">CCNA Module Not Found</h1>
-          <Link to="/curriculum">
-            <Button variant="outline">Back to Curriculum</Button>
+          <Link to="/curriculum?course=ccna">
+            <Button variant="outline">Back to CCNA Curriculum</Button>
           </Link>
         </div>
       </div>
@@ -66,6 +70,22 @@ const CCNAModuleDetail = () => {
     });
   };
 
+  const handleToolLaunch = () => {
+    if (activeTool && moduleLabs.length > 0) {
+      // Find a related lab or just start the first one
+      setActiveLab(moduleLabs[0]);
+      setActiveTool(null);
+    } else {
+      toast({
+        title: "Simulator Loading...",
+        description: `${activeTool} will be available in upcoming labs.`,
+      });
+      setActiveTool(null);
+    }
+  };
+
+  const stageData = ccnaStageInfo[module.stage];
+
   if (activeLab) {
     return (
       <div className="min-h-screen bg-background">
@@ -85,9 +105,7 @@ const CCNAModuleDetail = () => {
 
             <LabEngine
               lab={activeLab}
-              onComplete={() => {
-                // completion persistence handled inside LabEngine/local storage
-              }}
+              onComplete={() => {}}
               onExit={() => setActiveLab(null)}
             />
           </div>
@@ -101,32 +119,49 @@ const CCNAModuleDetail = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-24">
+        {/* Hero Section */}
         <section className="relative py-16 overflow-hidden">
           <CyberGrid className="absolute inset-0" />
           <GlowOrb className="top-0 right-0" size="lg" />
 
           <div className="container mx-auto px-4 relative z-10">
+            {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-              <Link to="/curriculum" className="hover:text-primary transition-colors">
-                Curriculum
+              <Link to="/curriculum?course=ccna" className="hover:text-cyan-400 transition-colors">
+                CCNA Curriculum
               </Link>
               <span>/</span>
-              <span className="text-foreground">CCNA Module {module.id}</span>
+              <span className="text-foreground">Module {module.id}</span>
             </div>
 
             <div className="max-w-4xl">
+              {/* Stage & Module Number */}
+              <div className="flex items-center gap-4 mb-4">
+                <span className="font-mono text-5xl font-bold text-cyan-400/20">
+                  {String(module.id).padStart(3, '0')}
+                </span>
+                <div className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30">
+                  <span className="text-sm text-cyan-400 font-medium">
+                    {stageData.icon} {stageData.name}
+                  </span>
+                </div>
+              </div>
+
+              {/* Title */}
               <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
                 {module.title}
               </h1>
-              <p className="text-lg text-muted-foreground mb-6">{module.description}</p>
+              <p className="text-xl text-cyan-400 font-medium mb-4">{module.subtitle}</p>
+              <p className="text-lg text-muted-foreground mb-8">{module.description}</p>
 
+              {/* Meta */}
               <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" />
+                  <Clock className="w-5 h-5 text-cyan-400" />
                   <span>{module.duration}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="w-5 h-5 text-primary" />
+                  <FlaskConical className="w-5 h-5 text-cyan-400" />
                   <span>
                     {moduleLabs.length > 0
                       ? `${moduleLabs.length} Interactive Labs`
@@ -141,6 +176,7 @@ const CCNAModuleDetail = () => {
                 )}
               </div>
 
+              {/* Enrollment Notice */}
               {user && !canAccessModule && (
                 <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30">
                   <div className="flex items-center gap-2 text-warning">
@@ -153,10 +189,11 @@ const CCNAModuleDetail = () => {
                 </div>
               )}
 
+              {/* CTA */}
               <div className="flex flex-wrap gap-3">
                 <Button
                   size="lg"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
+                  className="bg-cyan-600 text-white hover:bg-cyan-700"
                   onClick={handleStart}
                   disabled={user && !canAccessModule}
                 >
@@ -168,13 +205,16 @@ const CCNAModuleDetail = () => {
                   ) : (
                     <>
                       <Play className="w-5 h-5 mr-2" />
-                      Start
+                      Start Learning
                     </>
                   )}
                 </Button>
 
-                <Button size="lg" variant="outline" onClick={() => navigate("/labs")}
-                  className="border-primary/30 text-primary hover:bg-primary/10"
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => navigate("/labs")}
+                  className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
                 >
                   Browse Labs
                 </Button>
@@ -183,6 +223,7 @@ const CCNAModuleDetail = () => {
           </div>
         </section>
 
+        {/* Module Labs Section */}
         <section className="py-12 bg-cyan-500/5 border-y border-cyan-500/20">
           <div className="container mx-auto px-4">
             <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-2">
@@ -191,7 +232,7 @@ const CCNAModuleDetail = () => {
             </h2>
             {moduleLabs.length === 0 ? (
               <div className="p-6 rounded-lg bg-card/50 border border-border/50 text-muted-foreground">
-                No CCNA labs found for this module yet.
+                No CCNA labs found for this module yet. Labs are being developed.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -229,6 +270,45 @@ const CCNAModuleDetail = () => {
                 ))}
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Full Content Section - Concepts, Topics, Outcomes */}
+        <section className="py-16 bg-card/30">
+          <div className="container mx-auto px-4">
+            <CourseModuleContent
+              module={module}
+              courseCode="ccna"
+              onToolClick={setActiveTool}
+              activeTool={activeTool}
+              onLaunchTool={handleToolLaunch}
+              onCancelTool={() => setActiveTool(null)}
+            />
+          </div>
+        </section>
+
+        {/* Navigation */}
+        <section className="py-8 border-t border-border/50">
+          <div className="container mx-auto px-4">
+            <div className="flex justify-between items-center">
+              {moduleId > 101 && (
+                <Link to={`/ccna/modules/${moduleId - 1}`}>
+                  <Button variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Previous Module
+                  </Button>
+                </Link>
+              )}
+              <div className="flex-1" />
+              {moduleId < 115 && (
+                <Link to={`/ccna/modules/${moduleId + 1}`}>
+                  <Button variant="ghost" className="text-cyan-400 hover:text-cyan-300">
+                    Next Module
+                    <Network className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
         </section>
       </main>

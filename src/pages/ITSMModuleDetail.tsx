@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { getLabsByModule } from "@/simulation/labs/labDefinitions";
-import { itsmModules } from "@/data/itsmModules";
+import { itsmModules, itsmStageInfo } from "@/data/itsmModules";
+import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
-import { Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { 
+  Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Headset 
+} from "lucide-react";
 
 const ITSMModuleDetail = () => {
   const { id } = useParams();
@@ -31,14 +34,15 @@ const ITSMModuleDetail = () => {
   const canAccessModule = isAdmin || !user || isEnrolledIn("itsm");
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+  const [activeTool, setActiveTool] = useState<string | null>(null);
 
   if (!module) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-display font-bold mb-4">ITSM Module Not Found</h1>
-          <Link to="/curriculum">
-            <Button variant="outline">Back to Curriculum</Button>
+          <Link to="/curriculum?course=itsm">
+            <Button variant="outline">Back to ITSM Curriculum</Button>
           </Link>
         </div>
       </div>
@@ -65,6 +69,21 @@ const ITSMModuleDetail = () => {
       description: "This ITSM module doesn't have labs wired up yet.",
     });
   };
+
+  const handleToolLaunch = () => {
+    if (activeTool && moduleLabs.length > 0) {
+      setActiveLab(moduleLabs[0]);
+      setActiveTool(null);
+    } else {
+      toast({
+        title: "Simulator Loading...",
+        description: `${activeTool} will be available in upcoming labs.`,
+      });
+      setActiveTool(null);
+    }
+  };
+
+  const stageData = itsmStageInfo[module.stage];
 
   if (activeLab) {
     return (
@@ -99,32 +118,49 @@ const ITSMModuleDetail = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-24">
+        {/* Hero Section */}
         <section className="relative py-16 overflow-hidden">
           <CyberGrid className="absolute inset-0" />
           <GlowOrb className="top-0 right-0" size="lg" />
 
           <div className="container mx-auto px-4 relative z-10">
+            {/* Breadcrumb */}
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-              <Link to="/curriculum" className="hover:text-primary transition-colors">
-                Curriculum
+              <Link to="/curriculum?course=itsm" className="hover:text-violet-400 transition-colors">
+                ITSM Curriculum
               </Link>
               <span>/</span>
-              <span className="text-foreground">ITSM Module {module.id}</span>
+              <span className="text-foreground">Module {module.id}</span>
             </div>
 
             <div className="max-w-4xl">
+              {/* Stage & Module Number */}
+              <div className="flex items-center gap-4 mb-4">
+                <span className="font-mono text-5xl font-bold text-violet-400/20">
+                  {String(module.id).padStart(3, '0')}
+                </span>
+                <div className="px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30">
+                  <span className="text-sm text-violet-400 font-medium">
+                    {stageData.icon} {stageData.name}
+                  </span>
+                </div>
+              </div>
+
+              {/* Title */}
               <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
                 {module.title}
               </h1>
-              <p className="text-lg text-muted-foreground mb-6">{module.description}</p>
+              <p className="text-xl text-violet-400 font-medium mb-4">{module.subtitle}</p>
+              <p className="text-lg text-muted-foreground mb-8">{module.description}</p>
 
+              {/* Meta */}
               <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-primary" />
+                  <Clock className="w-5 h-5 text-violet-400" />
                   <span>{module.duration}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <FlaskConical className="w-5 h-5 text-primary" />
+                  <FlaskConical className="w-5 h-5 text-violet-400" />
                   <span>
                     {moduleLabs.length > 0
                       ? `${moduleLabs.length} Interactive Labs`
@@ -139,6 +175,7 @@ const ITSMModuleDetail = () => {
                 )}
               </div>
 
+              {/* Enrollment Notice */}
               {user && !canAccessModule && (
                 <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30">
                   <div className="flex items-center gap-2 text-warning">
@@ -151,10 +188,11 @@ const ITSMModuleDetail = () => {
                 </div>
               )}
 
+              {/* CTA */}
               <div className="flex flex-wrap gap-3">
                 <Button
                   size="lg"
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
+                  className="bg-violet-600 text-white hover:bg-violet-700"
                   onClick={handleStart}
                   disabled={user && !canAccessModule}
                 >
@@ -166,7 +204,7 @@ const ITSMModuleDetail = () => {
                   ) : (
                     <>
                       <Play className="w-5 h-5 mr-2" />
-                      Start
+                      Start Learning
                     </>
                   )}
                 </Button>
@@ -175,7 +213,7 @@ const ITSMModuleDetail = () => {
                   size="lg"
                   variant="outline"
                   onClick={() => navigate("/labs")}
-                  className="border-primary/30 text-primary hover:bg-primary/10"
+                  className="border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
                 >
                   Browse Labs
                 </Button>
@@ -184,6 +222,7 @@ const ITSMModuleDetail = () => {
           </div>
         </section>
 
+        {/* Module Labs Section */}
         <section className="py-12 bg-violet-500/5 border-y border-violet-500/20">
           <div className="container mx-auto px-4">
             <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-2">
@@ -192,7 +231,7 @@ const ITSMModuleDetail = () => {
             </h2>
             {moduleLabs.length === 0 ? (
               <div className="p-6 rounded-lg bg-card/50 border border-border/50 text-muted-foreground">
-                No ITSM labs found for this module yet.
+                No ITSM labs found for this module yet. Labs are being developed.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -230,6 +269,45 @@ const ITSMModuleDetail = () => {
                 ))}
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Full Content Section - Concepts, Topics, Outcomes */}
+        <section className="py-16 bg-card/30">
+          <div className="container mx-auto px-4">
+            <CourseModuleContent
+              module={module}
+              courseCode="itsm"
+              onToolClick={setActiveTool}
+              activeTool={activeTool}
+              onLaunchTool={handleToolLaunch}
+              onCancelTool={() => setActiveTool(null)}
+            />
+          </div>
+        </section>
+
+        {/* Navigation */}
+        <section className="py-8 border-t border-border/50">
+          <div className="container mx-auto px-4">
+            <div className="flex justify-between items-center">
+              {moduleId > 401 && (
+                <Link to={`/itsm/modules/${moduleId - 1}`}>
+                  <Button variant="ghost" className="text-violet-400 hover:text-violet-300">
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Previous Module
+                  </Button>
+                </Link>
+              )}
+              <div className="flex-1" />
+              {moduleId < 410 && (
+                <Link to={`/itsm/modules/${moduleId + 1}`}>
+                  <Button variant="ghost" className="text-violet-400 hover:text-violet-300">
+                    Next Module
+                    <Headset className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
         </section>
       </main>
