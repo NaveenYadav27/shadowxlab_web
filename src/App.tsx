@@ -28,6 +28,8 @@ import SOCTools from "./pages/SOCTools";
 import Dashboard from "./pages/Dashboard";
 import Curriculum from "./pages/Curriculum";
 import ModuleDetail from "./pages/ModuleDetail";
+import CCNAModuleDetail from "./pages/CCNAModuleDetail";
+import ITSMModuleDetail from "./pages/ITSMModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import Labs from "./pages/Labs";
 import Assessment from "./pages/Assessment";
@@ -94,6 +96,12 @@ const App = () => (
               } />
               <Route path="/modules/:id" element={
                 <ProtectedRoute><ErrorBoundary><ModuleDetail /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/ccna/modules/:id" element={
+                <ProtectedRoute><ErrorBoundary><CCNAModuleDetail /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/itsm/modules/:id" element={
+                <ProtectedRoute><ErrorBoundary><ITSMModuleDetail /></ErrorBoundary></ProtectedRoute>
               } />
               <Route path="/cyber-range" element={
                 <ProtectedRoute><ErrorBoundary><CyberRange /></ErrorBoundary></ProtectedRoute>
