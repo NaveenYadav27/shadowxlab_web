@@ -3,6 +3,7 @@ import { StageIndicator } from "@/components/ui/StageIndicator";
 import { Clock, FlaskConical, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
+import { getModuleRoute } from "@/lib/moduleRoutes";
 
 interface ModuleCardProps {
   module: Module;
@@ -19,7 +20,7 @@ export const ModuleCard = ({ module, variant = "default" }: ModuleCardProps) => 
 
   if (variant === "compact") {
     return (
-      <Link to={`/modules/${module.id}`}>
+      <Link to={getModuleRoute(module.id)}>
         <div className={cn(
           "group p-4 rounded-lg bg-card/50 hover:bg-card border border-border/50 hover:border-primary/30 transition-all duration-300",
           stageStyles[module.stage]
@@ -41,7 +42,7 @@ export const ModuleCard = ({ module, variant = "default" }: ModuleCardProps) => 
   }
 
   return (
-    <Link to={`/modules/${module.id}`}>
+    <Link to={getModuleRoute(module.id)}>
       <div className={cn(
         "group h-full p-6 rounded-xl bg-card/50 hover:bg-card border border-border/50 hover:border-primary/30 transition-all duration-300 hover:glow-primary",
         stageStyles[module.stage]

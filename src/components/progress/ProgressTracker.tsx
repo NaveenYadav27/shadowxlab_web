@@ -5,6 +5,7 @@ import {
   TrendingUp, Target, Flame
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getModuleRoute, getCourseColorFromModuleId } from "@/lib/moduleRoutes";
 
 interface ModuleProgress {
   moduleId: number;
@@ -233,7 +234,7 @@ const ModuleProgressCard = ({
 
   if (isClickable) {
     return (
-      <Link to={`/modules/${moduleId}`}>
+      <Link to={getModuleRoute(moduleId)}>
         {content}
       </Link>
     );

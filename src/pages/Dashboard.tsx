@@ -13,6 +13,7 @@ import { modules } from "@/data/modules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { getModuleRoute } from "@/lib/moduleRoutes";
 
 const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
@@ -111,7 +112,7 @@ const Dashboard = () => {
                             <span>{currentModule.labs} Labs</span>
                           </div>
                         </div>
-                        <Link to={`/modules/${currentModule.id}`}>
+                        <Link to={getModuleRoute(currentModule.id)}>
                           <Button className="bg-primary text-primary-foreground glow-primary">
                             <Play className="w-4 h-4 mr-2" />
                             {inProgressModule ? "Continue" : "Start Module"}
