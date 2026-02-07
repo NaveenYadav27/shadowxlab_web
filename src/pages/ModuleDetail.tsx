@@ -27,12 +27,12 @@ const ModuleDetail = () => {
   const module = getModuleById(moduleId);
   const moduleLabs = getLabsByModule(moduleId);
   const { toast } = useToast();
-  const { user } = useAuth();
-  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  const { user, isAdmin } = useAuth();
+  const { isEnrolledIn } = useCourseEnrollment();
   
   // Get the course for this module
   const moduleCourse = getCourseFromModuleId(moduleId);
-  const canAccessModule = !user || (moduleCourse && isEnrolledIn(moduleCourse));
+  const canAccessModule = isAdmin || !user || (moduleCourse && isEnrolledIn(moduleCourse));
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
