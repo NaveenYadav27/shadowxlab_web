@@ -1010,13 +1010,16 @@ export const threatIntelLab: LabDefinition = {
 };
 
 // Import all module labs
-import { 
+import {
   module1Labs, module2Labs, module3Labs, module4Labs, module5Labs,
   module6Labs, module7Labs, module8Labs, module9Labs, module10Labs,
   module11Labs, module12Labs, module13Labs, module14Labs, module15Labs,
-  module16Labs, module17Labs, module18Labs, module19Labs, 
-  getLabsForModule as getModuleLabs
-} from './allModuleLabs';
+  module16Labs, module17Labs, module18Labs, module19Labs,
+  getLabsForModule as getModuleLabs,
+} from "./allModuleLabs";
+
+// CCNA labs
+import { allCCNALabs } from "./ccnaLabDefinitions";
 
 // Export all labs combined from original definitions and module labs
 export const allLabs: LabDefinition[] = [
@@ -1028,6 +1031,8 @@ export const allLabs: LabDefinition[] = [
   siemOperationsLab,
   incidentResponseLab,
   threatIntelLab,
+  // CCNA labs
+  ...allCCNALabs,
   // Module-specific labs - ALL 19 modules
   ...module1Labs,
   ...module2Labs,
@@ -1047,7 +1052,7 @@ export const allLabs: LabDefinition[] = [
   ...module16Labs,
   ...module17Labs,
   ...module18Labs,
-  ...module19Labs
+  ...module19Labs,
 ];
 
 export const getLabById = (labId: string): LabDefinition | undefined => {

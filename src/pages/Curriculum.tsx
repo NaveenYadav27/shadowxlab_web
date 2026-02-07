@@ -371,45 +371,55 @@ const StatCard = ({ icon: Icon, value, label }: { icon: any; value: string; labe
 
 
 const CCNAModuleCard = ({ module }: { module: CCNAModule }) => (
-  <div className="p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
-    <div className="flex items-center justify-between mb-3">
-      <span className="text-xs font-mono text-cyan-400">Module {module.id}</span>
-      <span className="text-xs text-muted-foreground">{module.duration}</span>
+  <Link
+    to={`/ccna/modules/${module.id}`}
+    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
+  >
+    <div className="p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-mono text-cyan-400">Module {module.id}</span>
+        <span className="text-xs text-muted-foreground">{module.duration}</span>
+      </div>
+      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-cyan-400 transition-colors">
+        {module.title}
+      </h4>
+      <p className="text-xs text-cyan-400/80 mb-3">{module.subtitle}</p>
+      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <FlaskConical className="w-3 h-3" />
+          {module.labs} Labs
+        </span>
+        <span className="text-cyan-400/60">{module.topics.length} Topics</span>
+      </div>
     </div>
-    <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-cyan-400 transition-colors">
-      {module.title}
-    </h4>
-    <p className="text-xs text-cyan-400/80 mb-3">{module.subtitle}</p>
-    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
-    <div className="flex items-center justify-between text-xs text-muted-foreground">
-      <span className="flex items-center gap-1">
-        <FlaskConical className="w-3 h-3" />
-        {module.labs} Labs
-      </span>
-      <span className="text-cyan-400/60">{module.topics.length} Topics</span>
-    </div>
-  </div>
+  </Link>
 );
 
 const ITSMModuleCard = ({ module }: { module: ITSMModule }) => (
-  <div className="p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
-    <div className="flex items-center justify-between mb-3">
-      <span className="text-xs font-mono text-violet-400">Module {module.id}</span>
-      <span className="text-xs text-muted-foreground">{module.duration}</span>
+  <Link
+    to={`/itsm/modules/${module.id}`}
+    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
+  >
+    <div className="p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-mono text-violet-400">Module {module.id}</span>
+        <span className="text-xs text-muted-foreground">{module.duration}</span>
+      </div>
+      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-violet-400 transition-colors">
+        {module.title}
+      </h4>
+      <p className="text-xs text-violet-400/80 mb-3">{module.subtitle}</p>
+      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <FlaskConical className="w-3 h-3" />
+          {module.labs} Labs
+        </span>
+        <span className="text-violet-400/60">{module.topics.length} Topics</span>
+      </div>
     </div>
-    <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-violet-400 transition-colors">
-      {module.title}
-    </h4>
-    <p className="text-xs text-violet-400/80 mb-3">{module.subtitle}</p>
-    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
-    <div className="flex items-center justify-between text-xs text-muted-foreground">
-      <span className="flex items-center gap-1">
-        <FlaskConical className="w-3 h-3" />
-        {module.labs} Labs
-      </span>
-      <span className="text-violet-400/60">{module.topics.length} Topics</span>
-    </div>
-  </div>
+  </Link>
 );
 
 export default Curriculum;
