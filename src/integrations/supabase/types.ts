@@ -455,7 +455,7 @@ export type Database = {
         | "ACCESS_DENIED"
         | "USER_BLOCKED"
       commitment_level: "exploring" | "serious" | "actively_preparing"
-      course_type: "soc" | "ccna" | "cissp" | "ceh"
+      course_type: "soc" | "ccna" | "cissp" | "ceh" | "itsm"
       experience_level: "student" | "fresher" | "professional" | "lead_manager"
       invitation_status: "pending" | "accepted" | "rejected"
       mentor_recommendation: "invite" | "reject" | "needs_review"
@@ -608,7 +608,7 @@ export const Constants = {
         "USER_BLOCKED",
       ],
       commitment_level: ["exploring", "serious", "actively_preparing"],
-      course_type: ["soc", "ccna", "cissp", "ceh"],
+      course_type: ["soc", "ccna", "cissp", "ceh", "itsm"],
       experience_level: ["student", "fresher", "professional", "lead_manager"],
       invitation_status: ["pending", "accepted", "rejected"],
       mentor_recommendation: ["invite", "reject", "needs_review"],
