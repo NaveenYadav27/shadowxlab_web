@@ -1,14 +1,17 @@
 // SHADOWXLAB Lab Engine - Interactive Lab System
-import React, { useState, useEffect, useCallback, forwardRef } from 'react';
+import React, { useState, useEffect, useCallback, forwardRef, useMemo } from 'react';
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Terminal, TerminalLine } from "@/components/ui/Terminal";
 import { useSimulation, LabDecision } from '../state/SimulationContext';
 import { LabFlowIndicator, convertLabStepsToFlow } from '@/components/simulation/LabFlowIndicator';
+import { SOCViewPanel } from '../soc/SOCViewPanel';
+import { generateLabSOCIntegration } from '../soc/labIntegration';
+import { useSOCEnvironment } from '../soc/SOCEnvironment';
 import { 
   ChevronLeft, ChevronRight, CheckCircle2, Circle, 
   Play, Pause, RotateCcw, Lightbulb, AlertTriangle,
-  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical
+  Clock, Target, Shield, Brain, BookOpen, Award, FlaskConical, Eye
 } from "lucide-react";
 
 // Lab Step Types
@@ -77,9 +80,11 @@ interface LabEngineProps {
 
 export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onComplete, onExit }, ref) => {
   const { state, dispatch, completeLabStep, startLab, endLab } = useSimulation();
+  const { setActiveModule, registerLabIntegration } = useSOCEnvironment();
   
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [selectedOptions, setSelectedOptions] = useState<Set<string>>(new Set());
+  const [showSOCView, setShowSOCView] = useState(false);
   const [textInput, setTextInput] = useState('');
   const [showHint, setShowHint] = useState(false);
   const [stepFeedback, setStepFeedback] = useState<{ type: 'correct' | 'incorrect' | 'partial'; message: string } | null>(null);
@@ -99,10 +104,21 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
   const currentStep = lab.steps[currentStepIndex];
   const progress = (completedSteps.size / lab.steps.length) * 100;
   
+  // Generate SOC integration for this lab
+  const socIntegration = useMemo(() => generateLabSOCIntegration(lab), [lab]);
+  
   // Calculate current score
   const correctDecisions = decisions.filter(d => d.isCorrect).length;
   const totalDecisions = decisions.length;
   const currentScore = totalDecisions > 0 ? Math.round((correctDecisions / totalDecisions) * 100) : 100;
+
+  // Set active module in SOC context when lab starts
+  useEffect(() => {
+    if (isLabStarted) {
+      setActiveModule(lab.moduleId);
+      registerLabIntegration(socIntegration);
+    }
+  }, [isLabStarted, lab.moduleId, setActiveModule, registerLabIntegration, socIntegration]);
 
   // Initialize lab
   const handleStartLab = useCallback(() => {
@@ -449,6 +465,14 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
           )}
           <Button 
             variant="ghost" 
+            size="sm"
+            onClick={() => setShowSOCView(!showSOCView)}
+            className={cn(showSOCView && "text-primary")}
+          >
+            <Eye className="w-4 h-4" />
+          </Button>
+          <Button 
+            variant="ghost" 
             size="sm" 
             onClick={() => setIsPaused(!isPaused)}
           >
@@ -480,6 +504,17 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, onCo
           />
         </div>
       </div>
+
+      {/* SOC View Panel - Collapsible */}
+      {showSOCView && (
+        <div className="px-6 pb-4">
+          <SOCViewPanel 
+            context={socIntegration.socView}
+            isExpanded={true}
+            onToggle={() => setShowSOCView(false)}
+          />
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="grid lg:grid-cols-5 gap-0">
