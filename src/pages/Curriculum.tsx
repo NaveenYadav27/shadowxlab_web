@@ -147,22 +147,21 @@ const Curriculum = () => {
       <Header />
       <main className="pt-24">
         {/* Hero */}
-        <section className="relative py-16 overflow-hidden">
+        <section className="relative py-8 sm:py-16 overflow-hidden">
           <CyberGrid className="absolute inset-0" />
           <GlowOrb className="top-0 right-1/4" size="lg" />
 
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-4xl mx-auto text-center">
-              <h1 className="font-display text-4xl md:text-5xl font-bold mb-4">
+              <h1 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
                 Complete <span className="text-primary">Training Curriculum</span>
               </h1>
-              <p className="text-lg text-muted-foreground mb-8">
+              <p className="text-sm sm:text-lg text-muted-foreground mb-6 sm:mb-8 px-2">
                 Enterprise-grade training programs with hands-on labs and real-world scenarios.
-                Each course integrates practical skills with industry best practices.
               </p>
 
-              {/* Course Selector */}
-              <div className="flex flex-wrap justify-center gap-3 mb-8">
+              {/* Course Selector - Mobile Optimized */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-3 mb-8">
                 {activeCourses.map((course) => {
                   const colors = getCourseColorClasses(course.code);
                   const isSelected = selectedCourse === course.code;
@@ -175,43 +174,47 @@ const Curriculum = () => {
                         setSearchParams({ course: course.code });
                       }}
                       className={cn(
-                        "flex items-center gap-2 px-4 py-2 rounded-lg border transition-all relative",
+                        "flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg border transition-all relative text-center sm:text-left",
                         isSelected
                           ? `${colors.bg} ${colors.text} ${colors.border} ring-2 ring-offset-2 ring-offset-background`
                           : "bg-card/50 border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
                       )}
                     >
-                      {courseIcons[course.code]}
-                      <span className="font-medium">{course.shortName}</span>
-                      <span className="text-xs opacity-70">({course.moduleCount} modules)</span>
-                      {user && (
-                        enrolled ? (
-                          <CheckCircle2 className="w-4 h-4 text-success" />
-                        ) : (
-                          <Lock className="w-4 h-4 text-muted-foreground/50" />
-                        )
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {courseIcons[course.code]}
+                        <span className="font-medium text-sm sm:text-base">{course.shortName}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[10px] sm:text-xs opacity-70">({course.moduleCount})</span>
+                        {user && (
+                          enrolled ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success" />
+                          ) : (
+                            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground/50" />
+                          )
+                        )}
+                      </div>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Course Description */}
-              <div className="mb-8">
+              {/* Course Description - Mobile Optimized */}
+              <div className="mb-6 sm:mb-8">
                 {activeCourses.map((course) => {
                   if (course.code !== selectedCourse) return null;
                   const colors = getCourseColorClasses(course.code);
                   const enrolled = isAdmin || isEnrolledIn(course.code);
                   return (
-                    <div key={course.code} className={cn("p-4 rounded-lg", colors.bg, colors.border, "border")}>
-                      <h2 className={cn("font-display text-xl font-semibold mb-2", colors.text)}>
+                    <div key={course.code} className={cn("p-3 sm:p-4 rounded-lg", colors.bg, colors.border, "border")}>
+                      <h2 className={cn("font-display text-lg sm:text-xl font-semibold mb-2", colors.text)}>
                         {course.name}
                       </h2>
-                      <p className="text-muted-foreground text-sm">{course.description}</p>
+                      <p className="text-muted-foreground text-xs sm:text-sm">{course.description}</p>
                       {course.certificationAlignment.length > 0 && (
-                        <div className="mt-3 flex flex-wrap justify-center gap-2">
+                        <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:gap-2">
                           {course.certificationAlignment.map((cert) => (
-                            <span key={cert} className="text-xs px-2 py-1 rounded bg-background/50 text-foreground/80">
+                            <span key={cert} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-background/50 text-foreground/80">
                               {cert}
                             </span>
                           ))}
@@ -220,33 +223,32 @@ const Curriculum = () => {
 
                       {/* Enrollment Status */}
                       {user && (
-                        <div className="mt-4 pt-4 border-t border-border/30">
+                        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
                           {enrolled ? (
-                            <div className="flex items-center justify-center gap-2 text-success text-sm">
-                              <CheckCircle2 className="w-4 h-4" />
-                              <span>{isAdmin ? "Admin access: all courses unlocked" : "You are enrolled in this course"}</span>
+                            <div className="flex items-center justify-center gap-2 text-success text-xs sm:text-sm">
+                              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              <span>{isAdmin ? "Admin access" : "Enrolled"}</span>
                             </div>
                           ) : (
-                            <div className="flex flex-col items-center gap-2">
-                              <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                                <Lock className="w-4 h-4" />
-                                <span>Enrollment required to access labs</span>
+                            <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+                              <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
+                                <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                <span>Enrollment required</span>
                               </div>
-                              <p className="text-xs text-muted-foreground">Contact an administrator to enroll in this course</p>
                             </div>
                           )}
                         </div>
                       )}
 
                       {!user && (
-                        <div className="mt-4 pt-4 border-t border-border/30">
+                        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
                           <div className="flex flex-col items-center gap-2">
-                            <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                              <Lock className="w-4 h-4" />
-                              <span>Sign in to access course content</span>
+                            <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
+                              <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                              <span>Sign in to access</span>
                             </div>
                             <Link to="/login">
-                              <Button size="sm" variant="outline" className={cn(colors.border, colors.text)}>
+                              <Button size="sm" variant="outline" className={cn(colors.border, colors.text, "text-xs h-8")}>
                                 Sign In
                               </Button>
                             </Link>
@@ -258,8 +260,8 @@ const Curriculum = () => {
                 })}
               </div>
 
-              {/* Stats */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
+              {/* Stats - Mobile Optimized */}
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl mx-auto">
                 <StatCard icon={GraduationCap} value={String(courseTotals.modules)} label="Modules" />
                 <StatCard icon={Clock} value={`${courseTotals.hours}+`} label="Hours" />
                 <StatCard icon={FlaskConical} value={String(courseTotals.labs)} label="Labs" />
@@ -462,10 +464,10 @@ const Curriculum = () => {
 };
 
 const StatCard = ({ icon: Icon, value, label }: { icon: any; value: string; label: string }) => (
-  <div className="p-4 rounded-lg bg-card/50 border border-border/50">
-    <Icon className="w-5 h-5 text-primary mb-2 mx-auto" />
-    <div className="font-display text-2xl font-bold text-foreground">{value}</div>
-    <div className="text-xs text-muted-foreground">{label}</div>
+  <div className="p-2 sm:p-4 rounded-lg bg-card/50 border border-border/50">
+    <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary mb-1 sm:mb-2 mx-auto" />
+    <div className="font-display text-lg sm:text-2xl font-bold text-foreground">{value}</div>
+    <div className="text-[10px] sm:text-xs text-muted-foreground">{label}</div>
   </div>
 );
 
@@ -475,17 +477,17 @@ const CCNAModuleCard = ({ module }: { module: CCNAModule }) => (
     to={`/ccna/modules/${module.id}`}
     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
   >
-    <div className="p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-mono text-cyan-400">Module {module.id}</span>
-        <span className="text-xs text-muted-foreground">{module.duration}</span>
+    <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-cyan-500/30 hover:border-cyan-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-2 sm:mb-3">
+        <span className="text-[10px] sm:text-xs font-mono text-cyan-400">Module {module.id}</span>
+        <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}</span>
       </div>
-      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-cyan-400 transition-colors">
+      <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-cyan-400 transition-colors">
         {module.title}
       </h4>
-      <p className="text-xs text-cyan-400/80 mb-3">{module.subtitle}</p>
-      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <p className="text-[10px] sm:text-xs text-cyan-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <FlaskConical className="w-3 h-3" />
           {module.labs} Labs
@@ -501,17 +503,17 @@ const ITSMModuleCard = ({ module }: { module: ITSMModule }) => (
     to={`/itsm/modules/${module.id}`}
     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
   >
-    <div className="p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-mono text-violet-400">Module {module.id}</span>
-        <span className="text-xs text-muted-foreground">{module.duration}</span>
+    <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-violet-500/30 hover:border-violet-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-2 sm:mb-3">
+        <span className="text-[10px] sm:text-xs font-mono text-violet-400">Module {module.id}</span>
+        <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}</span>
       </div>
-      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-violet-400 transition-colors">
+      <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-violet-400 transition-colors">
         {module.title}
       </h4>
-      <p className="text-xs text-violet-400/80 mb-3">{module.subtitle}</p>
-      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <p className="text-[10px] sm:text-xs text-violet-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <FlaskConical className="w-3 h-3" />
           {module.labs} Labs
@@ -527,17 +529,17 @@ const MSECModuleCard = ({ module }: { module: MSECModule }) => (
     to={`/msec/modules/${module.id}`}
     className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
   >
-    <div className="p-6 rounded-lg bg-card/50 border border-amber-500/30 hover:border-amber-500/50 transition-all group">
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-mono text-amber-400">Module {module.id}</span>
-        <span className="text-xs text-muted-foreground">{module.duration}</span>
+    <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-amber-500/30 hover:border-amber-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-2 sm:mb-3">
+        <span className="text-[10px] sm:text-xs font-mono text-amber-400">Module {module.id}</span>
+        <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}</span>
       </div>
-      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-amber-400 transition-colors">
+      <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-amber-400 transition-colors">
         {module.title}
       </h4>
-      <p className="text-xs text-amber-400/80 mb-3">{module.subtitle}</p>
-      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <p className="text-[10px] sm:text-xs text-amber-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
           <FlaskConical className="w-3 h-3" />
           {module.labs} Labs
@@ -545,9 +547,9 @@ const MSECModuleCard = ({ module }: { module: MSECModule }) => (
         <span className="text-amber-400/60">{module.topics.length} Topics</span>
       </div>
       {/* Certification badges */}
-      <div className="mt-3 flex flex-wrap gap-1">
+      <div className="mt-2 sm:mt-3 flex flex-wrap gap-1">
         {module.certificationAlignment.slice(0, 3).map((cert) => (
-          <span key={cert} className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70">
+          <span key={cert} className="text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70">
             {cert}
           </span>
         ))}
