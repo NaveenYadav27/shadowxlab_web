@@ -926,6 +926,23 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
             )}
           </div>
 
+          {/* Visual Simulation Panel - Primary content for hands-on steps */}
+          {currentStep.content && (
+            <div className="mt-6 mb-4">
+              <div className="flex items-center justify-between mb-3">
+                <h4 className="font-display text-sm font-semibold flex items-center gap-2">
+                  <FlaskConical className="w-4 h-4 text-primary" />
+                  Interactive Simulation
+                </h4>
+                <div className="flex items-center gap-2 text-xs">
+                  <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                  <span className="text-muted-foreground">Live</span>
+                </div>
+              </div>
+              {currentStep.content}
+            </div>
+          )}
+
           {/* Terminal & Metrics Panel */}
           <div className="mt-6 p-4 rounded-xl bg-background/50 border border-border/30">
             <div className="flex items-center justify-between mb-4">
@@ -935,9 +952,6 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
                 <span className="text-muted-foreground">Active</span>
               </div>
             </div>
-
-            {/* Custom content for step */}
-            {currentStep.content}
 
             <Terminal title="lab-console" className="min-h-[200px]">
               <div className="space-y-1 max-h-[180px] overflow-y-auto">
