@@ -37,6 +37,7 @@ import Assessment from "./pages/Assessment";
 
 // Admin pages
 import AdminPanel from "./pages/AdminPanel";
+import ToolExplorer from "./pages/ToolExplorer";
 
 // Error pages
 import NotFound from "./pages/NotFound";
@@ -115,6 +116,11 @@ const App = () => (
               } />
               <Route path="/assessment" element={
                 <ProtectedRoute><ErrorBoundary><Assessment /></ErrorBoundary></ProtectedRoute>
+              } />
+
+              {/* Tool Explorer - Standalone Simulator Workspace */}
+              <Route path="/tool-explorer" element={
+                <ProtectedRoute><ErrorBoundary><ToolExplorer /></ErrorBoundary></ProtectedRoute>
               } />
               
               {/* Admin Only Routes */}
