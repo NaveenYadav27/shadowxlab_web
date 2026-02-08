@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Shield, Users, AlertTriangle, Database, Tag, Eye,
-  Maximize2, Minimize2, RotateCcw, Info, Scale, Building,
-  FileText, Clock, CheckCircle2, Timer, Upload, Lock
+  Maximize2, Minimize2, RotateCcw, Info, Building,
+  FileText, Timer
 } from "lucide-react";
 
 import { EntraSimulator } from "@/simulation/components/EntraSimulator";
@@ -33,23 +33,8 @@ import {
   EvidenceRepository 
 } from "@/simulation/grc/ComplianceEngine";
 import { cn } from "@/lib/utils";
-
-type SimulatorMode = 
-  | 'entra-users' | 'entra-signin' | 'entra-risk'
-  | 'defender-alerts' | 'defender-timeline'
-  | 'sentinel-kql'
-  | 'purview-labels' | 'purview-dlp' | 'purview-catalog' | 'purview-activity'
-  | 'grc-certin' | 'grc-dpdp' | 'grc-risk' | 'grc-compliance' | 'grc-evidence';
-
-type ToolCategory = 'entra' | 'defender' | 'sentinel' | 'purview' | 'grc';
-
-interface SimulatorOption {
-  id: SimulatorMode;
-  name: string;
-  description: string;
-  category: ToolCategory;
-  icon: React.ComponentType<{ className?: string }>;
-}
+import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileToolSelector, type SimulatorMode, type ToolCategory, type SimulatorOption } from "@/components/mobile/MobileToolSelector";
 
 const simulatorOptions: SimulatorOption[] = [
   { id: 'entra-users', name: 'User Management', description: 'Review users, MFA status, and group memberships', category: 'entra', icon: Users },
@@ -90,6 +75,7 @@ const ToolExplorer = () => {
   const [selectedSimulator, setSelectedSimulator] = useState<SimulatorMode>('entra-users');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [actionLog, setActionLog] = useState<string[]>([]);
+  const isMobile = useIsMobile();
 
   const handleAction = (action: string, data: unknown) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -170,11 +156,120 @@ const ToolExplorer = () => {
 
   const currentOption = simulatorOptions.find(o => o.id === selectedSimulator);
 
+  // Mobile Layout
+  if (isMobile) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        
+        <main className="flex-1 pt-16 pb-safe">
+          {/* Mobile Page Header */}
+          <div className="px-4 py-4 border-b border-border/50 bg-secondary/10">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
+                <Shield className="w-4 h-4 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-xl font-display font-bold">Tool Explorer</h1>
+                <p className="text-xs text-muted-foreground">
+                  Explore security tools in sandbox mode
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Tool Selector */}
+          <div className="px-4 py-3">
+            <MobileToolSelector
+              options={simulatorOptions}
+              selectedId={selectedSimulator}
+              onSelect={setSelectedSimulator}
+              categoryColors={categoryColors}
+              categoryNames={categoryNames}
+            />
+          </div>
+
+          {/* Mobile Simulator View */}
+          <div className="flex-1 min-h-[60vh]">
+            {/* Simulator Header */}
+            <div className="flex items-center justify-between px-4 py-2 border-y border-border/50 bg-secondary/20">
+              <div className="flex items-center gap-2">
+                {currentOption && (
+                  <>
+                    <Badge className={`${categoryColors[currentOption.category]} text-white text-xs`}>
+                      {categoryNames[currentOption.category]}
+                    </Badge>
+                    <span className="font-medium text-sm">{currentOption.name}</span>
+                  </>
+                )}
+              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => setIsFullscreen(!isFullscreen)}
+                className="h-8 w-8 p-0"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-4 h-4" />
+                ) : (
+                  <Maximize2 className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
+
+            {/* Simulator Content */}
+            <div className={cn(
+              "p-3 overflow-auto",
+              isFullscreen ? "fixed inset-0 z-50 bg-background pt-14" : "min-h-[50vh]"
+            )}>
+              {isFullscreen && (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setIsFullscreen(false)}
+                  className="absolute top-3 right-3 z-10"
+                >
+                  <Minimize2 className="w-4 h-4 mr-1" />
+                  Exit
+                </Button>
+              )}
+              {renderSimulator()}
+            </div>
+          </div>
+
+          {/* Mobile Action Log (collapsible) */}
+          {!isFullscreen && actionLog.length > 0 && (
+            <div className="px-4 py-3 border-t border-border/50 bg-secondary/10">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">Action Log ({actionLog.length})</span>
+                <Button variant="ghost" size="sm" onClick={resetSimulator} className="h-7 px-2">
+                  <RotateCcw className="w-3 h-3" />
+                </Button>
+              </div>
+              <ScrollArea className="max-h-24">
+                <div className="space-y-1">
+                  {actionLog.slice(0, 3).map((log, i) => (
+                    <div key={i} className="text-xs font-mono text-muted-foreground bg-secondary/30 px-2 py-1 rounded truncate">
+                      {log}
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            </div>
+          )}
+        </main>
+
+        {!isFullscreen && <Footer />}
+      </div>
+    );
+  }
+
+  // Desktop Layout
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-8 pt-24">
         {/* Page Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
@@ -223,14 +318,15 @@ const ToolExplorer = () => {
                                 <button
                                   key={option.id}
                                   onClick={() => setSelectedSimulator(option.id)}
-                                  className={`w-full p-3 rounded-lg border text-left transition-all ${
+                                  className={cn(
+                                    "w-full p-3 rounded-lg border text-left transition-all",
                                     isSelected 
                                       ? 'border-primary bg-primary/10' 
                                       : 'border-border/50 hover:border-border hover:bg-secondary/30'
-                                  }`}
+                                  )}
                                 >
                                   <div className="flex items-center gap-2 mb-1">
-                                    <Icon className={`w-4 h-4 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
+                                    <Icon className={cn("w-4 h-4", isSelected ? 'text-primary' : 'text-muted-foreground')} />
                                     <span className="font-medium text-sm">{option.name}</span>
                                   </div>
                                   <p className="text-xs text-muted-foreground">{option.description}</p>
@@ -319,20 +415,20 @@ const ToolExplorer = () => {
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-5 gap-4">
-                <div className="p-4 rounded-lg bg-[#0078d4]/10 border border-[#0078d4]/30">
-                  <h4 className="font-medium text-[#0078d4] mb-2">Entra Admin Center</h4>
+                <div className="p-4 rounded-lg bg-info/10 border border-info/30">
+                  <h4 className="font-medium text-info mb-2">Entra Admin Center</h4>
                   <p className="text-sm text-muted-foreground">
                     Manage users, review sign-in logs, and investigate identity risks.
                   </p>
                 </div>
-                <div className="p-4 rounded-lg bg-[#107c10]/10 border border-[#107c10]/30">
-                  <h4 className="font-medium text-[#107c10] mb-2">Defender XDR</h4>
+                <div className="p-4 rounded-lg bg-success/10 border border-success/30">
+                  <h4 className="font-medium text-success mb-2">Defender XDR</h4>
                   <p className="text-sm text-muted-foreground">
                     Triage alerts, view MITRE mappings, and replay attack timelines.
                   </p>
                 </div>
-                <div className="p-4 rounded-lg bg-[#5c2d91]/10 border border-[#5c2d91]/30">
-                  <h4 className="font-medium text-[#5c2d91] mb-2">Sentinel SIEM</h4>
+                <div className="p-4 rounded-lg bg-accent/10 border border-accent/30">
+                  <h4 className="font-medium text-accent mb-2">Sentinel SIEM</h4>
                   <p className="text-sm text-muted-foreground">
                     Write KQL queries, hunt for threats, and analyze query results.
                   </p>
@@ -343,8 +439,8 @@ const ToolExplorer = () => {
                     Configure labels, manage DLP policies, and explore data catalog.
                   </p>
                 </div>
-                <div className="p-4 rounded-lg bg-amber-600/10 border border-amber-600/30">
-                  <h4 className="font-medium text-amber-600 mb-2">GRC & Compliance</h4>
+                <div className="p-4 rounded-lg bg-warning/10 border border-warning/30">
+                  <h4 className="font-medium text-warning mb-2">GRC & Compliance</h4>
                   <p className="text-sm text-muted-foreground">
                     CERT-In reporting, DPDP workflow, risk register, and evidence management.
                   </p>
