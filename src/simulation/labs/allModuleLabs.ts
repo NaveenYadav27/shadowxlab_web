@@ -2445,6 +2445,13 @@ import {
   module217Labs, module218Labs, module219Labs, module220Labs
 } from './msecLabDefinitions';
 
+// Import Visual MSEC Labs (enhanced hands-on experiences)
+import { 
+  module201VisualLabs, 
+  module203VisualLabs, 
+  module206VisualLabs 
+} from './msecVisualLabs';
+
 // Export all labs combined (SOC 1-19, MSEC 201-220)
 export const allModuleLabs: Record<number, LabDefinition[]> = {
   // SOC Analyst Course (Modules 1-19)
@@ -2468,12 +2475,13 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   18: module18Labs,
   19: module19Labs,
   // Microsoft Security Certification (Modules 201-220)
-  201: module201Labs,
+  // Visual labs are added first (hands-on simulations), followed by original text-based labs
+  201: [...module201VisualLabs, ...module201Labs],
   202: module202Labs,
-  203: module203Labs,
+  203: [...module203VisualLabs, ...module203Labs],
   204: module204Labs,
   205: module205Labs,
-  206: module206Labs,
+  206: [...module206VisualLabs, ...module206Labs],
   207: module207Labs,
   208: module208Labs,
   209: module209Labs,
