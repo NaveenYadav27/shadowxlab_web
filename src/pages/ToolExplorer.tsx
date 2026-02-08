@@ -1,5 +1,5 @@
 // SHADOWXLAB - Tool Explorer Page
-// Standalone workspace to explore all Microsoft Security simulators
+// Standalone workspace to explore all Microsoft Security simulators + GRC tools
 
 import React, { useState } from "react";
 import { Header } from "@/components/layout/Header";
@@ -13,27 +13,41 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
   Shield, Users, AlertTriangle, Database, Tag, Eye,
-  Maximize2, Minimize2, RotateCcw, Info
+  Maximize2, Minimize2, RotateCcw, Info, Scale, Building,
+  FileText, Clock, CheckCircle2, Timer, Upload, Lock
 } from "lucide-react";
 
 import { EntraSimulator } from "@/simulation/components/EntraSimulator";
 import { DefenderSimulator } from "@/simulation/components/DefenderSimulator";
 import { SentinelSimulator } from "@/simulation/components/SentinelSimulator";
 import { PurviewSimulator } from "@/simulation/components/PurviewSimulator";
+import { SimulationProvider } from "@/simulation/state/SimulationContext";
+import { 
+  CertInReportingTimer, 
+  DPDPBreachWorkflow, 
+  RiskRegister, 
+  ComplianceDashboard, 
+  EvidenceRepository 
+} from "@/simulation/grc/ComplianceEngine";
+import { cn } from "@/lib/utils";
 
 type SimulatorMode = 
   | 'entra-users' | 'entra-signin' | 'entra-risk'
   | 'defender-alerts' | 'defender-timeline'
   | 'sentinel-kql'
-  | 'purview-labels' | 'purview-dlp' | 'purview-catalog' | 'purview-activity';
+  | 'purview-labels' | 'purview-dlp' | 'purview-catalog' | 'purview-activity'
+  | 'grc-certin' | 'grc-dpdp' | 'grc-risk' | 'grc-compliance' | 'grc-evidence';
+
+type ToolCategory = 'entra' | 'defender' | 'sentinel' | 'purview' | 'grc';
 
 interface SimulatorOption {
   id: SimulatorMode;
   name: string;
   description: string;
-  category: 'entra' | 'defender' | 'sentinel' | 'purview';
+  category: ToolCategory;
   icon: React.ComponentType<{ className?: string }>;
 }
 
@@ -48,20 +62,28 @@ const simulatorOptions: SimulatorOption[] = [
   { id: 'purview-dlp', name: 'DLP Policies', description: 'Manage data loss prevention rules', category: 'purview', icon: Shield },
   { id: 'purview-catalog', name: 'Data Catalog', description: 'Discover and classify data assets', category: 'purview', icon: Database },
   { id: 'purview-activity', name: 'Activity Explorer', description: 'Monitor DLP policy matches', category: 'purview', icon: Eye },
+  // GRC Tools
+  { id: 'grc-certin', name: 'CERT-In Reporting', description: 'Mandatory 6-hour incident reporting', category: 'grc', icon: Timer },
+  { id: 'grc-dpdp', name: 'DPDP Workflow', description: 'Data protection breach notification', category: 'grc', icon: Users },
+  { id: 'grc-risk', name: 'Risk Register', description: 'Track and manage security risks', category: 'grc', icon: AlertTriangle },
+  { id: 'grc-compliance', name: 'Compliance Dashboard', description: 'Framework compliance status', category: 'grc', icon: Building },
+  { id: 'grc-evidence', name: 'Evidence Repository', description: 'Preserved incident evidence', category: 'grc', icon: FileText },
 ];
 
-const categoryColors = {
+const categoryColors: Record<ToolCategory, string> = {
   entra: 'bg-[#0078d4]',
   defender: 'bg-[#107c10]',
   sentinel: 'bg-[#5c2d91]',
   purview: 'bg-[#0078d4]',
+  grc: 'bg-amber-600',
 };
 
-const categoryNames = {
+const categoryNames: Record<ToolCategory, string> = {
   entra: 'Microsoft Entra',
   defender: 'Microsoft Defender',
   sentinel: 'Microsoft Sentinel',
   purview: 'Microsoft Purview',
+  grc: 'GRC & Compliance',
 };
 
 const ToolExplorer = () => {
@@ -100,6 +122,47 @@ const ToolExplorer = () => {
         return <PurviewSimulator mode="data-catalog" onAction={handleAction} className="h-full" />;
       case 'purview-activity':
         return <PurviewSimulator mode="activity-explorer" onAction={handleAction} className="h-full" />;
+      // GRC Tools - wrapped in SimulationProvider
+      case 'grc-certin':
+        return (
+          <SimulationProvider>
+            <ScrollArea className="h-full">
+              <CertInReportingTimer />
+            </ScrollArea>
+          </SimulationProvider>
+        );
+      case 'grc-dpdp':
+        return (
+          <SimulationProvider>
+            <ScrollArea className="h-full">
+              <DPDPBreachWorkflow />
+            </ScrollArea>
+          </SimulationProvider>
+        );
+      case 'grc-risk':
+        return (
+          <SimulationProvider>
+            <ScrollArea className="h-full">
+              <RiskRegister />
+            </ScrollArea>
+          </SimulationProvider>
+        );
+      case 'grc-compliance':
+        return (
+          <SimulationProvider>
+            <ScrollArea className="h-full">
+              <ComplianceDashboard />
+            </ScrollArea>
+          </SimulationProvider>
+        );
+      case 'grc-evidence':
+        return (
+          <SimulationProvider>
+            <ScrollArea className="h-full">
+              <EvidenceRepository />
+            </ScrollArea>
+          </SimulationProvider>
+        );
       default:
         return null;
     }
@@ -141,14 +204,15 @@ const ToolExplorer = () => {
                     </h3>
 
                     <Tabs defaultValue="entra" className="w-full">
-                      <TabsList className="grid grid-cols-4 mb-4">
-                        <TabsTrigger value="entra" className="text-xs px-2">Entra</TabsTrigger>
-                        <TabsTrigger value="defender" className="text-xs px-2">Defender</TabsTrigger>
-                        <TabsTrigger value="sentinel" className="text-xs px-2">Sentinel</TabsTrigger>
-                        <TabsTrigger value="purview" className="text-xs px-2">Purview</TabsTrigger>
+                      <TabsList className="grid grid-cols-5 mb-4">
+                        <TabsTrigger value="entra" className="text-xs px-1">Entra</TabsTrigger>
+                        <TabsTrigger value="defender" className="text-xs px-1">Defender</TabsTrigger>
+                        <TabsTrigger value="sentinel" className="text-xs px-1">Sentinel</TabsTrigger>
+                        <TabsTrigger value="purview" className="text-xs px-1">Purview</TabsTrigger>
+                        <TabsTrigger value="grc" className="text-xs px-1">GRC</TabsTrigger>
                       </TabsList>
 
-                      {(['entra', 'defender', 'sentinel', 'purview'] as const).map(category => (
+                      {(['entra', 'defender', 'sentinel', 'purview', 'grc'] as const).map(category => (
                         <TabsContent key={category} value={category} className="space-y-2 mt-0">
                           {simulatorOptions
                             .filter(o => o.category === category)
@@ -254,7 +318,7 @@ const ToolExplorer = () => {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-4 gap-4">
+              <div className="grid md:grid-cols-5 gap-4">
                 <div className="p-4 rounded-lg bg-[#0078d4]/10 border border-[#0078d4]/30">
                   <h4 className="font-medium text-[#0078d4] mb-2">Entra Admin Center</h4>
                   <p className="text-sm text-muted-foreground">
@@ -277,6 +341,12 @@ const ToolExplorer = () => {
                   <h4 className="font-medium text-primary mb-2">Purview Compliance</h4>
                   <p className="text-sm text-muted-foreground">
                     Configure labels, manage DLP policies, and explore data catalog.
+                  </p>
+                </div>
+                <div className="p-4 rounded-lg bg-amber-600/10 border border-amber-600/30">
+                  <h4 className="font-medium text-amber-600 mb-2">GRC & Compliance</h4>
+                  <p className="text-sm text-muted-foreground">
+                    CERT-In reporting, DPDP workflow, risk register, and evidence management.
                   </p>
                 </div>
               </div>
