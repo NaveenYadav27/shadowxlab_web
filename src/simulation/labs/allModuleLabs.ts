@@ -1,5 +1,9 @@
-// SHADOWXLAB - Complete Lab Definitions for ALL 19 Modules
+// SHADOWXLAB - Complete Lab Definitions for ALL Modules
 import { LabDefinition } from './LabEngine';
+import {
+  module401Labs, module402Labs, module403Labs, module404Labs, module405Labs,
+  module406Labs, module407Labs, module408Labs, module409Labs, module410Labs
+} from './itsmLabDefinitions';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
@@ -2520,7 +2524,18 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   217: [...module217VisualLabs, ...module217Labs],
   218: [...module218VisualLabs, ...module218Labs],
   219: [...module219VisualLabs, ...module219Labs],
-  220: [...module220VisualLabs, ...module220Labs]
+  220: [...module220VisualLabs, ...module220Labs],
+  // ITSM Course (Modules 401-410)
+  401: module401Labs,
+  402: module402Labs,
+  403: module403Labs,
+  404: module404Labs,
+  405: module405Labs,
+  406: module406Labs,
+  407: module407Labs,
+  408: module408Labs,
+  409: module409Labs,
+  410: module410Labs
 };
 
 // Function to get all labs for a specific module
