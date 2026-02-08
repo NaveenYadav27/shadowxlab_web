@@ -35,6 +35,7 @@ export const getModuleRoute = (moduleId: number): string => {
     case 'soc':
       return `/modules/${moduleId}`;
     case 'cissp':
+      return `/msec/modules/${moduleId}`;
     case 'ceh':
     case 'unknown':
     default:

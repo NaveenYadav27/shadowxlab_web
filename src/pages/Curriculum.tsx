@@ -18,6 +18,13 @@ import {
   getITSMModulesByStage,
   type ITSMModule,
 } from "@/data/itsmModules";
+import {
+  msecModules,
+  msecStageInfo,
+  type MSECStage,
+  getMSECModulesByStage,
+  type MSECModule,
+} from "@/data/msecModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
@@ -33,6 +40,7 @@ import {
   Headset,
   Lock,
   CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -41,7 +49,7 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
   soc: <Shield className="w-5 h-5" />,
   ccna: <Network className="w-5 h-5" />,
   itsm: <Headset className="w-5 h-5" />,
-  cissp: <Shield className="w-5 h-5" />,
+  cissp: <ShieldCheck className="w-5 h-5" />,
   ceh: <Shield className="w-5 h-5" />,
 };
 
@@ -92,6 +100,9 @@ const Curriculum = () => {
   
   // ITSM stages
   const itsmStages: ITSMStage[] = ['foundations', 'operations', 'service_transition', 'continual_improvement'];
+  
+  // MSEC stages
+  const msecStages: MSECStage[] = ['identity_fundamentals', 'threat_protection', 'security_operations', 'information_protection', 'governance_compliance'];
 
   // Calculate totals based on selected course
   const getCourseTotals = (courseCode: CourseCode) => {
@@ -116,6 +127,13 @@ const Curriculum = () => {
           hours: itsmModules.reduce((acc, m) => acc + parseInt(m.duration), 0),
           labs: itsmModules.reduce((acc, m) => acc + m.labs, 0),
           stages: 4
+        };
+      case 'cissp':
+        return {
+          modules: msecModules.length,
+          hours: msecModules.reduce((acc, m) => acc + parseInt(m.duration), 0),
+          labs: msecModules.reduce((acc, m) => acc + m.labs, 0),
+          stages: 5
         };
       default:
         return { modules: 0, hours: 0, labs: 0, stages: 0 };
@@ -391,6 +409,52 @@ const Curriculum = () => {
             })}
           </>
         )}
+        {/* MS Security Course Content */}
+        {selectedCourse === 'cissp' && (
+          <>
+            {msecStages.map((stage, stageIndex) => {
+              const stageModules = getMSECModulesByStage(stage);
+              const info = msecStageInfo[stage];
+
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    {/* Stage Header */}
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-amber-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Module Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, index) => (
+                        <div 
+                          key={module.id}
+                          className="animate-fade-in-up"
+                          style={{ animationDelay: `${index * 100}ms` }}
+                        >
+                          <MSECModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Stage Separator */}
+                  {stageIndex < msecStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16">
+                      <div className="h-px bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" />
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
       </main>
       <Footer />
     </div>
@@ -453,6 +517,40 @@ const ITSMModuleCard = ({ module }: { module: ITSMModule }) => (
           {module.labs} Labs
         </span>
         <span className="text-violet-400/60">{module.topics.length} Topics</span>
+      </div>
+    </div>
+  </Link>
+);
+
+const MSECModuleCard = ({ module }: { module: MSECModule }) => (
+  <Link
+    to={`/msec/modules/${module.id}`}
+    className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-lg"
+  >
+    <div className="p-6 rounded-lg bg-card/50 border border-amber-500/30 hover:border-amber-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-mono text-amber-400">Module {module.id}</span>
+        <span className="text-xs text-muted-foreground">{module.duration}</span>
+      </div>
+      <h4 className="font-display font-semibold text-foreground mb-1 group-hover:text-amber-400 transition-colors">
+        {module.title}
+      </h4>
+      <p className="text-xs text-amber-400/80 mb-3">{module.subtitle}</p>
+      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <FlaskConical className="w-3 h-3" />
+          {module.labs} Labs
+        </span>
+        <span className="text-amber-400/60">{module.topics.length} Topics</span>
+      </div>
+      {/* Certification badges */}
+      <div className="mt-3 flex flex-wrap gap-1">
+        {module.certificationAlignment.slice(0, 3).map((cert) => (
+          <span key={cert} className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400/70">
+            {cert}
+          </span>
+        ))}
       </div>
     </div>
   </Link>
