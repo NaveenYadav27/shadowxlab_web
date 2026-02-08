@@ -782,8 +782,27 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
               <h3 className="font-display text-xl font-semibold mb-2">
                 Step {currentStepIndex + 1}: {currentStep.title}
               </h3>
-              <p className="text-muted-foreground">{currentStep.instruction}</p>
+              <p className="text-muted-foreground whitespace-pre-line">{currentStep.instruction}</p>
             </div>
+
+            {/* Visual Simulation Panel - PRIMARY INTERACTIVE CONTENT */}
+            {currentStep.content && (
+              <div className="rounded-xl border-2 border-primary/30 bg-background/50 overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-2 bg-primary/10 border-b border-primary/20">
+                  <h4 className="font-display text-sm font-semibold flex items-center gap-2">
+                    <FlaskConical className="w-4 h-4 text-primary" />
+                    Interactive Simulation
+                  </h4>
+                  <div className="flex items-center gap-2 text-xs">
+                    <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                    <span className="text-muted-foreground">Live</span>
+                  </div>
+                </div>
+                <div className="p-4">
+                  {currentStep.content}
+                </div>
+              </div>
+            )}
 
             {/* Learning Outcome */}
             <div className="p-3 rounded-lg bg-info/10 border border-info/20">
@@ -925,23 +944,6 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
               </Button>
             )}
           </div>
-
-          {/* Visual Simulation Panel - Primary content for hands-on steps */}
-          {currentStep.content && (
-            <div className="mt-6 mb-4">
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="font-display text-sm font-semibold flex items-center gap-2">
-                  <FlaskConical className="w-4 h-4 text-primary" />
-                  Interactive Simulation
-                </h4>
-                <div className="flex items-center gap-2 text-xs">
-                  <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                  <span className="text-muted-foreground">Live</span>
-                </div>
-              </div>
-              {currentStep.content}
-            </div>
-          )}
 
           {/* Terminal & Metrics Panel */}
           <div className="mt-6 p-4 rounded-xl bg-background/50 border border-border/30">
