@@ -2436,8 +2436,18 @@ export const module17Labs: LabDefinition[] = [
   }
 ];
 
-// Export all labs combined
-export const allModuleLabs = {
+// Import MSEC Labs
+import { 
+  module201Labs, module202Labs, module203Labs, module204Labs,
+  module205Labs, module206Labs, module207Labs, module208Labs, module209Labs,
+  module210Labs, module211Labs, module212Labs, module213Labs,
+  module214Labs, module215Labs, module216Labs,
+  module217Labs, module218Labs, module219Labs, module220Labs
+} from './msecLabDefinitions';
+
+// Export all labs combined (SOC 1-19, MSEC 201-220)
+export const allModuleLabs: Record<number, LabDefinition[]> = {
+  // SOC Analyst Course (Modules 1-19)
   1: module1Labs,
   2: module2Labs,
   3: module3Labs,
@@ -2456,15 +2466,53 @@ export const allModuleLabs = {
   16: module16Labs,
   17: module17Labs,
   18: module18Labs,
-  19: module19Labs
+  19: module19Labs,
+  // Microsoft Security Certification (Modules 201-220)
+  201: module201Labs,
+  202: module202Labs,
+  203: module203Labs,
+  204: module204Labs,
+  205: module205Labs,
+  206: module206Labs,
+  207: module207Labs,
+  208: module208Labs,
+  209: module209Labs,
+  210: module210Labs,
+  211: module211Labs,
+  212: module212Labs,
+  213: module213Labs,
+  214: module214Labs,
+  215: module215Labs,
+  216: module216Labs,
+  217: module217Labs,
+  218: module218Labs,
+  219: module219Labs,
+  220: module220Labs
 };
 
 // Function to get all labs for a specific module
 export const getLabsForModule = (moduleId: number): LabDefinition[] => {
-  return allModuleLabs[moduleId as keyof typeof allModuleLabs] || [];
+  return allModuleLabs[moduleId] || [];
 };
 
 // Get total lab count
 export const getTotalLabCount = (): number => {
   return Object.values(allModuleLabs).reduce((total, labs) => total + labs.length, 0);
+};
+
+// Get labs by course
+export const getLabsByCourse = (courseCode: 'soc' | 'msec' | 'ccna' | 'itsm'): LabDefinition[] => {
+  const ranges: Record<string, [number, number]> = {
+    soc: [1, 99],
+    msec: [201, 220],
+    ccna: [101, 199],
+    itsm: [401, 499]
+  };
+  const [min, max] = ranges[courseCode] || [0, 0];
+  return Object.entries(allModuleLabs)
+    .filter(([id]) => {
+      const moduleId = parseInt(id);
+      return moduleId >= min && moduleId <= max;
+    })
+    .flatMap(([, labs]) => labs);
 };
