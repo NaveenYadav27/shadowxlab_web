@@ -85,23 +85,11 @@ export const ProtectedRoute = ({
   }
 
   // Admins bypass ALL verification gates (not just /admin routes)
-  // Only check if role has been fetched to avoid race conditions
-  if (roleFetched && isAdmin) {
+  // Do not block on role fetch here; treat role enrichment as best-effort.
+  if (isAdmin) {
     return <>{children}</>;
   }
 
-  // CRITICAL: Wait for role to be fetched for non-admin gate decisions
-  // This prevents race conditions where we redirect before knowing role
-  if (!roleFetched || roleLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
-  }
 
   // Check if user has full access (invited and accepted)
   if (verificationState.hasFullAccess) {
