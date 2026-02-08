@@ -2452,6 +2452,31 @@ import {
   module206VisualLabs 
 } from './msecVisualLabs';
 
+// Import Extended Visual MSEC Labs (modules 202, 204, 205, 209, 210, 215)
+import {
+  module202VisualLabs,
+  module204VisualLabs,
+  module205VisualLabs,
+  module209VisualLabs,
+  module210VisualLabs,
+  module215VisualLabs
+} from './msecVisualLabsExtended';
+
+// Import Complete Visual MSEC Labs (modules 207, 208, 211-214, 216-220)
+import {
+  module207VisualLabs,
+  module208VisualLabs,
+  module211VisualLabs,
+  module212VisualLabs,
+  module213VisualLabs,
+  module214VisualLabs,
+  module216VisualLabs,
+  module217VisualLabs,
+  module218VisualLabs,
+  module219VisualLabs,
+  module220VisualLabs
+} from './msecVisualLabsComplete';
+
 // Export all labs combined (SOC 1-19, MSEC 201-220)
 export const allModuleLabs: Record<number, LabDefinition[]> = {
   // SOC Analyst Course (Modules 1-19)
@@ -2477,25 +2502,25 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   // Microsoft Security Certification (Modules 201-220)
   // Visual labs are added first (hands-on simulations), followed by original text-based labs
   201: [...module201VisualLabs, ...module201Labs],
-  202: module202Labs,
+  202: [...module202VisualLabs, ...module202Labs],
   203: [...module203VisualLabs, ...module203Labs],
-  204: module204Labs,
-  205: module205Labs,
+  204: [...module204VisualLabs, ...module204Labs],
+  205: [...module205VisualLabs, ...module205Labs],
   206: [...module206VisualLabs, ...module206Labs],
-  207: module207Labs,
-  208: module208Labs,
-  209: module209Labs,
-  210: module210Labs,
-  211: module211Labs,
-  212: module212Labs,
-  213: module213Labs,
-  214: module214Labs,
-  215: module215Labs,
-  216: module216Labs,
-  217: module217Labs,
-  218: module218Labs,
-  219: module219Labs,
-  220: module220Labs
+  207: [...module207VisualLabs, ...module207Labs],
+  208: [...module208VisualLabs, ...module208Labs],
+  209: [...module209VisualLabs, ...module209Labs],
+  210: [...module210VisualLabs, ...module210Labs],
+  211: [...module211VisualLabs, ...module211Labs],
+  212: [...module212VisualLabs, ...module212Labs],
+  213: [...module213VisualLabs, ...module213Labs],
+  214: [...module214VisualLabs, ...module214Labs],
+  215: [...module215VisualLabs, ...module215Labs],
+  216: [...module216VisualLabs, ...module216Labs],
+  217: [...module217VisualLabs, ...module217Labs],
+  218: [...module218VisualLabs, ...module218Labs],
+  219: [...module219VisualLabs, ...module219Labs],
+  220: [...module220VisualLabs, ...module220Labs]
 };
 
 // Function to get all labs for a specific module
