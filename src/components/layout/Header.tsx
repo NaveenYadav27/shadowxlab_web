@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Shield, Menu, ShieldCheck, User, Play } from "lucide-react";
+import { Menu, ShieldCheck, User, Play } from "lucide-react";
+import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
 import { useState, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -84,18 +85,11 @@ export const Header = () => {
           <div className="flex items-center justify-between h-14 md:h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 md:gap-3 group">
-              <div className="relative">
-                <Shield className="w-7 h-7 md:w-8 md:h-8 text-primary transition-all duration-300 group-hover:text-glow" />
-                <div className="absolute inset-0 blur-lg bg-primary/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-display font-bold text-base md:text-lg tracking-wider text-foreground">
-                  SHADOW<span className="text-primary">X</span>LAB
-                </span>
-                <span className="text-[8px] md:text-[10px] tracking-[0.15em] md:tracking-[0.2em] text-muted-foreground -mt-1 hidden sm:block">
-                  CENTRE FOR CYBERSECURITY EXCELLENCE
-                </span>
-              </div>
+              <img 
+                src={shadowxlabLogo} 
+                alt="SHADOWXLAB" 
+                className="h-10 md:h-12 w-auto object-contain transition-all duration-300 group-hover:brightness-110"
+              />
             </Link>
 
             {/* Desktop Navigation */}

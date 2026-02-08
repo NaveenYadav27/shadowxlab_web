@@ -10,7 +10,8 @@ import {
   Shield, ChevronRight, LogIn, LogOut, Settings, Menu, X,
   Target, Eye, Heart, Zap, Users, Award, BookOpen, Lock, Quote
 } from "lucide-react";
-import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
+import shadowxLabLogo from "@/assets/shadowxlab-logo-full.jpg";
+import { CredibilitySection } from "@/components/sections/CredibilitySection";
 
 const navLinks = [
   { label: "Curriculum", path: "/curriculum" },
@@ -433,6 +434,9 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Credibility Section - Certificate */}
+      <CredibilitySection />
 
       {/* CTA Section */}
       <section className="py-16 md:py-24 relative overflow-hidden bg-secondary/20">
