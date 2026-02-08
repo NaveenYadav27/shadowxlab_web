@@ -1,0 +1,293 @@
+// SHADOWXLAB - Tool Explorer Page
+// Standalone workspace to explore all Microsoft Security simulators
+
+import React, { useState } from "react";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  ResizablePanelGroup, 
+  ResizablePanel, 
+  ResizableHandle 
+} from "@/components/ui/resizable";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { 
+  Shield, Users, AlertTriangle, Database, Tag, Eye,
+  Maximize2, Minimize2, RotateCcw, Info
+} from "lucide-react";
+
+import { EntraSimulator } from "@/simulation/components/EntraSimulator";
+import { DefenderSimulator } from "@/simulation/components/DefenderSimulator";
+import { SentinelSimulator } from "@/simulation/components/SentinelSimulator";
+import { PurviewSimulator } from "@/simulation/components/PurviewSimulator";
+
+type SimulatorMode = 
+  | 'entra-users' | 'entra-signin' | 'entra-risk'
+  | 'defender-alerts' | 'defender-timeline'
+  | 'sentinel-kql'
+  | 'purview-labels' | 'purview-dlp' | 'purview-catalog' | 'purview-activity';
+
+interface SimulatorOption {
+  id: SimulatorMode;
+  name: string;
+  description: string;
+  category: 'entra' | 'defender' | 'sentinel' | 'purview';
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const simulatorOptions: SimulatorOption[] = [
+  { id: 'entra-users', name: 'User Management', description: 'Review users, MFA status, and group memberships', category: 'entra', icon: Users },
+  { id: 'entra-signin', name: 'Sign-in Logs', description: 'Analyze authentication events and locations', category: 'entra', icon: Eye },
+  { id: 'entra-risk', name: 'Risk Detections', description: 'View identity risk events and anomalies', category: 'entra', icon: AlertTriangle },
+  { id: 'defender-alerts', name: 'Alert Queue', description: 'Triage security alerts with MITRE mapping', category: 'defender', icon: AlertTriangle },
+  { id: 'defender-timeline', name: 'Device Timeline', description: 'Replay attack sequences step-by-step', category: 'defender', icon: Eye },
+  { id: 'sentinel-kql', name: 'KQL Hunting', description: 'Write and execute KQL queries', category: 'sentinel', icon: Database },
+  { id: 'purview-labels', name: 'Sensitivity Labels', description: 'Configure data classification labels', category: 'purview', icon: Tag },
+  { id: 'purview-dlp', name: 'DLP Policies', description: 'Manage data loss prevention rules', category: 'purview', icon: Shield },
+  { id: 'purview-catalog', name: 'Data Catalog', description: 'Discover and classify data assets', category: 'purview', icon: Database },
+  { id: 'purview-activity', name: 'Activity Explorer', description: 'Monitor DLP policy matches', category: 'purview', icon: Eye },
+];
+
+const categoryColors = {
+  entra: 'bg-[#0078d4]',
+  defender: 'bg-[#107c10]',
+  sentinel: 'bg-[#5c2d91]',
+  purview: 'bg-[#0078d4]',
+};
+
+const categoryNames = {
+  entra: 'Microsoft Entra',
+  defender: 'Microsoft Defender',
+  sentinel: 'Microsoft Sentinel',
+  purview: 'Microsoft Purview',
+};
+
+const ToolExplorer = () => {
+  const [selectedSimulator, setSelectedSimulator] = useState<SimulatorMode>('entra-users');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [actionLog, setActionLog] = useState<string[]>([]);
+
+  const handleAction = (action: string, data: unknown) => {
+    const timestamp = new Date().toLocaleTimeString();
+    setActionLog(prev => [`[${timestamp}] ${action}: ${JSON.stringify(data).slice(0, 100)}...`, ...prev.slice(0, 19)]);
+  };
+
+  const resetSimulator = () => {
+    setActionLog([]);
+  };
+
+  const renderSimulator = () => {
+    switch (selectedSimulator) {
+      case 'entra-users':
+        return <EntraSimulator mode="user-review" onAction={handleAction} className="h-full" />;
+      case 'entra-signin':
+        return <EntraSimulator mode="sign-in-logs" onAction={handleAction} className="h-full" />;
+      case 'entra-risk':
+        return <EntraSimulator mode="risk-detection" onAction={handleAction} className="h-full" />;
+      case 'defender-alerts':
+        return <DefenderSimulator mode="alert-queue" onAction={handleAction} className="h-full" />;
+      case 'defender-timeline':
+        return <DefenderSimulator mode="device-timeline" onAction={handleAction} className="h-full" />;
+      case 'sentinel-kql':
+        return <SentinelSimulator mode="kql-hunting" onAction={handleAction} className="h-full" />;
+      case 'purview-labels':
+        return <PurviewSimulator mode="labels" onAction={handleAction} className="h-full" />;
+      case 'purview-dlp':
+        return <PurviewSimulator mode="dlp-policies" onAction={handleAction} className="h-full" />;
+      case 'purview-catalog':
+        return <PurviewSimulator mode="data-catalog" onAction={handleAction} className="h-full" />;
+      case 'purview-activity':
+        return <PurviewSimulator mode="activity-explorer" onAction={handleAction} className="h-full" />;
+      default:
+        return null;
+    }
+  };
+
+  const currentOption = simulatorOptions.find(o => o.id === selectedSimulator);
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+      
+      <main className="flex-1 container mx-auto px-4 py-8">
+        {/* Page Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+              <Shield className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-display font-bold">Tool Explorer</h1>
+              <p className="text-muted-foreground">
+                Explore Microsoft Security tools in a sandbox environment
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Layout */}
+        <div className={isFullscreen ? "fixed inset-0 z-50 bg-background p-4" : ""}>
+          <ResizablePanelGroup direction="horizontal" className="min-h-[700px] rounded-xl border border-border/50">
+            {/* Tool Selector Panel */}
+            {!isFullscreen && (
+              <>
+                <ResizablePanel defaultSize={25} minSize={20} maxSize={35}>
+                  <div className="h-full bg-secondary/10 p-4 overflow-y-auto">
+                    <h3 className="font-semibold mb-4 flex items-center gap-2">
+                      <Info className="w-4 h-4" />
+                      Select a Tool
+                    </h3>
+
+                    <Tabs defaultValue="entra" className="w-full">
+                      <TabsList className="grid grid-cols-4 mb-4">
+                        <TabsTrigger value="entra" className="text-xs px-2">Entra</TabsTrigger>
+                        <TabsTrigger value="defender" className="text-xs px-2">Defender</TabsTrigger>
+                        <TabsTrigger value="sentinel" className="text-xs px-2">Sentinel</TabsTrigger>
+                        <TabsTrigger value="purview" className="text-xs px-2">Purview</TabsTrigger>
+                      </TabsList>
+
+                      {(['entra', 'defender', 'sentinel', 'purview'] as const).map(category => (
+                        <TabsContent key={category} value={category} className="space-y-2 mt-0">
+                          {simulatorOptions
+                            .filter(o => o.category === category)
+                            .map(option => {
+                              const Icon = option.icon;
+                              const isSelected = selectedSimulator === option.id;
+                              return (
+                                <button
+                                  key={option.id}
+                                  onClick={() => setSelectedSimulator(option.id)}
+                                  className={`w-full p-3 rounded-lg border text-left transition-all ${
+                                    isSelected 
+                                      ? 'border-primary bg-primary/10' 
+                                      : 'border-border/50 hover:border-border hover:bg-secondary/30'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <Icon className={`w-4 h-4 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
+                                    <span className="font-medium text-sm">{option.name}</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground">{option.description}</p>
+                                </button>
+                              );
+                            })}
+                        </TabsContent>
+                      ))}
+                    </Tabs>
+
+                    {/* Action Log */}
+                    <div className="mt-6 pt-4 border-t border-border/50">
+                      <h4 className="text-sm font-medium mb-2 flex items-center justify-between">
+                        Action Log
+                        <Button variant="ghost" size="sm" onClick={resetSimulator} className="h-6 px-2">
+                          <RotateCcw className="w-3 h-3" />
+                        </Button>
+                      </h4>
+                      <div className="space-y-1 max-h-[200px] overflow-y-auto">
+                        {actionLog.length === 0 ? (
+                          <p className="text-xs text-muted-foreground italic">
+                            Interact with the simulator to see actions logged here
+                          </p>
+                        ) : (
+                          actionLog.map((log, i) => (
+                            <div key={i} className="text-xs font-mono text-muted-foreground bg-secondary/30 px-2 py-1 rounded">
+                              {log}
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+              </>
+            )}
+
+            {/* Simulator Panel */}
+            <ResizablePanel defaultSize={isFullscreen ? 100 : 75}>
+              <div className="h-full flex flex-col">
+                {/* Simulator Header */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-secondary/20">
+                  <div className="flex items-center gap-3">
+                    {currentOption && (
+                      <>
+                        <Badge className={`${categoryColors[currentOption.category]} text-white`}>
+                          {categoryNames[currentOption.category]}
+                        </Badge>
+                        <span className="font-medium">{currentOption.name}</span>
+                      </>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setIsFullscreen(!isFullscreen)}
+                    >
+                      {isFullscreen ? (
+                        <Minimize2 className="w-4 h-4" />
+                      ) : (
+                        <Maximize2 className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Simulator Content */}
+                <div className="flex-1 p-4 overflow-auto">
+                  {renderSimulator()}
+                </div>
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
+
+        {/* Instructions */}
+        {!isFullscreen && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="text-lg">How to Use</CardTitle>
+              <CardDescription>
+                This sandbox lets you explore Microsoft Security tools without any lab context
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-4 gap-4">
+                <div className="p-4 rounded-lg bg-[#0078d4]/10 border border-[#0078d4]/30">
+                  <h4 className="font-medium text-[#0078d4] mb-2">Entra Admin Center</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Manage users, review sign-in logs, and investigate identity risks.
+                  </p>
+                </div>
+                <div className="p-4 rounded-lg bg-[#107c10]/10 border border-[#107c10]/30">
+                  <h4 className="font-medium text-[#107c10] mb-2">Defender XDR</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Triage alerts, view MITRE mappings, and replay attack timelines.
+                  </p>
+                </div>
+                <div className="p-4 rounded-lg bg-[#5c2d91]/10 border border-[#5c2d91]/30">
+                  <h4 className="font-medium text-[#5c2d91] mb-2">Sentinel SIEM</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Write KQL queries, hunt for threats, and analyze query results.
+                  </p>
+                </div>
+                <div className="p-4 rounded-lg bg-primary/10 border border-primary/30">
+                  <h4 className="font-medium text-primary mb-2">Purview Compliance</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Configure labels, manage DLP policies, and explore data catalog.
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </main>
+
+      {!isFullscreen && <Footer />}
+    </div>
+  );
+};
+
+export default ToolExplorer;
