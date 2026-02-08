@@ -7,7 +7,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { 
   BookOpen, Sparkles, CheckCircle2, Target, Wrench, 
-  FlaskConical, Play, Network, Headset, Shield, Bug, Building2
+  FlaskConical, Play, Network, Headset, Shield, Bug, ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CCNAModule } from "@/data/ccnaModules";
@@ -54,7 +54,7 @@ const courseThemes: Record<CourseCode, {
     accent: 'text-amber-400',
     accentBg: 'bg-amber-500/10',
     accentBorder: 'border-amber-500/30',
-    icon: Building2,
+    icon: ShieldCheck,
   },
   ceh: {
     accent: 'text-red-400',
