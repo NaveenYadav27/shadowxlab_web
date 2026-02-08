@@ -70,6 +70,9 @@ export const Header = () => {
     navigate(startButtonConfig.path);
   }, [navigate, startButtonConfig.path]);
 
+  const StartIcon = startButtonConfig.icon;
+
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4">
@@ -141,7 +144,7 @@ export const Header = () => {
               className="bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
               onClick={handleStartClick}
             >
-              <startButtonConfig.icon className="w-4 h-4 mr-1" />
+              <StartIcon className="w-4 h-4 mr-1" />
               {startButtonConfig.label}
             </Button>
           </div>
@@ -204,7 +207,7 @@ export const Header = () => {
                   handleStartClick();
                 }}
               >
-                <startButtonConfig.icon className="w-4 h-4 mr-1" />
+                <StartIcon className="w-4 h-4 mr-1" />
                 {startButtonConfig.label}
               </Button>
             </div>

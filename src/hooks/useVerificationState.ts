@@ -46,29 +46,45 @@ export const useVerificationState = (user: User | null): VerificationState => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
 
-      // Fetch all data in parallel
-      const [profileRes, feedbackRes, demoRes, invitationRes] = await Promise.all([
-        supabase
-          .from("user_profiles")
-          .select("email_verified, is_blocked")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        supabase
-          .from("visitor_feedback")
-          .select("id")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        supabase
-          .from("demo_access")
-          .select("demo_start_time, demo_end_time, demo_time_used_seconds, demo_expired")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-        supabase
-          .from("admin_invitations")
-          .select("status, access_level")
-          .eq("user_id", user.id)
-          .maybeSingle(),
-      ]);
+      const withTimeout = async <T,>(promise: Promise<T>, ms: number): Promise<T> => {
+        return await Promise.race([
+          promise,
+          new Promise<T>((_, reject) => {
+            const id = setTimeout(() => {
+              clearTimeout(id);
+              reject(new Error("Verification check timed out"));
+            }, ms);
+          }),
+        ]);
+      };
+
+      // Fetch all data in parallel (guarded by a timeout so ProtectedRoute can't hang forever)
+      const [profileRes, feedbackRes, demoRes, invitationRes] = await withTimeout(
+        Promise.all([
+          supabase
+            .from("user_profiles")
+            .select("email_verified, is_blocked")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("visitor_feedback")
+            .select("id")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("demo_access")
+            .select("demo_start_time, demo_end_time, demo_time_used_seconds, demo_expired")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("admin_invitations")
+            .select("status, access_level")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ]),
+        8000
+      );
+
 
       const profile = profileRes.data;
       const feedback = feedbackRes.data;
