@@ -1,5 +1,5 @@
-import { Shield } from "lucide-react";
 import { Link } from "react-router-dom";
+import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
 
 export const Footer = () => {
   return (
@@ -9,12 +9,11 @@ export const Footer = () => {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <Shield className="w-8 h-8 text-primary" />
-              <div>
-                <span className="font-display font-bold text-lg tracking-wider">
-                  SHADOW<span className="text-primary">X</span>LAB
-                </span>
-              </div>
+              <img 
+                src={shadowxlabLogo} 
+                alt="SHADOWXLAB" 
+                className="h-14 w-auto object-contain"
+              />
             </div>
             <p className="text-sm text-muted-foreground max-w-md mb-4">
               Centre for Cybersecurity Excellence. Training the next generation of SOC analysts through immersive, 
