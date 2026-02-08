@@ -255,6 +255,43 @@ function FrameworkMappingSection({ module }: { module: MSECModule }) {
 function TopicExplorer({ module }: { module: MSECModule }) {
   const [activeTopic, setActiveTopic] = useState(module.topics[0] ?? "");
 
+  // Generate topic-specific context based on the topic and module
+  const getTopicContext = (topic: string): string => {
+    const topicLower = topic.toLowerCase();
+    
+    // Extract relevant context based on topic keywords
+    if (topicLower.includes('identity') || topicLower.includes('entra') || topicLower.includes('azure ad')) {
+      return `${topic} is a foundational component in Microsoft's Zero Trust architecture. In enterprise environments, this controls who can access what resources and under what conditions. SOC teams monitor identity-related alerts, GRC ensures compliance with access policies, and IT manages day-to-day provisioning.`;
+    }
+    if (topicLower.includes('conditional access') || topicLower.includes('mfa')) {
+      return `${topic} enforces security policies based on user, device, location, and risk signals. Organizations use this to implement adaptive authentication—allowing seamless access for low-risk scenarios while requiring step-up verification for high-risk conditions.`;
+    }
+    if (topicLower.includes('defender') || topicLower.includes('protection') || topicLower.includes('threat')) {
+      return `${topic} provides real-time threat detection and response capabilities. Security teams receive alerts when suspicious activities occur, enabling rapid investigation and remediation. This integrates with Sentinel for centralized monitoring and automated response.`;
+    }
+    if (topicLower.includes('sentinel') || topicLower.includes('siem') || topicLower.includes('soar')) {
+      return `${topic} serves as the central nervous system for security operations. It ingests logs from all Microsoft and third-party sources, correlates events using analytics rules, and enables automated incident response through playbooks.`;
+    }
+    if (topicLower.includes('purview') || topicLower.includes('dlp') || topicLower.includes('information')) {
+      return `${topic} helps organizations discover, classify, and protect sensitive data across the enterprise. This is critical for regulatory compliance (GDPR, HIPAA, PCI-DSS) and preventing data exfiltration through both malicious and accidental means.`;
+    }
+    if (topicLower.includes('compliance') || topicLower.includes('audit') || topicLower.includes('governance')) {
+      return `${topic} ensures the organization meets regulatory and internal policy requirements. Auditors verify control effectiveness, risk managers assess gaps, and compliance officers track remediation of findings.`;
+    }
+    if (topicLower.includes('zero trust') || topicLower.includes('architecture')) {
+      return `${topic} represents the modern security paradigm: never trust, always verify. Every access request is evaluated based on identity, device health, location, and behavior—regardless of network location.`;
+    }
+    if (topicLower.includes('endpoint') || topicLower.includes('device')) {
+      return `${topic} secures all devices accessing corporate resources—laptops, mobile phones, servers, and IoT. Endpoint telemetry feeds into Defender and Sentinel for comprehensive threat visibility.`;
+    }
+    if (topicLower.includes('cloud') || topicLower.includes('saas') || topicLower.includes('apps')) {
+      return `${topic} extends security controls to cloud applications and services. Shadow IT discovery, OAuth app governance, and real-time session controls protect data as it flows through cloud ecosystems.`;
+    }
+    
+    // Default context that incorporates module info
+    return `${topic} is covered in depth in this module. ${module.enterpriseScenario}`;
+  };
+
   return (
     <div className="p-6 rounded-xl border border-amber-500/30 bg-amber-500/5">
       <div className="flex items-center gap-2 mb-4">
@@ -304,6 +341,11 @@ function TopicExplorer({ module }: { module: MSECModule }) {
               <ShieldCheck className="w-5 h-5 text-amber-400" />
               {activeTopic}
             </h3>
+            
+            {/* Topic-specific explanation */}
+            <p className="text-sm text-muted-foreground mb-4">
+              {getTopicContext(activeTopic)}
+            </p>
             
             {/* Enterprise Scenario */}
             <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
