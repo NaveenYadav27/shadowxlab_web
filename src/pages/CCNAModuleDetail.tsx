@@ -31,7 +31,7 @@ const CCNAModuleDetail = () => {
   );
 
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
-  const canAccessModule = isAdmin || !user || isEnrolledIn("ccna");
+  const canAccessModule = true;
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);

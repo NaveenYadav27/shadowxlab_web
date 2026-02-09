@@ -31,7 +31,7 @@ const ITSMModuleDetail = () => {
   );
 
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
-  const canAccessModule = isAdmin || !user || isEnrolledIn("itsm");
+  const canAccessModule = true;
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);
