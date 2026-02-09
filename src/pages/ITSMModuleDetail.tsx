@@ -12,6 +12,8 @@ import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useUserProgress } from "@/hooks/useUserProgress";
+import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { cn } from "@/lib/utils";
 import { 
   Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Headset 
@@ -24,6 +26,8 @@ const ITSMModuleDetail = () => {
   const { toast } = useToast();
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
+  const { updateProgress } = useUserProgress();
+  const { markLabComplete } = useLabCompletions();
 
   const module = useMemo(
     () => itsmModules.find((m) => m.id === moduleId),
@@ -104,7 +108,13 @@ const ITSMModuleDetail = () => {
 
             <LabEngine
               lab={activeLab}
-              onComplete={() => {}}
+              onComplete={() => {
+                if (activeLab) {
+                  markLabComplete(activeLab.id, 100);
+                  updateProgress(moduleId, { status: "in_progress", completedLabs: 1 });
+                  toast({ title: "🎉 Lab Completed!", description: `Great work on ${activeLab.title}!` });
+                }
+              }}
               onExit={() => setActiveLab(null)}
             />
           </div>
