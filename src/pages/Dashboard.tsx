@@ -30,15 +30,46 @@ const Dashboard = () => {
   const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
   const findModule = (id: number) => allModules.find(m => m.id === id);
 
-  // Find current/next module based on user's actual progress
-  const inProgressModule = progress.find(p => p.status === "in_progress");
-  const nextAvailableModule = progress.find(p => p.status === "available");
-  const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId ?? modules[0]?.id;
-  const currentModule = findModule(currentModuleId);
+  // Determine primary enrolled course for personalized messaging
+  const activeCourseNames: Record<string, string> = {
+    soc: 'SOC L1 analyst',
+    ccna: 'CCNA network engineer',
+    cissp: 'Microsoft Security specialist',
+    itsm: 'ITSM professional',
+    ceh: 'ethical hacker',
+  };
+  const activeEnrollments = enrollments.filter(e => e.isActive);
+  const primaryCourse = activeEnrollments.length > 0 ? activeEnrollments[0].courseCode : 'soc';
+  const journeyLabel = activeCourseNames[primaryCourse] || 'cybersecurity professional';
+
+  // Filter progress to enrolled courses only
+  const enrolledCourseCodes = new Set(activeEnrollments.map(e => e.courseCode));
+  const enrolledModuleIds = new Set(
+    allModules
+      .filter(m => {
+        const id = m.id;
+        if (id >= 1 && id <= 99 && enrolledCourseCodes.has('soc')) return true;
+        if (id >= 101 && id <= 199 && enrolledCourseCodes.has('ccna')) return true;
+        if (id >= 201 && id <= 299 && enrolledCourseCodes.has('cissp')) return true;
+        if (id >= 301 && id <= 399 && enrolledCourseCodes.has('ceh')) return true;
+        if (id >= 401 && id <= 499 && enrolledCourseCodes.has('itsm')) return true;
+        // If no enrollments, show all
+        if (activeEnrollments.length === 0) return true;
+        return false;
+      })
+      .map(m => m.id)
+  );
+
+  // Find current/next module based on user's actual progress (filtered to enrolled courses)
+  const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
+  const inProgressModule = enrolledProgress.find(p => p.status === "in_progress");
+  const nextAvailableModule = enrolledProgress.find(p => p.status === "available");
+  const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId ?? allModules.find(m => enrolledModuleIds.has(m.id))?.id;
+  const currentModule = currentModuleId ? findModule(currentModuleId) : undefined;
 
   // Calculate real stats from user progress
-  const completedModules = progress.filter(p => p.status === "completed").length;
-  const completedWithScores = progress.filter(p => p.status === "completed" && p.score);
+  const completedModules = enrolledProgress.filter(p => p.status === "completed").length;
+  const completedWithScores = enrolledProgress.filter(p => p.status === "completed" && p.score);
   const avgScore = completedWithScores.length > 0
     ? Math.round(completedWithScores.reduce((acc, p) => acc + (p.score || 0), 0) / completedWithScores.length)
     : 0;
@@ -69,7 +100,7 @@ const Dashboard = () => {
                   Welcome back, <span className="text-primary">{displayName}</span>
                 </h1>
                 <p className="text-muted-foreground mb-6">
-                  Continue your journey to becoming a SOC L1 analyst.
+                  Continue your journey to becoming a {journeyLabel}.
                 </p>
                 
                 {/* User Identity Panel - Persistent across navigation */}

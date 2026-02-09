@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useUserProgress } from "@/hooks/useUserProgress";
+import { useLabCompletions } from "@/hooks/useLocalStorage";
+import { useToast } from "@/hooks/use-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -373,7 +376,9 @@ export default function MSECModuleDetail() {
   
   const { isAdmin, user } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
-  const canAccessModule = isAdmin || !user || isEnrolledIn("cissp");
+  const { updateProgress } = useUserProgress();
+  const { markLabComplete } = useLabCompletions();
+  const { toast } = useToast();
 
   const module = msecModules.find(m => m.id === Number(id));
 
@@ -426,7 +431,23 @@ export default function MSECModuleDetail() {
         labTitle={moduleLabs[0].title}
         moduleNumber={module.id}
         steps={labSteps}
-        onComplete={() => setShowLab(false)}
+        onComplete={() => {
+          // Track lab completion in localStorage
+          if (moduleLabs[0]) {
+            markLabComplete(moduleLabs[0].id, 100);
+          }
+          // Track module progress in database
+          const completedCount = 1; // This lab
+          updateProgress(module.id, {
+            status: completedCount >= module.labs ? "completed" : "in_progress",
+            completedLabs: completedCount,
+          });
+          toast({
+            title: "🎉 Lab Completed!",
+            description: `Great work on ${moduleLabs[0]?.title || 'this lab'}!`,
+          });
+          setShowLab(false);
+        }}
       />
     );
   }
