@@ -107,7 +107,8 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
   const allConfigs = buildCourseConfigs();
   // Show enrolled courses first, then others
   const enrolledConfigs = allConfigs.filter(c => enrolledCodes.has(c.code));
-  const displayConfigs = enrolledConfigs.length > 0 ? enrolledConfigs : [allConfigs[0]]; // Fallback to SOC
+  // Only show courses that have modules defined — do NOT fall back to SOC
+  const displayConfigs = enrolledConfigs.length > 0 ? enrolledConfigs : allConfigs;
 
   // Calculate stats across all enrolled courses
   const enrolledModuleIds = new Set(displayConfigs.flatMap(c => c.modules.map(m => m.id)));
