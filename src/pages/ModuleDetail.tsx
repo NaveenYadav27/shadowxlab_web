@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useCourseEnrollment, getCourseFromModuleId } from "@/hooks/useCourseEnrollment";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserProgress } from "@/hooks/useUserProgress";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -36,6 +37,7 @@ const ModuleDetail = () => {
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
+  const { updateProgress } = useUserProgress();
   
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
@@ -144,14 +146,24 @@ const ModuleDetail = () => {
 
   const handleLabComplete = (score: number, timeSpent: number = 0) => {
     if (activeLab) {
-      // Enforce “completed = 100%” (score is still shown in the completion UX)
+      // Persist to localStorage
       markLabComplete(activeLab.id, 100);
+
+      // Persist to database
+      const newCompletedCount = moduleLabs.filter(
+        lab => lab.id === activeLab.id || completedLabs.has(lab.id)
+      ).length;
+      const isModuleComplete = newCompletedCount >= moduleLabs.length;
+      updateProgress(moduleId, {
+        status: isModuleComplete ? "completed" : "in_progress",
+        completedLabs: newCompletedCount,
+        score: isModuleComplete ? score : undefined,
+      });
 
       // Show completion modal
       setLastLabScore({ score, labTitle: activeLab.title, timeSpent });
       setShowCompletionModal(true);
 
-      // Show toast notification
       toast({
         title: score >= 70 ? "🎉 Lab Completed!" : "Lab Finished",
         description:
@@ -160,10 +172,6 @@ const ModuleDetail = () => {
             : `You scored ${score}%. Consider retrying for a better score.`,
         variant: score >= 70 ? "default" : "destructive",
       });
-
-      // Find next lab in this module
-      const currentIndex = moduleLabs.findIndex(l => l.id === activeLab.id);
-      // Don't auto-advance - let user decide via modal
     }
   };
 
