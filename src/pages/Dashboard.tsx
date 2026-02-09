@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { modules } from "@/data/modules";
+import { ccnaModules } from "@/data/ccnaModules";
+import { msecModules } from "@/data/msecModules";
+import { itsmModules } from "@/data/itsmModules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -23,14 +26,15 @@ const Dashboard = () => {
   const loading = progressLoading || profileLoading || enrollmentLoading;
   const displayName = getDisplayName(profile);
 
+  // Build a unified module lookup for all courses
+  const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
+  const findModule = (id: number) => allModules.find(m => m.id === id);
+
   // Find current/next module based on user's actual progress
   const inProgressModule = progress.find(p => p.status === "in_progress");
   const nextAvailableModule = progress.find(p => p.status === "available");
-  const currentModule = inProgressModule 
-    ? modules.find(m => m.id === inProgressModule.moduleId)
-    : nextAvailableModule
-    ? modules.find(m => m.id === nextAvailableModule.moduleId)
-    : modules[0];
+  const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId ?? modules[0]?.id;
+  const currentModule = findModule(currentModuleId);
 
   // Calculate real stats from user progress
   const completedModules = progress.filter(p => p.status === "completed").length;
@@ -173,7 +177,7 @@ const Dashboard = () => {
                         .filter(p => p.status === "completed" || p.status === "in_progress")
                         .slice(0, 4)
                         .map((p, index) => {
-                          const mod = modules.find(m => m.id === p.moduleId);
+                          const mod = findModule(p.moduleId);
                           return (
                             <ActivityItem 
                               key={index}

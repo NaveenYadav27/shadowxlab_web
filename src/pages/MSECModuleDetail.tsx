@@ -10,6 +10,8 @@ import {
   BookOpen, Wrench, Award, FileText, CheckCircle2, Sparkles,
   Building2, Scale, Users, Calendar, MapPin, Cog
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -368,6 +370,10 @@ export default function MSECModuleDetail() {
   const navigate = useNavigate();
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [showLab, setShowLab] = useState(false);
+  
+  const { isAdmin, user } = useAuth();
+  const { isEnrolledIn } = useCourseEnrollment();
+  const canAccessModule = isAdmin || !user || isEnrolledIn("cissp");
 
   const module = msecModules.find(m => m.id === Number(id));
 

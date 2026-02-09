@@ -1,5 +1,10 @@
 import { cn } from "@/lib/utils";
 import { modules, stageInfo, Stage } from "@/data/modules";
+import { ccnaModules, ccnaStageInfo, type CCNAStage } from "@/data/ccnaModules";
+import { msecModules, msecStageInfo, type MSECStage } from "@/data/msecModules";
+import { itsmModules, itsmStageInfo, type ITSMStage } from "@/data/itsmModules";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import type { CourseCode } from "@/data/courses";
 import {
   CheckCircle2,
   Circle,
@@ -9,6 +14,10 @@ import {
   TrendingUp,
   Target,
   Flame,
+  Shield,
+  Network,
+  Headset,
+  ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getModuleRoute } from "@/lib/moduleRoutes";
@@ -28,143 +37,188 @@ interface ProgressTrackerProps {
   totalHoursSpent?: number;
 }
 
-export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent = 0 }: ProgressTrackerProps) => {
-  const completedModules = progress.filter(p => p.status === "completed").length;
-  const totalModules = modules.length;
-  const overallProgress = (completedModules / totalModules) * 100;
+// Minimal module reference for rendering
+interface ModuleRef {
+  id: number;
+  title: string;
+  labs: number;
+  stage: string;
+}
 
-  const stages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
+// Course configuration for progress display
+interface CourseProgressConfig {
+  code: CourseCode;
+  name: string;
+  icon: typeof Shield;
+  accentColor: string;
+  stages: { key: string; name: string; icon: string; description: string }[];
+  modules: ModuleRef[];
+}
+
+function buildCourseConfigs(): CourseProgressConfig[] {
+  return [
+    {
+      code: 'soc',
+      name: 'SOC Analyst Training',
+      icon: Shield,
+      accentColor: 'text-primary',
+      stages: (['foundation', 'controlled', 'operational', 'readiness'] as Stage[]).map(s => ({
+        key: s, ...stageInfo[s]
+      })),
+      modules: modules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
+    },
+    {
+      code: 'ccna',
+      name: 'CCNA Enterprise Networking',
+      icon: Network,
+      accentColor: 'text-cyan-400',
+      stages: (['fundamentals', 'routing_switching', 'enterprise', 'operations'] as CCNAStage[]).map(s => ({
+        key: s, ...ccnaStageInfo[s]
+      })),
+      modules: ccnaModules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
+    },
+    {
+      code: 'cissp',
+      name: 'Microsoft Security',
+      icon: ShieldCheck,
+      accentColor: 'text-amber-400',
+      stages: (['identity_fundamentals', 'threat_protection', 'security_operations', 'information_protection', 'governance_compliance'] as MSECStage[]).map(s => ({
+        key: s, ...msecStageInfo[s]
+      })),
+      modules: msecModules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
+    },
+    {
+      code: 'itsm',
+      name: 'IT Service Management',
+      icon: Headset,
+      accentColor: 'text-violet-400',
+      stages: (['foundations', 'operations', 'service_transition', 'continual_improvement'] as ITSMStage[]).map(s => ({
+        key: s, ...itsmStageInfo[s]
+      })),
+      modules: itsmModules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
+    },
+  ];
+}
+
+export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent = 0 }: ProgressTrackerProps) => {
+  const { enrollments } = useCourseEnrollment();
+  const enrolledCodes = new Set(enrollments.filter(e => e.isActive).map(e => e.courseCode));
+  
+  const allConfigs = buildCourseConfigs();
+  // Show enrolled courses first, then others
+  const enrolledConfigs = allConfigs.filter(c => enrolledCodes.has(c.code));
+  const displayConfigs = enrolledConfigs.length > 0 ? enrolledConfigs : [allConfigs[0]]; // Fallback to SOC
+
+  // Calculate stats across all enrolled courses
+  const enrolledModuleIds = new Set(displayConfigs.flatMap(c => c.modules.map(m => m.id)));
+  const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
+  const completedModules = enrolledProgress.filter(p => p.status === "completed").length;
+  const totalModules = enrolledProgress.length;
+  const overallProgress = totalModules > 0 ? (completedModules / totalModules) * 100 : 0;
 
   return (
     <div className="space-y-8">
       {/* Overall Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
-          icon={Target}
-          label="Completed"
-          value={`${completedModules}/${totalModules}`}
-          subtext="Modules"
-        />
-        <StatCard
-          icon={Clock}
-          label="Time Spent"
-          value={`${totalHoursSpent}`}
-          subtext="Hours"
-        />
-        <StatCard
-          icon={Flame}
-          label="Current Streak"
-          value={`${currentStreak}`}
-          subtext="Days"
-          highlight={currentStreak >= 7}
-        />
-        <StatCard
-          icon={Award}
-          label="Avg Score"
-          value={`${calculateAvgScore(progress)}%`}
-          subtext="Performance"
-        />
+        <StatCard icon={Target} label="Completed" value={`${completedModules}/${totalModules}`} subtext="Modules" />
+        <StatCard icon={Clock} label="Time Spent" value={`${totalHoursSpent}`} subtext="Hours" />
+        <StatCard icon={Flame} label="Current Streak" value={`${currentStreak}`} subtext="Days" highlight={currentStreak >= 7} />
+        <StatCard icon={Award} label="Avg Score" value={`${calculateAvgScore(enrolledProgress)}%`} subtext="Performance" />
       </div>
 
-      {/* Progress Bar */}
+      {/* Overall Progress Bar */}
       <div className="p-6 rounded-xl bg-card border border-border/50">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-display font-semibold">Overall Progress</h3>
           <span className="text-2xl font-bold text-primary">{Math.round(overallProgress)}%</span>
         </div>
         <div className="relative h-4 bg-secondary/50 rounded-full overflow-hidden">
-          <div 
-            className="absolute inset-y-0 left-0 bg-gradient-to-r from-stage-foundation via-stage-controlled to-stage-readiness transition-all duration-1000"
+          <div
+            className="absolute inset-y-0 left-0 bg-gradient-to-r from-primary via-amber-500 to-success transition-all duration-1000"
             style={{ width: `${overallProgress}%` }}
           />
-          {/* Stage Markers */}
-          <div className="absolute inset-0 flex">
-            {[6, 12, 17].map((boundary, index) => (
-              <div 
-                key={index}
-                className="h-full w-px bg-background/50"
-                style={{ marginLeft: `${(boundary / totalModules) * 100}%` }}
-              />
-            ))}
-          </div>
         </div>
-        <div className="flex justify-between mt-2 text-xs text-muted-foreground">
-          {stages.map(stage => (
-            <span key={stage} className="flex items-center gap-1">
-              <span>{stageInfo[stage].icon}</span>
-              <span className="hidden sm:inline">{stageInfo[stage].name}</span>
-            </span>
-          ))}
+        <div className="flex flex-wrap gap-3 mt-3">
+          {displayConfigs.map(config => {
+            const CourseIcon = config.icon;
+            return (
+              <span key={config.code} className={cn("flex items-center gap-1.5 text-xs", config.accentColor)}>
+                <CourseIcon className="w-3.5 h-3.5" />
+                {config.name}
+              </span>
+            );
+          })}
         </div>
       </div>
 
-      {/* Module Progress by Stage */}
-      <div className="space-y-6">
-        {stages.map(stage => {
-          const stageModules = modules.filter(m => m.stage === stage);
-          const stageProgress = progress.filter(
-            p => stageModules.some(m => m.id === p.moduleId)
-          );
-          const stageCompleted = stageProgress.filter(p => p.status === "completed").length;
-          
-          return (
-            <div key={stage} className="p-6 rounded-xl bg-card/50 border border-border/50">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{stageInfo[stage].icon}</span>
-                  <div>
-                    <h4 className="font-display font-semibold">{stageInfo[stage].name}</h4>
-                    <p className="text-sm text-muted-foreground">{stageInfo[stage].description}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-lg font-bold">{stageCompleted}/{stageModules.length}</div>
-                  <div className="text-xs text-muted-foreground">Completed</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {stageModules.map(module => {
-                  const moduleProgress = progress.find(p => p.moduleId === module.id);
-                  return (
-                    <ModuleProgressCard
-                      key={module.id}
-                      moduleId={module.id}
-                      title={module.title}
-                      status={moduleProgress?.status || "locked"}
-                      completedLabs={moduleProgress?.completedLabs || 0}
-                      totalLabs={module.labs}
-                      score={moduleProgress?.score}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Per-Course Progress */}
+      {displayConfigs.map(config => (
+        <CourseProgressSection key={config.code} config={config} progress={progress} />
+      ))}
     </div>
   );
 };
 
-const StatCard = ({ 
-  icon: Icon, 
-  label, 
-  value, 
-  subtext, 
-  highlight = false 
-}: { 
-  icon: any; 
-  label: string; 
-  value: string; 
-  subtext: string;
-  highlight?: boolean;
+function CourseProgressSection({ config, progress }: { config: CourseProgressConfig; progress: ModuleProgress[] }) {
+  const CourseIcon = config.icon;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <CourseIcon className={cn("w-6 h-6", config.accentColor)} />
+        <h3 className="font-display text-lg font-semibold">{config.name}</h3>
+      </div>
+
+      {config.stages.map(stage => {
+        const stageModules = config.modules.filter(m => m.stage === stage.key);
+        const stageProgress = progress.filter(p => stageModules.some(m => m.id === p.moduleId));
+        const stageCompleted = stageProgress.filter(p => p.status === "completed").length;
+
+        return (
+          <div key={stage.key} className="p-6 rounded-xl bg-card/50 border border-border/50">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{stage.icon}</span>
+                <div>
+                  <h4 className="font-display font-semibold">{stage.name}</h4>
+                  <p className="text-sm text-muted-foreground">{stage.description}</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-lg font-bold">{stageCompleted}/{stageModules.length}</div>
+                <div className="text-xs text-muted-foreground">Completed</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {stageModules.map(module => {
+                const moduleProgress = progress.find(p => p.moduleId === module.id);
+                return (
+                  <ModuleProgressCard
+                    key={module.id}
+                    moduleId={module.id}
+                    title={module.title}
+                    status={moduleProgress?.status || "available"}
+                    completedLabs={moduleProgress?.completedLabs || 0}
+                    totalLabs={module.labs}
+                    score={moduleProgress?.score}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const StatCard = ({ icon: Icon, label, value, subtext, highlight = false }: {
+  icon: any; label: string; value: string; subtext: string; highlight?: boolean;
 }) => (
   <div className={cn(
     "p-4 rounded-xl border transition-all",
-    highlight 
-      ? "bg-primary/10 border-primary/30" 
-      : "bg-card/50 border-border/50"
+    highlight ? "bg-primary/10 border-primary/30" : "bg-card/50 border-border/50"
   )}>
     <div className="flex items-center gap-2 mb-2">
       <Icon className={cn("w-5 h-5", highlight ? "text-primary" : "text-muted-foreground")} />
@@ -178,19 +232,10 @@ const StatCard = ({
 );
 
 const ModuleProgressCard = ({
-  moduleId,
-  title,
-  status,
-  completedLabs,
-  totalLabs,
-  score
+  moduleId, title, status, completedLabs, totalLabs, score
 }: {
-  moduleId: number;
-  title: string;
-  status: "locked" | "available" | "in_progress" | "completed";
-  completedLabs: number;
-  totalLabs: number;
-  score?: number;
+  moduleId: number; title: string; status: "locked" | "available" | "in_progress" | "completed";
+  completedLabs: number; totalLabs: number; score?: number;
 }) => {
   const statusConfig = {
     locked: { icon: Lock, color: "text-muted-foreground", bg: "bg-secondary/30" },
@@ -211,9 +256,7 @@ const ModuleProgressCard = ({
     )}>
       <div className="flex items-start justify-between mb-2">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-muted-foreground">
-            {String(moduleId).padStart(2, '0')}
-          </span>
+          <span className="font-mono text-xs text-muted-foreground">{String(moduleId).padStart(2, '0')}</span>
           <config.icon className={cn("w-4 h-4", config.color)} />
         </div>
         {score !== undefined && status === "completed" && (
@@ -223,29 +266,19 @@ const ModuleProgressCard = ({
       <h5 className="text-sm font-medium mb-2 line-clamp-1">{title}</h5>
       <div className="flex items-center gap-2">
         <div className="flex-1 h-1.5 bg-background/50 rounded-full overflow-hidden">
-          <div 
-            className={cn(
-              "h-full rounded-full transition-all",
-              status === "completed" ? "bg-success" : "bg-primary"
-            )}
-            style={{ width: `${(completedLabs / totalLabs) * 100}%` }}
+          <div
+            className={cn("h-full rounded-full transition-all", status === "completed" ? "bg-success" : "bg-primary")}
+            style={{ width: `${totalLabs > 0 ? (completedLabs / totalLabs) * 100 : 0}%` }}
           />
         </div>
-        <span className="text-xs text-muted-foreground">
-          {completedLabs}/{totalLabs}
-        </span>
+        <span className="text-xs text-muted-foreground">{completedLabs}/{totalLabs}</span>
       </div>
     </div>
   );
 
   if (isClickable) {
-    return (
-      <Link to={getModuleRoute(moduleId)}>
-        {content}
-      </Link>
-    );
+    return <Link to={getModuleRoute(moduleId)}>{content}</Link>;
   }
-
   return content;
 };
 
@@ -256,25 +289,8 @@ const calculateAvgScore = (progress: ModuleProgress[]): number => {
   return Math.round(total / completed.length);
 };
 
-// Example progress data for testing
 export const exampleProgress: ModuleProgress[] = [
   { moduleId: 1, status: "completed", completedLabs: 3, totalLabs: 3, score: 92, completedAt: "2024-01-10" },
   { moduleId: 2, status: "completed", completedLabs: 4, totalLabs: 4, score: 88, completedAt: "2024-01-12" },
-  { moduleId: 3, status: "completed", completedLabs: 5, totalLabs: 5, score: 95, completedAt: "2024-01-14" },
-  { moduleId: 4, status: "in_progress", completedLabs: 2, totalLabs: 4, score: undefined },
-  { moduleId: 5, status: "available", completedLabs: 0, totalLabs: 5, score: undefined },
-  { moduleId: 6, status: "locked", completedLabs: 0, totalLabs: 4, score: undefined },
-  { moduleId: 7, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 8, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 9, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 10, status: "locked", completedLabs: 0, totalLabs: 5, score: undefined },
-  { moduleId: 11, status: "locked", completedLabs: 0, totalLabs: 7, score: undefined },
-  { moduleId: 12, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 13, status: "locked", completedLabs: 0, totalLabs: 5, score: undefined },
-  { moduleId: 14, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 15, status: "locked", completedLabs: 0, totalLabs: 5, score: undefined },
-  { moduleId: 16, status: "locked", completedLabs: 0, totalLabs: 5, score: undefined },
-  { moduleId: 17, status: "locked", completedLabs: 0, totalLabs: 6, score: undefined },
-  { moduleId: 18, status: "locked", completedLabs: 0, totalLabs: 1, score: undefined },
-  { moduleId: 19, status: "locked", completedLabs: 0, totalLabs: 3, score: undefined },
+  { moduleId: 3, status: "in_progress", completedLabs: 2, totalLabs: 5, score: undefined },
 ];

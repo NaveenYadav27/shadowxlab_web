@@ -138,15 +138,11 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
     // Full course enrollment grants access
     if (isEnrolledIn(courseCode)) {
       // Validate module belongs to the course
-      if (courseCode === 'soc' && (moduleId < 1 || moduleId > 19)) {
-        return false;
-      }
-      if (courseCode === 'ccna' && (moduleId < 101 || moduleId > 115)) {
-        return false;
-      }
-      if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) {
-        return false;
-      }
+      if (courseCode === 'soc' && (moduleId < 1 || moduleId > 19)) return false;
+      if (courseCode === 'ccna' && (moduleId < 101 || moduleId > 115)) return false;
+      if (courseCode === 'cissp' && (moduleId < 201 || moduleId > 220)) return false;
+      if (courseCode === 'ceh' && (moduleId < 301 || moduleId > 312)) return false;
+      if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) return false;
       return true;
     }
 
@@ -175,7 +171,7 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
 export const getCourseFromModuleId = (moduleId: number): CourseCode | null => {
   if (moduleId >= 1 && moduleId <= 19) return 'soc';
   if (moduleId >= 101 && moduleId <= 115) return 'ccna';
-  if (moduleId >= 201 && moduleId <= 208) return 'cissp';
+  if (moduleId >= 201 && moduleId <= 220) return 'cissp';
   if (moduleId >= 301 && moduleId <= 312) return 'ceh';
   if (moduleId >= 401 && moduleId <= 410) return 'itsm';
   return null;
