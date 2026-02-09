@@ -20,6 +20,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { modules } from "@/data/modules";
 import { ccnaModules } from "@/data/ccnaModules";
+import { msecModules } from "@/data/msecModules";
 import { itsmModules } from "@/data/itsmModules";
 import { courses, getActiveCourses, type CourseCode } from "@/data/courses";
 import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
@@ -464,7 +465,20 @@ const AdminPanel = () => {
 
   const getUserProgressSummary = (u: EnrichedUser) => {
     const completed = u.progress.filter(p => p.status === "completed").length;
-    const total = u.progress.length || modules.length;
+    // Calculate total from enrolled courses, not just SOC
+    const enrolledCourses = u.enrollments.filter(e => e.is_active).map(e => e.course_code);
+    const allCourseModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
+    const enrolledModuleCount = enrolledCourses.length > 0
+      ? allCourseModules.filter(m => {
+          const id = m.id;
+          if (id >= 1 && id <= 99 && enrolledCourses.includes('soc')) return true;
+          if (id >= 101 && id <= 199 && enrolledCourses.includes('ccna')) return true;
+          if (id >= 201 && id <= 299 && enrolledCourses.includes('cissp')) return true;
+          if (id >= 401 && id <= 499 && enrolledCourses.includes('itsm')) return true;
+          return false;
+        }).length
+      : 0;
+    const total = enrolledModuleCount || u.progress.length || 0;
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { completed, total, percentage };
   };

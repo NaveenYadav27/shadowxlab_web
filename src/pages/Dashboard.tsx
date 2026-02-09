@@ -63,7 +63,11 @@ const Dashboard = () => {
   // Find current/next module based on user's actual progress (filtered to enrolled courses)
   const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
   const inProgressModule = enrolledProgress.find(p => p.status === "in_progress");
-  const nextAvailableModule = enrolledProgress.find(p => p.status === "available");
+  
+  // Only suggest "Up Next" if user has active enrollments — prevents defaulting to SOC Module 1
+  const nextAvailableModule = activeEnrollments.length > 0
+    ? enrolledProgress.find(p => p.status === "available")
+    : undefined;
   const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId;
   const currentModule = currentModuleId ? findModule(currentModuleId) : undefined;
 

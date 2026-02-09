@@ -73,18 +73,20 @@ export const Header = () => {
       };
     }
 
-    // Find next available module (enrolled courses only)
-    const nextAvailable = relevantProgress.find((p) => p.status === "available");
-    if (nextAvailable) {
-      return {
-        label: "Start Training",
-        path: getModuleRoute(nextAvailable.moduleId),
-        icon: Play,
-      };
+    // Find next available module — only if user has enrollments
+    const hasEnrollments = enrollments.some((e) => e.isActive);
+    if (hasEnrollments) {
+      const nextAvailable = relevantProgress.find((p) => p.status === "available");
+      if (nextAvailable) {
+        return {
+          label: "Start Training",
+          path: getModuleRoute(nextAvailable.moduleId),
+          icon: Play,
+        };
+      }
     }
 
     // No enrollments - go to curriculum
-    const hasEnrollments = enrollments.some((e) => e.isActive);
     if (!hasEnrollments && user) {
       return {
         label: "View Curriculum",
