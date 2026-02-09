@@ -30,9 +30,9 @@ export const useUserProgress = (): UseUserProgressReturn => {
   const fetchProgress = useCallback(async () => {
     if (!user) {
       // Return default progress for new users (all modules available starting from 1)
-      const defaultProgress = modules.map((m, index) => ({
+      const defaultProgress = modules.map((m) => ({
         moduleId: m.id,
-        status: index === 0 ? "available" as const : "locked" as const,
+        status: "available" as const,
         completedLabs: 0,
         totalLabs: m.labs,
         score: undefined,
@@ -64,7 +64,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
         (data || []).map((p) => [p.module_id, p])
       );
 
-      const fullProgress: ModuleProgress[] = modules.map((module, index) => {
+      const fullProgress: ModuleProgress[] = modules.map((module) => {
         const dbProgress = progressMap.get(module.id);
         
         if (dbProgress) {
@@ -78,25 +78,10 @@ export const useUserProgress = (): UseUserProgressReturn => {
           };
         }
 
-        // For modules without DB records - determine status based on prior modules
-        // First module is always available, others are locked until previous is completed
-        if (index === 0) {
-          return {
-            moduleId: module.id,
-            status: "available" as const,
-            completedLabs: 0,
-            totalLabs: module.labs,
-          };
-        }
-
-        // Check if previous module is completed
-        const prevModule = modules[index - 1];
-        const prevProgress = progressMap.get(prevModule.id);
-        const isAvailable = prevProgress?.status === "completed";
-
+        // All modules are available by default — no sequential locking
         return {
           moduleId: module.id,
-          status: isAvailable ? "available" as const : "locked" as const,
+          status: "available" as const,
           completedLabs: 0,
           totalLabs: module.labs,
         };
