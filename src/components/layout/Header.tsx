@@ -9,6 +9,10 @@ import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { getModuleRoute } from "@/lib/moduleRoutes";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
+import { modules } from "@/data/modules";
+import { ccnaModules } from "@/data/ccnaModules";
+import { msecModules } from "@/data/msecModules";
+import { itsmModules } from "@/data/itsmModules";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const navItems = [
@@ -31,10 +35,36 @@ export const Header = () => {
   const { progress } = useUserProgress();
   const isMobile = useIsMobile();
 
+  // Build enrolled module ID set for filtering
+  const enrolledModuleIds = useMemo(() => {
+    const activeEnrollments = enrollments.filter(e => e.isActive);
+    if (activeEnrollments.length === 0) return null; // no filter
+    const codes = new Set(activeEnrollments.map(e => e.courseCode));
+    const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
+    return new Set(
+      allModules
+        .filter(m => {
+          const id = m.id;
+          if (id >= 1 && id <= 99 && codes.has('soc')) return true;
+          if (id >= 101 && id <= 199 && codes.has('ccna')) return true;
+          if (id >= 201 && id <= 299 && codes.has('cissp')) return true;
+          if (id >= 301 && id <= 399 && codes.has('ceh')) return true;
+          if (id >= 401 && id <= 499 && codes.has('itsm')) return true;
+          return false;
+        })
+        .map(m => m.id)
+    );
+  }, [enrollments]);
+
   // Determine the "Start/Continue" button behavior
   const startButtonConfig = useMemo(() => {
-    // Find in-progress module
-    const inProgressModule = progress.find((p) => p.status === "in_progress");
+    // Filter progress to enrolled courses only
+    const relevantProgress = enrolledModuleIds
+      ? progress.filter(p => enrolledModuleIds.has(p.moduleId))
+      : progress;
+
+    // Find in-progress module (enrolled courses only)
+    const inProgressModule = relevantProgress.find((p) => p.status === "in_progress");
     if (inProgressModule) {
       return {
         label: "Continue",
@@ -43,8 +73,8 @@ export const Header = () => {
       };
     }
 
-    // Find next available module
-    const nextAvailable = progress.find((p) => p.status === "available");
+    // Find next available module (enrolled courses only)
+    const nextAvailable = relevantProgress.find((p) => p.status === "available");
     if (nextAvailable) {
       return {
         label: "Start Training",
@@ -63,13 +93,13 @@ export const Header = () => {
       };
     }
 
-    // Default - go to curriculum (avoid hardcoding SOC module 1)
+    // Default - go to curriculum
     return {
       label: "View Curriculum",
       path: "/curriculum",
       icon: Play,
     };
-  }, [progress, enrollments, user]);
+  }, [progress, enrollments, user, enrolledModuleIds]);
 
   const handleStartClick = useCallback(() => {
     navigate(startButtonConfig.path);

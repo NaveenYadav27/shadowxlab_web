@@ -64,7 +64,7 @@ const Dashboard = () => {
   const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
   const inProgressModule = enrolledProgress.find(p => p.status === "in_progress");
   const nextAvailableModule = enrolledProgress.find(p => p.status === "available");
-  const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId ?? allModules.find(m => enrolledModuleIds.has(m.id))?.id;
+  const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId;
   const currentModule = currentModuleId ? findModule(currentModuleId) : undefined;
 
   // Calculate real stats from user progress
