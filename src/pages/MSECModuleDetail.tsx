@@ -19,6 +19,7 @@ import { msecModules, msecStageInfo, type MSECModule, type MSECStage } from "@/d
 import { LabSimulator } from "@/components/simulation/LabSimulator";
 import { allModuleLabs } from "@/simulation/labs/allModuleLabs";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
+import { MSECConceptExplorer } from "@/components/modules/MSECConceptExplorer";
 
 // 5W1H Framework Icons
 const W5H1Icons = {
@@ -437,8 +438,8 @@ export default function MSECModuleDetail() {
             {/* 5W1H Framework */}
             <W5H1Section module={module} />
 
-            {/* Topic Explorer */}
-            <TopicExplorer module={module} />
+            {/* Operational Knowledge Base - matches SOC design */}
+            <MSECConceptExplorer module={module} />
 
             {/* Topics Covered */}
             <div className="p-6 rounded-xl bg-background border border-border/50">
