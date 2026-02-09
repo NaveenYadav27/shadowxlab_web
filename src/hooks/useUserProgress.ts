@@ -1,8 +1,12 @@
 // useUserProgress - Fetches and manages user-specific module progress
-import { useState, useEffect, useCallback } from "react";
+// Supports ALL courses: SOC, CCNA, MSEC, ITSM
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { modules } from "@/data/modules";
+import { ccnaModules } from "@/data/ccnaModules";
+import { msecModules } from "@/data/msecModules";
+import { itsmModules } from "@/data/itsmModules";
 
 export interface ModuleProgress {
   moduleId: number;
@@ -21,16 +25,32 @@ interface UseUserProgressReturn {
   updateProgress: (moduleId: number, updates: Partial<ModuleProgress>) => Promise<void>;
 }
 
+// Build a unified module list with id and lab count from all courses
+interface ModuleRef {
+  id: number;
+  labs: number;
+}
+
+function getAllModuleRefs(): ModuleRef[] {
+  const refs: ModuleRef[] = [];
+  modules.forEach(m => refs.push({ id: m.id, labs: m.labs }));
+  ccnaModules.forEach(m => refs.push({ id: m.id, labs: m.labs }));
+  msecModules.forEach(m => refs.push({ id: m.id, labs: m.labs }));
+  itsmModules.forEach(m => refs.push({ id: m.id, labs: m.labs }));
+  return refs;
+}
+
 export const useUserProgress = (): UseUserProgressReturn => {
   const { user } = useAuth();
   const [progress, setProgress] = useState<ModuleProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const allModuleRefs = useMemo(() => getAllModuleRefs(), []);
+
   const fetchProgress = useCallback(async () => {
     if (!user) {
-      // Return default progress for new users (all modules available starting from 1)
-      const defaultProgress = modules.map((m) => ({
+      const defaultProgress = allModuleRefs.map((m) => ({
         moduleId: m.id,
         status: "available" as const,
         completedLabs: 0,
@@ -59,12 +79,11 @@ export const useUserProgress = (): UseUserProgressReturn => {
         return;
       }
 
-      // Build progress array for all modules, using DB data where available
       const progressMap = new Map(
         (data || []).map((p) => [p.module_id, p])
       );
 
-      const fullProgress: ModuleProgress[] = modules.map((module) => {
+      const fullProgress: ModuleProgress[] = allModuleRefs.map((module) => {
         const dbProgress = progressMap.get(module.id);
         
         if (dbProgress) {
@@ -78,7 +97,6 @@ export const useUserProgress = (): UseUserProgressReturn => {
           };
         }
 
-        // All modules are available by default — no sequential locking
         return {
           moduleId: module.id,
           status: "available" as const,
@@ -94,7 +112,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, allModuleRefs]);
 
   const updateProgress = useCallback(async (
     moduleId: number,
@@ -103,8 +121,8 @@ export const useUserProgress = (): UseUserProgressReturn => {
     if (!user) return;
 
     try {
-      const module = modules.find(m => m.id === moduleId);
-      if (!module) return;
+      const moduleRef = allModuleRefs.find(m => m.id === moduleId);
+      if (!moduleRef) return;
 
       const { data: existing } = await supabase
         .from("user_progress")
@@ -135,12 +153,11 @@ export const useUserProgress = (): UseUserProgressReturn => {
           });
       }
 
-      // Refetch to update state
       await fetchProgress();
     } catch (err) {
       console.error("[useUserProgress] Update error:", err);
     }
-  }, [user, fetchProgress]);
+  }, [user, fetchProgress, allModuleRefs]);
 
   useEffect(() => {
     fetchProgress();
