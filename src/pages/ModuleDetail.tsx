@@ -32,7 +32,7 @@ const ModuleDetail = () => {
   
   // Get the course for this module
   const moduleCourse = getCourseFromModuleId(moduleId);
-  const canAccessModule = isAdmin || !user || (moduleCourse && isEnrolledIn(moduleCourse));
+  const canAccessModule = true;
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
