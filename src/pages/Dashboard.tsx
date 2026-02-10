@@ -23,6 +23,7 @@ const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
+  const { totalHours, lastActiveAt } = useTotalLearningHours();
 
   const loading = progressLoading || profileLoading || enrollmentLoading;
   const displayName = getDisplayName(profile);
