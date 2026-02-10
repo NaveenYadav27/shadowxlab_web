@@ -177,7 +177,7 @@ const Dashboard = () => {
                   <ProgressTracker 
                     progress={progress} 
                     currentStreak={0}
-                    totalHoursSpent={0}
+                    totalHoursSpent={totalHours}
                   />
                 </div>
               </div>
