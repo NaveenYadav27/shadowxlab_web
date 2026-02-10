@@ -130,6 +130,12 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                       Dashboard
                     </Button>
                   </Link>
+                  <Link to="/profile" onClick={onClose} className="block">
+                    <Button variant="outline" className="w-full h-12 text-base border-border/50 touch-manipulation">
+                      <BarChart3 className="w-5 h-5 mr-2" />
+                      My Performance
+                    </Button>
+                  </Link>
                   <Button 
                     onClick={handleSignOut} 
                     variant="ghost" 

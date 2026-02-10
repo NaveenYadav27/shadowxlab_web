@@ -16,12 +16,14 @@ import { itsmModules } from "@/data/itsmModules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useTotalLearningHours } from "@/hooks/useTotalLearningHours";
 import { getModuleRoute } from "@/lib/moduleRoutes";
 
 const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
+  const { totalHours, lastActiveAt } = useTotalLearningHours();
 
   const loading = progressLoading || profileLoading || enrollmentLoading;
   const displayName = getDisplayName(profile);
@@ -113,8 +115,8 @@ const Dashboard = () => {
 
               {/* Quick Stats - Real data from user progress */}
               <div className="flex flex-wrap gap-4">
-                <QuickStat icon={Flame} value="0" label="Day Streak" highlight={false} />
-                <QuickStat icon={Clock} value={`${completedModules}/${allModules.length}`} label="Modules" />
+                <QuickStat icon={Clock} value={`${totalHours}h`} label="Learning Time" highlight={totalHours > 0} />
+                <QuickStat icon={Flame} value={`${completedModules}/${allModules.length}`} label="Modules" />
                 <QuickStat icon={Award} value={avgScore > 0 ? `${avgScore}%` : "—"} label="Avg Score" />
               </div>
             </div>
@@ -175,7 +177,7 @@ const Dashboard = () => {
                   <ProgressTracker 
                     progress={progress} 
                     currentStreak={0}
-                    totalHoursSpent={0}
+                    totalHoursSpent={totalHours}
                   />
                 </div>
               </div>
