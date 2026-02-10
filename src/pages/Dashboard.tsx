@@ -195,6 +195,9 @@ const Dashboard = () => {
                     <Link to="/curriculum">
                       <ActionButton icon={BookOpen} label="View Full Curriculum" />
                     </Link>
+                    <Link to="/profile">
+                      <ActionButton icon={Award} label="My Performance Report" />
+                    </Link>
                   </div>
                 </div>
 
