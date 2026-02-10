@@ -111,9 +111,19 @@ export const useAuth = () => {
       }
     })();
 
+    // Session keep-alive: refresh token every 10 minutes during active use
+    const keepAliveInterval = setInterval(async () => {
+      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      if (currentSession) {
+        // Token auto-refreshes; this keeps the session alive
+        await supabase.auth.refreshSession();
+      }
+    }, 10 * 60 * 1000);
+
     return () => {
       active = false;
       subscription.unsubscribe();
+      clearInterval(keepAliveInterval);
     };
   }, []);
 

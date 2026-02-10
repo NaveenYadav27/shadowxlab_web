@@ -212,6 +212,48 @@ export type Database = {
         }
         Relationships: []
       }
+      learning_sessions: {
+        Row: {
+          course_code: string
+          created_at: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          is_active: boolean
+          lab_id: string | null
+          module_id: number | null
+          session_type: string
+          started_at: string
+          user_id: string
+        }
+        Insert: {
+          course_code: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          is_active?: boolean
+          lab_id?: string | null
+          module_id?: number | null
+          session_type?: string
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          course_code?: string
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          is_active?: boolean
+          lab_id?: string | null
+          module_id?: number | null
+          session_type?: string
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mentor_feedback: {
         Row: {
           decision_errors: string | null
@@ -322,6 +364,8 @@ export type Database = {
           blocked_at: string | null
           blocked_reason: string | null
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           display_name: string | null
           email_verified: boolean
           id: string
@@ -334,6 +378,8 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           display_name?: string | null
           email_verified?: boolean
           id?: string
@@ -346,6 +392,8 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           display_name?: string | null
           email_verified?: boolean
           id?: string

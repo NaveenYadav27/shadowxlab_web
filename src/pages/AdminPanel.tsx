@@ -27,8 +27,10 @@ import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssig
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   Clock, CheckCircle2, XCircle, AlertTriangle,
-  FileText, Ban, BookOpen, GraduationCap, Search, Filter
+  FileText, Ban, BookOpen, GraduationCap, Search, Filter,
+  Trash2, UserX, UserCheck, BarChart3, Activity
 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 interface UserProfile {
   user_id: string;
@@ -395,29 +397,56 @@ const AdminPanel = () => {
     }
   };
 
-  const handleBlockUser = async (targetUserId: string, block: boolean) => {
-    const { error } = await supabase
-      .from("user_profiles")
-      .update({ 
-        is_blocked: block,
-        blocked_at: block ? new Date().toISOString() : null,
-        blocked_reason: block ? "Blocked by admin" : null,
-      })
-      .eq("user_id", targetUserId);
+  const handleUserAction = async (targetUserId: string, action: "delete" | "suspend" | "reactivate") => {
+    const response = await supabase.functions.invoke("admin-delete-user", {
+      body: { target_user_id: targetUserId, action },
+    });
 
-    if (error) {
+    if (response.error || response.data?.error) {
       toast({
         title: "Error",
-        description: "Failed to update user status",
+        description: response.data?.error || response.error?.message || `Failed to ${action} user`,
         variant: "destructive",
       });
     } else {
-      toast({
-        title: block ? "User Blocked" : "User Unblocked",
-        description: block ? "User can no longer access the platform." : "User access restored.",
-      });
+      const messages = {
+        delete: { title: "User Deleted", desc: "User has been permanently removed from the platform." },
+        suspend: { title: "User Suspended", desc: "User can no longer access the platform." },
+        reactivate: { title: "User Reactivated", desc: "User access has been restored." },
+      };
+      toast({ title: messages[action].title, description: messages[action].desc });
       fetchUsers();
+      fetchAuditLogs();
     }
+  };
+
+  // Fetch learning sessions for reporting
+  const [learningSessions, setLearningSessions] = useState<any[]>([]);
+  const fetchLearningSessions = async () => {
+    const { data } = await supabase
+      .from("learning_sessions")
+      .select("*")
+      .order("started_at", { ascending: false })
+      .limit(500);
+    setLearningSessions(data || []);
+  };
+
+  // Add to fetchAllData
+  useEffect(() => {
+    if (isAdmin) fetchLearningSessions();
+  }, [isAdmin]);
+
+  // Compute user learning hours
+  const getUserLearningHours = (userId: string) => {
+    const userSessions = learningSessions.filter(s => s.user_id === userId);
+    const totalSeconds = userSessions.reduce((acc, s) => acc + (s.duration_seconds || 0), 0);
+    return Math.round(totalSeconds / 3600 * 10) / 10; // 1 decimal
+  };
+
+  const getLastActive = (userId: string) => {
+    const userSessions = learningSessions.filter(s => s.user_id === userId);
+    if (userSessions.length === 0) return null;
+    return userSessions[0].started_at;
   };
 
   const handleSubmitMentorFeedback = async () => {
@@ -510,16 +539,22 @@ const AdminPanel = () => {
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
               <Shield className="w-8 h-8 text-primary" />
-              <h1 className="font-display text-3xl font-bold">Admin Panel</h1>
+              <div>
+                <h1 className="font-display text-3xl font-bold">Admin Panel</h1>
+                <p className="text-xs text-muted-foreground/60 mt-0.5">
+                  SHADOWXLAB® Centre for Cybersecurity Excellence
+                </p>
+              </div>
             </div>
             <p className="text-muted-foreground">
-              Manage users, course enrollments, module assignments, and view audit logs
+              Manage users, course enrollments, module assignments, reports, and audit trail
             </p>
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-2xl grid-cols-5">
+            <TabsList className="grid w-full max-w-3xl grid-cols-6">
               <TabsTrigger value="users">Users</TabsTrigger>
+              <TabsTrigger value="reports">Reports</TabsTrigger>
               <TabsTrigger value="enrollments">Enrollments</TabsTrigger>
               <TabsTrigger value="modules">Modules</TabsTrigger>
               <TabsTrigger value="create">Invite</TabsTrigger>
@@ -601,7 +636,8 @@ const AdminPanel = () => {
                             <TableHead>Courses</TableHead>
                             <TableHead>Progress</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Last Activity</TableHead>
+                            <TableHead>Last Active</TableHead>
+                            <TableHead>Hours</TableHead>
                             <TableHead>Actions</TableHead>
                           </TableRow>
                         </TableHeader>
@@ -649,9 +685,17 @@ const AdminPanel = () => {
                                 </TableCell>
                                 <TableCell>{getStatusBadge(u)}</TableCell>
                                 <TableCell className="text-xs text-muted-foreground">
-                                  {u.profile?.created_at 
-                                    ? new Date(u.profile.created_at).toLocaleDateString()
-                                    : "—"}
+                                  {(() => {
+                                    const lastActive = getLastActive(u.user_id);
+                                    return lastActive 
+                                      ? new Date(lastActive).toLocaleDateString()
+                                      : u.profile?.created_at 
+                                        ? new Date(u.profile.created_at).toLocaleDateString()
+                                        : "—";
+                                  })()}
+                                </TableCell>
+                                <TableCell className="text-xs text-muted-foreground">
+                                  {getUserLearningHours(u.user_id)}h
                                 </TableCell>
                                 <TableCell>
                                   <div className="flex gap-1">
@@ -790,13 +834,52 @@ const AdminPanel = () => {
                                         </div>
                                       </DialogContent>
                                     </Dialog>
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleBlockUser(u.user_id, !u.profile?.is_blocked)}
-                                    >
-                                      <Ban className={`w-3 h-3 ${u.profile?.is_blocked ? "text-success" : "text-destructive"}`} />
-                                    </Button>
+                                    {/* Suspend / Reactivate */}
+                                    {u.profile?.is_blocked ? (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        title="Reactivate user"
+                                        onClick={() => handleUserAction(u.user_id, "reactivate")}
+                                      >
+                                        <UserCheck className="w-3 h-3 text-success" />
+                                      </Button>
+                                    ) : (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        title="Suspend user"
+                                        onClick={() => handleUserAction(u.user_id, "suspend")}
+                                      >
+                                        <UserX className="w-3 h-3 text-warning" />
+                                      </Button>
+                                    )}
+                                    {/* Delete User */}
+                                    <AlertDialog>
+                                      <AlertDialogTrigger asChild>
+                                        <Button variant="ghost" size="sm" title="Delete user permanently">
+                                          <Trash2 className="w-3 h-3 text-destructive" />
+                                        </Button>
+                                      </AlertDialogTrigger>
+                                      <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                          <AlertDialogTitle>Delete User Permanently?</AlertDialogTitle>
+                                          <AlertDialogDescription>
+                                            This will permanently delete <strong>{u.profile?.display_name || u.email}</strong> ({u.ssid}).
+                                            All enrollments, progress, and access will be removed. This action cannot be undone.
+                                          </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                          <AlertDialogAction
+                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                            onClick={() => handleUserAction(u.user_id, "delete")}
+                                          >
+                                            Delete Permanently
+                                          </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                      </AlertDialogContent>
+                                    </AlertDialog>
                                   </div>
                                 </TableCell>
                               </TableRow>
@@ -808,6 +891,187 @@ const AdminPanel = () => {
                   )}
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* Reports Tab */}
+            <TabsContent value="reports">
+              <div className="space-y-6">
+                {/* Overview Cards */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <Card className="border-primary/20 bg-card/80">
+                    <CardContent className="pt-6">
+                      <div className="text-3xl font-bold text-primary">{users.length}</div>
+                      <div className="text-sm text-muted-foreground">Total Users</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/20 bg-card/80">
+                    <CardContent className="pt-6">
+                      <div className="text-3xl font-bold text-success">
+                        {users.filter(u => u.enrollments.some(e => e.is_active)).length}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Active Learners</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/20 bg-card/80">
+                    <CardContent className="pt-6">
+                      <div className="text-3xl font-bold text-warning">
+                        {Math.round(learningSessions.reduce((a, s) => a + (s.duration_seconds || 0), 0) / 3600)}h
+                      </div>
+                      <div className="text-sm text-muted-foreground">Total Learning Hours</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-primary/20 bg-card/80">
+                    <CardContent className="pt-6">
+                      <div className="text-3xl font-bold text-destructive">
+                        {users.filter(u => u.profile?.is_blocked).length}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Suspended</div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* User Learning Report */}
+                <Card className="border-primary/20 bg-card/80 backdrop-blur">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-primary" />
+                      Learner Performance Report
+                    </CardTitle>
+                    <CardDescription>
+                      User-wise learning hours, completion status, and activity
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Learner</TableHead>
+                            <TableHead>SSID</TableHead>
+                            <TableHead>Courses</TableHead>
+                            <TableHead>Completed</TableHead>
+                            <TableHead>In Progress</TableHead>
+                            <TableHead>Learning Hours</TableHead>
+                            <TableHead>Labs Done</TableHead>
+                            <TableHead>Last Active</TableHead>
+                            <TableHead>Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {filteredUsers
+                            .filter(u => u.enrollments.some(e => e.is_active))
+                            .map(u => {
+                              const completed = u.progress.filter(p => p.status === "completed").length;
+                              const inProg = u.progress.filter(p => p.status === "in_progress").length;
+                              const totalLabs = u.progress.reduce((a, p) => a + p.completed_labs, 0);
+                              const hours = getUserLearningHours(u.user_id);
+                              const lastActive = getLastActive(u.user_id);
+                              return (
+                                <TableRow key={u.user_id}>
+                                  <TableCell>
+                                    <div className="flex flex-col">
+                                      <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
+                                      <span className="text-xs text-muted-foreground">{u.email}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex gap-1">
+                                      {u.enrollments.filter(e => e.is_active).map(e => (
+                                        <Badge key={e.course_code} variant="secondary" className="text-xs">
+                                          {e.course_code.toUpperCase()}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="text-sm font-medium text-success">{completed}</TableCell>
+                                  <TableCell className="text-sm text-warning">{inProg}</TableCell>
+                                  <TableCell className="text-sm font-medium">{hours}h</TableCell>
+                                  <TableCell className="text-sm">{totalLabs}</TableCell>
+                                  <TableCell className="text-xs text-muted-foreground">
+                                    {lastActive ? new Date(lastActive).toLocaleDateString() : "—"}
+                                  </TableCell>
+                                  <TableCell>
+                                    {u.profile?.is_blocked ? (
+                                      <Badge variant="destructive" className="text-xs">Suspended</Badge>
+                                    ) : inProg > 0 ? (
+                                      <Badge className="bg-success text-xs">Active</Badge>
+                                    ) : completed > 0 ? (
+                                      <Badge variant="secondary" className="text-xs">Idle</Badge>
+                                    ) : (
+                                      <Badge variant="outline" className="text-xs">Not Started</Badge>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Course Completion Summary */}
+                <Card className="border-primary/20 bg-card/80 backdrop-blur">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Activity className="w-5 h-5 text-primary" />
+                      Course Completion Summary
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {activeCourses.map(course => {
+                        const enrolledUsers = users.filter(u =>
+                          u.enrollments.some(e => e.course_code === course.code && e.is_active)
+                        );
+                        const completedAll = enrolledUsers.filter(u => {
+                          const summary = getUserProgressSummary(u);
+                          return summary.percentage === 100;
+                        }).length;
+                        return (
+                          <div key={course.code} className="p-4 rounded-lg bg-muted/30 border border-border">
+                            <div className="font-semibold text-sm mb-2">{course.shortName}</div>
+                            <div className="text-2xl font-bold text-primary">{enrolledUsers.length}</div>
+                            <div className="text-xs text-muted-foreground">enrolled</div>
+                            <div className="mt-2 text-sm">
+                              <span className="text-success font-medium">{completedAll}</span>
+                              <span className="text-muted-foreground"> completed</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Future-Ready Placeholders */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card className="border-dashed border-border/50 bg-card/30">
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-2xl mb-2">📝</div>
+                      <div className="font-medium text-sm">Quizzes</div>
+                      <div className="text-xs text-muted-foreground mt-1">Coming Soon</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-dashed border-border/50 bg-card/30">
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-2xl mb-2">🎯</div>
+                      <div className="font-medium text-sm">Assessments</div>
+                      <div className="text-xs text-muted-foreground mt-1">Coming Soon</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="border-dashed border-border/50 bg-card/30">
+                    <CardContent className="pt-6 text-center">
+                      <div className="text-2xl mb-2">🏆</div>
+                      <div className="font-medium text-sm">Capstone Projects</div>
+                      <div className="text-xs text-muted-foreground mt-1">Coming Soon</div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             </TabsContent>
 
             {/* NEW: Enrollments Tab */}
