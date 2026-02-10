@@ -1,6 +1,10 @@
 // SHADOWXLAB - Complete Lab Definitions for ALL Modules
 import { LabDefinition } from './LabEngine';
 import {
+  module1AdditionalLabs, module2AdditionalLabs, module3AdditionalLabs,
+  module4AdditionalLabs, module5AdditionalLabs, module6AdditionalLabs
+} from './socFoundationLabs';
+import {
   module401Labs, module402Labs, module403Labs, module404Labs, module405Labs,
   module406Labs, module407Labs, module408Labs, module409Labs, module410Labs
 } from './itsmLabDefinitions';
@@ -2484,12 +2488,12 @@ import {
 // Export all labs combined (SOC 1-19, MSEC 201-220)
 export const allModuleLabs: Record<number, LabDefinition[]> = {
   // SOC Analyst Course (Modules 1-19)
-  1: module1Labs,
-  2: module2Labs,
-  3: module3Labs,
-  4: module4Labs,
-  5: module5Labs,
-  6: module6Labs,
+  1: [...module1Labs, ...module1AdditionalLabs],
+  2: [...module2Labs, ...module2AdditionalLabs],
+  3: [...module3Labs, ...module3AdditionalLabs],
+  4: [...module4Labs, ...module4AdditionalLabs],
+  5: [...module5Labs, ...module5AdditionalLabs],
+  6: [...module6Labs, ...module6AdditionalLabs],
   7: module7Labs,
   8: module8Labs,
   9: module9Labs,
