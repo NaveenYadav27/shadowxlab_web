@@ -16,6 +16,7 @@ import { itsmModules } from "@/data/itsmModules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useTotalLearningHours } from "@/hooks/useTotalLearningHours";
 import { getModuleRoute } from "@/lib/moduleRoutes";
 
 const Dashboard = () => {
