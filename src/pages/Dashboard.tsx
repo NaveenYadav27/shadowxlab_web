@@ -115,8 +115,8 @@ const Dashboard = () => {
 
               {/* Quick Stats - Real data from user progress */}
               <div className="flex flex-wrap gap-4">
-                <QuickStat icon={Flame} value="0" label="Day Streak" highlight={false} />
-                <QuickStat icon={Clock} value={`${completedModules}/${allModules.length}`} label="Modules" />
+                <QuickStat icon={Clock} value={`${totalHours}h`} label="Learning Time" highlight={totalHours > 0} />
+                <QuickStat icon={Flame} value={`${completedModules}/${allModules.length}`} label="Modules" />
                 <QuickStat icon={Award} value={avgScore > 0 ? `${avgScore}%` : "—"} label="Avg Score" />
               </div>
             </div>
