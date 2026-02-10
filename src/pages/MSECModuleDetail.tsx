@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
+import { useLearningSession } from "@/hooks/useLearningSession";
 import { useToast } from "@/hooks/use-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -379,6 +380,9 @@ export default function MSECModuleDetail() {
   const { updateProgress } = useUserProgress();
   const { markLabComplete } = useLabCompletions();
   const { toast } = useToast();
+  
+  const moduleId = Number(id);
+  useLearningSession({ courseCode: "cissp", moduleId, sessionType: showLab ? "lab" : "module" });
 
   const module = msecModules.find(m => m.id === Number(id));
 

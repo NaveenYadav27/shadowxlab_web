@@ -34,6 +34,7 @@ import MSECModuleDetail from "./pages/MSECModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import Labs from "./pages/Labs";
 import Assessment from "./pages/Assessment";
+import Profile from "./pages/Profile";
 
 // Admin pages
 import AdminPanel from "./pages/AdminPanel";
@@ -116,6 +117,9 @@ const App = () => (
               } />
               <Route path="/assessment" element={
                 <ProtectedRoute><ErrorBoundary><Assessment /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/profile" element={
+                <ProtectedRoute><ErrorBoundary><Profile /></ErrorBoundary></ProtectedRoute>
               } />
 
               {/* Tool Explorer - Standalone Simulator Workspace */}

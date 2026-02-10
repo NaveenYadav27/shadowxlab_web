@@ -20,6 +20,7 @@ import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useCourseEnrollment, getCourseFromModuleId } from "@/hooks/useCourseEnrollment";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProgress } from "@/hooks/useUserProgress";
+import { useLearningSession } from "@/hooks/useLearningSession";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -40,6 +41,9 @@ const ModuleDetail = () => {
   const { updateProgress } = useUserProgress();
   
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+
+  // Track learning session time
+  useLearningSession({ courseCode: "soc", moduleId, sessionType: activeLab ? "lab" : "module" });
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<string | null>(null);

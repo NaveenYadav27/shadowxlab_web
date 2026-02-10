@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
+import { useLearningSession } from "@/hooks/useLearningSession";
 import { cn } from "@/lib/utils";
 import { 
   Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Network 
@@ -39,6 +40,8 @@ const CCNAModuleDetail = () => {
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);
+  
+  useLearningSession({ courseCode: "ccna", moduleId, sessionType: activeLab ? "lab" : "module" });
 
   if (!module) {
     return (
