@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import shadowxLabLogo from "@/assets/shadowxlab-logo-full.jpg";
 import { CredibilitySection } from "@/components/sections/CredibilitySection";
+import { MentorSection } from "@/components/sections/MentorSection";
 
 const navLinks = [
   { label: "Curriculum", path: "/curriculum" },
@@ -439,6 +440,9 @@ const Index = () => {
 
       {/* Credibility Section - Certificate */}
       <CredibilitySection />
+
+      {/* About the Mentor - Faculty Profile */}
+      <MentorSection />
 
       {/* CTA Section */}
       <section className="py-16 md:py-24 relative overflow-hidden bg-secondary/20">
