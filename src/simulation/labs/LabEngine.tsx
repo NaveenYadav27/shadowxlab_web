@@ -251,6 +251,19 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
     return () => clearInterval(interval);
   }, [currentStepIndex, isLabStarted, isPaused]);
 
+  // Shuffle options so correct answer isn't always first
+  const shuffledOptions = useMemo(() => {
+    const opts = currentStep.validation?.options;
+    if (!opts || opts.length === 0) return [];
+    const shuffled = [...opts];
+    // Fisher-Yates shuffle
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  }, [currentStepIndex, lab.id]);
+
   // Option selection
   const handleOptionSelect = (optionId: string) => {
     const step = currentStep;
@@ -808,10 +821,10 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
               <p className="text-sm text-muted-foreground">{currentStep.learningOutcome}</p>
             </div>
 
-            {/* Validation Options */}
+            {/* Validation Options — shuffled so correct answer isn't always first */}
             {currentStep.validation && (
               <div className="space-y-3">
-                {currentStep.validation.options?.map((option) => (
+                {shuffledOptions.map((option) => (
                   <button
                     key={option.id}
                     onClick={() => handleOptionSelect(option.id)}
