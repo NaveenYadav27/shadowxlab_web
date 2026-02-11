@@ -8,10 +8,10 @@ import { ROLE_VISIBILITY } from '../types';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users2, Headset, Wrench, BookOpen,
-  Shield, FileText, ChevronDown
+  Shield, FileText, ChevronDown, Wifi
 } from 'lucide-react';
 
-export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'ir_reports';
+export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'ir_reports' | 'noc_sim';
 
 interface SidebarProps {
   activeView: EnterpriseView;
@@ -26,6 +26,7 @@ const navItems: { id: EnterpriseView; label: string; icon: typeof LayoutDashboar
   { id: 'frameworks', label: 'Frameworks', icon: BookOpen },
   { id: 'ms_security', label: 'Microsoft Security', icon: Shield },
   { id: 'ir_reports', label: 'IR Reports', icon: FileText },
+  { id: 'noc_sim', label: 'NOC Simulator', icon: Wifi },
 ];
 
 export const EnterpriseSidebar: React.FC<SidebarProps> = ({ activeView, onNavigate }) => {

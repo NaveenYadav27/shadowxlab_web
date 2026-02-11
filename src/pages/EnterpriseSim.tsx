@@ -11,6 +11,7 @@ import { FrameworksView } from "@/simulation/enterprise/views/FrameworksView";
 import { ToolUniverseView } from "@/simulation/enterprise/views/ToolUniverseView";
 import { MSSecurityView } from "@/simulation/enterprise/views/MSSecurityView";
 import { IRReportsView } from "@/simulation/enterprise/views/IRReportsView";
+import { NOCDashboard } from "@/simulation/noc/NOCDashboard";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
 import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
@@ -80,6 +81,8 @@ const EnterpriseSimInner = () => {
         return <MSSecurityView />;
       case 'ir_reports':
         return <IRReportsView />;
+      case 'noc_sim':
+        return <NOCDashboard />;
       default:
         return <DashboardView />;
     }
