@@ -8,6 +8,9 @@ import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishing
 import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
 import { insiderShortcutScenario } from "@/simulation/workday/scenarios/insiderShortcut";
 import { WorkdayScenario } from "@/simulation/workday/types";
+import { AnalystProfileCard } from "@/simulation/workday/components/AnalystProfileCard";
+import { loadScenarioResults } from "@/simulation/workday/AnalystProfile";
+import { getAdaptiveDifficulty } from "@/simulation/workday/AdaptiveDifficulty";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -87,6 +90,10 @@ const EnterpriseSim = () => {
   const [completedScenarios, setCompletedScenarios] = useState<Set<string>>(new Set());
   const { user } = useAuth();
 
+  // Load past results for adaptive difficulty and profile
+  const pastResults = loadScenarioResults();
+  const difficulty = getAdaptiveDifficulty(pastResults.map(r => r.score));
+
   const handleComplete = (score: number) => {
     if (activeScenario) {
       setCompletedScenarios(prev => new Set([...prev, activeScenario.id]));
@@ -165,6 +172,12 @@ const EnterpriseSim = () => {
                   <Play className="w-4 h-4 text-primary" />
                   1 Free Scenario
                 </div>
+                {difficulty.label !== 'Standard' && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-warning/10 border border-warning/30 text-warning">
+                    <AlertTriangle className="w-4 h-4" />
+                    {difficulty.label} Difficulty
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -324,6 +337,19 @@ const EnterpriseSim = () => {
                 </Link>
               </div>
             )}
+          </div>
+        </section>
+
+        {/* Analyst Profile */}
+        <section className="py-12 border-t border-border/50">
+          <div className="container mx-auto px-4">
+            <h2 className="font-display text-2xl font-bold mb-8 flex items-center gap-2">
+              <Shield className="w-6 h-6 text-primary" />
+              Your Analyst Profile
+            </h2>
+            <div className="max-w-2xl mx-auto">
+              <AnalystProfileCard />
+            </div>
           </div>
         </section>
 
