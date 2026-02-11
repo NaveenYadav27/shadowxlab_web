@@ -26,6 +26,7 @@ const navItems = [
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Assessment", path: "/assessment" },
   { label: "Mentor", path: "/mentor" },
+  { label: "Support", path: "/support" },
   { label: "About", path: "/about" },
 ];
 
