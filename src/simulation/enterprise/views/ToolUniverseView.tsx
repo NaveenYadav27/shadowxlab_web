@@ -2,7 +2,6 @@
 // Directory of all security tools available in the simulation
 
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Shield, Search, Activity, Eye, Lock, Cloud, FileCheck, Terminal, Wifi, Database } from 'lucide-react';
@@ -81,9 +80,7 @@ export const ToolUniverseView: React.FC = () => {
             </div>
           );
 
-          return tool.link ? (
-            <Link key={tool.name} to={tool.link}>{content}</Link>
-          ) : (
+          return (
             <div key={tool.name}>{content}</div>
           );
         })}
