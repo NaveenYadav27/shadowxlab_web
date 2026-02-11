@@ -21,6 +21,8 @@ import { useCourseEnrollment, getCourseFromModuleId } from "@/hooks/useCourseEnr
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLearningSession } from "@/hooks/useLearningSession";
+import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
+import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -233,6 +235,8 @@ const ModuleDetail = () => {
   // If a lab is active, show the lab engine
   if (activeLab) {
     const nextLab = getNextLab();
+    const isWorkdayLab = activeLab.tags?.includes('workday');
+    
     return (
       <div className="min-h-screen bg-background">
         <Header />
@@ -249,13 +253,21 @@ const ModuleDetail = () => {
               </Button>
             </div>
             
-            <LabEngine 
-              lab={activeLab}
-              nextLab={nextLab}
-              onComplete={handleLabComplete}
-              onNextLab={nextLab ? handleContinueToNextLab : undefined}
-              onExit={handleExitLab}
-            />
+            {isWorkdayLab ? (
+              <WorkdaySimulator
+                scenario={phishingBillingScenario}
+                onComplete={(score) => handleLabComplete(score, 0)}
+                onExit={handleExitLab}
+              />
+            ) : (
+              <LabEngine 
+                lab={activeLab}
+                nextLab={nextLab}
+                onComplete={handleLabComplete}
+                onNextLab={nextLab ? handleContinueToNextLab : undefined}
+                onExit={handleExitLab}
+              />
+            )}
           </div>
         </main>
         <Footer />

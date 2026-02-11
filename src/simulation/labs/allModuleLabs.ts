@@ -12,6 +12,7 @@ import {
   module501Labs, module502Labs, module503Labs, module504Labs, module505Labs,
   module506Labs, module507Labs, module508Labs, module509Labs, module510Labs
 } from './linuxLabDefinitions';
+import { workdayLabDefinitions } from './workdayLabDefinitions';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
@@ -2498,7 +2499,7 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   4: [...module4Labs, ...module4AdditionalLabs],
   5: [...module5Labs, ...module5AdditionalLabs],
   6: [...module6Labs, ...module6AdditionalLabs],
-  7: module7Labs,
+  7: [...module7Labs, ...workdayLabDefinitions],
   8: module8Labs,
   9: module9Labs,
   10: module10Labs,
