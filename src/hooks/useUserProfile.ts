@@ -24,8 +24,12 @@ export const useUserProfile = (): UseUserProfileReturn => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const userId = user?.id;
+  const userEmail = user?.email;
+  const userEmailConfirmed = user?.email_confirmed_at;
+
   const fetchProfile = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setProfile(null);
       setLoading(false);
       return;
@@ -38,17 +42,16 @@ export const useUserProfile = (): UseUserProfileReturn => {
       const { data, error: fetchError } = await supabase
         .from("user_profiles")
         .select("display_name, email_verified")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (fetchError) {
         console.error("[useUserProfile] Fetch error:", fetchError);
         setError(fetchError.message);
-        // Still set basic profile from auth
         setProfile({
           displayName: null,
-          email: user.email ?? null,
-          emailVerified: !!user.email_confirmed_at,
+          email: userEmail ?? null,
+          emailVerified: !!userEmailConfirmed,
           mobileVerified: false,
         });
         return;
@@ -56,9 +59,9 @@ export const useUserProfile = (): UseUserProfileReturn => {
 
       setProfile({
         displayName: data?.display_name ?? null,
-        email: user.email ?? null,
-        emailVerified: data?.email_verified ?? !!user.email_confirmed_at,
-        mobileVerified: false, // Column removed from schema
+        email: userEmail ?? null,
+        emailVerified: data?.email_verified ?? !!userEmailConfirmed,
+        mobileVerified: false,
       });
     } catch (err) {
       console.error("[useUserProfile] Unexpected error:", err);
@@ -66,16 +69,16 @@ export const useUserProfile = (): UseUserProfileReturn => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId, userEmail, userEmailConfirmed]);
 
   const updateDisplayName = useCallback(async (name: string): Promise<boolean> => {
-    if (!user) return false;
+    if (!userId) return false;
 
     try {
       const { error: updateError } = await supabase
         .from("user_profiles")
         .update({ display_name: name })
-        .eq("user_id", user.id);
+        .eq("user_id", userId);
 
       if (updateError) {
         console.error("[useUserProfile] Update error:", updateError);
@@ -88,7 +91,7 @@ export const useUserProfile = (): UseUserProfileReturn => {
       console.error("[useUserProfile] Update error:", err);
       return false;
     }
-  }, [user, fetchProfile]);
+  }, [userId, fetchProfile]);
 
   useEffect(() => {
     fetchProfile();

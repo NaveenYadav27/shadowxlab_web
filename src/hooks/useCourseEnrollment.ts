@@ -40,8 +40,10 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const userId = user?.id;
+
   const fetchEnrollmentsAndAssignments = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setEnrollments([]);
       setModuleAssignments([]);
       setLoading(false);
@@ -52,17 +54,16 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
       setLoading(true);
       setError(null);
 
-      // Fetch both course enrollments and module assignments in parallel
       const [enrollmentRes, assignmentRes] = await Promise.all([
         supabase
           .from('course_enrollments')
           .select('course_code, enrolled_at, is_active')
-          .eq('user_id', user.id)
+          .eq('user_id', userId)
           .eq('is_active', true),
         supabase
           .from('user_module_assignments')
           .select('module_id, course_code, is_active')
-          .eq('user_id', user.id)
+          .eq('user_id', userId)
           .eq('is_active', true)
       ]);
 
@@ -81,7 +82,6 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
 
       if (assignmentRes.error) {
         console.error('[useCourseEnrollment] Assignment fetch error:', assignmentRes.error);
-        // Don't set error for assignments - it's optional
         setModuleAssignments([]);
       } else {
         const parsedAssignments: ModuleAssignment[] = (assignmentRes.data || []).map(d => ({
@@ -99,7 +99,7 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetchEnrollmentsAndAssignments();

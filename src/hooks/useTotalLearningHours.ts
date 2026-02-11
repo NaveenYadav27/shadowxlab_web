@@ -20,8 +20,10 @@ export const useTotalLearningHours = () => {
   });
   const [loading, setLoading] = useState(true);
 
+  const userId = user?.id;
+
   const fetch = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setLoading(false);
       return;
     }
@@ -30,7 +32,7 @@ export const useTotalLearningHours = () => {
       const { data: sessions, error } = await supabase
         .from("learning_sessions")
         .select("course_code, duration_seconds, started_at")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .not("duration_seconds", "is", null);
 
       if (error) {
@@ -63,7 +65,7 @@ export const useTotalLearningHours = () => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [userId]);
 
   useEffect(() => {
     fetch();

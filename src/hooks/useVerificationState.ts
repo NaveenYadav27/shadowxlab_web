@@ -37,8 +37,11 @@ export const useVerificationState = (user: User | null): VerificationState => {
     error: null,
   });
 
+  const userId = user?.id;
+  const userEmailConfirmed = user?.email_confirmed_at;
+
   const fetchVerificationState = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       setState((prev) => ({ ...prev, loading: false }));
       return;
     }
@@ -58,47 +61,43 @@ export const useVerificationState = (user: User | null): VerificationState => {
         ]);
       };
 
-      // Fetch all data in parallel (guarded by a timeout so ProtectedRoute can't hang forever)
       const [profileRes, feedbackRes, demoRes, invitationRes] = await withTimeout(
         Promise.all([
           supabase
             .from("user_profiles")
             .select("email_verified, is_blocked")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
           supabase
             .from("visitor_feedback")
             .select("id")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
           supabase
             .from("demo_access")
             .select("demo_start_time, demo_end_time, demo_time_used_seconds, demo_expired")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
           supabase
             .from("admin_invitations")
             .select("status, access_level")
-            .eq("user_id", user.id)
+            .eq("user_id", userId)
             .maybeSingle(),
         ]),
         8000
       );
-
 
       const profile = profileRes.data;
       const feedback = feedbackRes.data;
       const demo = demoRes.data;
       const invitation = invitationRes.data;
 
-      // Check email verification from Supabase auth
-      const emailVerified = profile?.email_verified ?? user.email_confirmed_at !== null;
-      // Mobile verification TEMPORARILY DISABLED - treat as always verified
-      const mobileVerified = true; // profile?.mobile_verified ?? false;
+      // Check email verification — treat any truthy email_confirmed_at as verified
+      const emailVerified = profile?.email_verified ?? !!userEmailConfirmed;
+      const mobileVerified = true;
       const isBlocked = profile?.is_blocked ?? false;
       const feedbackSubmitted = !!feedback;
 
-      // Demo state
       const demoStarted = !!demo?.demo_start_time;
       const demoExpired = demo?.demo_expired ?? false;
       
@@ -109,12 +108,10 @@ export const useVerificationState = (user: User | null): VerificationState => {
         demoRemainingSeconds = Math.max(0, Math.floor((endTime - now) / 1000));
       }
 
-      // Invitation state
       const hasFullAccess = invitation?.status === "accepted" && invitation?.access_level === "full";
       const invitationPending = invitation?.status === "pending";
       const isInvited = hasFullAccess || invitationPending;
 
-      // Demo eligibility
       const demoEligible = 
         emailVerified && 
         mobileVerified && 
@@ -145,7 +142,7 @@ export const useVerificationState = (user: User | null): VerificationState => {
         error: error instanceof Error ? error.message : "Failed to load verification state",
       }));
     }
-  }, [user]);
+  }, [userId, userEmailConfirmed]);
 
   useEffect(() => {
     fetchVerificationState();
