@@ -5,11 +5,12 @@ import React, { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { WorkdayState, WorkdayScenario } from '../types';
 import { calculateScore, generateIncidentReport, generateBoardSummary, ScoreBreakdown, IncidentReport, BoardSummary } from '../ConsequenceEngine';
+import { exportIncidentReport, exportBoardSummary } from '../DebriefExport';
 import { Button } from '@/components/ui/button';
 import {
   ArrowLeft, BarChart3, FileText, Briefcase, Clock,
   Shield, AlertTriangle, CheckCircle2, XCircle, Target,
-  TrendingUp, Eye, Brain, Zap, ChevronRight
+  TrendingUp, Eye, Brain, Zap, ChevronRight, Download
 } from 'lucide-react';
 
 interface DebriefPanelProps {
@@ -89,12 +90,26 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({
       </div>
 
       {/* Actions */}
-      <div className="px-6 py-4 border-t border-border/50 bg-secondary/10 flex gap-3 justify-center">
+      <div className="px-6 py-4 border-t border-border/50 bg-secondary/10 flex flex-wrap gap-3 justify-center">
         {onExit && (
           <Button variant="outline" onClick={onExit} className="border-border/50">
             <ArrowLeft className="w-4 h-4 mr-2" /> Exit
           </Button>
         )}
+        <Button
+          variant="outline"
+          onClick={() => exportIncidentReport(report, score, scenario)}
+          className="border-border/50"
+        >
+          <Download className="w-4 h-4 mr-2" /> Incident Report
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => exportBoardSummary(board, score, scenario)}
+          className="border-border/50"
+        >
+          <Download className="w-4 h-4 mr-2" /> Board Summary
+        </Button>
         {onReplay && (
           <Button onClick={onReplay} className="bg-primary hover:bg-primary/90">
             Replay Scenario

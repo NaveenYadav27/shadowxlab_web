@@ -15,6 +15,7 @@ import { WorkdayStatusBar } from './components/WorkdayStatusBar';
 import { DebriefPanel } from './components/DebriefPanel';
 import { RolePerspectivePanel, RolePerspective } from './components/RolePerspectivePanel';
 import { PressureOverlay, usePressureMessages } from './components/PressureSystem';
+import { WarRoomPanel } from './components/WarRoomPanel';
 import { Button } from '@/components/ui/button';
 import { 
   Mail, Ticket, ClipboardCheck, LayoutDashboard, 
@@ -449,6 +450,14 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
       {activeMessage && (
         <PressureOverlay message={activeMessage} onDismiss={dismissPressure} />
       )}
+
+      {/* War Room */}
+      <WarRoomPanel
+        scenarioId={scenario.id}
+        elapsedSeconds={state.elapsedSeconds}
+        isRunning={state.isRunning}
+        phase={state.scenarioPhase}
+      />
     </div>
   );
 };
