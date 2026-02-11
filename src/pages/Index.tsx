@@ -19,6 +19,7 @@ const navLinks = [
   { label: "Labs", path: "/labs" },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Reviews", path: "/reviews" },
+  { label: "Mentor", path: "/mentor" },
   { label: "Dashboard", path: "/dashboard" },
   { label: "About", path: "/about" },
 ];
