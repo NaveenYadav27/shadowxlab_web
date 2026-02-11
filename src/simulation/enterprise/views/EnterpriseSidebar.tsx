@@ -2,6 +2,7 @@
 // Persistent left navigation with role, nav links, and live metrics
 
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useEnterprise } from '../EnterpriseContext';
 import { ROLE_VISIBILITY } from '../types';
 import { cn } from '@/lib/utils';
@@ -39,11 +40,11 @@ export const EnterpriseSidebar: React.FC<SidebarProps> = ({ activeView, onNaviga
 
   return (
     <div className="w-56 flex-shrink-0 h-full flex flex-col border-r border-border/50 bg-card/80 backdrop-blur-sm">
-      {/* Brand */}
-      <div className="px-4 py-4 border-b border-border/50">
-        <div className="text-sm font-bold text-primary tracking-wider">SHADOWXLAB®</div>
+      {/* Brand — clickable to home */}
+      <Link to="/" className="block px-4 py-4 border-b border-border/50 group">
+        <div className="text-sm font-bold text-primary tracking-wider group-hover:brightness-125 transition-all">SHADOWXLAB®</div>
         <div className="text-[10px] text-muted-foreground mt-0.5">Enterprise Digital Twin Simulator</div>
-      </div>
+      </Link>
 
       {/* Active Role */}
       <div className="px-4 py-3 border-b border-border/50">
