@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, Shield, Home, BookOpen, FlaskConical, Wrench, 
-  Target, BarChart3, Info, Settings, User, LogOut, ShieldCheck
+  Target, BarChart3, Info, User, LogOut, ShieldCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,7 @@ const navItems = [
   { label: "SOC Tools", path: "/soc-tools", icon: Shield },
   { label: "Cyber Range", path: "/cyber-range", icon: Target },
   { label: "Assessment", path: "/assessment", icon: BarChart3 },
+  { label: "Mentor", path: "/mentor", icon: User },
   { label: "About", path: "/about", icon: Info },
 ];
 

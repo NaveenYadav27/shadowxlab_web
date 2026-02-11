@@ -24,6 +24,7 @@ const navItems = [
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Assessment", path: "/assessment" },
+  { label: "Mentor", path: "/mentor" },
   { label: "About", path: "/about" },
 ];
 
