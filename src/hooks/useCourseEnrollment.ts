@@ -143,6 +143,7 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
       if (courseCode === 'cissp' && (moduleId < 201 || moduleId > 220)) return false;
       if (courseCode === 'ceh' && (moduleId < 301 || moduleId > 312)) return false;
       if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) return false;
+      if (courseCode === 'linux' && (moduleId < 501 || moduleId > 510)) return false;
       return true;
     }
 
@@ -174,6 +175,7 @@ export const getCourseFromModuleId = (moduleId: number): CourseCode | null => {
   if (moduleId >= 201 && moduleId <= 220) return 'cissp';
   if (moduleId >= 301 && moduleId <= 312) return 'ceh';
   if (moduleId >= 401 && moduleId <= 410) return 'itsm';
+  if (moduleId >= 501 && moduleId <= 510) return 'linux';
   return null;
 };
 
@@ -183,6 +185,7 @@ export const getCourseFromLabId = (labId: string): CourseCode | null => {
   if (labId.includes('cissp-')) return 'cissp';
   if (labId.includes('ceh-')) return 'ceh';
   if (labId.includes('itsm-') || labId.startsWith('lab-itsm-')) return 'itsm';
+  if (labId.includes('linux-') || labId.startsWith('lab-linux-')) return 'linux';
   // Default: SOC labs (existing lab IDs)
   return 'soc';
 };
