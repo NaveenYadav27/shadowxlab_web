@@ -31,6 +31,7 @@ import ModuleDetail from "./pages/ModuleDetail";
 import CCNAModuleDetail from "./pages/CCNAModuleDetail";
 import ITSMModuleDetail from "./pages/ITSMModuleDetail";
 import MSECModuleDetail from "./pages/MSECModuleDetail";
+import LinuxModuleDetail from "./pages/LinuxModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import Labs from "./pages/Labs";
 import Assessment from "./pages/Assessment";
@@ -108,6 +109,9 @@ const App = () => (
               } />
               <Route path="/msec/modules/:id" element={
                 <ProtectedRoute><ErrorBoundary><MSECModuleDetail /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/linux/modules/:id" element={
+                <ProtectedRoute><ErrorBoundary><LinuxModuleDetail /></ErrorBoundary></ProtectedRoute>
               } />
               <Route path="/cyber-range" element={
                 <ProtectedRoute><ErrorBoundary><CyberRange /></ErrorBoundary></ProtectedRoute>

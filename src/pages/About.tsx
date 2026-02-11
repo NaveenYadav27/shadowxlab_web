@@ -23,7 +23,10 @@ const About = () => {
               <h1 className="font-display text-4xl md:text-5xl font-bold mb-6">
                 About <span className="text-primary">SHADOWXLAB</span>
               </h1>
-              <p className="text-xl text-muted-foreground mb-4">
+              <p className="text-xl text-muted-foreground mb-2">
+                Enterprise Cybersecurity Simulation & Mentorship Platform
+              </p>
+              <p className="text-sm text-muted-foreground mb-4">
                 Centre for Cybersecurity Excellence
               </p>
               <p className="text-lg font-display text-primary tracking-wider">
@@ -43,13 +46,14 @@ const About = () => {
                     Our <span className="text-primary">Mission</span>
                   </h2>
                   <p className="text-muted-foreground mb-4">
-                    SHADOWXLAB was founded with a singular mission: to make professional-grade 
-                    SOC analyst training accessible to everyone, regardless of their technical background.
+                    SHADOWXLAB is an Enterprise Cybersecurity Simulation & Mentorship Platform — 
+                    built to make professional-grade security training accessible through SOC-first learning,
+                    real-world scenarios, and serious mentorship.
                   </p>
                   <p className="text-muted-foreground mb-4">
-                    We believe that cybersecurity shouldn't be a mystery. Through visual-first learning, 
-                    immersive simulations, and progressive skill building, we transform complete beginners 
-                    into job-ready Security Operations Center analysts.
+                    We believe that security before tools, and scenarios before theory, is the only path 
+                    to producing job-ready analysts. Through immersive simulations and progressive skill building, 
+                    we transform beginners into SOC-ready professionals.
                   </p>
                   <p className="text-muted-foreground">
                     Our training integrates SOC operations, Governance Risk & Compliance (GRC), 

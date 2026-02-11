@@ -8,6 +8,10 @@ import {
   module401Labs, module402Labs, module403Labs, module404Labs, module405Labs,
   module406Labs, module407Labs, module408Labs, module409Labs, module410Labs
 } from './itsmLabDefinitions';
+import {
+  module501Labs, module502Labs, module503Labs, module504Labs, module505Labs,
+  module506Labs, module507Labs, module508Labs, module509Labs, module510Labs
+} from './linuxLabDefinitions';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
@@ -2539,7 +2543,18 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   407: module407Labs,
   408: module408Labs,
   409: module409Labs,
-  410: module410Labs
+  410: module410Labs,
+  // Linux Security (501-510)
+  501: module501Labs,
+  502: module502Labs,
+  503: module503Labs,
+  504: module504Labs,
+  505: module505Labs,
+  506: module506Labs,
+  507: module507Labs,
+  508: module508Labs,
+  509: module509Labs,
+  510: module510Labs
 };
 
 // Function to get all labs for a specific module
@@ -2553,12 +2568,13 @@ export const getTotalLabCount = (): number => {
 };
 
 // Get labs by course
-export const getLabsByCourse = (courseCode: 'soc' | 'msec' | 'ccna' | 'itsm'): LabDefinition[] => {
+export const getLabsByCourse = (courseCode: 'soc' | 'msec' | 'ccna' | 'itsm' | 'linux'): LabDefinition[] => {
   const ranges: Record<string, [number, number]> = {
     soc: [1, 99],
     msec: [201, 220],
     ccna: [101, 199],
-    itsm: [401, 499]
+    itsm: [401, 499],
+    linux: [501, 599]
   };
   const [min, max] = ranges[courseCode] || [0, 0];
   return Object.entries(allModuleLabs)
