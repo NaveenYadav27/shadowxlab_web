@@ -287,6 +287,69 @@ export type Database = {
         }
         Relationships: []
       }
+      simulation_results: {
+        Row: {
+          analyst_rating: string | null
+          anomalies_detected: number
+          completed_at: string
+          created_at: string
+          decision_score: number
+          decisions_correct: number
+          decisions_total: number
+          detection_score: number
+          grade: string
+          id: string
+          scenario_id: string
+          scenario_title: string
+          thoroughness_score: number
+          time_elapsed: number
+          timeliness_score: number
+          total_score: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analyst_rating?: string | null
+          anomalies_detected?: number
+          completed_at?: string
+          created_at?: string
+          decision_score?: number
+          decisions_correct?: number
+          decisions_total?: number
+          detection_score?: number
+          grade?: string
+          id?: string
+          scenario_id: string
+          scenario_title: string
+          thoroughness_score?: number
+          time_elapsed?: number
+          timeliness_score?: number
+          total_score?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analyst_rating?: string | null
+          anomalies_detected?: number
+          completed_at?: string
+          created_at?: string
+          decision_score?: number
+          decisions_correct?: number
+          decisions_total?: number
+          detection_score?: number
+          grade?: string
+          id?: string
+          scenario_id?: string
+          scenario_title?: string
+          thoroughness_score?: number
+          time_elapsed?: number
+          timeliness_score?: number
+          total_score?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           created_at: string

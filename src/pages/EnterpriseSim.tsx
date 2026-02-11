@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -12,6 +12,7 @@ import { AnalystProfileCard } from "@/simulation/workday/components/AnalystProfi
 import { loadScenarioResults } from "@/simulation/workday/AnalystProfile";
 import { getAdaptiveDifficulty } from "@/simulation/workday/AdaptiveDifficulty";
 import { Button } from "@/components/ui/button";
+import { useSimulationResults } from "@/hooks/useSimulationResults";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -89,16 +90,16 @@ const EnterpriseSim = () => {
   const [activeScenario, setActiveScenario] = useState<WorkdayScenario | null>(null);
   const [completedScenarios, setCompletedScenarios] = useState<Set<string>>(new Set());
   const { user } = useAuth();
+  const { results, profile, saveResult } = useSimulationResults();
 
-  // Load past results for adaptive difficulty and profile
-  const pastResults = loadScenarioResults();
-  const difficulty = getAdaptiveDifficulty(pastResults.map(r => r.score));
+  // Adaptive difficulty from past results
+  const difficulty = getAdaptiveDifficulty(results.map(r => r.score));
 
-  const handleComplete = (score: number) => {
+  const handleComplete = useCallback((score: number) => {
     if (activeScenario) {
       setCompletedScenarios(prev => new Set([...prev, activeScenario.id]));
     }
-  };
+  }, [activeScenario]);
 
   const handleScenarioClick = (card: ScenarioCard) => {
     if (!card.isFree && !user) return;
@@ -125,6 +126,7 @@ const EnterpriseSim = () => {
               scenario={activeScenario}
               onComplete={handleComplete}
               onExit={() => setActiveScenario(null)}
+              onSaveResult={saveResult}
             />
           </div>
         </main>
