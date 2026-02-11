@@ -233,8 +233,8 @@ const Index = () => {
               variants={fadeInUp}
               className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-6 md:mb-8"
             >
-              Empowering the next generation of cybersecurity professionals through 
-              immersive, hands-on training in a realistic Security Operations Center environment.
+              Enterprise Cybersecurity Simulation & Mentorship Platform. SOC-first learning,
+              real-world scenarios, and security before tools — serious learners only.
             </motion.p>
 
             <motion.div 
@@ -291,18 +291,20 @@ const Index = () => {
             <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
               <motion.div variants={fadeInUp} className="space-y-4 md:space-y-6">
                 <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                  SHADOWXLAB is a premier cybersecurity training institution dedicated to bridging 
-                  the gap between theoretical knowledge and practical expertise in security operations.
+                  ShadowXLab is an Enterprise Cybersecurity Simulation & Mentorship Platform 
+                  dedicated to bridging the gap between theoretical knowledge and operational expertise 
+                  in security operations.
                 </p>
                 <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                  Our immersive SOC Analyst training program is designed from the ground up for 
-                  absolute beginners, taking learners from zero knowledge to job-ready professionals 
-                  through hands-on, consequence-driven simulations.
+                  Our training programs — SOC Analyst, CCNA Networking, Microsoft Security, ITSM, and 
+                  Linux Security — are designed from the ground up with a security-first mindset, 
+                  taking learners from zero knowledge to job-ready professionals through hands-on, 
+                  consequence-driven simulations.
                 </p>
                 <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                  We believe that cybersecurity education should be visual, guided, and realistic—
-                  preparing students for the actual pressures and decisions they'll face in real-world 
-                  Security Operations Centers.
+                  We believe security before tools, scenarios before theory, and judgment before 
+                  memorization — preparing analysts for the actual pressures and decisions they'll 
+                  face in real-world Security Operations Centers.
                 </p>
               </motion.div>
 
@@ -479,21 +481,29 @@ const Index = () => {
       {/* Footer */}
       <footer className="py-8 md:py-12 border-t border-border/50 bg-background">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 md:gap-6 mb-6">
             <div className="flex items-center gap-3">
               <img src={shadowxLabLogo} alt="SHADOWXLAB" className="w-10 h-10 md:w-12 md:h-12 object-contain" />
               <div>
                 <span className="font-display font-bold text-sm md:text-base">SHADOWXLAB</span>
-                <p className="text-xs text-muted-foreground">Centre for Cybersecurity Excellence</p>
+                <p className="text-xs text-muted-foreground">Enterprise Cybersecurity Simulation & Mentorship Platform</p>
               </div>
             </div>
             
-            <div className="text-sm text-muted-foreground">
-              Empower • Illuminate • Uphold
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <a href="https://instagram.com/shadowxlab27" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Instagram</a>
+              <a href="https://youtube.com/@shadowxLab-vyuh" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">YouTube</a>
+              <a href="https://t.me/CyberMastery27" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Telegram</a>
+              <a href="mailto:join@shadowxlab.com" className="hover:text-primary transition-colors">join@shadowxlab.com</a>
             </div>
+          </div>
 
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-border/30">
+            <div className="text-xs text-muted-foreground/60">
+              Designed & Led by Naveen Kumar Yadav Loya — Co-Founder & Principal Mentor
+            </div>
             <div className="text-xs md:text-sm text-muted-foreground">
-              © {new Date().getFullYear()} SHADOWXLAB. All rights reserved.
+              © {new Date().getFullYear()} SHADOWXLAB® Centre for Cybersecurity Excellence. All rights reserved.
             </div>
           </div>
         </div>
