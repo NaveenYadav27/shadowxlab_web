@@ -84,10 +84,20 @@ export type CCNADomain = 'network_fundamentals' | 'network_access' | 'ip_connect
 export type TicketPriority = 'P1' | 'P2' | 'P3' | 'P4';
 export type TicketStatus = 'open' | 'investigating' | 'escalated' | 'resolved' | 'closed' | 'false_positive';
 
+// Framework alignment for each ticket
+export interface FrameworkMapping {
+  nistCSF: string[];      // e.g. ['ID.AM-1', 'PR.AC-4']
+  iso27001: string[];     // e.g. ['A.8.2', 'A.8.16']
+  mitreAttack: string[];  // e.g. ['TA0001 Initial Access']
+  pciDSS: string[];       // e.g. ['R1 Network Security']
+  dpdpAct: string[];      // e.g. ['S4 Breach Notification']
+}
+
 export interface NOCTicket {
   id: string;
   title: string;
   description: string;
+  moduleId: number;              // CCNA module 101-115
   ccnaDomain: CCNADomain;
   ccnaTopics: string[];          // e.g. ['OSPF', 'Routing Tables']
   priority: TicketPriority;
@@ -106,6 +116,7 @@ export interface NOCTicket {
   rootCause: string;
   configFix: string[];           // config commands to fix
   ccnaConceptMapping: string[];  // CCNA exam objectives
+  frameworkMappings: FrameworkMapping; // GRC framework alignment
   resolution?: string;
   resolvedAt?: Date;
   escalationPath: string[];
