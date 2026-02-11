@@ -10,6 +10,7 @@ import { TicketQueuePanel } from './components/TicketQueuePanel';
 import { ApprovalPanel } from './components/ApprovalPanel';
 import { DecisionModal } from './components/DecisionModal';
 import { WorkdayStatusBar } from './components/WorkdayStatusBar';
+import { DebriefPanel } from './components/DebriefPanel';
 import { Button } from '@/components/ui/button';
 import { 
   Mail, Ticket, ClipboardCheck, LayoutDashboard, 
@@ -215,6 +216,18 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
   const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
   const unreadNotifications = state.notifications.filter(n => !n.isRead).length;
 
+  const handleReplay = useCallback(() => {
+    setShowDebrief(false);
+    setIsStarted(false);
+    injectedIdsRef.current = new Set();
+    setTerminalLog([
+      '[WORKDAY] Enterprise simulation loading...',
+      '[WORKDAY] TechSecure Solutions Pvt Ltd — Your Shift Begins',
+      '[WORKDAY] Ready for replay.'
+    ]);
+    dispatch({ type: 'RESET' });
+  }, []);
+
   // Pre-start screen
   if (!isStarted) {
     return (
@@ -273,76 +286,14 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
 
   // Debrief screen
   if (showDebrief) {
-    const correctCount = state.decisionsLog.filter(d => d.outcome === 'correct').length;
-    const totalDecisions = state.decisionsLog.length;
-    const score = totalDecisions > 0 ? Math.round((correctCount / totalDecisions) * 100) : 0;
-
     return (
-      <div className="border border-border/50 rounded-xl bg-card/50 backdrop-blur-sm overflow-hidden">
-        <div className="p-8 max-w-2xl mx-auto">
-          <h2 className="font-display text-2xl font-bold mb-6 text-center">Shift Debrief</h2>
-          
-          <div className="grid grid-cols-3 gap-4 mb-8">
-            <div className="p-4 rounded-lg bg-secondary/30 border border-border/50 text-center">
-              <div className="text-2xl font-bold font-mono">{score}%</div>
-              <div className="text-xs text-muted-foreground mt-1">Score</div>
-            </div>
-            <div className="p-4 rounded-lg bg-secondary/30 border border-border/50 text-center">
-              <div className="text-2xl font-bold font-mono">{state.detectedAnomalies.length}</div>
-              <div className="text-xs text-muted-foreground mt-1">Anomalies Found</div>
-            </div>
-            <div className="p-4 rounded-lg bg-secondary/30 border border-border/50 text-center">
-              <div className="text-2xl font-bold font-mono">{Math.floor(state.elapsedSeconds / 60)}m</div>
-              <div className="text-xs text-muted-foreground mt-1">Time Elapsed</div>
-            </div>
-          </div>
-
-          <div className="space-y-4 mb-8">
-            <h3 className="font-semibold">Decision Log</h3>
-            {state.decisionsLog.map((d, i) => (
-              <div key={i} className={cn(
-                "p-3 rounded-lg border text-sm",
-                d.outcome === 'correct' ? 'bg-green-500/5 border-green-500/20' : 'bg-red-500/5 border-red-500/20'
-              )}>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className={d.outcome === 'correct' ? 'text-green-500' : 'text-red-500'}>
-                    {d.outcome === 'correct' ? '✓' : '✗'}
-                  </span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    T+{Math.floor(d.timestamp / 60)}:{String(d.timestamp % 60).padStart(2, '0')}
-                  </span>
-                </div>
-                <p className="text-muted-foreground">{d.action}</p>
-              </div>
-            ))}
-            {state.decisionsLog.length === 0 && (
-              <p className="text-sm text-muted-foreground italic">No decisions were made during this shift.</p>
-            )}
-          </div>
-
-          {/* Terminal log */}
-          <div className="bg-background/80 rounded-lg border border-border/50 p-4 max-h-48 overflow-y-auto font-mono text-xs mb-8">
-            {terminalLog.slice(-15).map((line, i) => (
-              <div key={i} className={cn(
-                "py-0.5",
-                line.includes('[CRITICAL]') ? 'text-red-400' : 
-                line.includes('[DECISION]') ? 'text-primary' : 
-                line.includes('[SCORE]') ? 'text-green-400' : 'text-muted-foreground'
-              )}>
-                {line}
-              </div>
-            ))}
-          </div>
-
-          <div className="flex gap-3 justify-center">
-            {onExit && (
-              <Button variant="outline" onClick={onExit}>
-                <ArrowLeft className="w-4 h-4 mr-2" /> Return to Module
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
+      <DebriefPanel
+        state={state}
+        scenario={scenario}
+        terminalLog={terminalLog}
+        onExit={onExit}
+        onReplay={handleReplay}
+      />
     );
   }
 
