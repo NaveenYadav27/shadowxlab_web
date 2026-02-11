@@ -2860,6 +2860,966 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         escalationTrigger: "Any confirmed server compromise involving data = mandatory CERT-In + DPDP assessment"
       }
     }
+  ],
+
+  // ================================================================
+  // CCNA ENTERPRISE NETWORKING - Modules 101-115
+  // Operational networking from a SOC integration perspective
+  // ================================================================
+
+  // Module 101: Network Architecture & OSI Model
+  101: [
+    {
+      topic: "Enterprise network architecture overview",
+      definition: "Enterprise networks are layered architectures designed for performance, redundancy, and security segmentation. The three-tier model (Access → Distribution → Core) governs how traffic flows from endpoints through aggregation points to the backbone. Every SOC analyst must understand this hierarchy because alert context depends on where in the architecture an event originated.",
+      keyPoints: [
+        "Access layer: User-facing switch ports, VoIP phones, printers, IoT",
+        "Distribution layer: Policy enforcement, inter-VLAN routing, ACLs",
+        "Core layer: High-speed backbone, no packet filtering, pure forwarding",
+        "Collapsed core: SMB networks merge distribution + core into one tier",
+        "DMZ: Isolated segment for public-facing servers between two firewalls"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Enterprise Three-Tier Architecture',
+        items: [
+          "┌─────────────────────────────────────────────┐",
+          "│              INTERNET / WAN                  │",
+          "├─────────────────────────────────────────────┤",
+          "│  ┌─────────┐     ┌─────────┐               │",
+          "│  │ FW-EXT  │────▶│   DMZ   │──▶ Web/Mail   │",
+          "│  └────┬────┘     └─────────┘               │",
+          "│       │                                     │",
+          "│  ┌────▼──────────────────────┐              │",
+          "│  │     CORE SWITCHES (L3)    │ ◀── Backbone │",
+          "│  └────┬──────────┬──────────┘              │",
+          "│       │          │                          │",
+          "│  ┌────▼────┐ ┌──▼──────┐                   │",
+          "│  │ DISTRIB │ │ DISTRIB │ ◀── Policy/ACL    │",
+          "│  └────┬────┘ └────┬────┘                   │",
+          "│       │           │                         │",
+          "│  ┌────▼────┐ ┌────▼────┐                   │",
+          "│  │ ACCESS  │ │ ACCESS  │ ◀── User ports    │",
+          "│  └─────────┘ └─────────┘                   │",
+          "└─────────────────────────────────────────────┘"
+        ]
+      },
+      realWorldExample: "SIEM alert shows suspicious traffic from 10.20.5.100 to an external IP on port 443. Knowing the architecture: 10.20.x.x = Finance VLAN at the access layer. Distribution switch logs confirm the traffic passed ACLs. Core switch shows it reached the firewall. Now you know this is real outbound traffic from a Finance workstation, not spoofed.",
+      whyItMatters: "Without understanding network architecture, you cannot determine if an alert is from a server, a user endpoint, or a network device. Architecture knowledge turns raw IP addresses into business context.",
+      frameworks: [
+        { name: "Cisco", reference: "Three-tier hierarchical network design" },
+        { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Every alert you triage requires knowing WHERE in the network the event occurred",
+        analystAction: "Map source/destination IPs to network zones before classifying alert severity",
+        escalationTrigger: "Traffic crossing from user VLAN to server VLAN on non-standard ports"
+      }
+    },
+    {
+      topic: "OSI model as a troubleshooting tool",
+      definition: "The OSI model is not academic theory — it is a systematic troubleshooting framework. When a SOC analyst receives a connectivity complaint or investigates an attack, they work through layers to isolate the problem: Is the cable connected (L1)? Is the MAC learning (L2)? Is there a route (L3)? Is the port open (L4)? Each layer eliminates variables.",
+      keyPoints: [
+        "Layer 1 (Physical): Cables, transceivers, link lights — check first",
+        "Layer 2 (Data Link): MAC addresses, VLANs, STP — switch-level visibility",
+        "Layer 3 (Network): IP addresses, routing tables, ACLs — router-level decisions",
+        "Layer 4 (Transport): TCP/UDP ports, connection states, firewalls",
+        "Layer 7 (Application): HTTP, DNS, SMTP — protocol-specific issues",
+        "Bottom-up approach: Start at L1, work up until problem found"
+      ],
+      realWorldExample: "User reports 'internet is down'. L1: Link light is green ✓. L2: Switch port in correct VLAN ✓. L3: ping default gateway — timeout ✗. Problem isolated to L3. Check routing table: default route missing after a switch replacement. Fix: Re-add static route.",
+      whyItMatters: "Random troubleshooting wastes time and misses root causes. OSI-based isolation is systematic, repeatable, and defensible — exactly how SOC investigation works too.",
+      frameworks: [
+        { name: "ISO/IEC 7498", reference: "OSI Reference Model" },
+        { name: "CompTIA Network+", reference: "N10-009 Troubleshooting methodology" }
+      ]
+    },
+    {
+      topic: "TCP/IP protocol suite",
+      definition: "TCP/IP is the actual protocol stack running on every enterprise network. Unlike the 7-layer OSI model (used for conceptual troubleshooting), TCP/IP has 4 practical layers: Network Access, Internet, Transport, and Application. SOC analysts see TCP/IP every day in packet captures, firewall logs, and SIEM events.",
+      keyPoints: [
+        "Network Access: Ethernet frames, MAC addresses, ARP",
+        "Internet: IP addressing, ICMP, routing decisions",
+        "Transport: TCP (reliable) and UDP (fast) port-based communication",
+        "Application: HTTP, DNS, SMTP, SSH — user-facing protocols",
+        "Every firewall log = source IP:port → destination IP:port (L3+L4)"
+      ],
+      realWorldExample: "Firewall log: DENY TCP 10.50.3.22:49152 → 203.0.113.50:4444. Translation: Internal host (L3: 10.50.3.22) attempted a TCP connection (L4: ephemeral port → port 4444) to an external IP. Port 4444 = Metasploit default. This is a potential reverse shell callback.",
+      whyItMatters: "Every security tool you use speaks TCP/IP. Packet captures, flow data, IDS alerts, and firewall rules all reference TCP/IP concepts. Without this foundation, security logs are meaningless strings."
+    },
+    {
+      topic: "Encapsulation and de-encapsulation",
+      definition: "As data travels down the OSI stack, each layer wraps the previous layer's data unit with its own header (and sometimes trailer). This process — encapsulation — creates PDUs: Data → Segment → Packet → Frame → Bits. At the receiving end, each layer strips its header. Understanding this reveals why a single user action generates multiple log entries across different devices.",
+      keyPoints: [
+        "Application data → Transport adds TCP/UDP header (Segment)",
+        "Segment → Network adds IP header (Packet)",
+        "Packet → Data Link adds Ethernet header + trailer (Frame)",
+        "Each device on the path reads only its relevant layer header",
+        "Routers strip L2 frame, read L3 packet, re-encapsulate with new L2 frame"
+      ],
+      realWorldExample: "A web request from your browser creates: HTTP request (L7) → TCP segment with port 443 (L4) → IP packet with destination server IP (L3) → Ethernet frame with gateway MAC (L2). The firewall logs the L3/L4 info, the switch logs the L2 info, and the web proxy logs the L7 URL.",
+      whyItMatters: "Different security tools capture different layers. A firewall sees L3-L4. A proxy sees L7. IDS sees everything. Understanding encapsulation tells you which tool has the evidence you need."
+    },
+    {
+      topic: "Network device types and their roles",
+      definition: "Enterprise networks use specialized devices at each layer. Switches (L2) forward frames within VLANs. Routers (L3) forward packets between networks. Firewalls (L3-L7) enforce security policies. Load balancers distribute traffic. Each device generates logs that SOC analysts consume daily.",
+      keyPoints: [
+        "Switch: L2 forwarding, MAC learning, VLAN enforcement, port security",
+        "Router: L3 forwarding, routing protocols, ACLs, NAT",
+        "Firewall: Stateful inspection, rule-based allow/deny, logging",
+        "Load balancer: Distributes traffic, can obscure true source IPs",
+        "IDS/IPS: Inspects traffic for attack signatures, generates alerts",
+        "Wireless controller: Manages APs, enforces wireless security"
+      ],
+      realWorldExample: "Alert: IDS detects SQL injection attempt. Source IP in IDS log = load balancer IP (not the real attacker). You need to check load balancer X-Forwarded-For header to find the actual source. Knowing device roles prevents misattribution.",
+      whyItMatters: "When you triage an alert, you must know which device generated it and what that device can see. Switch logs show L2 info, firewall logs show L3-L4 decisions, proxy logs show L7 URLs."
+    },
+    {
+      topic: "Physical vs logical topology",
+      definition: "Physical topology is how cables and devices are physically arranged. Logical topology is how traffic actually flows. These can differ significantly — a physically star-wired network can logically behave as a ring (Token Ring) or bus. In enterprise networks with VLANs, the logical topology is far more important for security analysis than physical layout.",
+      keyPoints: [
+        "Physical: Star (most common), mesh (data centers), ring (legacy)",
+        "Logical: Defined by VLANs, routing, and traffic flow policies",
+        "A single physical switch can host 50+ logical networks (VLANs)",
+        "Network diagrams should show both physical and logical views",
+        "SOC analysts primarily work with logical topology for investigations"
+      ],
+      realWorldExample: "Two servers on the same physical switch rack can be in completely different VLANs with firewall-enforced separation. Physical proximity doesn't mean network adjacency. An attacker on VLAN 10 cannot reach VLAN 20 without crossing the firewall — even if both plug into the same switch.",
+      whyItMatters: "Logical topology determines what an attacker can reach after initial compromise. Understanding it is essential for assessing blast radius and planning containment."
+    }
+  ],
+
+  // Module 102: IP Addressing & Subnetting
+  102: [
+    {
+      topic: "IPv4 addressing fundamentals",
+      definition: "Every device on an IP network has a unique 32-bit address expressed as four octets (e.g., 192.168.1.100). SOC analysts encounter IP addresses in every log line, every alert, every investigation. Instantly recognizing whether an IP is internal (RFC 1918), external, multicast, or loopback is a baseline skill — not optional knowledge.",
+      keyPoints: [
+        "32-bit address = 4 octets (0-255 each)",
+        "RFC 1918 private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16",
+        "127.0.0.0/8 = loopback (localhost), never appears on the wire",
+        "169.254.0.0/16 = APIPA (link-local), indicates DHCP failure",
+        "224.0.0.0/4 = multicast, used by routing protocols and streaming"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'IP Address Classification Quick Reference',
+        items: [
+          "┌──────────────────────────────────────────────┐",
+          "│  IP ADDRESS TRIAGE CHEAT SHEET               │",
+          "├──────────────────────────────────────────────┤",
+          "│  10.x.x.x      → INTERNAL (Class A private) │",
+          "│  172.16-31.x.x  → INTERNAL (Class B private) │",
+          "│  192.168.x.x    → INTERNAL (Class C private) │",
+          "│  127.x.x.x      → LOOPBACK (self)           │",
+          "│  169.254.x.x    → APIPA (no DHCP!)          │",
+          "│  224-239.x.x.x  → MULTICAST                 │",
+          "│  Everything else → EXTERNAL / PUBLIC         │",
+          "├──────────────────────────────────────────────┤",
+          "│  ALERT: External IP in internal-only zone    │",
+          "│  = possible spoofing or misconfiguration     │",
+          "└──────────────────────────────────────────────┘"
+        ]
+      },
+      realWorldExample: "SIEM alert: Traffic from 10.50.3.22 → 185.220.101.1 on port 9001. Instant triage: Source = internal (10.x.x.x = RFC 1918). Destination = external (not in any private range). Port 9001 = Tor relay. This is an internal host communicating with a Tor node — high priority investigation.",
+      whyItMatters: "You will read thousands of IP addresses per shift. Millisecond recognition of internal vs external, private vs public, normal vs suspicious is the difference between catching a threat and missing it.",
+      frameworks: [
+        { name: "RFC 1918", reference: "Private IPv4 address allocation" },
+        { name: "IANA", reference: "IPv4 Special-Purpose Address Registry" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Every single alert contains IP addresses — classify them instantly",
+        analystAction: "Check source/destination against internal ranges → determine direction → assess risk",
+        escalationTrigger: "Internal IP communicating with known threat intel IPs or Tor exit nodes"
+      }
+    },
+    {
+      topic: "Subnet masks and CIDR notation",
+      definition: "A subnet mask separates the network portion from the host portion of an IP address. CIDR notation (/24, /16, etc.) is the compact form. Understanding subnetting lets you instantly determine if two IPs are on the same network, how many hosts a subnet can hold, and where network boundaries lie — all critical for SOC log analysis.",
+      keyPoints: [
+        "/24 = 255.255.255.0 = 254 usable hosts (most common LAN subnet)",
+        "/16 = 255.255.0.0 = 65,534 hosts (large campus networks)",
+        "/32 = single host (used in firewall rules and routing)",
+        "/0 = all addresses (default route)",
+        "Network address = first address (all host bits 0)",
+        "Broadcast address = last address (all host bits 1)"
+      ],
+      realWorldExample: "Firewall rule: ALLOW 10.20.0.0/16 → 10.30.5.0/24. Translation: Any host in the 10.20.x.x range (65K+ devices) can reach the 254 hosts in the 10.30.5.x server subnet. Is this too permissive? A /16 source is the entire campus — probably should restrict to specific department VLANs.",
+      whyItMatters: "Firewall rules, ACLs, and SIEM correlation rules all use CIDR notation. If you can't read /22 vs /24, you can't audit rules, and you can't understand scope of an incident."
+    },
+    {
+      topic: "Subnetting for enterprise networks",
+      definition: "Enterprise subnetting divides large address spaces into manageable, purpose-specific segments. Each VLAN typically gets its own subnet. The subnet design directly maps to security zones — server subnets, user subnets, management subnets, DMZ subnets. A well-designed scheme makes SOC investigations faster because IP ranges map to business functions.",
+      keyPoints: [
+        "VLAN-to-subnet mapping: VLAN 10 = 10.10.10.0/24 (predictable scheme)",
+        "Server subnets: Smaller (/27, /28) with tight ACLs",
+        "User subnets: Larger (/23, /22) for capacity",
+        "Management subnet: Isolated network for device management (SSH, SNMP)",
+        "DMZ: Separate subnet(s) for public-facing servers"
+      ],
+      realWorldExample: "Enterprise design: 10.10.0.0/16 = Campus A. 10.10.10.0/24 = VLAN 10 (Finance). 10.10.20.0/24 = VLAN 20 (Engineering). 10.10.100.0/24 = Servers. 10.10.200.0/28 = Management. Now when you see 10.10.10.55 in a log, you instantly know: Finance user, Campus A.",
+      whyItMatters: "Good subnet design = fast investigations. When IP addresses tell you the department, location, and device type, you save minutes per alert. At 100+ alerts/shift, this adds up to hours."
+    },
+    {
+      topic: "Private vs public addressing",
+      definition: "RFC 1918 defines three private ranges that are not routable on the public internet: 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. All internal enterprise traffic uses private addresses. NAT translates these to public IPs for internet access. SOC analysts must understand this boundary — an alert showing a private IP communicating directly with an external IP (without NAT) indicates misconfiguration or spoofing.",
+      keyPoints: [
+        "Private IPs never appear on the public internet (without NAT)",
+        "NAT gateway translates private → public for outbound traffic",
+        "Firewall logs may show NAT-translated (public) or pre-NAT (private) IPs",
+        "Reverse NAT needed to trace external alerts back to internal hosts",
+        "Cloud services (AWS, Azure) also use private ranges internally"
+      ],
+      realWorldExample: "Threat intel report: 'Your IP 203.0.113.50 was seen scanning our servers.' This is your NAT public IP. 500 internal users share this IP for outbound traffic. You need NAT translation logs + timestamp to identify which internal host (10.x.x.x) was responsible.",
+      whyItMatters: "Without understanding NAT, you cannot trace external reports back to internal sources. This is one of the most common SOC investigation challenges."
+    },
+    {
+      topic: "NAT and its security implications",
+      definition: "Network Address Translation hides internal IP addresses behind one or more public IPs. While NAT provides a layer of obscurity, it also creates investigation challenges: external threat reports reference NAT IPs, not internal hosts. SOC teams must correlate NAT translation tables with timestamps to identify the true source.",
+      keyPoints: [
+        "PAT (Port Address Translation): Many hosts share one public IP via unique ports",
+        "Static NAT: 1-to-1 mapping for servers (predictable, easy to trace)",
+        "NAT logs must include: timestamp, internal IP:port, external IP:port",
+        "NAT breaks end-to-end visibility unless properly logged",
+        "Double NAT: Multiple translation layers compound tracing difficulty"
+      ],
+      realWorldExample: "Abuse report at 14:32 UTC from IP 203.0.113.50:54321 scanning target. NAT log lookup: 14:32:00 10.20.5.88:54321 → 203.0.113.50:54321. Source identified: 10.20.5.88 = Finance VLAN workstation. User: jsmith. Investigation can proceed.",
+      whyItMatters: "NAT is the #1 reason SOC analysts struggle with attribution. If your organization doesn't log NAT translations, you cannot identify which internal host triggered an external alert."
+    },
+    {
+      topic: "IPv6 addressing basics",
+      definition: "IPv6 uses 128-bit addresses (e.g., 2001:0db8:85a3::8a2e:0370:7334) to solve IPv4 exhaustion. Enterprise adoption is growing — dual-stack (IPv4 + IPv6 simultaneously) is common. SOC analysts encounter IPv6 in logs from modern OSes, cloud services, and CDNs. Ignoring IPv6 creates blind spots attackers exploit.",
+      keyPoints: [
+        "128-bit address = 8 groups of 4 hex digits",
+        "::  abbreviation for consecutive zero groups",
+        "fe80::/10 = link-local (auto-configured, like APIPA)",
+        "Modern Windows/Linux auto-enable IPv6 even if not configured",
+        "Attackers use IPv6 tunneling to bypass IPv4-only security controls"
+      ],
+      realWorldExample: "Firewall only inspects IPv4 traffic. Attacker uses IPv6 tunnel (Teredo, 6to4) to communicate with C2 server, completely bypassing firewall rules. EDR detects suspicious process but firewall has no matching deny log — because traffic was IPv6.",
+      whyItMatters: "If your security stack only monitors IPv4, IPv6 is a blind spot. Many organizations have IPv6 enabled by default on endpoints without realizing it."
+    }
+  ],
+
+  // Module 103: Network Protocols Deep Dive
+  103: [
+    {
+      topic: "TCP connection establishment and teardown",
+      definition: "TCP uses a three-way handshake (SYN → SYN-ACK → ACK) to establish reliable connections and a four-way teardown (FIN → ACK → FIN → ACK) to close them. This state machine is fundamental to SOC work because abnormal TCP behavior — half-open connections, RST floods, SYN floods — are direct attack indicators.",
+      keyPoints: [
+        "SYN: Client requests connection (includes initial sequence number)",
+        "SYN-ACK: Server acknowledges and proposes its sequence number",
+        "ACK: Client confirms, connection ESTABLISHED",
+        "SYN flood: Attacker sends thousands of SYNs without completing handshake",
+        "Half-open connections consume server resources → denial of service",
+        "RST (Reset): Immediate connection teardown, no graceful close"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'TCP Three-Way Handshake vs SYN Flood Attack',
+        items: [
+          "NORMAL HANDSHAKE:           SYN FLOOD ATTACK:",
+          "                            ",
+          "Client     Server           Attacker    Server",
+          "  │──SYN────▶│               │──SYN──────▶│",
+          "  │◀─SYN-ACK─│               │──SYN──────▶│ ← Queue fills",
+          "  │──ACK────▶│               │──SYN──────▶│",
+          "  │ ESTABLISHED│              │──SYN──────▶│ ← Resources",
+          "  │◀─DATA───▶│               │──SYN──────▶│    exhausted",
+          "                             (never sends ACK)",
+          "",
+          "Detection: netstat -an | grep SYN_RECV",
+          "Normal: < 10 SYN_RECV | Attack: 1000+ SYN_RECV"
+        ]
+      },
+      realWorldExample: "Firewall log shows 50,000 SYN packets from 200+ source IPs to web server port 443 in 60 seconds, zero ACK completions. This is a distributed SYN flood. Server's half-open connection queue is full, legitimate users get 'connection timeout'. Mitigation: Enable SYN cookies on the server, rate-limit SYN at firewall.",
+      whyItMatters: "TCP state analysis is the foundation of network-based intrusion detection. Firewalls track connection states, IDS rules match TCP flag combinations, and SOC playbooks reference TCP behavior for attack classification.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1498 - Network Denial of Service" },
+        { name: "RFC 793", reference: "Transmission Control Protocol" }
+      ],
+      operationalContext: {
+        shiftRelevance: "SYN flood alerts are high-frequency during DDoS campaigns",
+        analystAction: "Check SYN-to-ACK ratio in flow data → if ratio > 10:1, likely SYN flood",
+        escalationTrigger: "SYN flood targeting production servers = immediate escalation to IR team"
+      }
+    },
+    {
+      topic: "UDP characteristics and use cases",
+      definition: "UDP is connectionless — no handshake, no acknowledgment, no guaranteed delivery. This makes it fast (DNS, VoIP, video) but also attractive for attackers (amplification attacks, covert channels). SOC analysts must understand that UDP traffic has no 'established' state in firewall logs, making it harder to track.",
+      keyPoints: [
+        "No connection state: Each packet is independent",
+        "Common UDP services: DNS (53), DHCP (67/68), NTP (123), SNMP (161)",
+        "UDP amplification: Small request → large response = DDoS multiplier",
+        "DNS amplification: 60-byte query → 4000-byte response (66x amplification)",
+        "Stateless firewalls struggle with UDP — no SYN/ACK to track"
+      ],
+      realWorldExample: "Network monitoring shows 500 Mbps outbound UDP/53 traffic from DNS server. Normal DNS response traffic is ~50 Mbps. The DNS server is being used as an amplifier — attacker sends spoofed queries with victim's source IP, DNS server sends massive responses to victim. Your server is an unwitting attack participant.",
+      whyItMatters: "UDP-based attacks (DNS amplification, NTP reflection) are among the most common DDoS vectors. Recognizing abnormal UDP patterns is essential for SOC operations."
+    },
+    {
+      topic: "ICMP functions and abuse",
+      definition: "ICMP (Internet Control Message Protocol) handles network diagnostics: ping (echo request/reply), traceroute (TTL exceeded), and error messages (destination unreachable). While essential for troubleshooting, ICMP is also abused for reconnaissance (ping sweeps), covert channels (data in ICMP payloads), and denial of service.",
+      keyPoints: [
+        "Type 8/0: Echo request/reply (ping) — network reachability test",
+        "Type 3: Destination unreachable — firewall blocks, host down",
+        "Type 11: TTL exceeded — used by traceroute to map paths",
+        "ICMP tunnel: Embedding data in echo payloads to bypass firewalls",
+        "Ping sweep: Sequential ICMP to all IPs in a range = reconnaissance"
+      ],
+      realWorldExample: "IDS alert: ICMP echo requests to every IP in 10.50.0.0/24 (256 hosts) within 5 seconds from a single internal host. This is a ping sweep — the attacker (or compromised host) is mapping live hosts before moving laterally. Normal users don't ping entire subnets.",
+      whyItMatters: "ICMP is the simplest protocol but reveals critical attack behavior. Ping sweeps indicate reconnaissance, unusual ICMP payloads indicate tunneling, and ICMP floods indicate DoS."
+    },
+    {
+      topic: "ARP and its security implications",
+      definition: "ARP (Address Resolution Protocol) maps IP addresses to MAC addresses on local networks. It operates on trust — no authentication. Any device can claim any IP-to-MAC mapping. This makes ARP spoofing trivially easy: an attacker can redirect traffic through their machine by sending fake ARP replies, enabling man-in-the-middle attacks.",
+      keyPoints: [
+        "ARP request: 'Who has 10.1.1.1? Tell 10.1.1.50' (broadcast)",
+        "ARP reply: '10.1.1.1 is at AA:BB:CC:DD:EE:FF' (unicast)",
+        "ARP cache: Each host maintains IP→MAC mapping table",
+        "ARP spoofing: Attacker sends fake replies to poison caches",
+        "Gratuitous ARP: Unsolicited reply — used legitimately (failover) and maliciously",
+        "Defense: Dynamic ARP Inspection (DAI), static ARP entries for critical servers"
+      ],
+      realWorldExample: "Two hosts in the same VLAN suddenly experience slow connections and intermittent certificate warnings. Investigation: Attacker's machine is sending gratuitous ARP claiming to be the default gateway. All traffic routes through attacker → MITM intercepts credentials. DAI on the switch would have blocked this.",
+      whyItMatters: "ARP spoofing is one of the easiest attacks to execute on a local network. It requires no special tools and bypasses L3 security controls because it operates at L2."
+    },
+    {
+      topic: "DNS resolution and common attacks",
+      definition: "DNS translates human-readable domain names to IP addresses. It's the most critical application protocol — if DNS fails, everything appears 'down'. Attackers exploit DNS for C2 communication (DNS tunneling), data exfiltration (encoded data in DNS queries), cache poisoning, and domain hijacking.",
+      keyPoints: [
+        "Recursive resolution: Client → local resolver → root → TLD → authoritative",
+        "DNS cache: Reduces queries but can be poisoned with fake records",
+        "DNS tunneling: Encoding data in subdomain labels (e.g., base64.evil.com)",
+        "DNS over HTTPS (DoH): Encrypts DNS, bypasses traditional DNS monitoring",
+        "Typosquatting: Registering misspelled domains for phishing"
+      ],
+      realWorldExample: "SIEM shows a host making 10,000+ DNS queries to random subdomains of suspicious-domain.xyz (e.g., aGVsbG8=.suspicious-domain.xyz). The base64-encoded subdomains are exfiltrating data through DNS queries. Traditional firewall allows DNS (port 53) by default, so this bypasses most controls.",
+      whyItMatters: "DNS is the most abused protocol for covert communication because almost every firewall allows it. DNS analytics and DNS-layer security are critical SOC capabilities.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1071.004 - Application Layer Protocol: DNS" },
+        { name: "MITRE ATT&CK", reference: "T1048.003 - Exfiltration Over Alternative Protocol" }
+      ]
+    },
+    {
+      topic: "DHCP operation and rogue detection",
+      definition: "DHCP automatically assigns IP addresses, subnet masks, default gateways, and DNS servers to hosts. A rogue DHCP server — one controlled by an attacker or accidentally configured — can distribute malicious settings: point clients to a fake DNS server, a fake gateway (for MITM), or put clients on the wrong subnet.",
+      keyPoints: [
+        "DORA process: Discover → Offer → Request → Acknowledge",
+        "DHCP starvation: Attacker exhausts all available IPs",
+        "Rogue DHCP: Unauthorized server distributes malicious settings",
+        "DHCP snooping: Switch-level defense, only allows trusted DHCP ports",
+        "DHCP logs: Show when devices join/leave network — useful for forensics"
+      ],
+      realWorldExample: "Users report they can browse the internet but see certificate warnings everywhere. Investigation: A rogue DHCP server is handing out DNS settings pointing to an attacker-controlled resolver. All DNS queries go through the attacker, enabling pharming attacks.",
+      whyItMatters: "DHCP controls what gateway and DNS server every client uses. Compromising DHCP means controlling network routing for all affected clients — a powerful position for an attacker."
+    }
+  ],
+
+  // Module 104: Ethernet & Switching Fundamentals
+  104: [
+    {
+      topic: "Ethernet frame structure",
+      definition: "An Ethernet frame is the Layer 2 data unit that carries all network traffic on LANs. It contains a destination MAC, source MAC, EtherType (identifying the L3 protocol), payload, and FCS (Frame Check Sequence for error detection). Every packet capture starts with Ethernet frames — understanding their structure is prerequisite for packet analysis.",
+      keyPoints: [
+        "Destination MAC (6 bytes): Where the frame is going",
+        "Source MAC (6 bytes): Where the frame came from",
+        "EtherType (2 bytes): 0x0800 = IPv4, 0x0806 = ARP, 0x86DD = IPv6",
+        "Payload (46-1500 bytes): The encapsulated L3 packet",
+        "FCS (4 bytes): CRC error check (dropped if corrupt)",
+        "802.1Q tag: 4-byte VLAN tag inserted after source MAC"
+      ],
+      realWorldExample: "Packet capture shows frame: DST=ff:ff:ff:ff:ff:ff SRC=aa:bb:cc:11:22:33 Type=0x0806. Decode: Broadcast destination (all hosts), source MAC from a specific NIC, EtherType 0x0806 = ARP. This is an ARP request — normal. But if you see thousands per second from one MAC → ARP flood/spoofing attack.",
+      whyItMatters: "Packet analysis tools (Wireshark) display Ethernet frames. Knowing the frame structure helps you read captures and identify L2 anomalies like MAC spoofing or VLAN tag manipulation."
+    },
+    {
+      topic: "MAC address format and OUI lookup",
+      definition: "A MAC address is a 48-bit hardware identifier assigned to every network interface. The first 24 bits (OUI - Organizationally Unique Identifier) identify the manufacturer. SOC analysts use OUI lookups to identify unknown devices on the network: if a MAC's OUI is 'Raspberry Pi Foundation', that might explain the suspicious IoT device on the server VLAN.",
+      keyPoints: [
+        "Format: XX:XX:XX:YY:YY:YY (OUI:Device-specific)",
+        "OUI database: IEEE maintains public manufacturer registry",
+        "Broadcast MAC: FF:FF:FF:FF:FF:FF (reaches all hosts in VLAN)",
+        "MAC spoofing: Trivially easy — software can override hardware MAC",
+        "Randomized MACs: Modern phones randomize MACs on Wi-Fi (breaks tracking)"
+      ],
+      realWorldExample: "Switch port security violation: Unknown MAC 00:0C:29:XX:XX:XX on server VLAN port. OUI lookup: 00:0C:29 = VMware. Someone plugged in a laptop running virtual machines on the server network. This violates security policy — investigate who and why.",
+      whyItMatters: "OUI lookup is a fast triage tool. When an unknown device appears on the network, the manufacturer identification helps classify the threat level before deeper investigation."
+    },
+    {
+      topic: "Switch forwarding decisions",
+      definition: "A switch maintains a CAM (Content Addressable Memory) table that maps MAC addresses to physical ports. When a frame arrives, the switch looks up the destination MAC: if found, it forwards to that specific port (unicast). If not found, it floods to all ports in the VLAN (unknown unicast flooding). This behavior has security implications — MAC table overflow attacks force flooding, enabling sniffing.",
+      keyPoints: [
+        "Learn: Source MAC recorded with ingress port number",
+        "Forward: Known destination MAC → specific port only",
+        "Flood: Unknown destination MAC → all ports in VLAN",
+        "CAM table aging: Entries expire after ~300 seconds of inactivity",
+        "CAM overflow attack: Fill table with fake MACs → switch floods everything",
+        "Port security: Limits MACs per port to prevent overflow"
+      ],
+      realWorldExample: "IDS detects unusual traffic patterns — hosts receiving frames not destined for them. Switch CAM table shows 100,000+ entries (capacity is 32,000). Table is full, switch is flooding all traffic. Attacker on VLAN 10 is running macof tool. Port security would have prevented this by limiting MACs per port.",
+      whyItMatters: "Understanding switch behavior explains why certain attacks work and what controls prevent them. CAM overflow, MAC spoofing, and VLAN hopping all exploit fundamental switch operations."
+    },
+    {
+      topic: "CAM table operation",
+      definition: "The CAM table (also called MAC address table) is the brain of a switch. It dynamically learns which MAC addresses are reachable through which ports. This table drives all forwarding decisions and has finite capacity — typically 8K to 128K entries depending on the switch model.",
+      keyPoints: [
+        "Dynamic entries: Learned from source MAC of incoming frames",
+        "Static entries: Manually configured, don't age out (for critical servers)",
+        "Aging timer: Default 300 seconds — inactive MACs are removed",
+        "Show mac address-table: Command to inspect current entries",
+        "Capacity varies by model: Catalyst 2960 = 8K, Catalyst 9300 = 32K"
+      ],
+      realWorldExample: "Troubleshooting intermittent connectivity: User can ping gateway sometimes but not always. Check switch CAM table — user's MAC is flapping between two ports. This means a loop or the MAC appears on two switch ports simultaneously (possible MITM or cabling issue).",
+      whyItMatters: "CAM table inspection is a fundamental troubleshooting and security investigation tool. MAC flapping indicates loops or attacks. Unknown MACs indicate rogue devices."
+    },
+    {
+      topic: "Collision and broadcast domains",
+      definition: "A collision domain is where simultaneous transmissions collide (relevant for hubs, not modern switches). A broadcast domain is the scope of a broadcast frame — typically one VLAN. Each VLAN = one broadcast domain. Excessive broadcasts degrade performance. Large flat networks (one broadcast domain) amplify both performance and security risks.",
+      keyPoints: [
+        "Switch: Each port is its own collision domain (full-duplex, no collisions)",
+        "Broadcast domain: All ports in the same VLAN receive broadcasts",
+        "ARP requests are broadcasts — more hosts = more broadcast traffic",
+        "Broadcast storm: Loop causes exponential broadcast amplification",
+        "VLANs segment broadcast domains — security AND performance benefit"
+      ],
+      realWorldExample: "Network monitoring shows 30% of all traffic is broadcasts. Investigation: 2,000 hosts in a single flat VLAN. Every ARP request from any host reaches all 2,000. Solution: Segment into department VLANs of 200-300 hosts each. Broadcasts drop to 3%, and security improves because VLANs enforce segmentation.",
+      whyItMatters: "Broadcast domains directly affect both network performance and security. Properly sized VLANs reduce attack surface and improve monitoring efficiency."
+    }
+  ],
+
+  // Module 105: VLANs & Network Segmentation
+  105: [
+    {
+      topic: "VLAN concepts and benefits",
+      definition: "A VLAN (Virtual Local Area Network) logically segments a physical switch into multiple isolated broadcast domains. Devices in VLAN 10 cannot communicate with VLAN 20 without a router or L3 switch making an explicit forwarding decision. This is the foundational network security control — segmentation limits an attacker's reach after initial compromise.",
+      keyPoints: [
+        "VLAN = logical segmentation, independent of physical location",
+        "Default VLAN 1: All ports start here — security risk if unchanged",
+        "Data VLAN: Carries user traffic (PCs, printers)",
+        "Voice VLAN: Isolated for VoIP phones (QoS + security)",
+        "Management VLAN: Switch/router management access — must be isolated",
+        "VLAN reduces broadcast domain size AND limits lateral movement"
+      ],
+      realWorldExample: "Ransomware compromises a workstation in VLAN 10 (Sales). Without segmentation, it scans and infects all 500 hosts on the flat network. With VLANs: Sales (VLAN 10) is isolated. Ransomware can only reach 50 Sales hosts. Engineering (VLAN 20), Finance (VLAN 30), and Servers (VLAN 100) are unreachable — firewall between VLANs blocks the scan.",
+      whyItMatters: "VLANs are the #1 reason lateral movement is contained in well-designed networks. Without VLANs, one compromised host can reach every other host on the network.",
+      frameworks: [
+        { name: "NIST SP 800-41", reference: "Network segmentation with VLANs" },
+        { name: "CIS Controls", reference: "Control 12 - Network Infrastructure Management" },
+        { name: "PCI DSS", reference: "Requirement 1.2 - Network segmentation" }
+      ],
+      operationalContext: {
+        shiftRelevance: "VLAN boundaries determine blast radius during active incidents",
+        analystAction: "During lateral movement alerts, check if source and destination are in the same VLAN",
+        escalationTrigger: "Traffic crossing VLAN boundaries on unexpected ports = possible VLAN hopping or compromised router"
+      }
+    },
+    {
+      topic: "Access ports vs trunk ports",
+      definition: "An access port belongs to exactly one VLAN and connects end devices (PCs, servers). A trunk port carries traffic for multiple VLANs between switches, adding 802.1Q tags to identify which VLAN each frame belongs to. Misconfigured trunk ports are a serious security risk — a user port accidentally set to trunk mode can access all VLANs.",
+      keyPoints: [
+        "Access port: Single VLAN, no tagging, for end devices",
+        "Trunk port: Multiple VLANs, 802.1Q tagged, between switches",
+        "Native VLAN on trunk: Untagged traffic — security risk if VLAN 1",
+        "DTP (Dynamic Trunking Protocol): Auto-negotiates trunk — disable it",
+        "Trunk pruning: Only allow needed VLANs on each trunk"
+      ],
+      realWorldExample: "Security audit finds 200 switch ports with DTP enabled. Attacker plugs into any port, sends DTP negotiate frames, port becomes trunk, attacker receives traffic from ALL VLANs. Fix: Disable DTP on all access ports (switchport nonegotiate), explicitly set ports as access or trunk.",
+      whyItMatters: "Trunk port misconfiguration is one of the most common network security gaps. A single misconfigured port can expose the entire VLAN infrastructure to an attacker."
+    },
+    {
+      topic: "802.1Q tagging",
+      definition: "802.1Q inserts a 4-byte tag into the Ethernet frame header containing the VLAN ID (1-4094). Switches use this tag to determine which VLAN a frame belongs to when traversing trunk links. Understanding tagging is essential for packet captures on trunk ports and for understanding VLAN hopping attacks.",
+      keyPoints: [
+        "Tag inserted between Source MAC and EtherType in frame",
+        "VLAN ID: 12-bit field (1-4094 possible VLANs)",
+        "Priority: 3-bit CoS (Class of Service) for QoS",
+        "Tagged frame is 4 bytes larger than untagged",
+        "Double tagging attack: Attacker adds extra 802.1Q tag to reach other VLANs"
+      ],
+      realWorldExample: "Packet capture on trunk port shows frame with two 802.1Q tags: outer tag = VLAN 1 (native), inner tag = VLAN 100 (servers). Switch strips outer tag (native VLAN processing), forwards frame with inner tag to VLAN 100. Attacker on VLAN 1 just reached the server VLAN without going through the firewall.",
+      whyItMatters: "Double tagging exploits the native VLAN processing on trunk ports. This is why changing the native VLAN from default (1) and ensuring access ports never use the native VLAN are critical security configurations."
+    },
+    {
+      topic: "VLAN design best practices",
+      definition: "Effective VLAN design maps network segments to business functions with security boundaries between them. Best practices prevent common attacks and simplify SOC operations by making traffic flows predictable and monitorable.",
+      keyPoints: [
+        "Change native VLAN from default 1 to an unused VLAN",
+        "Disable DTP on all ports — explicitly configure access or trunk",
+        "Prune VLANs on trunks — only carry VLANs that need to cross",
+        "Separate management traffic into dedicated management VLAN",
+        "Place unused ports in a 'parking lot' VLAN with no routing",
+        "Document VLAN-to-subnet mapping for SOC reference"
+      ],
+      realWorldExample: "Pre-audit VLAN design: All 1,000 ports on VLAN 1, DTP enabled everywhere, native VLAN = 1, no trunk pruning. Post-remediation: 8 VLANs by department, DTP disabled, native VLAN = 999 (unused), trunks pruned, management on VLAN 900, unused ports in VLAN 998 (no gateway).",
+      whyItMatters: "Default VLAN configurations are insecure by design. Every CCNA-level network professional should know how to harden VLANs — it's the most impactful security improvement for minimal effort."
+    }
+  ],
+
+  // Module 106: Inter-VLAN Routing
+  106: [
+    {
+      topic: "Router-on-a-stick configuration",
+      definition: "Router-on-a-stick uses a single physical router interface with multiple subinterfaces — one per VLAN — connected to a switch trunk port. Each subinterface handles a different VLAN's traffic with its own IP address and 802.1Q encapsulation. While not ideal for performance, it's common in smaller networks and understanding it clarifies how inter-VLAN traffic flows.",
+      keyPoints: [
+        "Single physical link carries all VLAN traffic (potential bottleneck)",
+        "Subinterfaces: Router interface divided logically per VLAN",
+        "Each subinterface: IP address + 802.1Q VLAN tag",
+        "Switch side: Trunk port carrying all relevant VLANs",
+        "ACLs can be applied per subinterface for inter-VLAN filtering"
+      ],
+      realWorldExample: "Router Gi0/0.10 = 10.10.10.1/24 (VLAN 10, Finance). Gi0/0.20 = 10.10.20.1/24 (VLAN 20, Engineering). Finance user pings Engineering server: Traffic goes up the trunk to router, router routes between subinterfaces, traffic comes back down the trunk to VLAN 20. ACL on Gi0/0.10 can restrict Finance from accessing Engineering.",
+      whyItMatters: "Understanding router-on-a-stick explains the fundamental concept of how VLANs communicate. All inter-VLAN routing — whether on a router or L3 switch — follows this same logical process."
+    },
+    {
+      topic: "Layer 3 switch routing",
+      definition: "A Layer 3 switch performs routing in hardware (ASICs) instead of software, providing wire-speed inter-VLAN routing. SVIs (Switch Virtual Interfaces) replace router subinterfaces. This is the standard enterprise approach — faster, more scalable, and simpler than router-on-a-stick.",
+      keyPoints: [
+        "SVI: Virtual interface representing a VLAN on the switch (e.g., interface VLAN 10)",
+        "Hardware routing: ASICs route at line speed, no CPU bottleneck",
+        "ip routing: Must be enabled on L3 switch (disabled by default)",
+        "Each SVI gets an IP = default gateway for that VLAN's hosts",
+        "ACLs on SVIs control inter-VLAN traffic flow"
+      ],
+      realWorldExample: "L3 switch configuration: interface Vlan10 / ip address 10.10.10.1 255.255.255.0. interface Vlan20 / ip address 10.10.20.1 255.255.255.0. With 'ip routing' enabled, VLAN 10 hosts (gateway 10.10.10.1) can reach VLAN 20 hosts. ACL applied to VLAN 10 SVI: deny Finance from accessing Engineering SSH (port 22).",
+      whyItMatters: "L3 switches are the backbone of enterprise inter-VLAN routing. SOC analysts see SVI-level ACL logs daily — understanding how traffic flows through SVIs is essential for interpreting these logs."
+    },
+    {
+      topic: "Inter-VLAN ACLs",
+      definition: "Access Control Lists applied at inter-VLAN routing points control which VLANs can communicate and on which ports/protocols. This is where network segmentation becomes enforceable — VLANs alone separate broadcast domains, but ACLs enforce security policy at the routing boundary.",
+      keyPoints: [
+        "Applied to SVI or router subinterface (inbound or outbound)",
+        "Standard ACL: Filters on source IP only",
+        "Extended ACL: Filters on source/dest IP, ports, protocol",
+        "Implicit deny at end of every ACL (anything not explicitly permitted is dropped)",
+        "ACL logs show denied traffic — valuable for SOC monitoring"
+      ],
+      realWorldExample: "ACL on VLAN 10 SVI (Finance): PERMIT TCP 10.10.10.0/24 → 10.10.100.0/24 port 443 (HTTPS to servers). PERMIT TCP 10.10.10.0/24 → 10.10.100.10 port 1433 (SQL to DB). DENY IP 10.10.10.0/24 → 10.10.20.0/24 (block Finance → Engineering). Implicit DENY all. Now Finance can only reach approved servers on approved ports.",
+      whyItMatters: "Inter-VLAN ACLs are the enforcement mechanism for zero-trust network segmentation. Every denied packet generates a log — SOC uses these deny logs to detect reconnaissance, lateral movement, and policy violations."
+    }
+  ],
+
+  // Module 107: Spanning Tree Protocol
+  107: [
+    {
+      topic: "Broadcast storms and their impact",
+      definition: "A broadcast storm occurs when a network loop causes broadcast frames to circulate endlessly, amplifying with each pass. Within seconds, CPU utilization on all switches hits 100%, all legitimate traffic is drowned out, and the network becomes completely unusable. STP exists specifically to prevent this catastrophic failure.",
+      keyPoints: [
+        "Cause: Physical loop (two cables between same switches without STP)",
+        "Effect: Exponential broadcast multiplication → network saturation",
+        "Symptoms: 100% switch CPU, all ports saturated, packet loss",
+        "Recovery: Physically disconnect the loop or enable STP",
+        "Time to impact: Seconds — a single loop can take down an entire campus"
+      ],
+      realWorldExample: "Monday morning: Entire building loses network. All switches show 100% CPU. Investigation: Cleaning crew over the weekend accidentally connected a spare cable between two wall jacks, creating a loop between two access switches. STP was disabled on these ports for a 'performance optimization' that was actually a catastrophic misconfiguration.",
+      whyItMatters: "Broadcast storms mimic DDoS attacks from the SOC perspective — network goes down, monitoring goes blind. Understanding STP helps SOC analysts quickly determine if an outage is a loop (accidental) or an attack.",
+      frameworks: [
+        { name: "IEEE 802.1D", reference: "Spanning Tree Protocol" },
+        { name: "IEEE 802.1w", reference: "Rapid Spanning Tree Protocol" }
+      ]
+    },
+    {
+      topic: "STP operation and port states",
+      definition: "STP elects a root bridge, calculates the shortest path from every switch to the root, and blocks redundant links to eliminate loops while maintaining a loop-free topology. Each port transitions through states: Blocking → Listening → Learning → Forwarding. Only forwarding ports pass traffic.",
+      keyPoints: [
+        "Blocking: Port receives BPDUs but doesn't forward data (loop prevention)",
+        "Listening: Processing BPDUs, participating in election (15 sec)",
+        "Learning: Building MAC table but not forwarding yet (15 sec)",
+        "Forwarding: Fully operational, passes data traffic",
+        "Convergence time: Classic STP = 30-50 seconds (too slow for modern networks)"
+      ],
+      realWorldExample: "New switch added to network. Port connecting to existing switch enters blocking state for 30 seconds, then transitions through listening (15s) and learning (15s) before reaching forwarding. Total: ~50 seconds of no connectivity. During this time, users on that switch have no network. RSTP reduces this to under 1 second.",
+      whyItMatters: "STP convergence delays affect network availability. SOC analysts must understand that brief outages during topology changes are normal STP behavior, not necessarily attacks."
+    },
+    {
+      topic: "STP attack vectors",
+      definition: "Attackers can manipulate STP by injecting crafted BPDUs (Bridge Protocol Data Units). By claiming to be the root bridge with a lower bridge priority, an attacker forces all traffic through their switch — enabling man-in-the-middle interception of the entire VLAN's traffic.",
+      keyPoints: [
+        "Root bridge attack: Send BPDUs with priority 0 → become root → all traffic flows through you",
+        "BPDU flood: Overwhelm switches with BPDUs → cause instability/reconvergence",
+        "BPDU Guard: Shuts down port if BPDU received (should be on all access ports)",
+        "Root Guard: Prevents port from becoming root port (protects root placement)",
+        "Loop Guard: Prevents blocked port from transitioning to forwarding if BPDUs stop"
+      ],
+      realWorldExample: "Attacker plugs rogue switch into access port, sends BPDUs with priority 0. Without BPDU Guard, the production switch accepts the rogue as the new root bridge. All VLAN traffic now routes through the attacker's switch → complete MITM. With BPDU Guard: Port immediately shuts down, syslog alert generated, SOC notified.",
+      whyItMatters: "STP attacks are stealthy — traffic still flows, just through the attacker. BPDU Guard is a simple, essential control that every access port should have enabled."
+    }
+  ],
+
+  // Module 108: Static & Dynamic Routing
+  108: [
+    {
+      topic: "Routing table components",
+      definition: "A routing table is the router's decision-making database: for every destination network, it lists the next hop, outgoing interface, and how the route was learned (static, connected, OSPF, etc.). SOC analysts encounter routing table references in firewall logs, traceroute outputs, and incident reports. Understanding routing tables helps trace attack paths across network boundaries.",
+      keyPoints: [
+        "Connected routes (C): Directly attached networks — added automatically",
+        "Static routes (S): Manually configured by administrator",
+        "OSPF routes (O): Learned dynamically from OSPF neighbors",
+        "Default route (S*): Gateway of last resort — catches all unmatched traffic",
+        "Administrative distance: Trustworthiness ranking (Connected=0, Static=1, OSPF=110)",
+        "Longest prefix match: /32 wins over /24 which wins over /0"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Routing Table Analysis',
+        items: [
+          "┌──────────────────────────────────────────────────┐",
+          "│  show ip route                                    │",
+          "├──────────────────────────────────────────────────┤",
+          "│  C  10.10.10.0/24  directly connected, Gi0/1    │",
+          "│  C  10.10.20.0/24  directly connected, Gi0/2    │",
+          "│  S  10.10.100.0/24 via 10.10.10.254             │",
+          "│  O  10.20.0.0/16   via 10.10.10.1 [110/20]     │",
+          "│  S* 0.0.0.0/0      via 203.0.113.1              │",
+          "├──────────────────────────────────────────────────┤",
+          "│  C = Connected | S = Static | O = OSPF          │",
+          "│  S* = Default route (gateway of last resort)     │",
+          "└──────────────────────────────────────────────────┘"
+        ]
+      },
+      realWorldExample: "Traceroute to external server shows unexpected hop through 10.99.99.1 — an IP not in any documented subnet. Check routing table: A static route pointing to 10.99.99.1 was added last night at 2 AM. No change request exists. This is either unauthorized access or a compromised router. Investigate immediately.",
+      whyItMatters: "Routing determines the path of ALL network traffic. A single malicious route can redirect traffic for interception. SOC analysts must be able to read routing tables to verify traffic paths during investigations.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1557 - Adversary-in-the-Middle" },
+        { name: "CIS Controls", reference: "Control 12.2 - Establish and maintain network architecture" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Routing anomalies can indicate BGP hijacking or internal route manipulation",
+        analystAction: "Compare current routing table against documented baseline during investigations",
+        escalationTrigger: "Unexpected routes appearing without change requests = potential compromise"
+      }
+    },
+    {
+      topic: "Introduction to OSPF",
+      definition: "OSPF (Open Shortest Path First) is the most common interior routing protocol in enterprise networks. It dynamically learns network topology, calculates shortest paths, and adapts to link failures. SOC analysts see OSPF-related events in router logs — neighbor state changes can indicate network issues or attacks.",
+      keyPoints: [
+        "Link-state protocol: Every router knows the full network topology",
+        "Hello packets: Sent every 10 seconds to maintain neighbor relationships",
+        "Neighbor states: Down → Init → Two-Way → Full (adjacency formed)",
+        "SPF algorithm: Calculates shortest path tree for forwarding decisions",
+        "OSPF areas: Hierarchical design — Area 0 is the backbone",
+        "Authentication: MD5 or SHA to prevent rogue router injection"
+      ],
+      realWorldExample: "Router syslog: 'OSPF-5-ADJCHG: Neighbor 10.1.1.2 on GigabitEthernet0/1 changed state from FULL to DOWN'. This means a neighboring router lost connectivity. Could be: link failure (common), hardware issue, or an attacker disrupting the routing infrastructure. Check for correlated events.",
+      whyItMatters: "OSPF neighbor flaps in logs can indicate network instability or attacks on routing infrastructure. Understanding OSPF states helps SOC analysts distinguish routine network events from security incidents."
+    },
+    {
+      topic: "Routing protocol security",
+      definition: "Without authentication, routing protocols trust any device that sends protocol messages. An attacker can inject false routes, causing traffic redirection (MITM), black holes (DoS), or suboptimal routing. Route authentication (MD5/SHA) ensures only authorized routers participate in routing decisions.",
+      keyPoints: [
+        "Unauthenticated OSPF: Any device can inject routes into the routing table",
+        "Route injection attack: Advertise a more-specific route to hijack traffic",
+        "Black hole routing: Advertise route to non-existent next hop → traffic dropped",
+        "MD5 authentication: Shared key verifies OSPF message integrity",
+        "Passive interfaces: Prevent OSPF on user-facing ports (no hellos sent)"
+      ],
+      realWorldExample: "Attacker connects rogue router to network port with OSPF enabled. Rogue router advertises 0.0.0.0/0 with lower metric than legitimate default route. All internet-bound traffic now routes through attacker. MD5 authentication on all OSPF interfaces would have rejected the rogue router's hellos.",
+      whyItMatters: "Routing protocol attacks are devastating because they redirect ALL traffic silently. Authentication is the only protection, yet many enterprise networks still run unauthenticated routing protocols."
+    }
+  ],
+
+  // Module 109: Network Security Fundamentals
+  109: [
+    {
+      topic: "Standard and extended ACLs",
+      definition: "ACLs are ordered lists of rules that routers and switches evaluate to permit or deny traffic. Standard ACLs filter on source IP only. Extended ACLs filter on source/destination IP, protocol, and port numbers. Every denied packet can be logged — these ACL deny logs are a primary data source for SOC monitoring.",
+      keyPoints: [
+        "Standard ACL: Source IP only — applied close to destination",
+        "Extended ACL: Source IP, dest IP, protocol, ports — applied close to source",
+        "Order matters: First match wins, implicit deny at end",
+        "Named ACLs: Easier to manage than numbered (industry standard)",
+        "Log keyword: Generates syslog for matched traffic → SOC visibility",
+        "Deny any any log: Catch-all at end to log all denied traffic"
+      ],
+      realWorldExample: "Extended ACL: permit tcp 10.10.10.0/24 host 10.10.100.5 eq 443 log. deny ip 10.10.10.0/24 10.10.100.0/24 log. This allows VLAN 10 to reach only the web server on HTTPS, denies everything else to the server subnet, and logs both. SOC sees: Finance user tried SSH to database server → DENY log → investigate.",
+      whyItMatters: "ACL deny logs are among the highest-value data sources in a SOC. They show what was attempted but blocked — reconnaissance scans, lateral movement attempts, and policy violations all appear here.",
+      frameworks: [
+        { name: "CIS Controls", reference: "Control 4.4 - Implement and manage a firewall on servers" },
+        { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
+      ],
+      operationalContext: {
+        shiftRelevance: "ACL deny logs are reviewed every shift for anomalies and policy violations",
+        analystAction: "Correlate ACL denies with source host behavior — one deny = noise, 1000 denies from same source = scan",
+        escalationTrigger: "ACL denies from server subnet to external IPs = potential compromised server"
+      }
+    },
+    {
+      topic: "Port security configuration",
+      definition: "Port security limits the number of MAC addresses allowed on a switch port and specifies what happens when a violation occurs (shutdown, restrict, or protect). This prevents unauthorized devices from connecting and stops CAM table overflow attacks.",
+      keyPoints: [
+        "Maximum MACs: Typically 1-2 per access port",
+        "Sticky MAC: Switch learns and saves the first MAC seen",
+        "Violation modes: Shutdown (disable port), Restrict (drop + log), Protect (drop silently)",
+        "Shutdown mode: Port goes err-disabled, requires admin intervention",
+        "Recovery: errdisable recovery cause psecure-violation (auto-recovery timer)"
+      ],
+      realWorldExample: "Port security violation: Port Gi1/0/15 shut down after detecting 3rd MAC address. Investigation: User connected a small unmanaged switch (hub) under their desk to share one port between their laptop and personal device. Port security caught the unauthorized device. This is a policy violation, not an attack — but the control worked.",
+      whyItMatters: "Port security is the simplest, most effective control against rogue device connections. Without it, anyone can plug any device into any port."
+    },
+    {
+      topic: "DHCP snooping and DAI",
+      definition: "DHCP snooping validates DHCP messages and builds a binding table (IP-MAC-Port mapping). Dynamic ARP Inspection (DAI) uses this binding table to validate ARP packets — if an ARP reply doesn't match the DHCP snooping table, it's dropped. Together, they prevent rogue DHCP servers and ARP spoofing attacks.",
+      keyPoints: [
+        "DHCP snooping: Trusted ports (to DHCP server) and untrusted ports (user ports)",
+        "Untrusted port sending DHCP OFFER = rogue DHCP → dropped and logged",
+        "Binding table: Maps IP → MAC → VLAN → Port (from legitimate DHCP transactions)",
+        "DAI: Validates ARP against binding table — spoofed ARP = dropped",
+        "Both generate syslog events for SOC monitoring"
+      ],
+      realWorldExample: "DHCP snooping log: 'Rogue DHCP server detected on port Gi1/0/22, VLAN 10'. Someone plugged in a home router configured as a DHCP server. It was handing out 192.168.1.x addresses to corporate clients, breaking their connectivity. DHCP snooping blocked it and alerted the SOC.",
+      whyItMatters: "DHCP spoofing and ARP spoofing are Layer 2 attacks that bypass all Layer 3 security. These switch-level controls are the only defense — and they feed directly into SOC alerting."
+    }
+  ],
+
+  // Module 110: WAN Technologies
+  110: [
+    {
+      topic: "WAN technology comparison",
+      definition: "WAN technologies connect geographically separated sites. Enterprise options include MPLS (dedicated provider circuits), site-to-site VPN (encrypted tunnels over internet), SD-WAN (software-defined overlay), and dedicated leased lines. Each has different cost, performance, security, and reliability characteristics that affect SOC visibility.",
+      keyPoints: [
+        "MPLS: Provider-managed, reliable, expensive, limited encryption",
+        "IPsec VPN: Encrypted tunnel over internet, cost-effective, variable latency",
+        "SD-WAN: Intelligent path selection across multiple WAN links",
+        "Leased line: Dedicated circuit, highest reliability, highest cost",
+        "Internet: Cheapest, least reliable, requires VPN for security"
+      ],
+      realWorldExample: "Company has MPLS between HQ and branches but uses internet VPN for remote workers. MPLS traffic doesn't traverse public internet (relatively secure). VPN traffic does (encrypted but traverses untrusted networks). SOC monitors VPN logs for failed authentications and unusual connection patterns. MPLS monitoring focuses on availability and performance.",
+      whyItMatters: "Different WAN technologies create different security monitoring requirements. VPN logs, MPLS circuit monitoring, and SD-WAN analytics all feed into the SOC differently."
+    },
+    {
+      topic: "Site-to-site VPN concepts",
+      definition: "Site-to-site VPNs create encrypted tunnels between network devices (typically firewalls) to securely connect offices over the internet. IPsec handles the encryption (ESP) and authentication (IKE). SOC analysts see VPN tunnel events in firewall logs — tunnel up/down events, authentication failures, and traffic volume anomalies.",
+      keyPoints: [
+        "IKE Phase 1: Authenticate peers, establish secure channel (ISAKMP SA)",
+        "IKE Phase 2: Negotiate encryption for data traffic (IPsec SA)",
+        "ESP: Encapsulating Security Payload — encrypts the actual data",
+        "Tunnel mode: Entire original packet encrypted (site-to-site standard)",
+        "Dead Peer Detection (DPD): Detects when remote site goes offline"
+      ],
+      realWorldExample: "Firewall log: 'IKE Phase 1 authentication failed from 203.0.113.100'. This could be: expired pre-shared key, certificate expiration, or an attacker attempting to establish a rogue VPN tunnel. Check if 203.0.113.100 is a known branch office IP. If not, this is a potential attack.",
+      whyItMatters: "VPN tunnel events are critical SOC data. Failed authentications could indicate credential theft attempts. Sudden tunnel drops could indicate network attacks or link manipulation."
+    }
+  ],
+
+  // Module 111: Wireless Networks
+  111: [
+    {
+      topic: "Enterprise wireless architecture",
+      definition: "Enterprise wireless uses controller-based architecture: lightweight APs handle radio functions while a central Wireless LAN Controller (WLC) manages security policies, roaming, and radio resource management. This centralized approach enables consistent security enforcement and SOC visibility across hundreds of APs.",
+      keyPoints: [
+        "Lightweight AP: Radio only, no local intelligence",
+        "WLC: Central brain — policies, authentication, monitoring",
+        "CAPWAP tunnel: AP ↔ WLC communication (control + data)",
+        "SSID: Network name — multiple SSIDs for different security levels",
+        "802.1X/RADIUS: Enterprise authentication (user credentials, certificates)",
+        "Guest SSID: Isolated network for visitors (captive portal)"
+      ],
+      realWorldExample: "WLC dashboard shows 450 APs, 3,200 connected clients. SSID 'Corp-Secure' uses 802.1X with certificate auth. SSID 'Guest' uses captive portal with internet-only access. SOC monitors for: rogue APs (not managed by WLC), deauth attacks, unauthorized SSIDs, and unusual client behavior patterns.",
+      whyItMatters: "Wireless is the most exposed attack surface — signals extend beyond building walls. Enterprise wireless architecture provides centralized security and monitoring that SOC depends on."
+    },
+    {
+      topic: "Rogue AP detection",
+      definition: "A rogue AP is an unauthorized wireless access point connected to the enterprise network. It could be: an employee's personal hotspot bridging corporate and personal networks, or an attacker's evil twin AP designed to steal credentials. Enterprise WLCs scan for rogues continuously — any AP not in the managed inventory is flagged.",
+      keyPoints: [
+        "Rogue AP: Unauthorized AP on corporate network — bypasses all security",
+        "Evil twin: Attacker AP mimicking corporate SSID to intercept traffic",
+        "Rogue detection: WLC APs scan channels between serving clients",
+        "Classification: Rogue on wire (critical), rogue not on wire (lower risk)",
+        "Containment: WLC sends deauth frames to rogue's clients"
+      ],
+      realWorldExample: "WLC alert: Rogue AP detected on SSID 'Free-WiFi' near conference room, connected to switch port Gi1/0/35. OUI lookup: Apple device. Investigation: Employee plugged personal MacBook into wall jack and enabled internet sharing. All conference room traffic routed through their laptop — potential data exposure. Port security would have prevented this.",
+      whyItMatters: "Rogue APs are the easiest way to bypass network security — plug in a $30 device and create an unmonitored entry point. Rogue detection and containment are essential SOC capabilities."
+    }
+  ],
+
+  // Module 112: Network Automation & APIs
+  112: [
+    {
+      topic: "REST API fundamentals",
+      definition: "REST APIs allow programmatic interaction with network devices using HTTP methods (GET, POST, PUT, DELETE). Modern network devices expose management APIs that enable automated configuration, monitoring, and integration with security tools. SOC platforms use APIs extensively to query devices, collect telemetry, and execute containment actions.",
+      keyPoints: [
+        "GET: Retrieve information (show commands equivalent)",
+        "POST: Create new resources (add firewall rule)",
+        "PUT: Update existing resources (modify ACL)",
+        "DELETE: Remove resources (remove route)",
+        "Authentication: API keys, tokens, or OAuth2",
+        "Response format: JSON (most common) or XML"
+      ],
+      realWorldExample: "SOAR playbook: When SIEM detects compromised host, automatically call firewall API: POST /api/rules {\"action\": \"deny\", \"source\": \"10.50.3.22\", \"destination\": \"any\"}. Firewall adds block rule in seconds — no human intervention needed. Previously this took 15 minutes to do manually during an active incident.",
+      whyItMatters: "API-driven network automation enables real-time incident response. SOC can quarantine hosts, block IPs, and collect evidence through APIs in seconds instead of minutes."
+    },
+    {
+      topic: "JSON and data formats",
+      definition: "JSON (JavaScript Object Notation) is the standard data format for network APIs and security tools. It uses key-value pairs and nested objects to represent structured data. SOC analysts encounter JSON in API responses, SIEM events, and configuration exports. Being able to read and parse JSON is a practical skill for modern security operations.",
+      keyPoints: [
+        "Key-value pairs: {\"hostname\": \"SW-CORE-01\", \"uptime\": 45}",
+        "Nested objects: {\"interface\": {\"name\": \"Gi0/1\", \"status\": \"up\"}}",
+        "Arrays: {\"vlans\": [10, 20, 30, 100]}",
+        "Null: Indicates missing/unknown value",
+        "API responses always return JSON — must be parsed for useful data"
+      ],
+      realWorldExample: "API query to switch: GET /api/interfaces. Response: {\"interfaces\": [{\"name\": \"Gi0/1\", \"status\": \"up\", \"vlan\": 10, \"mac_count\": 1}, {\"name\": \"Gi0/2\", \"status\": \"down\", \"vlan\": 20, \"mac_count\": 0}]}. Parse this to find all up interfaces with unexpected VLAN assignments or unusual MAC counts.",
+      whyItMatters: "Every modern security tool speaks JSON. SIEM events, threat intel feeds, API responses, and automation scripts all use JSON. Reading it fluently saves time on every investigation."
+    }
+  ],
+
+  // Module 113: Network Troubleshooting
+  113: [
+    {
+      topic: "Troubleshooting methodology",
+      definition: "Systematic troubleshooting follows a structured approach: identify the problem, gather information, analyze and isolate, implement a fix, verify the fix, and document. This methodology is identical to SOC investigation workflows — both require evidence-based, systematic approaches rather than guesswork.",
+      keyPoints: [
+        "Step 1: Define the problem (what exactly isn't working?)",
+        "Step 2: Gather information (logs, configs, user reports)",
+        "Step 3: Analyze (compare against known-good baseline)",
+        "Step 4: Isolate (narrow to specific component/layer)",
+        "Step 5: Implement fix (make one change at a time)",
+        "Step 6: Verify (confirm fix resolves the issue)",
+        "Step 7: Document (for knowledge base and audit trail)"
+      ],
+      realWorldExample: "Ticket: 'Users in Building B cannot access email.' Step 1: Only Building B, all users, email only. Step 2: Building B uses VLAN 30, email server is 10.10.100.5. Step 3: Ping from VLAN 30 to server fails. Ping to gateway succeeds. Step 4: Issue is between Building B core switch and server VLAN. Step 5: Found ACL blocking TCP 993 (IMAP) — recently added by mistake. Step 6: Removed ACL entry, email works. Step 7: Documented in change log.",
+      whyItMatters: "Random troubleshooting wastes time and risks making problems worse. SOC investigations follow the same disciplined approach — define, gather, analyze, isolate, fix, verify, document."
+    },
+    {
+      topic: "Command-line diagnostic tools",
+      definition: "Network diagnostic CLI tools are the first line of investigation for both network troubleshooting and SOC operations. Mastery of ping, traceroute, nslookup, netstat, arp, and show commands on network devices provides the raw data needed to isolate problems and trace attack paths.",
+      keyPoints: [
+        "ping: Test reachability and measure round-trip time",
+        "traceroute: Map the path packets take to a destination",
+        "nslookup/dig: Query DNS records and verify resolution",
+        "netstat/ss: Show active connections, listening ports, routing table",
+        "arp -a: Display ARP cache (IP-to-MAC mappings)",
+        "show interfaces: Check port status, errors, utilization on switches/routers"
+      ],
+      realWorldExample: "SOC investigation: Alert shows internal host communicating with suspicious external IP. Traceroute from that subnet shows traffic taking an unexpected path through an undocumented hop. This could indicate route manipulation. Compare traceroute results against documented network path — if different, escalate as potential routing attack.",
+      whyItMatters: "These tools are available on every system and require no special software. SOC analysts use them daily for initial triage before moving to more sophisticated tools."
+    }
+  ],
+
+  // Module 114: Network Monitoring & Visibility
+  114: [
+    {
+      topic: "Network monitoring architecture",
+      definition: "Enterprise network monitoring collects telemetry from every network device to provide visibility into traffic patterns, device health, and security events. The monitoring architecture typically includes: SNMP for device metrics, NetFlow for traffic analysis, syslog for events, and packet capture for deep inspection. All of this data feeds into the SOC's detection capabilities.",
+      keyPoints: [
+        "SNMP: Device health metrics (CPU, memory, interface utilization)",
+        "NetFlow/sFlow: Traffic flow summaries (who talks to whom, how much)",
+        "Syslog: Event logs from routers, switches, firewalls",
+        "Packet capture: Full packet data for deep analysis (Wireshark, tcpdump)",
+        "NMS (Network Management System): Centralized dashboard for all monitoring",
+        "All telemetry → SIEM for correlation with security events"
+      ],
+      realWorldExample: "Monitoring architecture: 500 switches send SNMP metrics every 5 minutes (health), NetFlow every 1 minute (traffic patterns), and syslog in real-time (events). All data flows to NMS for network ops and SIEM for security ops. When SOC detects suspicious traffic in SIEM, they cross-reference with NetFlow for traffic volume and SNMP for device health.",
+      whyItMatters: "Network visibility is the foundation of security monitoring. You can't detect what you can't see. A well-designed monitoring architecture ensures SOC has the data needed to detect and investigate threats.",
+      frameworks: [
+        { name: "CIS Controls", reference: "Control 8 - Audit Log Management" },
+        { name: "NIST CSF", reference: "DE.CM - Security Continuous Monitoring" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Monitoring gaps = detection blind spots. SOC must know what's monitored and what isn't",
+        analystAction: "When investigating, identify which monitoring data sources cover the affected network segment",
+        escalationTrigger: "Monitoring gap discovered in critical network segment = immediate security risk"
+      }
+    },
+    {
+      topic: "NetFlow and traffic analysis",
+      definition: "NetFlow records summarize network conversations: source/destination IP, ports, protocol, byte count, packet count, and timestamps. Unlike packet captures (which capture everything), NetFlow provides metadata about traffic flows — enough to detect anomalies without the storage overhead of full packet capture.",
+      keyPoints: [
+        "Flow record: Source IP, Dest IP, Source Port, Dest Port, Protocol, Bytes, Packets",
+        "Typical retention: 30-90 days (metadata is small compared to full packets)",
+        "Top talkers: Identify highest-volume hosts and applications",
+        "Baseline deviation: Compare current flows against historical patterns",
+        "Exfiltration detection: Large outbound flows to unusual destinations"
+      ],
+      realWorldExample: "NetFlow analysis: Host 10.50.3.22 transferred 45 GB to external IP 185.100.87.x over port 443 between 2-4 AM. Normal for this host: < 500 MB/day, business hours only. This is a 90x deviation from baseline during off-hours. High confidence data exfiltration — escalate immediately.",
+      whyItMatters: "NetFlow is the primary tool for detecting data exfiltration, C2 beaconing, and lateral movement at network scale. Full packet capture is too expensive for long-term retention, but NetFlow provides enough detail for most investigations."
+    },
+    {
+      topic: "Baseline and anomaly detection",
+      definition: "Network baselines establish 'normal' traffic patterns — volume, timing, protocols, and communication pairs. Anomaly detection identifies deviations from this baseline. A host that normally sends 100 MB/day suddenly sending 10 GB at 3 AM is an anomaly worth investigating, even if no signature-based rule triggered.",
+      keyPoints: [
+        "Baseline components: Volume, timing, protocols, endpoints, direction",
+        "Learning period: 2-4 weeks of 'normal' traffic to establish baseline",
+        "Statistical anomaly: Deviations beyond 2-3 standard deviations",
+        "Behavioral anomaly: New communication pair, new protocol, new timing",
+        "False positives: Legitimate changes (new application, backup schedule) trigger anomalies"
+      ],
+      realWorldExample: "Baseline: DNS server handles 50,000 queries/hour during business hours, 5,000/hour overnight. Alert: DNS server processing 500,000 queries/hour at 1 AM. 100x baseline deviation. Investigation: DNS amplification attack — server is being used as a reflector. Not compromised, but being abused. Block the spoofed source IPs at the firewall.",
+      whyItMatters: "Signature-based detection only catches known attacks. Anomaly detection catches unknown threats by identifying behavior that deviates from normal. This is the future of network security monitoring."
+    }
+  ],
+
+  // Module 115: SOC-Network Integration Capstone
+  115: [
+    {
+      topic: "Network forensics fundamentals",
+      definition: "Network forensics is the capture, recording, and analysis of network events to discover the source of security attacks. It combines packet capture analysis, flow data review, log correlation, and timeline reconstruction to build a complete picture of what happened, when, and how. This is where all CCNA knowledge converges with SOC operations.",
+      keyPoints: [
+        "Evidence sources: Packet captures, NetFlow, firewall logs, IDS alerts, DNS logs",
+        "Chain of custody: Preserve evidence integrity for potential legal proceedings",
+        "Timeline reconstruction: Map events chronologically across multiple sources",
+        "Artifact extraction: Pull IOCs (IPs, domains, hashes) from network evidence",
+        "Attribution: Determine source, method, and intent of the attack"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Network Forensics Investigation Flow',
+        items: [
+          "┌─────────────────────────────────────────────┐",
+          "│  NETWORK FORENSICS WORKFLOW                  │",
+          "├─────────────────────────────────────────────┤",
+          "│                                             │",
+          "│  1. DETECT    ──▶ IDS/SIEM alert triggers   │",
+          "│  2. CAPTURE   ──▶ Preserve pcap + flows     │",
+          "│  3. ANALYZE   ──▶ Protocol dissection        │",
+          "│  4. CORRELATE ──▶ Cross-reference with logs  │",
+          "│  5. TIMELINE  ──▶ Reconstruct attack chain   │",
+          "│  6. EXTRACT   ──▶ IOCs, artifacts, evidence  │",
+          "│  7. REPORT    ──▶ Findings + recommendations │",
+          "│                                             │",
+          "└─────────────────────────────────────────────┘"
+        ]
+      },
+      realWorldExample: "Complete investigation: IDS detects SQL injection (Step 1). Capture: Pull pcap from span port covering web server (Step 2). Analyze: HTTP requests show UNION SELECT payloads from 185.x.x.x (Step 3). Correlate: Firewall log confirms connection, WAF logged but didn't block (Step 4). Timeline: Attack started at 14:32, data exfil at 14:45, C2 callback at 14:50 (Step 5). Extract: Attacker IP, SQLi payloads, exfiltrated database name (Step 6). Report: Detailed incident report with containment recommendations (Step 7).",
+      whyItMatters: "Network forensics is the ultimate application of CCNA knowledge in a SOC context. Every concept — OSI model, TCP/IP, routing, switching, ACLs, monitoring — comes together when you investigate a real network-based attack.",
+      frameworks: [
+        { name: "NIST SP 800-86", reference: "Guide to Integrating Forensic Techniques" },
+        { name: "MITRE ATT&CK", reference: "Full kill chain network techniques" },
+        { name: "CERT-In", reference: "6-hour mandatory incident reporting" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Every major incident requires network forensics — this is daily SOC work",
+        analystAction: "Preserve evidence first, analyze second — never modify original captures",
+        escalationTrigger: "Evidence of data exfiltration or active C2 = immediate IR team escalation"
+      }
+    },
+    {
+      topic: "Attack traffic patterns",
+      definition: "Different attack types produce distinctive network traffic signatures. Reconnaissance generates sequential connection attempts. Brute force shows rapid authentication failures. C2 creates periodic beaconing patterns. Data exfiltration shows large outbound transfers. Recognizing these patterns in flow data and logs is the core skill of network-focused SOC analysis.",
+      keyPoints: [
+        "Reconnaissance: Sequential IP/port scans — predictable patterns in firewall denies",
+        "Brute force: High-volume authentication attempts to single service",
+        "C2 beaconing: Regular-interval callbacks (every 60s, 300s, etc.)",
+        "Lateral movement: Internal-to-internal connections on admin ports (RDP, SSH, SMB)",
+        "Exfiltration: Large outbound data volumes to unusual destinations",
+        "DDoS: Volumetric traffic from many sources to single target"
+      ],
+      realWorldExample: "NetFlow analysis reveals: Host 10.50.3.22 connects to external IP 185.100.87.41 every exactly 300 seconds (5 minutes), transferring 1-2 KB each time. This mathematically precise interval is classic C2 beaconing — no human browses the web at exactly 5-minute intervals. Pull the packet capture: HTTP POST to /api/check with base64-encoded data in the body. Confirmed: C2 communication.",
+      whyItMatters: "Automated attacks produce patterns that human traffic doesn't. Recognizing beaconing intervals, scan patterns, and exfiltration volumes from flow data is faster than waiting for signature-based detection."
+    },
+    {
+      topic: "Network containment techniques",
+      definition: "When an active attack is confirmed, network containment isolates the threat to prevent further damage. Techniques range from ACL blocks at the firewall to VLAN isolation on the switch to DNS sinkholing. The goal is to contain the attacker without disrupting the entire business — surgical precision, not scorched earth.",
+      keyPoints: [
+        "Firewall block: Add deny rule for attacker IP or compromised host",
+        "VLAN isolation: Move compromised host to quarantine VLAN (no routing)",
+        "Port shutdown: Disable switch port of compromised host",
+        "DNS sinkhole: Redirect malicious domain to internal server (blocks C2)",
+        "Rate limiting: Throttle traffic rather than full block (less disruptive)",
+        "Document everything: Every containment action needs timestamp and justification"
+      ],
+      realWorldExample: "Active C2 detected on host 10.50.3.22 (Finance VLAN). Containment steps: 1) Firewall: DENY 10.50.3.22 → any (block all external comms). 2) Switch: Move port to VLAN 999 (quarantine, no gateway). 3) DNS: Sinkhole the C2 domain company-wide. 4) Preserve: Don't power off — memory forensics needed. 5) Notify: User, manager, IR team. Total time: 4 minutes from detection to full containment.",
+      whyItMatters: "Containment speed directly correlates to incident impact. A compromised host contained in 5 minutes causes far less damage than one running for 5 hours. Network-based containment is the fastest option because it doesn't require endpoint access."
+    }
   ]
 };
 
