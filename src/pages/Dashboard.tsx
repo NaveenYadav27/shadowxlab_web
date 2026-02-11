@@ -13,6 +13,7 @@ import { modules } from "@/data/modules";
 import { ccnaModules } from "@/data/ccnaModules";
 import { msecModules } from "@/data/msecModules";
 import { itsmModules } from "@/data/itsmModules";
+import { linuxModules } from "@/data/linuxModules";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -29,7 +30,7 @@ const Dashboard = () => {
   const displayName = getDisplayName(profile);
 
   // Build a unified module lookup for all courses
-  const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
+  const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules, ...linuxModules];
   const findModule = (id: number) => allModules.find(m => m.id === id);
 
   // Determine primary enrolled course for personalized messaging
@@ -39,6 +40,7 @@ const Dashboard = () => {
     cissp: 'Microsoft Security specialist',
     itsm: 'ITSM professional',
     ceh: 'ethical hacker',
+    linux: 'Linux Security specialist',
   };
   const activeEnrollments = enrollments.filter(e => e.isActive);
   const primaryCourse = activeEnrollments.length > 0 ? activeEnrollments[0].courseCode : 'soc';
@@ -55,6 +57,7 @@ const Dashboard = () => {
         if (id >= 201 && id <= 299 && enrolledCourseCodes.has('cissp')) return true;
         if (id >= 301 && id <= 399 && enrolledCourseCodes.has('ceh')) return true;
         if (id >= 401 && id <= 499 && enrolledCourseCodes.has('itsm')) return true;
+        if (id >= 501 && id <= 599 && enrolledCourseCodes.has('linux')) return true;
         // If no enrollments, show all
         if (activeEnrollments.length === 0) return true;
         return false;
