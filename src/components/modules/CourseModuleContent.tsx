@@ -3,12 +3,12 @@
 // Displays topics, tools, outcomes, lab flow in a consistent layout
 // ================================================================
 
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { 
-  BookOpen, Sparkles, CheckCircle2, Target, Wrench, 
+  BookOpen, CheckCircle2, Target, Wrench, 
   FlaskConical, Play, Network, Headset, Shield, Bug, ShieldCheck
 } from "lucide-react";
+import { CourseConceptExplorer } from "@/components/modules/CourseConceptExplorer";
 import { Button } from "@/components/ui/button";
 import type { CCNAModule } from "@/data/ccnaModules";
 import type { ITSMModule } from "@/data/itsmModules";
@@ -71,102 +71,7 @@ const courseThemes: Record<CourseCode, {
   },
 };
 
-function TopicExplorer({ 
-  module, 
-  theme 
-}: { 
-  module: ModuleData; 
-  theme: typeof courseThemes.ccna;
-}) {
-  const [activeTopic, setActiveTopic] = useState(module.topics[0] ?? "");
-
-  return (
-    <div className={cn("p-6 rounded-xl border", theme.accentBorder, theme.accentBg)}>
-      <div className="flex items-center gap-2 mb-4">
-        <div className={cn("w-8 h-8 rounded flex items-center justify-center", theme.accentBg)}>
-          <Sparkles className={cn("w-5 h-5", theme.accent)} />
-        </div>
-        <div>
-          <h2 className="font-display text-lg font-semibold">Knowledge Base</h2>
-          <p className="text-xs text-muted-foreground">Module concepts & theory</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        {/* Topic List */}
-        <div className="lg:col-span-2">
-          <div className="text-xs text-muted-foreground uppercase tracking-wider mb-2 px-1">
-            Topics
-          </div>
-          <div className="space-y-2">
-            {module.topics.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => setActiveTopic(t)}
-                className={cn(
-                  "w-full text-left px-3 py-2.5 rounded-lg border transition-all",
-                  t === activeTopic
-                    ? cn(theme.accentBg, theme.accentBorder, "text-foreground shadow-lg")
-                    : "bg-background/40 border-border/50 text-muted-foreground hover:text-foreground hover:border-primary/20"
-                )}
-              >
-                <div className="flex items-center gap-2">
-                  {t === activeTopic && (
-                    <div className={cn("w-1.5 h-1.5 rounded-full", theme.accent.replace('text-', 'bg-'))} />
-                  )}
-                  <span className="text-sm font-medium leading-snug">{t}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Topic Detail */}
-        <div className="lg:col-span-3">
-          <div className="rounded-xl border border-border/50 bg-background/60 p-5">
-            <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2">
-              <BookOpen className={cn("w-5 h-5", theme.accent)} />
-              {activeTopic}
-            </h3>
-            
-            {/* Context based on course type */}
-            {'socRelevance' in module && (
-              <div className="mb-4 p-3 rounded-lg bg-secondary/20 border border-border/30">
-                <h4 className={cn("text-sm font-semibold mb-2 flex items-center gap-2", theme.accent)}>
-                  <Shield className="w-4 h-4" />
-                  SOC Relevance
-                </h4>
-                <p className="text-sm text-muted-foreground">{module.socRelevance}</p>
-              </div>
-            )}
-            
-            {'socIntegration' in module && (
-              <div className="mb-4 p-3 rounded-lg bg-secondary/20 border border-border/30">
-                <h4 className={cn("text-sm font-semibold mb-2 flex items-center gap-2", theme.accent)}>
-                  <Shield className="w-4 h-4" />
-                  SOC Integration
-                </h4>
-                <p className="text-sm text-muted-foreground">{module.socIntegration}</p>
-              </div>
-            )}
-
-            {/* Enterprise Scenario */}
-            {'enterpriseScenario' in module && (
-              <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
-                <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-warning">
-                  <Target className="w-4 h-4" />
-                  Enterprise Scenario
-                </h4>
-                <p className="text-sm text-muted-foreground">{module.enterpriseScenario}</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+// TopicExplorer removed — replaced by CourseConceptExplorer
 
 export function CourseModuleContent({
   module,
@@ -183,8 +88,14 @@ export function CourseModuleContent({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Main Content */}
       <div className="lg:col-span-2 space-y-8">
-        {/* Topic Explorer */}
-        <TopicExplorer module={module} theme={theme} />
+        {/* Rich Knowledge Base */}
+        <CourseConceptExplorer
+          moduleId={module.id}
+          topics={module.topics}
+          courseCode={courseCode}
+          socRelevance={'socRelevance' in module ? module.socRelevance : undefined}
+          enterpriseScenario={'enterpriseScenario' in module ? module.enterpriseScenario : undefined}
+        />
 
         {/* Topics Covered */}
         <div className="p-6 rounded-xl bg-background border border-border/50">
