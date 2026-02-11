@@ -225,16 +225,23 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
     ]);
   }, [lab, startLab]);
 
-  // Timer effect for timed steps
+  // Timer effect for timed steps — advisory only, never blocks progress
   useEffect(() => {
-    if (!isLabStarted || isPaused || !currentStep.timeLimit) return;
+    if (!isLabStarted || isPaused || !currentStep.timeLimit) {
+      setStepTimer(null);
+      return;
+    }
 
     setStepTimer(currentStep.timeLimit);
     const interval = setInterval(() => {
       setStepTimer(prev => {
         if (prev === null || prev <= 0) {
           clearInterval(interval);
-          handleTimeExpired();
+          // Advisory warning only — user can still proceed
+          setTerminalOutput(p => [
+            ...p,
+            `[INFO] ⏰ Suggested time exceeded for step ${currentStepIndex + 1} — take your time`
+          ]);
           return 0;
         }
         return prev - 1;
@@ -243,18 +250,6 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
 
     return () => clearInterval(interval);
   }, [currentStepIndex, isLabStarted, isPaused]);
-
-  const handleTimeExpired = () => {
-    setStepFeedback({
-      type: 'incorrect',
-      message: 'Time expired! In a real SOC, SLA breaches have consequences.'
-    });
-    setTerminalOutput(prev => [
-      ...prev,
-      `[WARN] ⏰ Time limit exceeded for step ${currentStepIndex + 1}`,
-      `[WARN] SLA impact: Warning issued`
-    ]);
-  };
 
   // Option selection
   const handleOptionSelect = (optionId: string) => {
