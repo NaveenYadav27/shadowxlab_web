@@ -20,6 +20,7 @@ const navItems = [
   { label: "Home", path: "/" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "Labs", path: "/labs" },
+  { label: "Enterprise Sim", path: "/enterprise-sim" },
   { label: "Tool Explorer", path: "/tool-explorer" },
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Cyber Range", path: "/cyber-range" },
