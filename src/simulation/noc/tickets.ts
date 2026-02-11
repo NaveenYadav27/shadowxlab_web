@@ -2,7 +2,7 @@
 // 30 CCNA 200-301 module-aligned tickets (2 per module 101-115)
 // Full framework mappings: NIST CSF, ISO 27001, MITRE ATT&CK, PCI DSS, DPDP Act
 
-import { NOCTicket, TicketLog, CCNADomain, FrameworkMapping } from './types';
+import { NOCTicket, TicketLog, CCNADomain, FrameworkMapping, InvestigationStep } from './types';
 
 let ticketCounter = 0;
 const nextTicketId = () => `NOC-TKT-${Date.now().toString(36)}-${++ticketCounter}`;
@@ -1058,6 +1058,118 @@ const TEMPLATES: TicketTemplate[] = [
 // TICKET GENERATOR
 // ============================================================================
 
+// ============================================================================
+// AUTO-GENERATE INVESTIGATION GUIDE FROM TEMPLATE DATA
+// ============================================================================
+const generateInvestigationGuide = (t: TicketTemplate): InvestigationStep[] => {
+  const steps: InvestigationStep[] = [];
+
+  // PHASE 1: OBSERVE — Read logs, identify scope
+  steps.push({
+    phase: 'observe',
+    title: 'Read the Incident Logs',
+    description: `Review all ${t.logTemplates.length} log entries for this ticket. Identify the severity pattern, which devices are generating alerts, and the timeline of events.`,
+    lookFor: [
+      `Severity distribution: ${t.logTemplates.filter(l => l.severity === 'critical').length} critical, ${t.logTemplates.filter(l => l.severity === 'error').length} error, ${t.logTemplates.filter(l => l.severity === 'warning').length} warning`,
+      `Affected devices: ${t.affectedDevices.join(', ')}`,
+      `Log sources: ${[...new Set(t.logTemplates.map(l => l.source))].join(', ')}`,
+      `Business impact: ${t.businessImpactScore}/100 — ${t.affectedUsers} users affected`,
+    ],
+    interpretation: `This is a ${t.priority} ticket in the "${t.ccnaDomain.replace(/_/g, ' ')}" domain. The logs point to ${t.topologyHint}. Focus your investigation on ${t.affectedDevices[0] || 'the affected system'}.`,
+    warningNote: t.isFalsePositive
+      ? '⚠ Not all alerts are real incidents. Correlate across multiple sources before acting.'
+      : t.isNoise
+      ? '⚠ This may be background noise. Verify if it requires action or can be acknowledged.'
+      : undefined,
+  });
+
+  // PHASE 2: HYPOTHESIZE — Form a theory
+  steps.push({
+    phase: 'hypothesize',
+    title: 'Form Your Hypothesis',
+    description: `Based on the symptoms — ${t.description.split('.')[0].toLowerCase()} — consider what could cause this behavior at the ${t.ccnaTopics[0] || 'network'} level.`,
+    lookFor: [
+      `Key CCNA topics involved: ${t.ccnaTopics.join(', ')}`,
+      `Topology scope: ${t.topologyHint}`,
+      ...t.ccnaConceptMapping.slice(0, 2),
+    ],
+    interpretation: `Consider: Is this a configuration issue, a hardware failure, a security event, or a protocol mismatch? The ${t.ccnaDomain.replace(/_/g, ' ')} domain narrows it to ${t.ccnaTopics.slice(0, 2).join(' and ')}.`,
+    decisionPoint: `Before running any commands — what is your initial theory? A wrong hypothesis wastes SLA time.`,
+  });
+
+  // PHASE 3: VERIFY — Run CLI commands
+  const cliCommands = t.expectedActions
+    .filter(a => a.toLowerCase().includes('show') || a.toLowerCase().includes('check') || a.toLowerCase().includes('verify') || a.toLowerCase().includes('ping') || a.toLowerCase().includes('trace'))
+    .map(action => {
+      // Extract the CLI command if embedded in the action text
+      const showMatch = action.match(/(show\s+[^\s][\w\s/|-]+)/i);
+      const command = showMatch ? showMatch[1].trim() : action;
+      const device = t.affectedDevices[0] || 'HQ-CORE-RTR';
+      return {
+        command,
+        device,
+        purpose: action,
+        expectedOutput: `Look for anomalies related to: ${t.ccnaTopics[0] || 'network configuration'}`,
+      };
+    });
+
+  steps.push({
+    phase: 'verify',
+    title: 'Verify with CLI Commands',
+    description: `Connect to ${t.affectedDevices.join(' and ')} via the CLI Terminal (right panel). Run diagnostic commands to confirm or eliminate your hypothesis.`,
+    cliCommands: cliCommands.length > 0 ? cliCommands : [{
+      command: `show interface brief`,
+      device: t.affectedDevices[0] || 'HQ-CORE-RTR',
+      purpose: 'Check interface status on the affected device',
+      expectedOutput: 'Look for down/err-disabled interfaces, error counters, or protocol mismatches',
+    }],
+    lookFor: t.expectedActions.slice(0, 4),
+    interpretation: `Compare the CLI output against normal baselines. The root cause will be visible in the command output if you know what to look for.`,
+    warningNote: 'Switch to the correct device in the CLI terminal dropdown before running commands. Running commands on the wrong device wastes time.',
+  });
+
+  // PHASE 4: ACT — Apply the fix
+  steps.push({
+    phase: 'act',
+    title: 'Apply the Resolution',
+    description: `Once you've confirmed the root cause, apply the appropriate fix. ${t.configFix.length > 0 ? 'Configuration commands are available for this ticket.' : 'Document your findings and the corrective action taken.'}`,
+    cliCommands: t.configFix.filter(c => !c.startsWith('!')).length > 0 ? [{
+      command: t.configFix.filter(c => !c.startsWith('!')).join('\n'),
+      device: t.affectedDevices[0] || 'HQ-CORE-RTR',
+      purpose: 'Apply the configuration fix',
+      expectedOutput: 'Verify the fix by re-running the diagnostic commands from Step 3',
+    }] : undefined,
+    lookFor: [
+      'Verify the fix resolved the symptom — re-run diagnostic commands',
+      'Check that no new errors appeared as a side effect',
+      'Confirm affected users can resume normal operations',
+    ],
+    interpretation: `After applying the fix, the ${t.logTemplates[0]?.source || 'system'} logs should stop generating alerts. If they persist, your diagnosis may be incomplete.`,
+    decisionPoint: t.isFalsePositive
+      ? 'Is this actually a false positive? If so, mark it as FP instead of resolving with a fix.'
+      : 'Is the fix safe in production? Consider: What breaks if this is wrong?',
+    warningNote: t.priority === 'P1'
+      ? 'P1 Critical — Apply fixes carefully. A wrong change at this severity can cascade to other systems.'
+      : undefined,
+  });
+
+  // PHASE 5: DOCUMENT — Write RCA
+  steps.push({
+    phase: 'document',
+    title: 'Document & Close',
+    description: `Write your resolution notes in the "Take Action" tab. Include: root cause, actions taken, verification steps, and lessons learned. Then click "Resolve Incident" to generate the RCA report.`,
+    lookFor: [
+      'Document the WHAT (symptoms), WHY (root cause), and HOW (fix applied)',
+      'Map your findings to CCNA concepts for learning reinforcement',
+      `Framework alignment: ${Object.entries(t.frameworkMappings).filter(([, v]) => v.length > 0).map(([k]) => k.toUpperCase()).join(', ')}`,
+    ],
+    interpretation: `A well-written RCA demonstrates professional competence. In a real NOC, this document goes to management, auditors, and the post-incident review board.`,
+    decisionPoint: 'Before closing: Did you address the root cause or just the symptom? A symptom-fix means the incident will repeat.',
+  });
+
+  return steps;
+};
+
 export const generateTicket = (template?: TicketTemplate): NOCTicket => {
   const t = template || TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
   const createdAt = now();
@@ -1089,6 +1201,7 @@ export const generateTicket = (template?: TicketTemplate): NOCTicket => {
     configFix: t.configFix,
     ccnaConceptMapping: t.ccnaConceptMapping,
     frameworkMappings: t.frameworkMappings,
+    investigationGuide: generateInvestigationGuide(t),
     escalationPath: t.escalationPath,
   };
 };

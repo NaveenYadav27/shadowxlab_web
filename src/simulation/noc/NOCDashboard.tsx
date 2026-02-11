@@ -17,7 +17,7 @@ import {
   Server, Shield, Wifi, Globe, Radio, Cloud, Router, Zap, Users,
   TrendingUp, TrendingDown, Bell, MessageSquare, Eye, Search,
   ChevronDown, Play, Pause, RotateCcw, Target, BookOpen, Layers,
-  CircleDot, BarChart3, Timer, Flame, AlertCircle, Info, Hash
+  CircleDot, BarChart3, Timer, Flame, AlertCircle, Info, Hash, Brain
 } from 'lucide-react';
 
 // ============================================================================
@@ -591,22 +591,138 @@ const InvestigationPanel: React.FC<{
               </div>
             </TabsContent>
 
-            {/* INVESTIGATION GUIDE TAB */}
+            {/* INVESTIGATION GUIDE TAB — Structured Visual Lab Guide */}
             <TabsContent value="investigation" className="mt-0 space-y-4">
-              <div className="border border-primary/20 rounded-lg p-3 bg-primary/5">
-                <h4 className="text-[10px] font-bold text-primary uppercase tracking-wider mb-2">Recommended Investigation Steps</h4>
-                <div className="space-y-2">
-                  {ticket.expectedActions.map((action, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs">
-                      <span className="w-5 h-5 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-[10px] font-bold text-primary flex-shrink-0">{i + 1}</span>
-                      <span className="text-muted-foreground leading-relaxed pt-0.5">{action}</span>
-                    </div>
-                  ))}
-                </div>
+              {/* 5-Phase Visual Progress */}
+              <div className="flex items-center gap-1">
+                {(['observe', 'hypothesize', 'verify', 'act', 'document'] as const).map((phase, i) => {
+                  const icons = { observe: Eye, hypothesize: Search, verify: Terminal, act: Zap, document: FileText };
+                  const PhaseIcon = icons[phase];
+                  return (
+                    <React.Fragment key={phase}>
+                      {i > 0 && <div className="flex-1 h-px bg-border/30" />}
+                      <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center">
+                          <PhaseIcon className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                        <span className="text-[8px] font-bold text-primary uppercase tracking-wider">{phase}</span>
+                      </div>
+                    </React.Fragment>
+                  );
+                })}
               </div>
 
+              {/* Guide Steps */}
+              {ticket.investigationGuide.map((step, idx) => {
+                const phaseColors = {
+                  observe: 'border-sky-500/20 bg-sky-500/5',
+                  hypothesize: 'border-amber-500/20 bg-amber-500/5',
+                  verify: 'border-primary/20 bg-primary/5',
+                  act: 'border-emerald-500/20 bg-emerald-500/5',
+                  document: 'border-violet-500/20 bg-violet-500/5',
+                };
+                const phaseAccent = {
+                  observe: 'text-sky-400',
+                  hypothesize: 'text-amber-400',
+                  verify: 'text-primary',
+                  act: 'text-emerald-400',
+                  document: 'text-violet-400',
+                };
+                const phaseIcons = { observe: Eye, hypothesize: Search, verify: Terminal, act: Zap, document: FileText };
+                const StepIcon = phaseIcons[step.phase];
+
+                return (
+                  <div key={idx} className={cn('border rounded-lg overflow-hidden', phaseColors[step.phase])}>
+                    {/* Step Header */}
+                    <div className="px-3 py-2 flex items-center gap-2 border-b border-border/20">
+                      <div className={cn('w-6 h-6 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold border border-border/30', phaseAccent[step.phase])}>
+                        {idx + 1}
+                      </div>
+                      <StepIcon className={cn('w-3.5 h-3.5', phaseAccent[step.phase])} />
+                      <span className={cn('text-[9px] font-bold uppercase tracking-wider', phaseAccent[step.phase])}>{step.phase}</span>
+                      <span className="text-xs font-semibold text-foreground">— {step.title}</span>
+                    </div>
+
+                    <div className="p-3 space-y-3">
+                      {/* Description */}
+                      <p className="text-xs text-muted-foreground leading-relaxed">{step.description}</p>
+
+                      {/* CLI Commands */}
+                      {step.cliCommands && step.cliCommands.length > 0 && (
+                        <div className="space-y-2">
+                          <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                            <Terminal className="w-3 h-3" /> Commands to Run
+                          </div>
+                          {step.cliCommands.map((cmd, ci) => (
+                            <div key={ci} className="rounded border border-border/30 overflow-hidden">
+                              <div className="bg-[hsl(222_47%_4%)] px-3 py-2 font-mono text-[11px]">
+                                <div className="text-emerald-400 whitespace-pre-wrap">{cmd.command}</div>
+                              </div>
+                              <div className="px-3 py-1.5 bg-card/30 space-y-1">
+                                <div className="text-[10px] text-muted-foreground flex items-center gap-1.5">
+                                  <Server className="w-3 h-3 text-primary/60" />
+                                  <span className="font-semibold">Device:</span> <span className="font-mono text-foreground">{cmd.device}</span>
+                                </div>
+                                <div className="text-[10px] text-muted-foreground"><span className="font-semibold">Purpose:</span> {cmd.purpose}</div>
+                                <div className="text-[10px] text-muted-foreground"><span className="font-semibold">Expected:</span> {cmd.expectedOutput}</div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* What to Look For */}
+                      <div className="space-y-1.5">
+                        <div className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                          <Eye className="w-3 h-3" /> What to Look For
+                        </div>
+                        <ul className="space-y-1">
+                          {step.lookFor.map((item, li) => (
+                            <li key={li} className="flex items-start gap-2 text-[10px] text-muted-foreground">
+                              <Target className="w-3 h-3 text-primary/60 flex-shrink-0 mt-0.5" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Interpretation */}
+                      <div className="border-l-2 border-primary/30 pl-3">
+                        <div className="text-[9px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-1">
+                          <Brain className="w-3 h-3" /> How to Interpret
+                        </div>
+                        <p className="text-[10px] text-muted-foreground leading-relaxed">{step.interpretation}</p>
+                      </div>
+
+                      {/* Decision Point */}
+                      {step.decisionPoint && (
+                        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5">
+                          <div className="text-[9px] font-bold text-amber-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3" /> Decision Point
+                          </div>
+                          <p className="text-[10px] text-amber-300/80">{step.decisionPoint}</p>
+                        </div>
+                      )}
+
+                      {/* Warning */}
+                      {step.warningNote && (
+                        <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-2.5">
+                          <div className="text-[9px] font-bold text-destructive uppercase tracking-wider mb-1 flex items-center gap-1">
+                            <AlertCircle className="w-3 h-3" /> Common Mistake
+                          </div>
+                          <p className="text-[10px] text-destructive/80">{step.warningNote}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* CCNA Exam Objectives */}
               <div className="border border-border/30 rounded-lg p-3 bg-card/30">
-                <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">CCNA Exam Objectives</h4>
+                <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <BookOpen className="w-3 h-3" /> CCNA Exam Objectives Tested
+                </h4>
                 <div className="space-y-1.5">
                   {ticket.ccnaConceptMapping.map((obj, i) => (
                     <div key={i} className="flex items-start gap-2 text-xs">
@@ -617,17 +733,23 @@ const InvestigationPanel: React.FC<{
                 </div>
               </div>
 
-              <div className="border border-amber-500/20 rounded-lg p-3 bg-amber-500/5">
-                <h4 className="text-[10px] font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <AlertCircle className="w-3 h-3" /> Think Before You Act
-                </h4>
-                <ul className="space-y-1 text-xs text-muted-foreground">
-                  <li>• Could this be a false positive? Check correlation across multiple sources.</li>
-                  <li>• Is the fix safe in production? A wrong config change can cascade.</li>
-                  <li>• Did you check ALL affected devices, not just the one in the alert?</li>
-                  <li>• What is the business impact if your fix is wrong?</li>
-                </ul>
-              </div>
+              {/* Framework Alignment */}
+              {Object.entries(ticket.frameworkMappings).some(([, v]) => v.length > 0) && (
+                <div className="border border-border/30 rounded-lg p-3 bg-card/30">
+                  <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <Shield className="w-3 h-3" /> Framework Alignment
+                  </h4>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(ticket.frameworkMappings).map(([framework, items]) =>
+                      (items as string[]).map((item, i) => (
+                        <Badge key={`${framework}-${i}`} variant="outline" className="text-[9px]">
+                          {framework === 'nistCSF' ? 'NIST' : framework === 'iso27001' ? 'ISO' : framework === 'mitreAttack' ? 'MITRE' : framework === 'pciDSS' ? 'PCI' : 'DPDP'}: {item.split(' ')[0]}
+                        </Badge>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
             </TabsContent>
 
             {/* ACTION TAB */}

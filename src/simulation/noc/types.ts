@@ -93,6 +93,18 @@ export interface FrameworkMapping {
   dpdpAct: string[];      // e.g. ['S4 Breach Notification']
 }
 
+// Investigation Guide Step — structured lab guide for each ticket
+export interface InvestigationStep {
+  phase: 'observe' | 'hypothesize' | 'verify' | 'act' | 'document';
+  title: string;
+  description: string;
+  cliCommands?: { command: string; device: string; purpose: string; expectedOutput: string }[];
+  lookFor: string[];         // what to look for in the output
+  interpretation: string;    // how to interpret the findings
+  decisionPoint?: string;    // decision the analyst must make
+  warningNote?: string;      // common mistakes / gotchas
+}
+
 export interface NOCTicket {
   id: string;
   title: string;
@@ -117,6 +129,7 @@ export interface NOCTicket {
   configFix: string[];           // config commands to fix
   ccnaConceptMapping: string[];  // CCNA exam objectives
   frameworkMappings: FrameworkMapping; // GRC framework alignment
+  investigationGuide: InvestigationStep[]; // structured lab guide
   resolution?: string;
   resolvedAt?: Date;
   escalationPath: string[];
