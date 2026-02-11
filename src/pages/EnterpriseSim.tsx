@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { EnterpriseProvider, useEnterprise } from "@/simulation/enterprise";
 import { EnterpriseImpactBar } from "@/simulation/enterprise/EnterpriseImpactBar";
+import { EnterpriseOpsHub } from "@/simulation/enterprise/panels/EnterpriseOpsHub";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
@@ -185,6 +186,13 @@ const EnterpriseSimInner = () => {
                 )}
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Enterprise Operations Hub */}
+        <section className="py-8">
+          <div className="container mx-auto px-4">
+            <EnterpriseOpsHub />
           </div>
         </section>
 
