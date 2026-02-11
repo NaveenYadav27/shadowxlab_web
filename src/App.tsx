@@ -134,9 +134,9 @@ const App = () => (
                 <ProtectedRoute><ErrorBoundary><ToolExplorer /></ErrorBoundary></ProtectedRoute>
               } />
 
-              {/* Enterprise Simulation - Public page, auth handled internally */}
+              {/* Enterprise Simulation - Authorized users only */}
               <Route path="/enterprise-sim" element={
-                <ErrorBoundary><EnterpriseSim /></ErrorBoundary>
+                <ProtectedRoute><ErrorBoundary><EnterpriseSim /></ErrorBoundary></ProtectedRoute>
               } />
 
               {/* Admin Only Routes */}
