@@ -17,18 +17,28 @@ const formatINR = (v: number) => {
 };
 
 export const DashboardView: React.FC = () => {
-  const { metrics, state } = useEnterprise();
+  const { metrics, state, roleVisibility } = useEnterprise();
 
-  const metricCards = [
-    { label: 'Risk Score', value: metrics.riskScore, icon: AlertTriangle, suffix: '%', bad: metrics.riskScore > 60, invert: true },
-    { label: 'Business Impact', value: metrics.businessImpact, icon: TrendingUp, suffix: '%', bad: metrics.businessImpact > 40, invert: true },
-    { label: 'Financial Exposure', value: formatINR(metrics.financialImpact), icon: DollarSign, bad: metrics.financialImpact > 100000 },
-    { label: 'Legal Exposure', value: metrics.legalExposure, icon: Scale, suffix: '%', bad: metrics.legalExposure > 50, invert: true },
-    { label: 'Reputation', value: metrics.reputationScore, icon: Heart, suffix: '%', bad: metrics.reputationScore < 70 },
-    { label: 'Employee Morale', value: metrics.employeeMorale, icon: Users, suffix: '%', bad: metrics.employeeMorale < 60 },
-    { label: 'System Stability', value: metrics.systemStability, icon: Cpu, suffix: '%', bad: metrics.systemStability < 80 },
-    { label: 'Compliance', value: metrics.complianceStatus, icon: FileCheck, suffix: '%', bad: metrics.complianceStatus < 70 },
+  // Role-based metric visibility
+  const visibleTypes = new Set(roleVisibility?.visibleDataTypes || []);
+  const isExecutive = ['ciso', 'ceo', 'board_member'].includes(state.activeRole);
+  const showFinancial = isExecutive || visibleTypes.has('financial_summary') || visibleTypes.has('transactions') || visibleTypes.has('budgets');
+  const showCompliance = isExecutive || visibleTypes.has('compliance') || visibleTypes.has('regulatory_status') || visibleTypes.has('aggregated_risk');
+  const showHR = isExecutive || visibleTypes.has('employee_records') || visibleTypes.has('pii');
+  const showTechnical = isExecutive || visibleTypes.has('siem_alerts') || visibleTypes.has('aggregated_risk') || visibleTypes.has('tickets');
+
+  const allMetricCards = [
+    { label: 'Risk Score', value: metrics.riskScore, icon: AlertTriangle, suffix: '%', bad: metrics.riskScore > 60, invert: true, visible: true },
+    { label: 'Business Impact', value: metrics.businessImpact, icon: TrendingUp, suffix: '%', bad: metrics.businessImpact > 40, invert: true, visible: isExecutive || showTechnical },
+    { label: 'Financial Exposure', value: formatINR(metrics.financialImpact), icon: DollarSign, bad: metrics.financialImpact > 100000, visible: showFinancial },
+    { label: 'Legal Exposure', value: metrics.legalExposure, icon: Scale, suffix: '%', bad: metrics.legalExposure > 50, invert: true, visible: isExecutive || showCompliance },
+    { label: 'Reputation', value: metrics.reputationScore, icon: Heart, suffix: '%', bad: metrics.reputationScore < 70, visible: isExecutive || visibleTypes.has('reputation') || visibleTypes.has('business_impact') },
+    { label: 'Employee Morale', value: metrics.employeeMorale, icon: Users, suffix: '%', bad: metrics.employeeMorale < 60, visible: showHR },
+    { label: 'System Stability', value: metrics.systemStability, icon: Cpu, suffix: '%', bad: metrics.systemStability < 80, visible: showTechnical },
+    { label: 'Compliance', value: metrics.complianceStatus, icon: FileCheck, suffix: '%', bad: metrics.complianceStatus < 70, visible: showCompliance },
   ];
+
+  const metricCards = allMetricCards.filter(m => m.visible);
 
   return (
     <div className="p-6 overflow-y-auto h-full space-y-6">

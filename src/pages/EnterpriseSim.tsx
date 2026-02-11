@@ -17,12 +17,14 @@ import { useSimulationResults } from "@/hooks/useSimulationResults";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft } from "lucide-react";
+import { EnterpriseEvent } from "@/simulation/enterprise/EnterpriseStateEngine";
 
 const EnterpriseSimInner = () => {
   const [activeView, setActiveView] = useState<EnterpriseView>('dashboard');
   const [activeScenario, setActiveScenario] = useState<WorkdayScenario | null>(null);
   const { user } = useAuth();
   const { results, saveResult } = useSimulationResults();
+  const { dispatch: enterpriseDispatch } = useEnterprise();
 
   const handleComplete = useCallback(() => {
     setActiveScenario(null);
@@ -50,6 +52,7 @@ const EnterpriseSimInner = () => {
               onComplete={handleComplete}
               onExit={() => setActiveScenario(null)}
               onSaveResult={saveResult}
+              onEnterpriseEvent={enterpriseDispatch}
             />
           </div>
         </main>

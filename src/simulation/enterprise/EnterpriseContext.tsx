@@ -16,6 +16,7 @@ import {
   CrossDepartmentLink,
   ConsequenceOutcome,
 } from './types';
+import { startLiveInjection } from './LiveEventInjector';
 
 // ============================================================================
 // Context shape
@@ -56,6 +57,13 @@ export const EnterpriseProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       dispatch({ type: 'TICK', payload: { currentTime: new Date() } });
     }, 1000 / state.simulationSpeed);
     return () => clearInterval(interval);
+  }, [state.isPaused, state.simulationSpeed]);
+
+  // Live event injection — auto-push NOC/IAM/Finance/HR/DevOps/Executive events
+  useEffect(() => {
+    if (state.isPaused) return;
+    const cleanup = startLiveInjection(dispatch, state.simulationSpeed);
+    return cleanup;
   }, [state.isPaused, state.simulationSpeed]);
 
   const roleVisibility = ROLE_VISIBILITY.find(r => r.role === state.activeRole);
