@@ -11,6 +11,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 // Public pages
 import Index from "./pages/Index";
 import About from "./pages/About";
+import Mentor from "./pages/Mentor";
 import Reviews from "./pages/Reviews";
 
 // Auth pages
@@ -59,6 +60,7 @@ const App = () => (
               {/* Public Homepage */}
               <Route path="/" element={<Index />} />
               <Route path="/about" element={<About />} />
+              <Route path="/mentor" element={<Mentor />} />
               <Route path="/reviews" element={<Reviews />} />
               
               {/* Public Auth Routes */}

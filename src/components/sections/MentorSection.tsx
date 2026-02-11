@@ -62,10 +62,10 @@ export const MentorSection = () => {
           {/* Link */}
           <div>
             <Link
-              to="/about"
+              to="/mentor"
               className="text-sm text-primary hover:text-primary/80 transition-colors"
             >
-              View professional recognitions →
+              View full profile & credentials →
             </Link>
           </div>
         </div>
