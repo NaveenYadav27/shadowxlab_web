@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useAuth } from "@/hooks/useAuth";
 import { useSupportTickets } from "@/hooks/useSupportTickets";
 import { useToast } from "@/hooks/use-toast";
@@ -19,12 +20,13 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   Headphones, BookOpen, Search, Activity, AlertTriangle, Clock,
   Send, Upload, Terminal, Shield, Server, Network, CheckCircle2,
-  ChevronRight, FileText, HelpCircle, Zap, Globe, Monitor,
-  MessageSquare, LifeBuoy, ArrowUpRight
+  ChevronRight, ChevronDown, FileText, HelpCircle, Zap, Globe, Monitor,
+  MessageSquare, LifeBuoy, ArrowUpRight, Copy, Check, ExternalLink,
+  RefreshCw, Eye, EyeOff
 } from "lucide-react";
 
 // ============================================================================
-// KNOWLEDGE BASE DATA
+// KNOWLEDGE BASE DATA — with real expandable content
 // ============================================================================
 const KB_CATEGORIES = [
   {
@@ -32,10 +34,55 @@ const KB_CATEGORIES = [
     icon: Terminal,
     color: "text-primary",
     articles: [
-      { title: "Getting Started with SOC Simulator", desc: "Complete walkthrough of the SOC Environment, log analysis, and SIEM operations" },
-      { title: "NOC Dashboard: CLI Commands Reference", desc: "All supported show/config commands, expected outputs, and troubleshooting patterns" },
-      { title: "Enterprise Simulation: Role-Based Access", desc: "Understanding IAM, ITSM, GRC, and cross-department workflows" },
-      { title: "Workday Simulator: Pressure Scenarios", desc: "How to handle time-pressure incidents, stakeholder escalations, and war room ops" },
+      {
+        title: "Getting Started with SOC Simulator",
+        desc: "Complete walkthrough of the SOC Environment, log analysis, and SIEM operations",
+        content: [
+          "**Overview:** The SOC Simulator provides a live Security Operations Center environment where you investigate alerts, analyze logs, and manage incidents.",
+          "**Step 1:** Navigate to Labs → SOC Environment from the main menu.",
+          "**Step 2:** You'll see the Live SOC Dashboard with active alerts, SIEM panel, and incident queue.",
+          "**Step 3:** Click any alert to begin investigation — review log sources, correlate events, and determine severity.",
+          "**Step 4:** Use the timeline builder to reconstruct attack chains and submit your findings.",
+          "**Tip:** Always check multiple log sources (firewall, endpoint, identity) before classifying an alert.",
+        ],
+      },
+      {
+        title: "NOC Dashboard: CLI Commands Reference",
+        desc: "All supported show/config commands, expected outputs, and troubleshooting patterns",
+        content: [
+          "**Getting Started:** Select a device from the topology view, then type `enable` to enter privileged mode.",
+          "**Common Show Commands:**",
+          "`show ip interface brief` — View interface status and IP assignments",
+          "`show ip route` — Display routing table entries",
+          "`show ip ospf neighbor` — Check OSPF adjacency status",
+          "`show running-config` — View current device configuration",
+          "`show vlan brief` — List VLAN configurations on switches",
+          "**Troubleshooting Flow:** Observe → Hypothesize → Verify with CLI → Act → Document in RCA",
+        ],
+        cliCommands: ["show ip interface brief", "show ip route", "show ip ospf neighbor", "show running-config", "show vlan brief"],
+      },
+      {
+        title: "Enterprise Simulation: Role-Based Access",
+        desc: "Understanding IAM, ITSM, GRC, and cross-department workflows",
+        content: [
+          "**Role Selection:** Choose your role from the Enterprise Sidebar — SOC Analyst, IAM Admin, GRC Officer, NOC Engineer, etc.",
+          "**IAM Panel:** Manage user access requests, review MFA compliance, and investigate identity-based alerts.",
+          "**ITSM Desk:** Handle service tickets, classify incidents, apply SLA priorities, and manage change requests.",
+          "**GRC Suite:** Review compliance frameworks, risk registers, and regulatory reporting workflows.",
+          "**Cross-Department:** Actions in one department (e.g., blocking a user in IAM) automatically cascade to other panels.",
+        ],
+      },
+      {
+        title: "Workday Simulator: Pressure Scenarios",
+        desc: "How to handle time-pressure incidents, stakeholder escalations, and war room ops",
+        content: [
+          "**Pressure System:** Real-time countdown timers simulate actual incident response windows.",
+          "**Inbox Panel:** Prioritize emails from stakeholders — executives, legal, HR, and technical teams.",
+          "**War Room:** Coordinate with multiple teams during active incidents. Decisions affect outcome metrics.",
+          "**Debrief:** After each scenario, review your decision tree, timing, and outcome scores.",
+          "**Tip:** Don't rush decisions. Speed matters, but accuracy and completeness score higher than raw speed.",
+        ],
+      },
     ],
   },
   {
@@ -43,10 +90,48 @@ const KB_CATEGORIES = [
     icon: Shield,
     color: "text-emerald-400",
     articles: [
-      { title: "Email Verification Process", desc: "Steps to verify your email and gain platform access" },
-      { title: "Course Enrollment & Module Access", desc: "How courses are assigned and how to access enrolled modules" },
-      { title: "Password Reset & Account Recovery", desc: "Self-service password reset and admin-assisted recovery" },
-      { title: "Demo Access & Time Limits", desc: "Understanding demo mode, time tracking, and upgrade path" },
+      {
+        title: "Email Verification Process",
+        desc: "Steps to verify your email and gain platform access",
+        content: [
+          "**Step 1:** After registration, check your inbox (and spam/junk folder) for the verification email.",
+          "**Step 2:** Click the verification link within 24 hours of registration.",
+          "**Step 3:** Once verified, you'll be redirected to complete the Visitor Feedback form.",
+          "**Step 4:** After feedback, you gain demo access to explore the platform.",
+          "**Issue:** If the link has expired, go to your Profile and click 'Resend Verification Email'.",
+        ],
+      },
+      {
+        title: "Course Enrollment & Module Access",
+        desc: "How courses are assigned and how to access enrolled modules",
+        content: [
+          "**Enrollment:** Courses are assigned by the admin/mentor after your profile review.",
+          "**Access:** Once enrolled, modules appear on your Dashboard and Curriculum page.",
+          "**Module Locking:** Modules unlock sequentially within each stage. Complete all labs to progress.",
+          "**Multi-Course:** You can be enrolled in multiple courses (SOC, CCNA, ITSM, etc.) simultaneously.",
+          "**Check Enrollment:** Visit Dashboard → your enrolled courses appear as colored badges on your profile card.",
+        ],
+      },
+      {
+        title: "Password Reset & Account Recovery",
+        desc: "Self-service password reset and admin-assisted recovery",
+        content: [
+          "**Self-Service:** Click 'Forgot Password' on the Sign In page → enter your email → check inbox.",
+          "**Reset Link:** Click the link in the email to set a new password. Link expires in 1 hour.",
+          "**Admin Recovery:** If self-service fails, submit a support ticket with category 'Account & Access'.",
+          "**Security:** Never share your password. The platform team will never ask for your password.",
+        ],
+      },
+      {
+        title: "Demo Access & Time Limits",
+        desc: "Understanding demo mode, time tracking, and upgrade path",
+        content: [
+          "**Demo Mode:** After verification and feedback, you get limited-time demo access.",
+          "**Time Tracking:** Your demo session time is tracked. The timer runs only when you're actively using labs.",
+          "**Expiry:** When demo time expires, you can still browse the curriculum but can't access labs.",
+          "**Upgrade:** The mentor reviews your demo performance and may invite you for full access.",
+        ],
+      },
     ],
   },
   {
@@ -54,10 +139,49 @@ const KB_CATEGORIES = [
     icon: Zap,
     color: "text-amber-400",
     articles: [
-      { title: "Browser Compatibility & Requirements", desc: "Supported browsers, minimum specs, and known issues" },
-      { title: "Session Timeout & Auto-Save", desc: "How learning sessions persist and what happens on timeout" },
-      { title: "Lab Progress Not Saving", desc: "Common causes and fixes for progress tracking issues" },
-      { title: "CLI Not Responding in Simulator", desc: "Troubleshooting frozen terminals and command execution failures" },
+      {
+        title: "Browser Compatibility & Requirements",
+        desc: "Supported browsers, minimum specs, and known issues",
+        content: [
+          "**Supported:** Chrome 90+, Firefox 88+, Edge 90+, Safari 15+ (Desktop recommended)",
+          "**Minimum Specs:** 4GB RAM, stable internet connection (2Mbps+), JavaScript enabled",
+          "**Known Issues:** Safari may have issues with some simulator animations. Use Chrome for best experience.",
+          "**Mobile:** The platform is mobile-responsive but simulators work best on desktop/tablet.",
+        ],
+      },
+      {
+        title: "Session Timeout & Auto-Save",
+        desc: "How learning sessions persist and what happens on timeout",
+        content: [
+          "**Auto-Save:** Your learning progress auto-saves every time you complete a lab step.",
+          "**Session Duration:** Active sessions persist for the duration of your browser session.",
+          "**Timeout:** Sessions auto-end after 30 minutes of inactivity. Progress up to that point is saved.",
+          "**Recovery:** If your session drops, a restore banner appears on your next visit to resume where you left off.",
+        ],
+      },
+      {
+        title: "Lab Progress Not Saving",
+        desc: "Common causes and fixes for progress tracking issues",
+        content: [
+          "**Check 1:** Ensure you're logged in — progress can't save for anonymous sessions.",
+          "**Check 2:** Verify your internet connection is stable during lab completion.",
+          "**Check 3:** Wait for the 'Step Complete' confirmation before moving to the next step.",
+          "**Check 4:** Clear browser cache and try again. Some ad-blockers interfere with API calls.",
+          "**Still stuck?** Submit a support ticket with your browser console logs (F12 → Console tab).",
+        ],
+      },
+      {
+        title: "CLI Not Responding in Simulator",
+        desc: "Troubleshooting frozen terminals and command execution failures",
+        content: [
+          "**Fix 1:** Type `enable` first — many commands require privileged mode.",
+          "**Fix 2:** Check if the correct device is selected in the topology panel.",
+          "**Fix 3:** Clear the terminal with `clear` or click the refresh icon.",
+          "**Fix 4:** Some commands only work on specific device types (routers vs switches).",
+          "**Fix 5:** If completely frozen, refresh the browser page — your ticket progress is auto-saved.",
+        ],
+        cliCommands: ["enable", "clear"],
+      },
     ],
   },
   {
@@ -65,10 +189,231 @@ const KB_CATEGORIES = [
     icon: BookOpen,
     color: "text-violet-400",
     articles: [
-      { title: "SOC Foundation (19 Modules)", desc: "Module structure, lab types, and assessment criteria" },
-      { title: "CCNA 200-301 (15 Modules)", desc: "Network fundamentals, routing, switching, and security modules" },
-      { title: "ITSM & ServiceNow Track", desc: "IT service management, incident workflows, and change management" },
-      { title: "Microsoft Security Track", desc: "Sentinel, Defender, Entra ID, and Purview modules" },
+      {
+        title: "SOC Foundation (19 Modules)",
+        desc: "Module structure, lab types, and assessment criteria",
+        content: [
+          "**Structure:** 19 modules across 4 stages — Foundational Safety, Detection Basics, Response Operations, Advanced Analysis.",
+          "**Labs:** Each module has 3-6 hands-on labs with interactive simulators.",
+          "**Assessment:** Module completion requires finishing all labs. Scores based on accuracy and thoroughness.",
+          "**Progression:** Stages unlock sequentially. Complete all modules in a stage to advance.",
+        ],
+      },
+      {
+        title: "CCNA 200-301 (15 Modules)",
+        desc: "Network fundamentals, routing, switching, and security modules",
+        content: [
+          "**Coverage:** Network fundamentals, IP connectivity, IP services, security fundamentals, and automation.",
+          "**NOC Simulator:** Each module has aligned NOC tickets for practical troubleshooting.",
+          "**CLI Practice:** Real Cisco IOS command simulation with device-specific context.",
+          "**RCA Reports:** Auto-generated Root Cause Analysis reports after ticket resolution.",
+        ],
+      },
+      {
+        title: "ITSM & ServiceNow Track",
+        desc: "IT service management, incident workflows, and change management",
+        content: [
+          "**ITIL Framework:** Covers incident management, problem management, change management, and service desk operations.",
+          "**ServiceNow Sim:** Interactive simulation of ServiceNow-style ticketing and workflow management.",
+          "**SLA Management:** Learn priority classification, response/resolution SLAs, and escalation paths.",
+          "**Practice:** Handle realistic IT support tickets with proper categorization and documentation.",
+        ],
+      },
+      {
+        title: "Microsoft Security Track",
+        desc: "Sentinel, Defender, Entra ID, and Purview modules",
+        content: [
+          "**Coverage:** 20 modules covering Microsoft's security stack — aligned to SC-200, SC-300, SC-400 certifications.",
+          "**Simulators:** Interactive Sentinel (KQL queries), Defender XDR, Entra ID (identity management), and Purview (data protection).",
+          "**Operational Layout:** Each module uses the 'Operational Knowledge Base' with live SOC metrics and analyst scenarios.",
+          "**Shift Reality:** Practice real-world analyst scenarios tied to each module's concepts.",
+        ],
+      },
+    ],
+  },
+];
+
+// ============================================================================
+// TROUBLESHOOT GUIDES — with expandable steps
+// ============================================================================
+const TROUBLESHOOT_GUIDES = [
+  {
+    title: "SOC Simulator Issues",
+    icon: Shield,
+    color: "text-primary",
+    borderColor: "border-primary/20",
+    items: [
+      {
+        problem: "SIEM logs not loading",
+        steps: [
+          "Refresh the browser page (Ctrl+R / Cmd+R)",
+          "Open browser console (F12) and check for red errors",
+          "Ensure you're logged in and have an active session",
+          "Try switching between log sources (Firewall, Endpoint, Identity)",
+          "If persistent, clear browser cache and retry",
+        ],
+      },
+      {
+        problem: "Alert investigation not saving",
+        steps: [
+          "Verify you're signed in (check top-right profile icon)",
+          "Open Network tab in browser DevTools (F12) — look for failed API calls",
+          "Ensure you click 'Submit' or 'Complete' after your investigation",
+          "Check if your session has timed out (look for a session restore banner)",
+        ],
+      },
+      {
+        problem: "Score not updating after lab completion",
+        steps: [
+          "Ensure ALL required steps in the lab are completed (not just some)",
+          "Wait 5 seconds after the final step for the score calculation",
+          "Navigate to Dashboard → Your Progress to check if it registered",
+          "If still missing, submit a support ticket with the module and lab IDs",
+        ],
+      },
+      {
+        problem: "Timeline events missing from investigation",
+        steps: [
+          "Switch between different log sources to trigger a data refresh",
+          "Check if you've scrolled past the relevant time window",
+          "Some events only appear after you complete prerequisite investigation steps",
+          "Try the 'Reset Investigation' button and start the lab step again",
+        ],
+      },
+    ],
+  },
+  {
+    title: "NOC Dashboard Issues",
+    icon: Network,
+    color: "text-emerald-400",
+    borderColor: "border-emerald-400/20",
+    items: [
+      {
+        problem: "CLI not responding to commands",
+        steps: [
+          "Type `enable` to enter privileged EXEC mode first",
+          "Ensure a device is selected in the topology panel",
+          "Check that the command is valid for the device type (router vs switch)",
+          "Try `clear` to reset the terminal, then retry",
+          "If frozen, refresh the page — ticket progress is auto-saved",
+        ],
+        cliCommands: ["enable", "clear"],
+      },
+      {
+        problem: "Ticket SLA expired immediately",
+        steps: [
+          "This is by design for P1/Critical tickets — they have 15-30 minute SLAs",
+          "Focus on resolution quality over speed for critical tickets",
+          "Check the ticket priority level — P2/P3 tickets have longer SLA windows",
+          "SLA timers start when you open the ticket, not when it was created",
+        ],
+      },
+      {
+        problem: "Network topology not rendering",
+        steps: [
+          "Ensure JavaScript is enabled in your browser",
+          "Clear browser cache (Ctrl+Shift+Delete / Cmd+Shift+Delete)",
+          "Try a different browser (Chrome recommended)",
+          "Check if your ad-blocker is interfering with the SVG rendering",
+        ],
+      },
+      {
+        problem: "RCA report not generating after resolution",
+        steps: [
+          "You must fully resolve the ticket before RCA generation is available",
+          "Click 'Generate RCA' button in the ticket detail panel",
+          "Wait for the performance scoring to complete (5-10 seconds)",
+          "The RCA includes CCNA domain mapping — it may take a moment to compile",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Enterprise Simulation Issues",
+    icon: Globe,
+    color: "text-amber-400",
+    borderColor: "border-amber-400/20",
+    items: [
+      {
+        problem: "Role not changing when selected",
+        steps: [
+          "Click the role name in the Enterprise Sidebar (not just hover)",
+          "Wait for the context to fully load before interacting with panels",
+          "Some roles require specific scenario conditions to be active",
+          "Try refreshing the page if the sidebar isn't responding",
+        ],
+      },
+      {
+        problem: "ITSM tickets not updating status",
+        steps: [
+          "Check if the active scenario is still running (look for the scenario timer)",
+          "Refresh the Service Desk panel using the panel's refresh button",
+          "Ensure you've completed the required action before the status can change",
+          "Some ticket updates cascade from other departments — check those first",
+        ],
+      },
+      {
+        problem: "Entity drilldown not opening",
+        steps: [
+          "Click on highlighted entities (users, assets, IPs) — not plain text",
+          "Look for underlined or color-coded entity names — these are clickable",
+          "The Entity Detail Drawer opens from the right side — check the edge of your screen",
+          "If nothing happens, the entity may not have additional context in this scenario",
+        ],
+      },
+      {
+        problem: "Cross-department flow is blocked",
+        steps: [
+          "Complete ALL required actions in your current department first",
+          "Check the action log for any pending approvals or decisions",
+          "Some cross-department flows require specific role perspectives",
+          "Look for notification indicators on other department panels",
+        ],
+      },
+    ],
+  },
+  {
+    title: "General Platform Issues",
+    icon: Monitor,
+    color: "text-violet-400",
+    borderColor: "border-violet-400/20",
+    items: [
+      {
+        problem: "Page stuck on loading spinner",
+        steps: [
+          "Clear browser cache: Chrome → Settings → Clear Browsing Data",
+          "Try incognito/private mode to rule out extension interference",
+          "Check your internet connection — the platform needs a stable connection",
+          "Try a hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)",
+        ],
+      },
+      {
+        problem: "Progress not saving between sessions",
+        steps: [
+          "Ensure you're signed in before starting any lab or module",
+          "Check your internet connection during lab completion",
+          "Look for the session restore banner when you return to the platform",
+          "Verify in Dashboard → Your Progress that the completion registered",
+        ],
+      },
+      {
+        problem: "Certificate not generating after course completion",
+        steps: [
+          "Verify ALL required modules and labs in the course are completed",
+          "Check your completion percentage on the Dashboard — it must be 100%",
+          "Some courses require a minimum score threshold for certification",
+          "Contact the mentor if you believe you've completed everything but don't see the option",
+        ],
+      },
+      {
+        problem: "Verification email link not working",
+        steps: [
+          "Links expire after 24 hours — request a new one from your Profile page",
+          "Check spam/junk folder — the email comes from the platform's auth service",
+          "Ensure you're clicking the link in the same browser where you registered",
+          "If using a corporate email, check if your IT team blocks external verification links",
+        ],
+      },
     ],
   },
 ];
@@ -77,12 +422,12 @@ const KB_CATEGORIES = [
 // SYSTEM STATUS
 // ============================================================================
 const SYSTEM_STATUS = [
-  { name: "SOC Simulator", status: "operational", uptime: "99.98%" },
-  { name: "NOC Dashboard", status: "operational", uptime: "99.95%" },
-  { name: "Enterprise Simulation", status: "operational", uptime: "99.90%" },
-  { name: "Learning Sessions API", status: "operational", uptime: "99.99%" },
-  { name: "Authentication Service", status: "operational", uptime: "100%" },
-  { name: "Progress Tracking", status: "operational", uptime: "99.97%" },
+  { name: "SOC Simulator", status: "operational", uptime: "99.98%", lastChecked: "2 min ago" },
+  { name: "NOC Dashboard", status: "operational", uptime: "99.95%", lastChecked: "2 min ago" },
+  { name: "Enterprise Simulation", status: "operational", uptime: "99.90%", lastChecked: "3 min ago" },
+  { name: "Learning Sessions API", status: "operational", uptime: "99.99%", lastChecked: "1 min ago" },
+  { name: "Authentication Service", status: "operational", uptime: "100%", lastChecked: "1 min ago" },
+  { name: "Progress Tracking", status: "operational", uptime: "99.97%", lastChecked: "2 min ago" },
 ];
 
 // ============================================================================
@@ -95,12 +440,40 @@ const ESCALATION_PATH = [
   { level: "L4", title: "Admin Escalation", desc: "Platform admin intervention for critical issues", sla: "1 hour (P1)" },
 ];
 
+// ============================================================================
+// CLI Copy Button component
+// ============================================================================
+const CopyButton = ({ text }: { text: string }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-muted/50 border border-border/40 hover:border-primary/40 hover:bg-primary/5 transition-all text-xs font-mono text-foreground group"
+    >
+      <code>{text}</code>
+      {copied ? (
+        <Check className="w-3 h-3 text-emerald-400" />
+      ) : (
+        <Copy className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors" />
+      )}
+    </button>
+  );
+};
+
 const Support = () => {
   const { user } = useAuth();
   const { tickets, createTicket, loading } = useSupportTickets();
   const { toast } = useToast();
   const [kbSearch, setKbSearch] = useState("");
   const [activeTab, setActiveTab] = useState("kb");
+  const [expandedTicket, setExpandedTicket] = useState<string | null>(null);
 
   // Ticket form state
   const [subject, setSubject] = useState("");
@@ -164,7 +537,8 @@ const Support = () => {
         ...cat,
         articles: cat.articles.filter(a =>
           a.title.toLowerCase().includes(kbSearch.toLowerCase()) ||
-          a.desc.toLowerCase().includes(kbSearch.toLowerCase())
+          a.desc.toLowerCase().includes(kbSearch.toLowerCase()) ||
+          a.content.some(c => c.toLowerCase().includes(kbSearch.toLowerCase()))
         ),
       })).filter(cat => cat.articles.length > 0)
     : KB_CATEGORIES;
@@ -188,6 +562,24 @@ const Support = () => {
       case "closed": return "bg-muted/20 text-muted-foreground";
       default: return "bg-muted/20 text-muted-foreground";
     }
+  };
+
+  const renderMarkdownLine = (line: string) => {
+    // Bold
+    const parts = line.split(/(\*\*.*?\*\*)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return <strong key={i} className="text-foreground">{part.slice(2, -2)}</strong>;
+      }
+      // Inline code
+      const codeParts = part.split(/(`.*?`)/g);
+      return codeParts.map((cp, j) => {
+        if (cp.startsWith("`") && cp.endsWith("`")) {
+          return <code key={`${i}-${j}`} className="px-1.5 py-0.5 rounded bg-muted/60 font-mono text-primary text-[11px]">{cp.slice(1, -1)}</code>;
+        }
+        return <span key={`${i}-${j}`}>{cp}</span>;
+      });
+    });
   };
 
   return (
@@ -245,18 +637,45 @@ const Support = () => {
                           {cat.title}
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-3">
-                        {cat.articles.map((article) => (
-                          <div key={article.title} className="p-3 rounded-lg border border-border/30 bg-background/50 hover:border-primary/30 transition-colors cursor-pointer group">
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <div className="text-sm font-medium group-hover:text-primary transition-colors">{article.title}</div>
-                                <div className="text-xs text-muted-foreground mt-1">{article.desc}</div>
-                              </div>
-                              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary mt-0.5 flex-shrink-0" />
-                            </div>
-                          </div>
-                        ))}
+                      <CardContent>
+                        <Accordion type="single" collapsible className="space-y-2">
+                          {cat.articles.map((article, idx) => (
+                            <AccordionItem
+                              key={article.title}
+                              value={`${cat.title}-${idx}`}
+                              className="border border-border/30 rounded-lg bg-background/50 overflow-hidden"
+                            >
+                              <AccordionTrigger className="px-3 py-3 hover:no-underline hover:bg-primary/5 transition-colors [&[data-state=open]]:bg-primary/5">
+                                <div className="text-left">
+                                  <div className="text-sm font-medium">{article.title}</div>
+                                  <div className="text-xs text-muted-foreground mt-0.5">{article.desc}</div>
+                                </div>
+                              </AccordionTrigger>
+                              <AccordionContent className="px-3 pb-3">
+                                <div className="space-y-2.5 pt-2 border-t border-border/30">
+                                  {article.content.map((line, i) => (
+                                    <div key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                                      <div className="w-1 h-1 rounded-full bg-primary/60 mt-1.5 flex-shrink-0" />
+                                      <span>{renderMarkdownLine(line)}</span>
+                                    </div>
+                                  ))}
+                                  {article.cliCommands && (
+                                    <div className="mt-3 pt-3 border-t border-border/20">
+                                      <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+                                        <Terminal className="w-3 h-3 text-primary" /> Quick Copy Commands
+                                      </div>
+                                      <div className="flex flex-wrap gap-2">
+                                        {article.cliCommands.map((cmd) => (
+                                          <CopyButton key={cmd} text={cmd} />
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              </AccordionContent>
+                            </AccordionItem>
+                          ))}
+                        </Accordion>
                       </CardContent>
                     </Card>
                   ))}
@@ -267,53 +686,8 @@ const Support = () => {
             {/* ============ SIMULATOR TROUBLESHOOTING ============ */}
             <TabsContent value="troubleshoot">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {[
-                  {
-                    title: "SOC Simulator Issues",
-                    icon: Shield,
-                    color: "text-primary",
-                    items: [
-                      "SIEM logs not loading → Refresh browser, check console for errors",
-                      "Alert investigation not saving → Ensure you're logged in, check network tab",
-                      "Score not updating → Complete all required steps before submitting",
-                      "Timeline events missing → Switch between log sources to trigger refresh",
-                    ],
-                  },
-                  {
-                    title: "NOC Dashboard Issues",
-                    icon: Network,
-                    color: "text-emerald-400",
-                    items: [
-                      "CLI not responding → Type 'enable' first, check device selection",
-                      "Ticket SLA expired instantly → This is by design for P1 tickets (15-30 min SLA)",
-                      "Topology not rendering → Ensure JavaScript is enabled, clear cache",
-                      "RCA report not generating → Resolve ticket first, then click Generate RCA",
-                    ],
-                  },
-                  {
-                    title: "Enterprise Simulation Issues",
-                    icon: Globe,
-                    color: "text-amber-400",
-                    items: [
-                      "Role not changing → Select role from the sidebar, wait for context to load",
-                      "ITSM tickets not updating → Check if scenario is active, refresh panel",
-                      "Drilldown not opening → Click on highlighted entities (users, assets, IPs)",
-                      "Cross-department flow blocked → Complete current department's required actions first",
-                    ],
-                  },
-                  {
-                    title: "General Platform Issues",
-                    icon: Monitor,
-                    color: "text-violet-400",
-                    items: [
-                      "Page stuck on loading → Clear browser cache, try incognito mode",
-                      "Progress not saving → Check internet connection, ensure you're signed in",
-                      "Certificate not generating → Complete all required modules and labs first",
-                      "Email verification link expired → Request a new verification email from profile",
-                    ],
-                  },
-                ].map((section) => (
-                  <Card key={section.title} className="border-border/40 bg-card/80 backdrop-blur">
+                {TROUBLESHOOT_GUIDES.map((section) => (
+                  <Card key={section.title} className={`border-border/40 bg-card/80 backdrop-blur ${section.borderColor}`}>
                     <CardHeader className="pb-3">
                       <CardTitle className="flex items-center gap-2 text-lg">
                         <section.icon className={`w-5 h-5 ${section.color}`} />
@@ -321,14 +695,46 @@ const Support = () => {
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-2">
+                      <Accordion type="single" collapsible className="space-y-2">
                         {section.items.map((item, i) => (
-                          <div key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400 mt-0.5 flex-shrink-0" />
-                            <span>{item}</span>
-                          </div>
+                          <AccordionItem
+                            key={i}
+                            value={`${section.title}-${i}`}
+                            className="border border-border/30 rounded-lg bg-background/50 overflow-hidden"
+                          >
+                            <AccordionTrigger className="px-3 py-2.5 hover:no-underline hover:bg-primary/5 transition-colors text-left">
+                              <div className="flex items-center gap-2">
+                                <AlertTriangle className="w-3.5 h-3.5 text-amber-400/70 flex-shrink-0" />
+                                <span className="text-sm">{item.problem}</span>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-3 pb-3">
+                              <div className="space-y-2 pt-2 border-t border-border/30">
+                                {item.steps.map((step, j) => (
+                                  <div key={j} className="flex items-start gap-2.5 text-xs text-muted-foreground">
+                                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                      <span className="text-[10px] font-bold text-primary">{j + 1}</span>
+                                    </div>
+                                    <span className="pt-0.5">{renderMarkdownLine(step)}</span>
+                                  </div>
+                                ))}
+                                {item.cliCommands && (
+                                  <div className="mt-3 pt-3 border-t border-border/20">
+                                    <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+                                      <Terminal className="w-3 h-3 text-primary" /> Copy Commands
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                      {item.cliCommands.map((cmd) => (
+                                        <CopyButton key={cmd} text={cmd} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
                         ))}
-                      </div>
+                      </Accordion>
                     </CardContent>
                   </Card>
                 ))}
@@ -343,9 +749,9 @@ const Support = () => {
                     <CardDescription>How your support query moves through our resolution pipeline</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                       {ESCALATION_PATH.map((level, i) => (
-                        <div key={level.level} className="relative p-4 rounded-lg border border-border/40 bg-background/50 space-y-2">
+                        <div key={level.level} className="relative p-4 rounded-lg border border-border/40 bg-background/50 space-y-2 hover:border-primary/30 transition-colors">
                           <div className="flex items-center gap-2">
                             <Badge variant="outline" className="font-mono text-xs">{level.level}</Badge>
                             <span className="text-sm font-semibold">{level.title}</span>
@@ -356,7 +762,7 @@ const Support = () => {
                             <span className="text-primary font-mono">{level.sla}</span>
                           </div>
                           {i < ESCALATION_PATH.length - 1 && (
-                            <ChevronRight className="absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/30 z-10" />
+                            <ChevronRight className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground/30 z-10" />
                           )}
                         </div>
                       ))}
@@ -391,7 +797,7 @@ const Support = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Category *</Label>
                         <Select value={category} onValueChange={setCategory}>
@@ -430,38 +836,44 @@ const Support = () => {
                     </div>
 
                     {/* Simulator Context (optional) */}
-                    <div className="border border-border/30 rounded-lg p-4 space-y-4">
-                      <div className="text-sm font-semibold flex items-center gap-2">
-                        <Terminal className="w-4 h-4 text-primary" />
-                        Simulator Context <span className="text-xs text-muted-foreground font-normal">(optional)</span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label className="text-xs">Simulator Type</Label>
-                          <Select value={simulatorType} onValueChange={setSimulatorType}>
-                            <SelectTrigger><SelectValue placeholder="Select simulator" /></SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="soc">SOC Simulator</SelectItem>
-                              <SelectItem value="noc">NOC Dashboard</SelectItem>
-                              <SelectItem value="enterprise">Enterprise Simulation</SelectItem>
-                              <SelectItem value="workday">Workday Simulator</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs">Incident / Ticket ID</Label>
-                          <Input value={incidentId} onChange={(e) => setIncidentId(e.target.value)} placeholder="e.g. NOC-001, INC-2024-003" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs">Selected Device</Label>
-                          <Input value={selectedDevice} onChange={(e) => setSelectedDevice(e.target.value)} placeholder="e.g. HQ-CORE-RTR, HQ-FW-01" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label className="text-xs">Last CLI Command</Label>
-                          <Input value={lastCliCommand} onChange={(e) => setLastCliCommand(e.target.value)} placeholder="e.g. show ip ospf neighbor" className="font-mono text-xs" />
-                        </div>
-                      </div>
-                    </div>
+                    <Accordion type="single" collapsible>
+                      <AccordionItem value="sim-context" className="border border-border/30 rounded-lg overflow-hidden">
+                        <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-primary/5">
+                          <div className="flex items-center gap-2 text-sm font-semibold">
+                            <Terminal className="w-4 h-4 text-primary" />
+                            Simulator Context <span className="text-xs text-muted-foreground font-normal ml-1">(optional — expand to add)</span>
+                          </div>
+                        </AccordionTrigger>
+                        <AccordionContent className="px-4 pb-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div className="space-y-2">
+                              <Label className="text-xs">Simulator Type</Label>
+                              <Select value={simulatorType} onValueChange={setSimulatorType}>
+                                <SelectTrigger><SelectValue placeholder="Select simulator" /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="soc">SOC Simulator</SelectItem>
+                                  <SelectItem value="noc">NOC Dashboard</SelectItem>
+                                  <SelectItem value="enterprise">Enterprise Simulation</SelectItem>
+                                  <SelectItem value="workday">Workday Simulator</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2">
+                              <Label className="text-xs">Incident / Ticket ID</Label>
+                              <Input value={incidentId} onChange={(e) => setIncidentId(e.target.value)} placeholder="e.g. NOC-001, INC-2024-003" />
+                            </div>
+                            <div className="space-y-2">
+                              <Label className="text-xs">Selected Device</Label>
+                              <Input value={selectedDevice} onChange={(e) => setSelectedDevice(e.target.value)} placeholder="e.g. HQ-CORE-RTR, HQ-FW-01" />
+                            </div>
+                            <div className="space-y-2">
+                              <Label className="text-xs">Last CLI Command</Label>
+                              <Input value={lastCliCommand} onChange={(e) => setLastCliCommand(e.target.value)} placeholder="e.g. show ip ospf neighbor" className="font-mono text-xs" />
+                            </div>
+                          </div>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
 
                     {/* Screenshot upload */}
                     <div className="space-y-2">
@@ -500,36 +912,120 @@ const Support = () => {
                     <div className="text-center py-12 space-y-3">
                       <LifeBuoy className="w-12 h-12 mx-auto text-muted-foreground/30" />
                       <p className="text-muted-foreground">No tickets yet. Submit a query to get started.</p>
+                      <Button variant="outline" size="sm" onClick={() => setActiveTab("submit")}>
+                        <Send className="w-3.5 h-3.5 mr-1.5" /> Submit Your First Ticket
+                      </Button>
                     </div>
                   ) : (
                     <ScrollArea className="max-h-[600px]">
                       <div className="space-y-3">
-                        {tickets.map((ticket) => (
-                          <div key={ticket.id} className="p-4 rounded-lg border border-border/30 bg-background/50 space-y-2">
-                            <div className="flex items-start justify-between">
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono text-xs text-primary">{ticket.ticket_number}</span>
-                                  <Badge className={getSeverityColor(ticket.severity)} variant="outline">{ticket.severity.toUpperCase()}</Badge>
-                                  <Badge className={getStatusColor(ticket.status)} variant="outline">{ticket.status.replace("_", " ").toUpperCase()}</Badge>
+                        {tickets.map((ticket) => {
+                          const isExpanded = expandedTicket === ticket.id;
+                          return (
+                            <div
+                              key={ticket.id}
+                              className={`rounded-lg border transition-all cursor-pointer ${
+                                isExpanded
+                                  ? "border-primary/30 bg-primary/5"
+                                  : "border-border/30 bg-background/50 hover:border-border/60"
+                              }`}
+                              onClick={() => setExpandedTicket(isExpanded ? null : ticket.id)}
+                            >
+                              <div className="p-4 space-y-2">
+                                <div className="flex items-start justify-between">
+                                  <div className="space-y-1 flex-1">
+                                    <div className="flex items-center gap-2 flex-wrap">
+                                      <span className="font-mono text-xs text-primary">{ticket.ticket_number}</span>
+                                      <Badge className={getSeverityColor(ticket.severity)} variant="outline">{ticket.severity.toUpperCase()}</Badge>
+                                      <Badge className={getStatusColor(ticket.status)} variant="outline">{ticket.status.replace("_", " ").toUpperCase()}</Badge>
+                                    </div>
+                                    <div className="font-medium text-sm">{ticket.subject}</div>
+                                    {!isExpanded && (
+                                      <div className="text-xs text-muted-foreground line-clamp-1">{ticket.description}</div>
+                                    )}
+                                  </div>
+                                  <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform flex-shrink-0 ml-2 ${isExpanded ? "rotate-180" : ""}`} />
                                 </div>
-                                <div className="font-medium text-sm">{ticket.subject}</div>
-                                <div className="text-xs text-muted-foreground line-clamp-2">{ticket.description}</div>
+
+                                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                  <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(ticket.created_at).toLocaleDateString()}</span>
+                                  {ticket.category && <Badge variant="outline" className="text-[10px]">{ticket.category}</Badge>}
+                                  {ticket.simulator_type && <Badge variant="outline" className="text-[10px]">{ticket.simulator_type.toUpperCase()}</Badge>}
+                                  {ticket.sla_breached && <Badge variant="destructive" className="text-[10px]">SLA BREACHED</Badge>}
+                                </div>
                               </div>
+
+                              {/* Expanded details */}
+                              {isExpanded && (
+                                <div className="px-4 pb-4 space-y-4 border-t border-border/30 pt-3">
+                                  {/* Full description */}
+                                  <div>
+                                    <div className="text-xs font-semibold text-muted-foreground mb-1.5">Full Description</div>
+                                    <p className="text-sm text-foreground/80 whitespace-pre-wrap">{ticket.description}</p>
+                                  </div>
+
+                                  {/* Simulator context */}
+                                  {(ticket.simulator_type || ticket.incident_id || ticket.selected_device || ticket.last_cli_command) && (
+                                    <div className="p-3 rounded-lg border border-border/30 bg-muted/10">
+                                      <div className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+                                        <Terminal className="w-3 h-3 text-primary" /> Simulator Context
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-2 text-xs">
+                                        {ticket.simulator_type && <div><span className="text-muted-foreground">Simulator:</span> <span className="text-foreground">{ticket.simulator_type.toUpperCase()}</span></div>}
+                                        {ticket.incident_id && <div><span className="text-muted-foreground">Incident ID:</span> <span className="text-foreground font-mono">{ticket.incident_id}</span></div>}
+                                        {ticket.selected_device && <div><span className="text-muted-foreground">Device:</span> <span className="text-foreground font-mono">{ticket.selected_device}</span></div>}
+                                        {ticket.last_cli_command && <div><span className="text-muted-foreground">Last CLI:</span> <CopyButton text={ticket.last_cli_command} /></div>}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {/* SLA info */}
+                                  <div className="grid grid-cols-2 gap-3 text-xs">
+                                    {ticket.sla_response_due && (
+                                      <div className="p-2 rounded border border-border/20 bg-background/50">
+                                        <span className="text-muted-foreground">Response SLA:</span>
+                                        <div className="font-mono text-foreground mt-0.5">{new Date(ticket.sla_response_due).toLocaleString()}</div>
+                                      </div>
+                                    )}
+                                    {ticket.sla_resolution_due && (
+                                      <div className="p-2 rounded border border-border/20 bg-background/50">
+                                        <span className="text-muted-foreground">Resolution SLA:</span>
+                                        <div className="font-mono text-foreground mt-0.5">{new Date(ticket.sla_resolution_due).toLocaleString()}</div>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Screenshot */}
+                                  {ticket.screenshot_url && (
+                                    <div>
+                                      <div className="text-xs font-semibold text-muted-foreground mb-1.5">Attached Screenshot</div>
+                                      <a href={ticket.screenshot_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
+                                        <ExternalLink className="w-3 h-3" /> View Screenshot
+                                      </a>
+                                    </div>
+                                  )}
+
+                                  {/* Resolution */}
+                                  {ticket.resolution_notes && (
+                                    <div className="p-3 rounded-lg bg-emerald-400/5 border border-emerald-400/20">
+                                      <div className="text-xs font-semibold text-emerald-400 mb-1 flex items-center gap-1.5">
+                                        <CheckCircle2 className="w-3 h-3" /> Resolution
+                                      </div>
+                                      <p className="text-xs text-emerald-400/80">{ticket.resolution_notes}</p>
+                                    </div>
+                                  )}
+
+                                  {/* Status timeline */}
+                                  <div className="flex items-center gap-3 text-xs text-muted-foreground pt-2 border-t border-border/20">
+                                    <span>Created: {new Date(ticket.created_at).toLocaleString()}</span>
+                                    {ticket.first_response_at && <span>• First Response: {new Date(ticket.first_response_at).toLocaleString()}</span>}
+                                    {ticket.resolved_at && <span>• Resolved: {new Date(ticket.resolved_at).toLocaleString()}</span>}
+                                  </div>
+                                </div>
+                              )}
                             </div>
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {new Date(ticket.created_at).toLocaleDateString()}</span>
-                              {ticket.category && <Badge variant="outline" className="text-[10px]">{ticket.category}</Badge>}
-                              {ticket.simulator_type && <Badge variant="outline" className="text-[10px]">{ticket.simulator_type.toUpperCase()}</Badge>}
-                              {ticket.sla_breached && <Badge variant="destructive" className="text-[10px]">SLA BREACHED</Badge>}
-                            </div>
-                            {ticket.resolution_notes && (
-                              <div className="mt-2 p-2 rounded bg-emerald-400/5 border border-emerald-400/20 text-xs text-emerald-400">
-                                <strong>Resolution:</strong> {ticket.resolution_notes}
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </ScrollArea>
                   )}
@@ -546,17 +1042,21 @@ const Support = () => {
                       <Activity className="w-5 h-5 text-emerald-400" />
                       System Status
                     </CardTitle>
-                    <CardDescription>All systems operational</CardDescription>
+                    <CardDescription className="flex items-center gap-2">
+                      All systems operational
+                      <span className="text-[10px] text-muted-foreground/50 font-mono">• Auto-refreshed</span>
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
                       {SYSTEM_STATUS.map((sys) => (
-                        <div key={sys.name} className="flex items-center justify-between p-3 rounded-lg border border-border/30 bg-background/50">
+                        <div key={sys.name} className="flex items-center justify-between p-3 rounded-lg border border-border/30 bg-background/50 hover:border-emerald-400/20 transition-colors">
                           <div className="flex items-center gap-3">
                             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                             <span className="text-sm font-medium">{sys.name}</span>
                           </div>
                           <div className="flex items-center gap-4">
+                            <span className="text-[10px] text-muted-foreground/50 hidden sm:inline">Checked {sys.lastChecked}</span>
                             <Badge variant="outline" className="bg-emerald-400/10 text-emerald-400 border-emerald-400/30 text-xs">
                               Operational
                             </Badge>
@@ -631,7 +1131,7 @@ const Support = () => {
                     </div>
 
                     {/* Website */}
-                    <div className="mt-6 p-4 rounded-xl border border-border/30 bg-background/30 flex items-center justify-between">
+                    <div className="mt-4 p-3 rounded-lg border border-border/30 bg-background/50 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <Globe className="w-5 h-5 text-primary" />
                         <div>
@@ -639,9 +1139,9 @@ const Support = () => {
                           <div className="text-xs text-muted-foreground">Centre for Cybersecurity Excellence</div>
                         </div>
                       </div>
-                      <a href="https://shadowxlab.com" target="_blank" rel="noopener noreferrer">
-                        <Button variant="outline" size="sm" className="gap-1.5 text-xs">
-                          Visit <ArrowUpRight className="w-3 h-3" />
+                      <a href="https://www.shadowxlab.com" target="_blank" rel="noopener noreferrer">
+                        <Button variant="outline" size="sm" className="text-xs gap-1.5">
+                          Visit <ExternalLink className="w-3 h-3" />
                         </Button>
                       </a>
                     </div>
