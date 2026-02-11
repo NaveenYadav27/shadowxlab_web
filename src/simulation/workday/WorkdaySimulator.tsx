@@ -11,6 +11,8 @@ import { ApprovalPanel } from './components/ApprovalPanel';
 import { DecisionModal } from './components/DecisionModal';
 import { WorkdayStatusBar } from './components/WorkdayStatusBar';
 import { DebriefPanel } from './components/DebriefPanel';
+import { RolePerspectivePanel, RolePerspective } from './components/RolePerspectivePanel';
+import { PressureOverlay, usePressureMessages } from './components/PressureSystem';
 import { Button } from '@/components/ui/button';
 import { 
   Mail, Ticket, ClipboardCheck, LayoutDashboard, 
@@ -37,6 +39,10 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
   ]);
   const [isStarted, setIsStarted] = useState(false);
   const [showDebrief, setShowDebrief] = useState(false);
+  const [activePerspective, setActivePerspective] = useState<RolePerspective>('analyst');
+  const { activeMessage, dismiss: dismissPressure, pressureLog, reset: resetPressure } = usePressureMessages(
+    scenario.id, state.elapsedSeconds, state.isRunning
+  );
 
   // Scenario tick — inject events based on elapsed time
   useEffect(() => {
@@ -226,7 +232,8 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
       '[WORKDAY] Ready for replay.'
     ]);
     dispatch({ type: 'RESET' });
-  }, []);
+    resetPressure();
+  }, [resetPressure]);
 
   // Pre-start screen
   if (!isStarted) {
@@ -394,14 +401,21 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
         </div>
       </div>
 
+      {/* Role Perspective Panel */}
+      <RolePerspectivePanel
+        state={state}
+        activePerspective={activePerspective}
+        onChangePerspective={setActivePerspective}
+      />
+
       {/* Terminal log strip */}
       <div className="border-t border-border/50 bg-background/50 px-4 py-2 max-h-24 overflow-y-auto">
         <div className="font-mono text-xs space-y-0.5">
           {terminalLog.slice(-5).map((line, i) => (
             <div key={i} className={cn(
-              line.includes('[CRITICAL]') ? 'text-red-400' :
+              line.includes('[CRITICAL]') ? 'text-destructive' :
               line.includes('[ACTION]') ? 'text-primary' :
-              line.includes('[DECISION]') ? 'text-yellow-400' :
+              line.includes('[DECISION]') ? 'text-warning' :
               'text-muted-foreground'
             )}>
               {line}
@@ -416,6 +430,11 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
           decisionPoint={state.activeDecisionPoint}
           onSubmit={handleDecisionSubmit}
         />
+      )}
+
+      {/* Pressure Overlay */}
+      {activeMessage && (
+        <PressureOverlay message={activeMessage} onDismiss={dismissPressure} />
       )}
     </div>
   );
