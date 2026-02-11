@@ -23,6 +23,9 @@ import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLearningSession } from "@/hooks/useLearningSession";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
+import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
+import { insiderShortcutScenario } from "@/simulation/workday/scenarios/insiderShortcut";
+import { WorkdayScenario } from "@/simulation/workday/types";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -255,7 +258,11 @@ const ModuleDetail = () => {
             
             {isWorkdayLab ? (
               <WorkdaySimulator
-                scenario={phishingBillingScenario}
+                scenario={
+                  moduleId === 12 ? ransomwareSlowServerScenario :
+                  moduleId === 14 ? insiderShortcutScenario :
+                  phishingBillingScenario
+                }
                 onComplete={(score) => handleLabComplete(score, 0)}
                 onExit={handleExitLab}
               />
