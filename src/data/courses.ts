@@ -3,7 +3,7 @@
 // Course type definitions and enrollment utilities
 // ================================================================
 
-export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm';
+export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux';
 
 export interface Course {
   code: CourseCode;
@@ -96,6 +96,21 @@ export const courses: Record<CourseCode, Course> = {
     estimatedHours: 60,
     prerequisites: [],
     certificationAlignment: ['ITIL 4 Foundation', 'HDI Support Center Analyst']
+  },
+  linux: {
+    code: 'linux',
+    name: 'Linux Security for SOC Analysts',
+    shortName: 'Linux Security',
+    description: 'Security-first Linux training designed for SOC analysts. Master filesystem forensics, privilege escalation detection, log analysis, system hardening, and incident response on Linux servers.',
+    tagline: 'Defend Linux Systems Like a SOC Analyst',
+    icon: 'Terminal',
+    color: 'emerald',
+    isActive: true,
+    moduleCount: 10,
+    labCount: 50,
+    estimatedHours: 65,
+    prerequisites: [],
+    certificationAlignment: ['CompTIA Linux+', 'LPIC-1', 'CompTIA CySA+']
   }
 };
 
@@ -137,6 +152,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-violet-400',
       border: 'border-violet-500/30',
       glow: 'shadow-violet-500/20'
+    },
+    linux: {
+      bg: 'bg-emerald-500/10',
+      text: 'text-emerald-400',
+      border: 'border-emerald-500/30',
+      glow: 'shadow-emerald-500/20'
     }
   };
   return colorMap[code];
