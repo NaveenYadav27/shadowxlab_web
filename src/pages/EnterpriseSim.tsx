@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -9,30 +10,42 @@ import { insiderShortcutScenario } from "@/simulation/workday/scenarios/insiderS
 import { WorkdayScenario } from "@/simulation/workday/types";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/useAuth";
 import {
   Shield, Play, Clock, Target, AlertTriangle, Mail,
   Server, UserX, ChevronRight, BookOpen, CheckCircle2,
-  ArrowLeft, Zap, Eye, Brain, FileText
+  ArrowLeft, Zap, Eye, Brain, FileText, Lock, LogIn
 } from "lucide-react";
 
-const scenarios: { scenario: WorkdayScenario; icon: typeof Mail; color: string; summary: string }[] = [
+interface ScenarioCard {
+  scenario: WorkdayScenario;
+  icon: typeof Mail;
+  color: string;
+  summary: string;
+  isFree: boolean;
+}
+
+const scenarios: ScenarioCard[] = [
   {
     scenario: phishingBillingScenario,
     icon: Mail,
     color: "text-amber-400",
-    summary: "A phishing email hides among routine vendor invoices. Can you spot the fake before ₹4.87L leaves the company?"
+    summary: "A phishing email hides among routine vendor invoices. Can you spot the fake before ₹4.87L leaves the company?",
+    isFree: true
   },
   {
     scenario: ransomwareSlowServerScenario,
     icon: Server,
-    color: "text-red-400",
-    summary: "Users complain about slow performance. IT treats it as routine. But files are being encrypted in the background."
+    color: "text-destructive",
+    summary: "Users complain about slow performance. IT treats it as routine. But files are being encrypted in the background.",
+    isFree: false
   },
   {
     scenario: insiderShortcutScenario,
     icon: UserX,
     color: "text-violet-400",
-    summary: "A star employee uses unauthorized cloud tools for 'convenience.' DLP alerts reveal a darker pattern."
+    summary: "A star employee uses unauthorized cloud tools for 'convenience.' DLP alerts reveal a darker pattern.",
+    isFree: false
   }
 ];
 
@@ -72,11 +85,17 @@ const guidelines = [
 const EnterpriseSim = () => {
   const [activeScenario, setActiveScenario] = useState<WorkdayScenario | null>(null);
   const [completedScenarios, setCompletedScenarios] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
 
   const handleComplete = (score: number) => {
     if (activeScenario) {
       setCompletedScenarios(prev => new Set([...prev, activeScenario.id]));
     }
+  };
+
+  const handleScenarioClick = (card: ScenarioCard) => {
+    if (!card.isFree && !user) return;
+    setActiveScenario(card.scenario);
   };
 
   if (activeScenario) {
@@ -142,9 +161,9 @@ const EnterpriseSim = () => {
                   <Clock className="w-4 h-4 text-primary" />
                   20-25 min each
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/30 border border-border/50">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
-                  No hand-holding
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30">
+                  <Play className="w-4 h-4 text-primary" />
+                  1 Free Scenario
                 </div>
               </div>
             </div>
@@ -189,8 +208,11 @@ const EnterpriseSim = () => {
             </h2>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {scenarios.map(({ scenario, icon: Icon, color, summary }) => {
+              {scenarios.map((card) => {
+                const { scenario, icon: Icon, color, summary, isFree } = card;
                 const isCompleted = completedScenarios.has(scenario.id);
+                const isLocked = !isFree && !user;
+
                 return (
                   <div
                     key={scenario.id}
@@ -198,13 +220,30 @@ const EnterpriseSim = () => {
                       "relative group rounded-xl border overflow-hidden transition-all duration-300",
                       isCompleted
                         ? "border-green-500/30 bg-green-500/5"
+                        : isLocked
+                        ? "border-border/30 bg-card/30 opacity-80"
                         : "border-border/50 bg-card/50 hover:border-primary/30"
                     )}
                   >
-                    {/* Header */}
+                    {/* Free badge or Lock overlay */}
+                    {isFree && (
+                      <div className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-xs font-semibold text-primary">
+                        FREE
+                      </div>
+                    )}
+                    {isLocked && (
+                      <div className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full bg-muted/50 border border-border/50 text-xs font-medium text-muted-foreground flex items-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        Sign In Required
+                      </div>
+                    )}
+
                     <div className="p-6">
                       <div className="flex items-start justify-between mb-4">
-                        <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center bg-secondary/50", color)}>
+                        <div className={cn(
+                          "w-10 h-10 rounded-lg flex items-center justify-center bg-secondary/50",
+                          isLocked ? "text-muted-foreground" : color
+                        )}>
                           <Icon className="w-5 h-5" />
                         </div>
                         {isCompleted && (
@@ -215,7 +254,10 @@ const EnterpriseSim = () => {
                         )}
                       </div>
 
-                      <h3 className="font-display text-lg font-bold mb-1">{scenario.title}</h3>
+                      <h3 className={cn(
+                        "font-display text-lg font-bold mb-1",
+                        isLocked && "text-muted-foreground"
+                      )}>{scenario.title}</h3>
                       <p className="text-sm text-muted-foreground mb-4">{summary}</p>
 
                       {/* Meta */}
@@ -224,10 +266,7 @@ const EnterpriseSim = () => {
                           <Clock className="w-3.5 h-3.5" />
                           {scenario.duration} min
                         </div>
-                        <div className={cn(
-                          "px-2 py-0.5 rounded-full text-xs font-medium",
-                          scenario.difficulty === 'intermediate' && "bg-amber-500/10 text-amber-400"
-                        )}>
+                        <div className="px-2 py-0.5 rounded-full text-xs font-medium bg-warning/10 text-warning">
                           {scenario.difficulty}
                         </div>
                       </div>
@@ -242,19 +281,49 @@ const EnterpriseSim = () => {
                         ))}
                       </div>
 
-                      <Button
-                        onClick={() => setActiveScenario(scenario)}
-                        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-                      >
-                        <Play className="w-4 h-4 mr-2" />
-                        {isCompleted ? "Replay Scenario" : "Begin Scenario"}
-                        <ChevronRight className="w-4 h-4 ml-auto" />
-                      </Button>
+                      {isLocked ? (
+                        <Link to="/signin" className="block">
+                          <Button
+                            variant="outline"
+                            className="w-full border-border/50 text-muted-foreground hover:text-foreground"
+                          >
+                            <LogIn className="w-4 h-4 mr-2" />
+                            Sign In to Unlock
+                            <ChevronRight className="w-4 h-4 ml-auto" />
+                          </Button>
+                        </Link>
+                      ) : (
+                        <Button
+                          onClick={() => handleScenarioClick(card)}
+                          className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
+                        >
+                          <Play className="w-4 h-4 mr-2" />
+                          {isCompleted ? "Replay Scenario" : "Begin Scenario"}
+                          <ChevronRight className="w-4 h-4 ml-auto" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
+
+            {/* Sign-in prompt for non-authenticated users */}
+            {!user && (
+              <div className="mt-8 p-6 rounded-xl bg-secondary/10 border border-border/50 text-center">
+                <Lock className="w-8 h-8 text-muted-foreground mx-auto mb-3" />
+                <h3 className="font-semibold mb-2">Unlock All Scenarios</h3>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Sign in to access the Ransomware and Insider Threat scenarios. The Phishing scenario is free for everyone.
+                </p>
+                <Link to="/signin">
+                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Sign In
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 
