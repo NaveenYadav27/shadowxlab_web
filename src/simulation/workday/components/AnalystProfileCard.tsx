@@ -1,9 +1,10 @@
 // SHADOWXLAB - Analyst Profile Card
 // Displays cumulative performance across all enterprise scenarios
 
-import React, { useMemo } from 'react';
+import React from 'react';
 import { cn } from '@/lib/utils';
-import { loadScenarioResults, generateAnalystProfile, AnalystProfile, AnalystStrength } from '../AnalystProfile';
+import { AnalystProfile, AnalystStrength } from '../AnalystProfile';
+import { useSimulationResults } from '@/hooks/useSimulationResults';
 import {
   Shield, TrendingUp, Target, Eye, Brain, Zap, ChevronRight,
   Award, BarChart3, AlertTriangle, CheckCircle2
@@ -24,8 +25,9 @@ const readinessColors: Record<AnalystProfile['readinessLevel'], string> = {
 };
 
 export const AnalystProfileCard: React.FC = () => {
-  const results = useMemo(() => loadScenarioResults(), []);
-  const profile = useMemo(() => generateAnalystProfile(results), [results]);
+  const { profile, loading } = useSimulationResults();
+
+  if (loading || !profile) return null;
 
   if (profile.totalScenariosCompleted === 0) {
     return (

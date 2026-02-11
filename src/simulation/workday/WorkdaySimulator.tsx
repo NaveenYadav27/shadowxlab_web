@@ -27,9 +27,10 @@ interface WorkdaySimulatorProps {
   scenario: WorkdayScenario;
   onComplete?: (score: number) => void;
   onExit?: () => void;
+  onSaveResult?: (result: import('./AnalystProfile').ScenarioResult) => void;
 }
 
-export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, onComplete, onExit }) => {
+export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, onComplete, onExit, onSaveResult }) => {
   const [state, dispatch] = useReducer(workdayReducer, createInitialWorkdayState());
   const injectedIdsRef = useRef<Set<string>>(new Set());
   const tickIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -207,7 +208,7 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
     const totalDecisions = state.decisionsLog.length;
 
     // Save to persistent analyst profile
-    saveScenarioResult({
+    const result = {
       scenarioId: scenario.id,
       scenarioTitle: scenario.title,
       score: scoreBreakdown,
@@ -216,7 +217,9 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
       decisionsTotal: totalDecisions,
       anomaliesDetected: state.detectedAnomalies.length,
       timeElapsed: state.elapsedSeconds,
-    });
+    };
+    saveScenarioResult(result);
+    onSaveResult?.(result);
 
     setTerminalLog(prev => [
       ...prev,
