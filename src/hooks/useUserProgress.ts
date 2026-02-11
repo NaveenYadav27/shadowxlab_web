@@ -48,8 +48,10 @@ export const useUserProgress = (): UseUserProgressReturn => {
 
   const allModuleRefs = useMemo(() => getAllModuleRefs(), []);
 
+  const userId = user?.id;
+
   const fetchProgress = useCallback(async () => {
-    if (!user) {
+    if (!userId) {
       const defaultProgress = allModuleRefs.map((m) => ({
         moduleId: m.id,
         status: "available" as const,
@@ -70,7 +72,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
       const { data, error: fetchError } = await supabase
         .from("user_progress")
         .select("*")
-        .eq("user_id", user.id);
+        .eq("user_id", userId);
 
       if (fetchError) {
         console.error("[useUserProgress] Fetch error:", fetchError);
@@ -112,13 +114,13 @@ export const useUserProgress = (): UseUserProgressReturn => {
     } finally {
       setLoading(false);
     }
-  }, [user, allModuleRefs]);
+  }, [userId, allModuleRefs]);
 
   const updateProgress = useCallback(async (
     moduleId: number,
     updates: Partial<ModuleProgress>
   ) => {
-    if (!user) return;
+    if (!userId) return;
 
     try {
       const moduleRef = allModuleRefs.find(m => m.id === moduleId);
@@ -127,7 +129,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
       const { data: existing } = await supabase
         .from("user_progress")
         .select("id")
-        .eq("user_id", user.id)
+        .eq("user_id", userId)
         .eq("module_id", moduleId)
         .maybeSingle();
 
@@ -147,7 +149,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
         await supabase
           .from("user_progress")
           .insert({
-            user_id: user.id,
+            user_id: userId,
             module_id: moduleId,
             ...updateData,
           });
@@ -157,7 +159,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
     } catch (err) {
       console.error("[useUserProgress] Update error:", err);
     }
-  }, [user, fetchProgress, allModuleRefs]);
+  }, [userId, fetchProgress, allModuleRefs]);
 
   useEffect(() => {
     fetchProgress();
