@@ -28,9 +28,10 @@ interface WorkdaySimulatorProps {
   onComplete?: (score: number) => void;
   onExit?: () => void;
   onSaveResult?: (result: import('./AnalystProfile').ScenarioResult) => void;
+  onEnterpriseEvent?: (event: any) => void;
 }
 
-export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, onComplete, onExit, onSaveResult }) => {
+export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, onComplete, onExit, onSaveResult, onEnterpriseEvent }) => {
   const [state, dispatch] = useReducer(workdayReducer, createInitialWorkdayState());
   const injectedIdsRef = useRef<Set<string>>(new Set());
   const tickIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -80,9 +81,11 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
     if (state.elapsedSeconds > 15 && state.elapsedSeconds <= 55 && state.scenarioPhase === 'normal_ops') {
       dispatch({ type: 'SET_PHASE', payload: 'anomaly_emerging' });
       setTerminalLog(prev => [...prev, '[WORKDAY] Normal operations continuing...']);
+      onEnterpriseEvent?.({ type: 'UPDATE_METRICS', payload: { riskScore: 5 } });
     }
     if (state.elapsedSeconds > 55 && state.elapsedSeconds <= 130 && state.scenarioPhase === 'anomaly_emerging') {
       dispatch({ type: 'SET_PHASE', payload: 'incident_active' });
+      onEnterpriseEvent?.({ type: 'UPDATE_METRICS', payload: { riskScore: 12, businessImpact: 8, systemStability: -10 } });
     }
 
     // Auto-end after scenario duration
@@ -187,6 +190,28 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
       }
     });
 
+    // Propagate decision to Enterprise State Engine
+    if (onEnterpriseEvent) {
+      const metricDelta = option.isCorrect
+        ? { riskScore: -3, reputationScore: 2 }
+        : { riskScore: 8, businessImpact: 5, reputationScore: -5, legalExposure: 3 };
+      
+      onEnterpriseEvent({ type: 'UPDATE_METRICS', payload: metricDelta });
+      onEnterpriseEvent({
+        type: 'LOG_CONSEQUENCE',
+        payload: {
+          id: `WD-CONSQ-${Date.now().toString(36)}`,
+          triggeredBy: dp.id,
+          timestamp: new Date(),
+          description: `Workday Decision: ${option.label} — ${option.consequence}`,
+          metricDeltas: metricDelta,
+          affectedDepartments: ['soc', 'itsm', 'executive'],
+          cascadeEffects: [],
+          isReversible: option.isCorrect,
+        }
+      });
+    }
+
     setTerminalLog(prev => [
       ...prev,
       `[DECISION] ${option.isCorrect ? '✓' : '✗'} ${option.label}`,
@@ -197,7 +222,7 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
     if (option.isCorrect && dp.id === 'dp-email-action') {
       dispatch({ type: 'SET_PHASE', payload: 'resolution' });
     }
-  }, [state.activeDecisionPoint]);
+  }, [state.activeDecisionPoint, onEnterpriseEvent]);
 
   const handleScenarioEnd = useCallback(() => {
     dispatch({ type: 'PAUSE' });
