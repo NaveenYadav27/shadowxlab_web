@@ -66,6 +66,21 @@ export const ServiceDeskView: React.FC = () => {
       metricImpact: action.metricImpact,
     });
 
+    // Log consequence into enterprise state
+    dispatch({
+      type: 'LOG_CONSEQUENCE',
+      payload: {
+        id: `CONSQ-${ticket.id}-${Date.now().toString(36)}`,
+        triggeredBy: ticket.id,
+        timestamp: new Date(),
+        description: `${ticket.id}: ${action.label} — ${action.outcome}`,
+        metricDeltas: action.metricImpact,
+        affectedDepartments: ticket.teamsInvolved.map(t => t.toLowerCase()),
+        cascadeEffects: [],
+        isReversible: action.isOptimal,
+      },
+    });
+
     setActionTaken(prev => ({ ...prev, [ticket.id]: action.label }));
   }, [dispatch, logDecision]);
 
@@ -231,14 +246,65 @@ export const ServiceDeskView: React.FC = () => {
                 </div>
 
                 {actionTaken[selectedTicket.id] ? (
-                  <div className="p-4 rounded-lg border border-primary/30 bg-primary/5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <CheckCircle2 className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-semibold">Action Taken: {actionTaken[selectedTicket.id]}</span>
+                  <div className="space-y-3">
+                    <div className={cn(
+                      'p-4 rounded-lg border',
+                      selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.isOptimal
+                        ? 'border-emerald-500/30 bg-emerald-500/5'
+                        : 'border-destructive/30 bg-destructive/5'
+                    )}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <CheckCircle2 className={cn('w-4 h-4',
+                          selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.isOptimal
+                            ? 'text-emerald-400' : 'text-destructive'
+                        )} />
+                        <span className="text-sm font-semibold">Action Taken: {actionTaken[selectedTicket.id]}</span>
+                        <Badge variant="outline" className={cn('ml-auto text-[10px]',
+                          selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.isOptimal
+                            ? 'text-emerald-400 border-emerald-400/30' : 'text-destructive border-destructive/30'
+                        )}>
+                          {selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.isOptimal ? 'OPTIMAL' : 'SUBOPTIMAL'}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        {selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.outcome}
+                      </p>
+                      
+                      {/* Metric impact visualization */}
+                      <div className="grid grid-cols-4 gap-2">
+                        {Object.entries(selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.metricImpact || {}).map(([key, val]) => {
+                          const v = val as number;
+                          return (
+                            <div key={key} className={cn(
+                              'p-2 rounded border text-center text-[10px]',
+                              v > 0 && ['riskScore', 'businessImpact', 'legalExposure', 'financialImpact'].includes(key)
+                                ? 'border-destructive/30 bg-destructive/5 text-destructive'
+                                : v < 0 && ['reputationScore', 'employeeMorale', 'systemStability', 'complianceStatus'].includes(key)
+                                ? 'border-destructive/30 bg-destructive/5 text-destructive'
+                                : 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400'
+                            )}>
+                              <div className="font-mono font-bold">{v > 0 ? '+' : ''}{v}</div>
+                              <div className="text-muted-foreground capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {selectedTicket.actions.find(a => a.label === actionTaken[selectedTicket.id])?.outcome}
-                    </p>
+
+                    {/* Reset action for this ticket */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setActionTaken(prev => {
+                        const next = { ...prev };
+                        delete next[selectedTicket.id];
+                        return next;
+                      })}
+                      className="text-xs"
+                    >
+                      <Flag className="w-3 h-3 mr-1" />
+                      Retry Decision
+                    </Button>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3">

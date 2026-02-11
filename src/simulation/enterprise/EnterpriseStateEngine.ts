@@ -128,7 +128,10 @@ export type EnterpriseEvent =
   | { type: 'UPDATE_METRICS'; payload: Partial<EnterpriseImpactMetrics> }
 
   // Decision
-  | { type: 'LOG_DECISION'; payload: EnterpriseState['decisionsLog'][0] };
+  | { type: 'LOG_DECISION'; payload: EnterpriseState['decisionsLog'][0] }
+
+  // Reset
+  | { type: 'RESET_SIMULATION' };
 
 // ============================================================================
 // IMPACT PROPAGATION
@@ -371,6 +374,10 @@ export const enterpriseReducer = (
         decisionsLog: [...state.decisionsLog, event.payload],
         metrics: propagateImpact(state.metrics, event.payload.metricImpact),
       };
+
+    // --- Reset ---
+    case 'RESET_SIMULATION':
+      return createInitialEnterpriseState();
 
     default:
       return state;

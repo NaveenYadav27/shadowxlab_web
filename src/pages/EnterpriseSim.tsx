@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { EnterpriseProvider, useEnterprise } from "@/simulation/enterprise";
@@ -8,6 +7,10 @@ import { EnterpriseTopBar } from "@/simulation/enterprise/views/EnterpriseTopBar
 import { DashboardView } from "@/simulation/enterprise/views/DashboardView";
 import { ServiceDeskView } from "@/simulation/enterprise/views/ServiceDeskView";
 import { RoleSelectView } from "@/simulation/enterprise/views/RoleSelectView";
+import { FrameworksView } from "@/simulation/enterprise/views/FrameworksView";
+import { ToolUniverseView } from "@/simulation/enterprise/views/ToolUniverseView";
+import { MSSecurityView } from "@/simulation/enterprise/views/MSSecurityView";
+import { IRReportsView } from "@/simulation/enterprise/views/IRReportsView";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
 import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
@@ -17,7 +20,6 @@ import { useSimulationResults } from "@/hooks/useSimulationResults";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft } from "lucide-react";
-import { EnterpriseEvent } from "@/simulation/enterprise/EnterpriseStateEngine";
 
 const EnterpriseSimInner = () => {
   const [activeView, setActiveView] = useState<EnterpriseView>('dashboard');
@@ -71,50 +73,15 @@ const EnterpriseSimInner = () => {
       case 'service_desk':
         return <ServiceDeskView />;
       case 'tool_universe':
-        return (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">Tool Universe</p>
-              <p className="text-xs">Available via <Link to="/tool-explorer" className="text-primary underline">Tool Explorer</Link></p>
-            </div>
-          </div>
-        );
+        return <ToolUniverseView />;
       case 'frameworks':
-        return (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">Frameworks</p>
-              <p className="text-xs">NIST, ISO 27001, MITRE ATT&CK, PCI DSS, DPDP — Coming soon</p>
-            </div>
-          </div>
-        );
+        return <FrameworksView />;
       case 'ms_security':
-        return (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">Microsoft Security</p>
-              <p className="text-xs">Available via <Link to="/tool-explorer" className="text-primary underline">Tool Explorer</Link></p>
-            </div>
-          </div>
-        );
+        return <MSSecurityView />;
       case 'servicenow':
-        return (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">ServiceNow & SAP</p>
-              <p className="text-xs">Enterprise ITSM integration — Coming soon</p>
-            </div>
-          </div>
-        );
+        return <ServiceDeskView />;
       case 'ir_reports':
-        return (
-          <div className="flex items-center justify-center h-full text-muted-foreground">
-            <div className="text-center">
-              <p className="text-sm font-semibold mb-1">IR Reports</p>
-              <p className="text-xs">Incident response reports and artifacts — Coming soon</p>
-            </div>
-          </div>
-        );
+        return <IRReportsView />;
       default:
         return <DashboardView />;
     }

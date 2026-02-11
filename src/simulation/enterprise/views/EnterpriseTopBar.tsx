@@ -1,18 +1,29 @@
 // SHADOWXLAB - Enterprise Top Bar
 // Live metrics strip across the top of the digital twin
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useEnterprise } from '../EnterpriseContext';
 import { cn } from '@/lib/utils';
-import { Activity, AlertTriangle, Shield, Brain } from 'lucide-react';
+import { Activity, AlertTriangle, Shield, Brain, RotateCcw, Pause, Play } from 'lucide-react';
 
 export const EnterpriseTopBar: React.FC = () => {
-  const { state } = useEnterprise();
+  const { state, dispatch } = useEnterprise();
   const { metrics, decisionsLog } = state;
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const activeIncidents = state.nocEvents.filter(e => e.severity === 'critical').length +
     state.iamEvents.filter(e => e.isAnomalous).length;
   const criticalCount = state.nocEvents.filter(e => e.severity === 'critical').length;
+
+  const handleReset = () => {
+    if (confirmReset) {
+      dispatch({ type: 'RESET_SIMULATION' });
+      setConfirmReset(false);
+    } else {
+      setConfirmReset(true);
+      setTimeout(() => setConfirmReset(false), 3000);
+    }
+  };
 
   return (
     <div className="h-8 flex items-center gap-6 px-4 bg-card/80 border-b border-border/50 text-[11px] font-mono overflow-x-auto flex-shrink-0">
@@ -52,16 +63,33 @@ export const EnterpriseTopBar: React.FC = () => {
       <div className="h-3 w-px bg-border/50" />
       <div className="text-muted-foreground">
         <Brain className="w-3 h-3 inline mr-1" />
-        Skill Level: <span className="font-semibold text-foreground">L1</span>
+        Decisions: <span className="font-semibold text-foreground">{decisionsLog.length}</span>
       </div>
 
-      <div className="h-3 w-px bg-border/50" />
-      <div className="text-muted-foreground">
-        Decisions Made: <span className="font-semibold text-foreground">{decisionsLog.length}</span>
-      </div>
+      {/* Controls */}
+      <div className="ml-auto flex items-center gap-2">
+        <button
+          onClick={() => dispatch({ type: 'TOGGLE_PAUSE' })}
+          className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border border-border/50 hover:bg-secondary/30 transition-colors"
+          title={state.isPaused ? 'Resume simulation' : 'Pause simulation'}
+        >
+          {state.isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+          {state.isPaused ? 'Resume' : 'Pause'}
+        </button>
 
-      <div className="ml-auto text-muted-foreground text-[10px]">
-        SHADOWXLAB® Enterprise Digital Twin — All systems monitored
+        <button
+          onClick={handleReset}
+          className={cn(
+            'flex items-center gap-1 px-2 py-0.5 rounded text-[10px] border transition-colors',
+            confirmReset
+              ? 'border-destructive/50 bg-destructive/10 text-destructive hover:bg-destructive/20'
+              : 'border-border/50 hover:bg-secondary/30'
+          )}
+          title="Reset simulation to initial state"
+        >
+          <RotateCcw className="w-3 h-3" />
+          {confirmReset ? 'Confirm Reset?' : 'Reset'}
+        </button>
       </div>
     </div>
   );
