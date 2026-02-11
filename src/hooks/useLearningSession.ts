@@ -69,19 +69,11 @@ export const useLearningSession = ({
 
     startSession();
 
-    // End session on page hide/unload
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        endSession();
-      }
-    };
+    // End session only on full page unload (not tab switching)
     const handleBeforeUnload = () => endSession();
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("beforeunload", handleBeforeUnload);
       endSession();
     };
