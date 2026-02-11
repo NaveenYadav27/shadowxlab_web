@@ -51,6 +51,7 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
   itsm: <Headset className="w-5 h-5" />,
   cissp: <ShieldCheck className="w-5 h-5" />,
   ceh: <Shield className="w-5 h-5" />,
+  linux: <Target className="w-5 h-5" />,
 };
 
 const Curriculum = () => {

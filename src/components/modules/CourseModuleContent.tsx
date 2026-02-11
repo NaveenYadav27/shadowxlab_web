@@ -62,6 +62,12 @@ const courseThemes: Record<CourseCode, {
     accentBorder: 'border-red-500/30',
     icon: Bug,
   },
+  linux: {
+    accent: 'text-emerald-400',
+    accentBg: 'bg-emerald-500/10',
+    accentBorder: 'border-emerald-500/30',
+    icon: Shield,
+  },
 };
 
 function TopicExplorer({ 
