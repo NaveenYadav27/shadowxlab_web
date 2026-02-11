@@ -12,20 +12,23 @@ const Mentor = () => {
       <main className="pt-24">
 
         {/* Faculty Header */}
-        <section className="py-16 md:py-24">
+        <section className="py-12 md:py-16">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <p className="text-sm text-primary tracking-widest uppercase mb-4">
                 Faculty Profile — ShadowXLab
               </p>
-              <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4 leading-tight">
+              <h1 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-3 leading-tight">
                 Naveen Kumar Yadav Loya
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-1">
                 Founder &amp; Lead Mentor — ShadowXLab
               </p>
-              <p className="text-base text-muted-foreground">
+              <p className="text-base text-muted-foreground mb-3">
                 Cybersecurity Mentor · Curriculum Architect · Security Educator
+              </p>
+              <p className="text-sm text-muted-foreground/80 italic">
+                Designing simulation-first cybersecurity education aligned with real enterprise operations.
               </p>
               <div className="w-20 h-0.5 bg-primary mt-8" />
             </div>
@@ -35,11 +38,16 @@ const Mentor = () => {
         {/* Impact Numbers */}
         <section className="py-12 bg-card/30 border-y border-border/30">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+            <div className="max-w-4xl mx-auto">
+              <p className="text-xs text-muted-foreground uppercase tracking-widest mb-6 text-center">
+                Instructional Impact (Cumulative)
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
               <ImpactStat icon={Clock} value="2,181+" label="Teaching Hours" />
               <ImpactStat icon={Users} value="995+" label="Learners Impacted" />
               <ImpactStat icon={Star} value="10,272" label="4 & 5 Star Ratings" />
               <ImpactStat icon={BookOpen} value="19" label="Training Modules" />
+              </div>
             </div>
           </div>
         </section>
@@ -53,20 +61,37 @@ const Mentor = () => {
               </h2>
               <div className="space-y-6 text-[15px] md:text-base text-muted-foreground leading-[1.8]">
                 <p>
-                  Naveen Kumar Yadav Loya is a cybersecurity mentor and curriculum architect with a strong focus on simulation-driven learning, security fundamentals, and real-world defensive thinking.
+                  Naveen Kumar Yadav Loya is a cybersecurity educator and curriculum architect responsible for the design and delivery of ShadowXLab's simulation-driven training programs. His work spans security operations, networking, Linux administration, and enterprise identity management.
                 </p>
                 <p>
-                  He has delivered over 2,000 hours of cybersecurity instruction, impacting more than 1,000 learners through structured teaching, hands-on labs, and guided problem-solving. His approach emphasizes understanding systems, understanding failure, and treating cybersecurity as an operational discipline rather than a certification exercise.
+                  His instructional approach treats cybersecurity as an operational discipline — prioritizing systems understanding, structured decision-making, and scenario-based problem solving over certification-oriented memorization.
                 </p>
                 <p>
-                  ShadowXLab was created to reflect this philosophy — providing an enterprise-style learning environment where learners develop security thinking through realistic scenarios, decision-based labs, and contextual problem solving.
+                  ShadowXLab was established as an enterprise-style learning environment where learners develop defensive thinking through realistic simulations, guided labs, and progressive autonomy in decision-making.
                 </p>
                 <p>
-                  His instructional focus includes security operations fundamentals, networking and infrastructure security, Linux from a defensive and incident-response perspective, identity and access concepts, and cybersecurity curriculum design.
+                  Beyond instruction, he leads curriculum standardization efforts and academic framework development to ensure training programs remain rigorous, operationally relevant, and aligned with industry expectations.
                 </p>
-                <p>
-                  In addition to teaching, he works on curriculum standardization and academic learning frameworks to ensure cybersecurity education remains rigorous, relevant, and aligned with real-world operational expectations.
-                </p>
+              </div>
+
+              {/* Role at ShadowXLab */}
+              <div className="mt-10">
+                <h3 className="font-display text-lg md:text-xl font-semibold text-foreground mb-4">
+                  Role at ShadowXLab
+                </h3>
+                <div className="space-y-2.5">
+                  {[
+                    "Curriculum architecture & learning framework design",
+                    "SOC, networking, and Linux security lab development",
+                    "Academic program advisory & standardization",
+                    "Instructional quality oversight and mentor guidance",
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
+                      <span className="text-[15px] md:text-base text-muted-foreground">{item}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -76,12 +101,12 @@ const Mentor = () => {
         <section className="py-16 md:py-20 bg-secondary/20">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
-              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-10">
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-8">
                 Teaching Philosophy
               </h2>
 
-              <div className="border-l-2 border-primary/50 pl-8 py-4 mb-12">
-                <p className="text-lg md:text-xl text-foreground/85 italic leading-relaxed font-display">
+              <div className="border-l-2 border-primary/30 pl-6 py-3 mb-10">
+                <p className="text-base md:text-lg text-foreground/80 italic leading-relaxed">
                   "Cybersecurity is not about tools or alerts.
                   <br />
                   It is about understanding systems, understanding risk,
@@ -120,9 +145,12 @@ const Mentor = () => {
         <section className="py-16 md:py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
-              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-10">
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
                 Instructional Focus
               </h2>
+              <p className="text-sm text-muted-foreground mb-8">
+                Instruction is focused on developing operational capability across the following domains:
+              </p>
               <div className="grid gap-4">
                 {[
                   "Security Operations Fundamentals & SOC Workflow",
@@ -152,7 +180,7 @@ const Mentor = () => {
                 Credentials &amp; Recognitions
               </h2>
               <p className="text-sm text-muted-foreground mb-10">
-                Industry-validated certifications and professional acknowledgements
+                Formal recognitions supporting instructional alignment and teaching credibility.
               </p>
 
               <div className="grid md:grid-cols-2 gap-8">
@@ -211,10 +239,10 @@ const Mentor = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
               <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-4">
-                Learn from someone who has been in the trenches.
+                Learn under a mentor who designs cybersecurity education from real operational experience.
               </h2>
               <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-                Not just a teacher — a curriculum architect who built an entire enterprise simulation platform to train the next generation of SOC analysts.
+                Explore the curriculum or begin your journey with ShadowXLab.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
