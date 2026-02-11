@@ -12,9 +12,10 @@ import {
 import { Button } from "@/components/ui/button";
 import type { CCNAModule } from "@/data/ccnaModules";
 import type { ITSMModule } from "@/data/itsmModules";
+import type { LinuxModule } from "@/data/linuxModules";
 import type { CourseCode } from "@/data/courses";
 
-type ModuleData = CCNAModule | ITSMModule;
+type ModuleData = CCNAModule | ITSMModule | LinuxModule;
 
 interface CourseModuleContentProps {
   module: ModuleData;
@@ -151,13 +152,15 @@ function TopicExplorer({
             )}
 
             {/* Enterprise Scenario */}
-            <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
-              <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-warning">
-                <Target className="w-4 h-4" />
-                Enterprise Scenario
-              </h4>
-              <p className="text-sm text-muted-foreground">{module.enterpriseScenario}</p>
-            </div>
+            {'enterpriseScenario' in module && (
+              <div className="p-3 rounded-lg bg-warning/5 border border-warning/20">
+                <h4 className="text-sm font-semibold mb-2 flex items-center gap-2 text-warning">
+                  <Target className="w-4 h-4" />
+                  Enterprise Scenario
+                </h4>
+                <p className="text-sm text-muted-foreground">{module.enterpriseScenario}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

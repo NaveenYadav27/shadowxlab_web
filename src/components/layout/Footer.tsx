@@ -15,13 +15,22 @@ export const Footer = () => {
                 className="h-14 w-auto object-contain"
               />
             </div>
-            <p className="text-sm text-muted-foreground max-w-md mb-4">
-              Centre for Cybersecurity Excellence. Training the next generation of SOC analysts through immersive, 
-              visual cyber range experiences.
+            <p className="text-sm text-muted-foreground max-w-md mb-3">
+              Enterprise Cybersecurity Simulation & Mentorship Platform. SOC-first learning with real-world scenarios — serious learners only.
             </p>
-            <p className="text-sm font-display text-primary tracking-wider">
+            <p className="text-sm font-display text-primary tracking-wider mb-4">
               Empower • Illuminate • Uphold
             </p>
+
+            {/* Contact Details */}
+            <div className="space-y-1.5 text-sm text-muted-foreground">
+              <a href="https://shadowxlab.com" target="_blank" rel="noopener noreferrer" className="block hover:text-primary transition-colors">
+                shadowxlab.com
+              </a>
+              <a href="mailto:join@shadowxlab.com" className="block hover:text-primary transition-colors">
+                join@shadowxlab.com
+              </a>
+            </div>
           </div>
 
           {/* Quick Links */}
@@ -29,20 +38,37 @@ export const Footer = () => {
             <h4 className="font-display font-semibold text-sm tracking-wider mb-4">TRAINING</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link to="/curriculum" className="hover:text-primary transition-colors">Full Curriculum</Link></li>
+              <li><Link to="/curriculum?course=linux" className="hover:text-primary transition-colors">Linux Security</Link></li>
               <li><Link to="/cyber-range" className="hover:text-primary transition-colors">Cyber Range</Link></li>
               <li><Link to="/modules/1" className="hover:text-primary transition-colors">Start Learning</Link></li>
               <li><Link to="/about" className="hover:text-primary transition-colors">About Program</Link></li>
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Connect */}
           <div>
-            <h4 className="font-display font-semibold text-sm tracking-wider mb-4">RESOURCES</h4>
+            <h4 className="font-display font-semibold text-sm tracking-wider mb-4">CONNECT</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Documentation</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Career Guide</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Certifications</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Support</a></li>
+              <li>
+                <a href="https://instagram.com/shadowxlab27" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  Instagram @shadowxlab27
+                </a>
+              </li>
+              <li>
+                <a href="https://youtube.com/@shadowxLab-vyuh" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  YouTube @shadowxLab
+                </a>
+              </li>
+              <li>
+                <a href="https://t.me/CyberMastery27" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  Telegram Community
+                </a>
+              </li>
+              <li>
+                <a href="mailto:join@shadowxlab.com" className="hover:text-primary transition-colors">
+                  join@shadowxlab.com
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -60,7 +86,7 @@ export const Footer = () => {
             <div className="flex items-center gap-6 text-xs text-muted-foreground">
               <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
               <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
-              <a href="#" className="hover:text-primary transition-colors">Contact</a>
+              <a href="mailto:join@shadowxlab.com" className="hover:text-primary transition-colors">Contact</a>
             </div>
           </div>
         </div>

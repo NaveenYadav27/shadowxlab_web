@@ -13,6 +13,7 @@ import { modules } from "@/data/modules";
 import { ccnaModules } from "@/data/ccnaModules";
 import { msecModules } from "@/data/msecModules";
 import { itsmModules } from "@/data/itsmModules";
+import { linuxModules } from "@/data/linuxModules";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const navItems = [
@@ -40,7 +41,7 @@ export const Header = () => {
     const activeEnrollments = enrollments.filter(e => e.isActive);
     if (activeEnrollments.length === 0) return null; // no filter
     const codes = new Set(activeEnrollments.map(e => e.courseCode));
-    const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules];
+    const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules, ...linuxModules];
     return new Set(
       allModules
         .filter(m => {
@@ -50,6 +51,7 @@ export const Header = () => {
           if (id >= 201 && id <= 299 && codes.has('cissp')) return true;
           if (id >= 301 && id <= 399 && codes.has('ceh')) return true;
           if (id >= 401 && id <= 499 && codes.has('itsm')) return true;
+          if (id >= 501 && id <= 599 && codes.has('linux')) return true;
           return false;
         })
         .map(m => m.id)
