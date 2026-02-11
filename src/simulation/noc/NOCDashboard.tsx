@@ -2,6 +2,7 @@
 // Enterprise-grade Network Operations Center — CCNA 200-301
 
 import React, { useReducer, useCallback, useState, useEffect, useRef, useMemo } from 'react';
+import SimulatorSupportButton from '@/components/support/SimulatorSupportButton';
 import { nocReducer, createInitialNOCState, NOCAction } from './engine';
 import { executeCommand, getPrompt } from './cli';
 import { NOCTicket, NOCSimState, NetworkDevice, RCAReport } from './types';
@@ -247,6 +248,14 @@ const StatusWall: React.FC<{ state: NOCSimState }> = ({ state }) => {
         <span className="font-mono text-[11px] text-emerald-400">{state.ticketsResolved}</span>
         <span className="text-[10px] text-muted-foreground">| FP:</span>
         <span className="font-mono text-[11px] text-amber-400">{state.falsePositivesIdentified}</span>
+        <span className="border-l border-border/30 ml-2 pl-2">
+          <SimulatorSupportButton
+            simulatorType="noc"
+            incidentId={state.activeTicketId || undefined}
+            selectedDevice={state.cliSession.currentDevice}
+            lastCliCommand={state.cliSession.history.length > 0 ? state.cliSession.history[state.cliSession.history.length - 1].command : undefined}
+          />
+        </span>
       </div>
     </div>
   );

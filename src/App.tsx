@@ -42,6 +42,7 @@ import Profile from "./pages/Profile";
 import AdminPanel from "./pages/AdminPanel";
 import ToolExplorer from "./pages/ToolExplorer";
 import EnterpriseSim from "./pages/EnterpriseSim";
+import Support from "./pages/Support";
 
 // Error pages
 import NotFound from "./pages/NotFound";
@@ -127,6 +128,9 @@ const App = () => (
               } />
               <Route path="/profile" element={
                 <ProtectedRoute><ErrorBoundary><Profile /></ErrorBoundary></ProtectedRoute>
+              } />
+              <Route path="/support" element={
+                <ProtectedRoute><ErrorBoundary><Support /></ErrorBoundary></ProtectedRoute>
               } />
 
               {/* Tool Explorer - Standalone Simulator Workspace */}

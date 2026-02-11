@@ -386,6 +386,131 @@ export type Database = {
         }
         Relationships: []
       }
+      support_ticket_notes: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          is_internal: boolean | null
+          ticket_id: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          id?: string
+          is_internal?: boolean | null
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          is_internal?: boolean | null
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_notes_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_at: string | null
+          assigned_to: string | null
+          category: string
+          created_at: string
+          description: string
+          first_response_at: string | null
+          id: string
+          incident_id: string | null
+          last_cli_command: string | null
+          priority_auto: boolean | null
+          resolution_notes: string | null
+          resolved_at: string | null
+          screenshot_url: string | null
+          selected_device: string | null
+          severity: string
+          simulator_type: string | null
+          sla_breached: boolean | null
+          sla_resolution_due: string | null
+          sla_response_due: string | null
+          status: string
+          subject: string
+          ticket_number: string
+          updated_at: string
+          user_email: string
+          user_id: string
+          user_name: string | null
+          user_role: string | null
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_to?: string | null
+          category?: string
+          created_at?: string
+          description: string
+          first_response_at?: string | null
+          id?: string
+          incident_id?: string | null
+          last_cli_command?: string | null
+          priority_auto?: boolean | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          screenshot_url?: string | null
+          selected_device?: string | null
+          severity?: string
+          simulator_type?: string | null
+          sla_breached?: boolean | null
+          sla_resolution_due?: string | null
+          sla_response_due?: string | null
+          status?: string
+          subject: string
+          ticket_number: string
+          updated_at?: string
+          user_email: string
+          user_id: string
+          user_name?: string | null
+          user_role?: string | null
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_to?: string | null
+          category?: string
+          created_at?: string
+          description?: string
+          first_response_at?: string | null
+          id?: string
+          incident_id?: string | null
+          last_cli_command?: string | null
+          priority_auto?: boolean | null
+          resolution_notes?: string | null
+          resolved_at?: string | null
+          screenshot_url?: string | null
+          selected_device?: string | null
+          severity?: string
+          simulator_type?: string | null
+          sla_breached?: boolean | null
+          sla_resolution_due?: string | null
+          sla_response_due?: string | null
+          status?: string
+          subject?: string
+          ticket_number?: string
+          updated_at?: string
+          user_email?: string
+          user_id?: string
+          user_name?: string | null
+          user_role?: string | null
+        }
+        Relationships: []
+      }
       user_module_assignments: {
         Row: {
           assigned_at: string

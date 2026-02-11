@@ -1,5 +1,6 @@
-// Admin Panel with User Management, Course Enrollment, Module Assignment, and Audit Log
+// Admin Panel with User Management, Course Enrollment, Module Assignment, Support, and Audit Log
 import { useState, useEffect, useMemo } from "react";
+import AdminSupportDashboard from "@/components/support/AdminSupportDashboard";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -552,12 +553,13 @@ const AdminPanel = () => {
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-3xl grid-cols-6">
+            <TabsList className="grid w-full max-w-4xl grid-cols-7">
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="reports">Reports</TabsTrigger>
               <TabsTrigger value="enrollments">Enrollments</TabsTrigger>
               <TabsTrigger value="modules">Modules</TabsTrigger>
               <TabsTrigger value="create">Invite</TabsTrigger>
+              <TabsTrigger value="support">Support</TabsTrigger>
               <TabsTrigger value="audit">Audit</TabsTrigger>
             </TabsList>
 
@@ -1611,6 +1613,11 @@ const AdminPanel = () => {
                   </div>
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* Support Tab */}
+            <TabsContent value="support">
+              <AdminSupportDashboard />
             </TabsContent>
           </Tabs>
         </div>
