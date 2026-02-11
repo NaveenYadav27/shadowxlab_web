@@ -2,9 +2,10 @@
 // Live metrics strip across the top of the digital twin
 
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useEnterprise } from '../EnterpriseContext';
 import { cn } from '@/lib/utils';
-import { Activity, AlertTriangle, Shield, Brain, RotateCcw, Pause, Play } from 'lucide-react';
+import { Activity, AlertTriangle, Shield, Brain, RotateCcw, Pause, Play, Home } from 'lucide-react';
 
 export const EnterpriseTopBar: React.FC = () => {
   const { state, dispatch } = useEnterprise();
@@ -26,7 +27,13 @@ export const EnterpriseTopBar: React.FC = () => {
   };
 
   return (
-    <div className="h-8 flex items-center gap-6 px-4 bg-card/80 border-b border-border/50 text-[11px] font-mono overflow-x-auto flex-shrink-0">
+    <div className="h-8 flex items-center gap-4 px-4 bg-card/80 border-b border-border/50 text-[11px] font-mono overflow-x-auto flex-shrink-0">
+      <Link to="/" className="flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors" title="Return to Home">
+        <Home className="w-3.5 h-3.5" />
+      </Link>
+
+      <div className="h-3 w-px bg-border/50" />
+
       <div className="flex items-center gap-1.5">
         <span className="font-bold text-primary">LIVE</span>
         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
