@@ -2,6 +2,8 @@ import { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { EnterpriseProvider, useEnterprise } from "@/simulation/enterprise";
+import { EnterpriseImpactBar } from "@/simulation/enterprise/EnterpriseImpactBar";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
@@ -86,7 +88,7 @@ const guidelines = [
   }
 ];
 
-const EnterpriseSim = () => {
+const EnterpriseSimInner = () => {
   const [activeScenario, setActiveScenario] = useState<WorkdayScenario | null>(null);
   const [completedScenarios, setCompletedScenarios] = useState<Set<string>>(new Set());
   const { user } = useAuth();
@@ -138,6 +140,7 @@ const EnterpriseSim = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      <EnterpriseImpactBar />
       <main className="pt-24">
         {/* Hero */}
         <section className="relative py-16 overflow-hidden">
@@ -391,5 +394,11 @@ const EnterpriseSim = () => {
     </div>
   );
 };
+
+const EnterpriseSim = () => (
+  <EnterpriseProvider>
+    <EnterpriseSimInner />
+  </EnterpriseProvider>
+);
 
 export default EnterpriseSim;
