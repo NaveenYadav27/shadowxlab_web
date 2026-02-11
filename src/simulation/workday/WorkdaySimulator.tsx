@@ -5,6 +5,8 @@ import React, { useReducer, useEffect, useRef, useState, useCallback } from 'rea
 import { cn } from '@/lib/utils';
 import { workdayReducer, createInitialWorkdayState, getEventsForTick } from './WorkdayEngine';
 import { WorkdayScenario, WorkdayEmail, ITSMTicket, ApprovalRequest, DecisionPoint } from './types';
+import { calculateScore } from './ConsequenceEngine';
+import { saveScenarioResult } from './AnalystProfile';
 import { InboxPanel } from './components/InboxPanel';
 import { TicketQueuePanel } from './components/TicketQueuePanel';
 import { ApprovalPanel } from './components/ApprovalPanel';
@@ -199,25 +201,36 @@ export const WorkdaySimulator: React.FC<WorkdaySimulatorProps> = ({ scenario, on
     dispatch({ type: 'PAUSE' });
     setShowDebrief(true);
 
+    const scoreBreakdown = calculateScore(state, scenario);
     const correctCount = state.decisionsLog.filter(d => d.outcome === 'correct').length;
     const totalDecisions = state.decisionsLog.length;
-    const score = totalDecisions > 0 ? Math.round((correctCount / totalDecisions) * 100) : 0;
+
+    // Save to persistent analyst profile
+    saveScenarioResult({
+      scenarioId: scenario.id,
+      scenarioTitle: scenario.title,
+      score: scoreBreakdown,
+      completedAt: new Date().toISOString(),
+      decisionsCorrect: correctCount,
+      decisionsTotal: totalDecisions,
+      anomaliesDetected: state.detectedAnomalies.length,
+      timeElapsed: state.elapsedSeconds,
+    });
 
     setTerminalLog(prev => [
       ...prev,
       '[WORKDAY] ========================================',
       '[WORKDAY] SHIFT COMPLETE — DEBRIEF',
       '[WORKDAY] ========================================',
-      `[SCORE] Decisions Made: ${totalDecisions}`,
-      `[SCORE] Correct: ${correctCount}`,
-      `[SCORE] Score: ${score}%`,
+      `[SCORE] Grade: ${scoreBreakdown.grade} (${scoreBreakdown.totalScore}/100)`,
+      `[SCORE] Decisions: ${correctCount}/${totalDecisions} correct`,
       `[SCORE] Anomalies Detected: ${state.detectedAnomalies.length}`,
+      `[ANALYST] ${scoreBreakdown.analystRating}`,
       '[WORKDAY] ========================================'
     ]);
 
-    onComplete?.(score);
-  }, [state.decisionsLog, state.detectedAnomalies, onComplete]);
-
+    onComplete?.(scoreBreakdown.totalScore);
+  }, [state, scenario, onComplete]);
   const unreadEmails = state.emails.filter(e => !e.isRead).length;
   const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
   const unreadNotifications = state.notifications.filter(n => !n.isRead).length;
