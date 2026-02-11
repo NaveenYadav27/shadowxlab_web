@@ -95,9 +95,9 @@ export const ServiceDeskView: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between px-6 py-4 border-b border-border/50">
         <div>
-          <h1 className="text-xl font-bold">IT Service Desk</h1>
+         <h1 className="text-xl font-bold">Enterprise Service Management</h1>
           <p className="text-xs text-muted-foreground">
-            Central nervous system — All work starts here | {tickets.length} tickets | {openCount} open
+            ServiceNow · SAP · IT Service Desk — Central nervous system | {tickets.length} tickets | {openCount} open
           </p>
         </div>
         <div className="flex items-center gap-2">

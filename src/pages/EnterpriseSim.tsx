@@ -78,8 +78,6 @@ const EnterpriseSimInner = () => {
         return <FrameworksView />;
       case 'ms_security':
         return <MSSecurityView />;
-      case 'servicenow':
-        return <ServiceDeskView />;
       case 'ir_reports':
         return <IRReportsView />;
       default:

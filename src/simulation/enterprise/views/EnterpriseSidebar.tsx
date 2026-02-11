@@ -7,10 +7,10 @@ import { ROLE_VISIBILITY } from '../types';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users2, Headset, Wrench, BookOpen,
-  Shield, Server, FileText, ChevronDown, Activity
+  Shield, FileText, ChevronDown
 } from 'lucide-react';
 
-export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'servicenow' | 'ir_reports';
+export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'ir_reports';
 
 interface SidebarProps {
   activeView: EnterpriseView;
@@ -20,11 +20,10 @@ interface SidebarProps {
 const navItems: { id: EnterpriseView; label: string; icon: typeof LayoutDashboard }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'role_select', label: 'Role Select', icon: Users2 },
-  { id: 'service_desk', label: 'IT Service Desk', icon: Headset },
+  { id: 'service_desk', label: 'ServiceNow / SAP / ITSM', icon: Headset },
   { id: 'tool_universe', label: 'Tool Universe', icon: Wrench },
   { id: 'frameworks', label: 'Frameworks', icon: BookOpen },
   { id: 'ms_security', label: 'Microsoft Security', icon: Shield },
-  { id: 'servicenow', label: 'ServiceNow & SAP', icon: Server },
   { id: 'ir_reports', label: 'IR Reports', icon: FileText },
 ];
 
