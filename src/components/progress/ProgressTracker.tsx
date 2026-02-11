@@ -3,6 +3,7 @@ import { modules, stageInfo, Stage } from "@/data/modules";
 import { ccnaModules, ccnaStageInfo, type CCNAStage } from "@/data/ccnaModules";
 import { msecModules, msecStageInfo, type MSECStage } from "@/data/msecModules";
 import { itsmModules, itsmStageInfo, type ITSMStage } from "@/data/itsmModules";
+import { linuxModules, linuxStageInfo, type LinuxStage } from "@/data/linuxModules";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import type { CourseCode } from "@/data/courses";
 import {
@@ -18,6 +19,7 @@ import {
   Network,
   Headset,
   ShieldCheck,
+  Terminal,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getModuleRoute } from "@/lib/moduleRoutes";
@@ -96,6 +98,16 @@ function buildCourseConfigs(): CourseProgressConfig[] {
         key: s, ...itsmStageInfo[s]
       })),
       modules: itsmModules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
+    },
+    {
+      code: 'linux',
+      name: 'Linux Security',
+      icon: Terminal,
+      accentColor: 'text-emerald-400',
+      stages: (['fundamentals', 'system_security', 'network_defense', 'incident_response'] as LinuxStage[]).map(s => ({
+        key: s, ...linuxStageInfo[s]
+      })),
+      modules: linuxModules.map(m => ({ id: m.id, title: m.title, labs: m.labs, stage: m.stage })),
     },
   ];
 }
