@@ -1,5 +1,6 @@
-// Complete concept definitions for all 19 modules
+// Complete concept definitions for all modules (SOC, CCNA, ITSM)
 // Each topic gets a proper explanation, key points, and visual examples
+import { itsmConceptDefinitions } from "./itsmConceptDefinitions";
 
 export interface ConceptDefinition {
   topic: string;
@@ -4027,6 +4028,9 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
     }
   ]
 };
+
+// Merge ITSM concepts into the main map
+Object.assign(conceptDefinitions, itsmConceptDefinitions);
 
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
