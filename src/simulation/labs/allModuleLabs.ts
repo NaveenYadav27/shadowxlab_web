@@ -6,7 +6,11 @@ import {
 } from './socFoundationLabs';
 import {
   module401Labs, module402Labs, module403Labs, module404Labs, module405Labs,
-  module406Labs, module407Labs, module408Labs, module409Labs, module410Labs
+  module406Labs, module407Labs, module408Labs, module409Labs, module410Labs,
+  module401AdditionalLabs, module402AdditionalLabs, module403AdditionalLabs,
+  module404AdditionalLabs, module405AdditionalLabs, module406AdditionalLabs,
+  module407AdditionalLabs, module408AdditionalLabs, module409AdditionalLabs,
+  module410AdditionalLabs
 } from './itsmLabDefinitions';
 import {
   module501Labs, module502Labs, module503Labs, module504Labs, module505Labs,
@@ -2535,16 +2539,16 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   219: [...module219VisualLabs, ...module219Labs],
   220: [...module220VisualLabs, ...module220Labs],
   // ITSM Course (Modules 401-410)
-  401: module401Labs,
-  402: module402Labs,
-  403: module403Labs,
-  404: module404Labs,
-  405: module405Labs,
-  406: module406Labs,
-  407: module407Labs,
-  408: module408Labs,
-  409: module409Labs,
-  410: module410Labs,
+  401: [...module401Labs, ...module401AdditionalLabs],
+  402: [...module402Labs, ...module402AdditionalLabs],
+  403: [...module403Labs, ...module403AdditionalLabs],
+  404: [...module404Labs, ...module404AdditionalLabs],
+  405: [...module405Labs, ...module405AdditionalLabs],
+  406: [...module406Labs, ...module406AdditionalLabs],
+  407: [...module407Labs, ...module407AdditionalLabs],
+  408: [...module408Labs, ...module408AdditionalLabs],
+  409: [...module409Labs, ...module409AdditionalLabs],
+  410: [...module410Labs, ...module410AdditionalLabs],
   // Linux Security (501-510)
   501: module501Labs,
   502: module502Labs,

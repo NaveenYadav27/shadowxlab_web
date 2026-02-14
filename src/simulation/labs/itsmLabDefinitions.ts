@@ -1,5 +1,17 @@
 // SHADOWXLAB - ITSM Course Lab Definitions (Modules 401-410)
 import { LabDefinition } from './LabEngine';
+import {
+  module401AdditionalLabs, module402AdditionalLabs, module403AdditionalLabs,
+  module404AdditionalLabs, module405AdditionalLabs, module406AdditionalLabs,
+  module407AdditionalLabs, module408AdditionalLabs, module409AdditionalLabs,
+  module410AdditionalLabs
+} from './itsmFoundationLabs';
+
+// Re-export additional labs merged with primary labs
+export { module401AdditionalLabs, module402AdditionalLabs, module403AdditionalLabs,
+  module404AdditionalLabs, module405AdditionalLabs, module406AdditionalLabs,
+  module407AdditionalLabs, module408AdditionalLabs, module409AdditionalLabs,
+  module410AdditionalLabs };
 
 // Module 401: ITIL Framework & Service Concepts
 export const module401Labs: LabDefinition[] = [
