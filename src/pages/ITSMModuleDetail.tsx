@@ -9,6 +9,7 @@ import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { getLabsByModule } from "@/simulation/labs/labDefinitions";
 import { itsmModules, itsmStageInfo } from "@/data/itsmModules";
 import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
+import { ITSMTicketingSimulator } from "@/simulation/itsm/ITSMTicketingSimulator";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -17,7 +18,7 @@ import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useLearningSession } from "@/hooks/useLearningSession";
 import { cn } from "@/lib/utils";
 import { 
-  Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Headset 
+  Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Headset, Ticket
 } from "lucide-react";
 
 const ITSMModuleDetail = () => {
@@ -40,6 +41,7 @@ const ITSMModuleDetail = () => {
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [showTicketingSim, setShowTicketingSim] = useState(false);
   
   useLearningSession({ courseCode: "itsm", moduleId, sessionType: activeLab ? "lab" : "module" });
 
@@ -91,6 +93,31 @@ const ITSMModuleDetail = () => {
   };
 
   const stageData = itsmStageInfo[module.stage];
+
+  // Show ticketing simulator
+  if (showTicketingSim) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="pt-24 pb-12">
+          <div className="container mx-auto px-4">
+            <div className="mb-6">
+              <Button
+                variant="ghost"
+                onClick={() => setShowTicketingSim(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Module {module.id}
+              </Button>
+            </div>
+            <ITSMTicketingSimulator onClose={() => setShowTicketingSim(false)} />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (activeLab) {
     return (
