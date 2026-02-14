@@ -61,6 +61,24 @@ export const Header = () => {
     );
   }, [enrollments]);
 
+  // Detect current course context from URL
+  const currentCourseFromUrl = useMemo(() => {
+    const path = location.pathname;
+    if (path.startsWith('/ccna')) return 'ccna';
+    if (path.startsWith('/itsm')) return 'itsm';
+    if (path.startsWith('/msec')) return 'cissp';
+    if (path.startsWith('/linux')) return 'linux';
+    if (path.startsWith('/modules')) return 'soc';
+    // Check curriculum query param
+    const params = new URLSearchParams(location.search);
+    const courseParam = params.get('course');
+    if (courseParam) return courseParam;
+    // Check localStorage for last selected course
+    const lastCourse = localStorage.getItem('sx_last_course');
+    if (lastCourse) return lastCourse;
+    return null;
+  }, [location]);
+
   // Determine the "Start/Continue" button behavior
   const startButtonConfig = useMemo(() => {
     // Filter progress to enrolled courses only
@@ -68,8 +86,25 @@ export const Header = () => {
       ? progress.filter(p => enrolledModuleIds.has(p.moduleId))
       : progress;
 
-    // Find in-progress module (enrolled courses only)
-    const inProgressModule = relevantProgress.find((p) => p.status === "in_progress");
+    // Helper: get course code from module ID
+    const getCourseForModule = (moduleId: number) => {
+      if (moduleId >= 1 && moduleId <= 99) return 'soc';
+      if (moduleId >= 101 && moduleId <= 199) return 'ccna';
+      if (moduleId >= 201 && moduleId <= 299) return 'cissp';
+      if (moduleId >= 301 && moduleId <= 399) return 'ceh';
+      if (moduleId >= 401 && moduleId <= 499) return 'itsm';
+      if (moduleId >= 501 && moduleId <= 599) return 'linux';
+      return 'unknown';
+    };
+
+    // Prioritize current course context, then fall back to any enrolled course
+    const courseFilteredProgress = currentCourseFromUrl
+      ? relevantProgress.filter(p => getCourseForModule(p.moduleId) === currentCourseFromUrl)
+      : relevantProgress;
+
+    // Find in-progress module (current course first, then any)
+    const inProgressModule = courseFilteredProgress.find(p => p.status === "in_progress")
+      || relevantProgress.find(p => p.status === "in_progress");
     if (inProgressModule) {
       return {
         label: "Continue",
@@ -78,10 +113,11 @@ export const Header = () => {
       };
     }
 
-    // Find next available module — only if user has enrollments
+    // Find next available module — prioritize current course context
     const hasEnrollments = enrollments.some((e) => e.isActive);
     if (hasEnrollments) {
-      const nextAvailable = relevantProgress.find((p) => p.status === "available");
+      const nextAvailable = courseFilteredProgress.find(p => p.status === "available")
+        || relevantProgress.find(p => p.status === "available");
       if (nextAvailable) {
         return {
           label: "Start Training",
@@ -106,7 +142,7 @@ export const Header = () => {
       path: "/curriculum",
       icon: Play,
     };
-  }, [progress, enrollments, user, enrolledModuleIds]);
+  }, [progress, enrollments, user, enrolledModuleIds, currentCourseFromUrl]);
 
   const handleStartClick = useCallback(() => {
     navigate(startButtonConfig.path);
