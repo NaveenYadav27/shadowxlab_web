@@ -55,79 +55,81 @@ const ModuleDetail = () => {
 
   // Tool to Lab mapping - explicit mapping for accurate simulator launching
   const toolToLabMapping: Record<string, string> = {
-    // Module 1
-    "Virtual Company Tour": "lab-m1-soc-roles",
+    // Module 1: Companies, Data & SOC
+    "Virtual Company Tour": "lab-m1-virtual-company-tour",
+    "Business Impact Simulator": "lab-m1-business-impact-simulation",
     "Data Classification Simulator": "lab-m1-data-classification",
+    "SOC Control Room": "lab-m1-soc-control-room-roles",
     "SOC Role Explorer": "lab-m1-soc-roles",
-    // Module 2
-    "Hardware Visualizer": "lab-m2-process-explorer",
-    "OS Comparison Lab": "lab-m2-process-explorer",
+    // Module 2: Computers, Servers & OS
+    "Hardware Visualizer": "lab-m2-asset-inventory",
+    "OS Comparison Lab": "lab-m2-os-navigation",
     "Process Explorer Simulator": "lab-m2-process-explorer",
-    // Module 3
-    "Network Topology Visualizer": "lab-m3-network-traffic",
-    "Packet Flow Simulator": "lab-m3-network-traffic",
+    // Module 3: Networking (SOC View)
+    "Network Topology Visualizer": "lab-m3-segmentation",
+    "Packet Flow Simulator": "lab-m3-protocol-analysis",
     "Traffic Pattern Analyzer": "lab-m3-network-traffic",
-    // Module 4
-    "Risk Calculator": "lab-m4-cia-triad",
+    // Module 4: Core Security Fundamentals
+    "Risk Calculator": "lab-m4-risk-assessment",
     "CIA Triad Simulator": "lab-m4-cia-triad",
-    "Attack Surface Mapper": "lab-m4-cia-triad",
-    // Module 5
+    "Attack Surface Mapper": "lab-m4-attack-surface",
+    // Module 5: Threat Landscape
     "Malware Behavior Visualizer": "lab-m5-malware-types",
-    "Phishing Simulator": "lab-m5-malware-types",
-    "Attack Chain Animator": "lab-m5-malware-types",
-    // Module 6
+    "Phishing Simulator": "lab-m5-phishing-detection",
+    "Attack Chain Animator": "lab-m5-attack-chain",
+    // Module 6: Logs & Evidence
     "Log Structure Visualizer": "lab-m6-log-anatomy",
     "Event Classifier": "lab-m6-log-anatomy",
     "Evidence Chain Builder": "lab-m6-evidence-chain",
-    // Module 7
+    // Module 7: OS Log Analysis
     "Windows Event Viewer Sim": "lab-m7-windows-events",
     "Linux Log Parser": "lab-m7-windows-events",
     "Auth Pattern Analyzer": "lab-m7-windows-events",
-    // Module 8
+    // Module 8: Network Logs & Traffic
     "Firewall Log Viewer": "lab-m8-lateral-movement",
     "DNS Query Analyzer": "lab-m8-lateral-movement",
     "Traffic Flow Mapper": "lab-m8-lateral-movement",
-    // Module 9
+    // Module 9: SIEM Fundamentals
     "SIEM Dashboard Simulator": "lab-m9-siem-navigation",
     "Correlation Rule Builder": "lab-m9-correlation-rules",
     "Alert Queue Manager": "lab-m9-siem-navigation",
-    // Module 10
+    // Module 10: SOC Operations
     "Shift Simulator": "lab-m10-shift-handover",
     "SLA Tracker": "lab-m10-shift-handover",
     "Handover Template Builder": "lab-m10-shift-handover",
-    // Module 11
-    "Triage Workbench": "lab-m11-false-positive",
+    // Module 11: Alert Triage (SOC L1)
+    "Triage Workbench": "lab-alert-triage-001",
     "Classification Matrix": "lab-m11-false-positive",
     "Escalation Flow Builder": "lab-m11-escalation-practice",
-    // Module 12
+    // Module 12: Endpoint Security & EDR
     "EDR Console Simulator": "lab-m12-edr-investigation",
     "Process Tree Viewer": "lab-m12-edr-investigation",
     "Timeline Builder": "lab-m12-edr-investigation",
-    // Module 13
+    // Module 13: Threat Intelligence & MITRE
     "ATT&CK Navigator": "lab-m13-mitre-attack",
     "IOC Feed Manager": "lab-m13-mitre-attack",
     "Intelligence Platform Sim": "lab-m13-mitre-attack",
-    // Module 14
-    "IR Playbook Runner": "lab-m14-ir-workflow",
-    "Evidence Collector": "lab-m14-ir-workflow",
-    "Communication Hub": "lab-m14-ir-workflow",
-    // Module 15
+    // Module 14: Incident Response
+    "IR Playbook Runner": "lab-m14-ir-process",
+    "Evidence Collector": "lab-ir-001",
+    "Communication Hub": "lab-m14-ir-process",
+    // Module 15: SOAR & Automation
     "Playbook Designer": "lab-m15-soar-playbooks",
     "SOAR Simulator": "lab-m15-soar-playbooks",
     "Automation Impact Analyzer": "lab-m15-soar-playbooks",
-    // Module 16
+    // Module 16: Compliance & Governance
     "Compliance Dashboard": "lab-m16-certin-reporting",
     "Legal Timer Simulator": "lab-m16-certin-reporting",
     "Audit Evidence Generator": "lab-m16-dpdp-breach",
-    // Module 17
-    "Scenario Engine": "lab-m17-phishing-response",
+    // Module 17: Real-World Scenarios
+    "Scenario Engine": "lab-phishing-001",
     "Multi-Tool Investigation Platform": "lab-m17-ransomware-response",
     "Impact Calculator": "lab-m17-insider-threat",
-    // Module 18
+    // Module 18: SOC Readiness
     "Live SOC Simulator": "lab-m18-soc-shift",
     "Pressure Timer": "lab-m18-soc-shift",
     "Communication Center": "lab-m18-soc-shift",
-    // Module 19
+    // Module 19: Career Preparation
     "Assessment Platform": "lab-m19-interview-prep",
     "Interview Simulator": "lab-m19-interview-prep",
     "Career Planner": "lab-m19-interview-prep",
