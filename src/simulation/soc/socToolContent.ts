@@ -619,7 +619,83 @@ const assetContent: SOCToolContent = {
     where: 'CMDB (Configuration Management Database) integrated with: SIEM (asset enrichment), EDR (agent deployment tracking), Vulnerability Scanner (scan results), IAM (user-to-device mapping), Network (DHCP/DNS discovery).',
     how: 'Auto-Discovery (network scan) → Classification (server/workstation/IoT) → Criticality Scoring (BIA) → Vulnerability Mapping → Risk Score Calculation → Owner Assignment → Lifecycle Tracking → Compliance Evidence.'
   },
-  incidents: [],
+  incidents: [
+    {
+      id: 'ASSET-INC-001',
+      title: 'Unmanaged IoT Device Bridging Air-Gapped Network',
+      severity: 'critical' as const,
+      category: 'Shadow IT → Network Exposure',
+      mitreTactic: 'Initial Access',
+      mitreId: 'T1200',
+      description: 'Network scan discovered an unmanaged Raspberry Pi on the OT/SCADA VLAN bridging to the corporate Wi-Fi. Device has no EDR agent, no asset record, and is running an SSH tunnel to an external IP. The air-gap between OT and IT networks has been compromised.',
+      timeline: [
+        { time: '06:15', event: 'Automated asset discovery scan detects unknown MAC address on OT VLAN', source: 'CMDB Scanner' },
+        { time: '06:18', event: 'Device identified as Raspberry Pi (vendor OUI match)', source: 'Network Discovery' },
+        { time: '06:22', event: 'Port scan shows SSH (22), HTTP (8080) open', source: 'Vulnerability Scanner' },
+        { time: '06:30', event: 'Firewall logs show outbound SSH tunnel to 91.234.56.78', source: 'Firewall' },
+        { time: '06:45', event: 'Cross-reference: Device also connected to Corp-WiFi SSID', source: 'Wireless Controller' },
+        { time: '07:00', event: 'No asset record found in CMDB — classified as Shadow IT', source: 'CMDB' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Identify the unknown device in asset inventory', tool: 'CMDB/Asset Manager', expected: 'No record found — confirm shadow IT classification', hint: 'Search by MAC address and IP, check DHCP lease history' },
+        { step: 2, action: 'Determine network position and connections', tool: 'Network Topology Map', expected: 'Device bridges OT VLAN and Corporate Wi-Fi', hint: 'Check which switch port and VLAN the device is on' },
+        { step: 3, action: 'Assess business impact of air-gap breach', tool: 'Risk Assessment', expected: 'Critical — OT/SCADA exposure to corporate network', hint: 'OT systems control physical processes — any bridge is critical' },
+        { step: 4, action: 'Recommend immediate containment', tool: 'Incident Response', expected: 'Port shutdown, device isolation, forensic imaging', hint: 'Disable the switch port first, then physically retrieve the device' }
+      ],
+      iocs: [
+        { type: 'MAC', value: 'B8:27:EB:XX:XX:XX', context: 'Raspberry Pi Foundation OUI — consumer hardware on enterprise OT network' },
+        { type: 'IP', value: '91.234.56.78', context: 'External SSH tunnel destination — hosting provider in Eastern Europe' },
+        { type: 'Service', value: 'SSH tunnel on port 22', context: 'Persistent reverse tunnel bypassing firewall controls' }
+      ],
+      correctAction: 'Immediately disable switch port to isolate device. Alert SOC and OT security team. Create emergency change ticket. Forensically image device. Trace who connected it and why. Review all OT VLAN traffic for the device active period. Update asset discovery policies to alert on new OT VLAN devices within 5 minutes.',
+      wrongActions: [
+        'Ignoring the device because it is "just a Raspberry Pi"',
+        'Waiting until next scheduled scan to investigate',
+        'Only blocking the external IP without isolating the device',
+        'Not notifying the OT security team about the air-gap breach'
+      ],
+      businessImpact: 'Air-gap breach between IT and OT networks. SCADA systems controlling physical processes (power, manufacturing, water treatment) are now reachable from corporate network. Potential for catastrophic physical damage, regulatory violation (IEC 62443), and insurance invalidation. Estimated impact: $2-50M depending on OT environment.',
+      frameworks: ['NIST CSF ID.AM-1', 'CIS Control 1', 'IEC 62443', 'ISO 27001 A.8.1.1'],
+      certAlignment: ['CompTIA Security+', 'CISSP Domain 2']
+    },
+    {
+      id: 'ASSET-INC-002',
+      title: 'Decommissioned Server Still Active with Critical Vulnerabilities',
+      severity: 'high' as const,
+      category: 'Asset Lifecycle Failure',
+      mitreTactic: 'Exploitation',
+      mitreId: 'T1190',
+      description: 'Vulnerability scan found a server marked as "decommissioned" in CMDB still running with 3 critical CVEs (including Log4Shell). Server hosts legacy application with database containing 15,000 customer records. Last patched 18 months ago.',
+      timeline: [
+        { time: '09:00', event: 'Quarterly vulnerability scan initiated', source: 'Vulnerability Scanner' },
+        { time: '09:45', event: 'Server APP-LEGACY-03 flagged: 3 critical, 7 high CVEs', source: 'Vulnerability Scanner' },
+        { time: '09:50', event: 'CMDB lookup shows server status: "Decommissioned" since 6 months ago', source: 'CMDB' },
+        { time: '10:00', event: 'Network scan confirms server is live, responding on ports 80, 443, 3306', source: 'Network Scanner' },
+        { time: '10:15', event: 'Database contains PII: 15,000 customer records with Aadhaar numbers', source: 'Data Classification' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Verify asset status in CMDB vs reality', tool: 'CMDB', expected: 'Status mismatch: CMDB says decommissioned, but server is live', hint: 'Compare CMDB status with network scan results' },
+        { step: 2, action: 'Assess vulnerability exposure', tool: 'Vulnerability Scanner', expected: 'Log4Shell (CVE-2021-44228) + 2 other critical CVEs unpatched', hint: 'Check CVE dates — some are over 2 years old' },
+        { step: 3, action: 'Determine data exposure risk', tool: 'Data Classification', expected: '15,000 records with Aadhaar — DPDP Act applicability', hint: 'Aadhaar numbers are sensitive personal data under DPDP Act' },
+        { step: 4, action: 'Create remediation plan with timeline', tool: 'Risk Assessment', expected: 'Emergency patch or immediate decommission with data migration', hint: 'Consider both technical fix and compliance notification requirements' }
+      ],
+      iocs: [
+        { type: 'CVE', value: 'CVE-2021-44228', context: 'Log4Shell — CVSS 10.0, actively exploited in the wild' },
+        { type: 'Asset', value: 'APP-LEGACY-03', context: 'Marked decommissioned but still active — asset lifecycle failure' },
+        { type: 'Data', value: '15,000 Aadhaar records', context: 'Sensitive personal data on unpatched, unmanaged server' }
+      ],
+      correctAction: 'Immediately isolate server from network (firewall rule). Assess if exploitation has already occurred (check logs). If data breach suspected, start DPDP 72-hour and CERT-In 6-hour notification timers. Plan emergency data migration and proper decommissioning. Update CMDB process to include automated validation.',
+      wrongActions: [
+        'Simply updating CMDB status without checking if server is actually off',
+        'Scheduling patching for next maintenance window (too slow for critical CVEs)',
+        'Only blocking external access without checking for internal lateral movement',
+        'Not checking if the server has already been compromised'
+      ],
+      businessImpact: 'Unpatched server with critical CVEs holding 15,000 PII records. If exploited: mandatory DPDP Act notification (72h), CERT-In reporting (6h), potential fine up to ₹250 Crore. Reputational damage from customer data breach. Insurance coverage may be denied due to known unpatched vulnerabilities.',
+      frameworks: ['NIST CSF ID.AM-2', 'DPDP Act Section 8', 'CERT-In Guidelines', 'ISO 27001 A.12.6.1'],
+      certAlignment: ['CISSP Domain 2', 'CompTIA Security+', 'CySA+']
+    }
+  ],
   progression: [
     { level: 'learn', label: 'LEARN', description: 'Understand asset classification and criticality scoring', tasks: ['Study CMDB structure and asset types', 'Learn BIA (Business Impact Analysis)', 'Understand vulnerability-to-asset mapping', 'Review asset lifecycle management'], unlockCriteria: 'Complete reading' },
     { level: 'do', label: 'DO', description: 'Navigate asset inventory and add context to alerts', tasks: ['Look up assets by IP during alert triage', 'Review asset criticality scores', 'Check vulnerability status of affected assets', 'Map asset to business process'], unlockCriteria: 'Complete guided tasks' },
@@ -673,7 +749,84 @@ const threatIntelContent: SOCToolContent = {
     where: 'Centralized TIP (Threat Intelligence Platform) with feeds from: Open-source (OTX, Abuse.ch, MISP), Commercial (CrowdStrike, Recorded Future), Government (CERT-In advisories, CISA), Internal (past incident IOCs).',
     how: 'Feed Ingestion → Normalization (STIX/TAXII) → Deduplication → Scoring → Distribution to SIEM/EDR/Firewall → Alert Enrichment → Analyst Context → Threat Hunting Queries → Reporting.'
   },
-  incidents: [],
+  incidents: [
+    {
+      id: 'TI-INC-001',
+      title: 'APT Group Targeting Financial Sector — IOC Match in Environment',
+      severity: 'critical' as const,
+      category: 'Threat Actor Campaign',
+      mitreTactic: 'Command and Control',
+      mitreId: 'T1071.001',
+      description: 'Threat intelligence feed reports active APT campaign (Lazarus Group) targeting Indian financial services. IOC cross-reference reveals 3 matching domains in your DNS logs from the past 72 hours. Two endpoints have communicated with known C2 infrastructure.',
+      timeline: [
+        { time: '08:00', event: 'CERT-In advisory: APT targeting Indian fintech with spear-phishing', source: 'CERT-In Feed' },
+        { time: '08:15', event: 'TIP ingests 47 new IOCs (domains, IPs, hashes) from advisory', source: 'Threat Intel Platform' },
+        { time: '08:20', event: 'Automated IOC scan: 3 domain matches in DNS logs (past 72h)', source: 'SIEM Enrichment' },
+        { time: '08:25', event: 'Two endpoints (WKS-042, WKS-089) resolved malicious domains', source: 'DNS Logs' },
+        { time: '08:30', event: 'EDR shows suspicious PowerShell activity on WKS-042', source: 'EDR' },
+        { time: '08:35', event: 'Hash match: payload.dll on WKS-042 matches APT toolkit hash', source: 'TIP' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Ingest and validate threat intelligence IOCs', tool: 'Threat Intel Platform', expected: '47 IOCs ingested, 3 domain matches found in environment', hint: 'Cross-reference IOCs against DNS, proxy, and firewall logs for the past 7 days' },
+        { step: 2, action: 'Identify affected endpoints and scope of compromise', tool: 'SIEM + EDR', expected: 'WKS-042 confirmed compromised, WKS-089 needs investigation', hint: 'Check process trees and network connections on both endpoints' },
+        { step: 3, action: 'Profile the threat actor and expected TTPs', tool: 'TIP Actor Profiles', expected: 'Lazarus Group — financial motivation, targets banking/fintech, uses custom RATs', hint: 'Review MITRE ATT&CK page for Lazarus Group known techniques' },
+        { step: 4, action: 'Create detection rules for remaining IOCs', tool: 'SIEM Rule Builder', expected: 'Block rules for all 47 IOCs, hunting queries for related TTPs', hint: 'Deploy IOCs to firewall, proxy, and EDR blocklists simultaneously' }
+      ],
+      iocs: [
+        { type: 'Domain', value: 'update-service-cdn.xyz', context: 'C2 domain — registered 5 days ago, Lazarus campaign infrastructure' },
+        { type: 'Domain', value: 'secure-banking-portal.com', context: 'Phishing domain mimicking banking portal' },
+        { type: 'Hash', value: 'a1b2c3d4e5f6...', context: 'Custom RAT payload — matches Lazarus toolkit' },
+        { type: 'IP', value: '185.141.63.0/24', context: 'C2 infrastructure subnet — bulletproof hosting provider' }
+      ],
+      correctAction: 'Isolate confirmed compromised endpoints immediately. Block all 47 IOCs across firewall, proxy, DNS, and EDR. Initiate threat hunt for related TTPs across entire environment. Notify CERT-In within 6 hours as this is a confirmed APT incident. Create SIEM detection rules for Lazarus-specific techniques. Brief executive team on targeted attack.',
+      wrongActions: [
+        'Only blocking the 3 matched domains without deploying all 47 IOCs',
+        'Treating DNS resolution as benign without checking endpoint activity',
+        'Not notifying CERT-In because "we contained it internally"',
+        'Waiting for more evidence before isolating compromised endpoints'
+      ],
+      businessImpact: 'APT group with financial motivation actively targeting your organization. If successful: theft of banking credentials, wire fraud, customer data exfiltration. Regulatory: mandatory CERT-In 6-hour reporting for APT incidents. Potential financial loss: ₹10-100 Crore. Sector-wide implications if attack infrastructure is shared.',
+      frameworks: ['MITRE ATT&CK T1071.001', 'CERT-In Mandatory Reporting', 'NIST CSF DE.AE-2', 'ISO 27001 A.16.1.2'],
+      certAlignment: ['CySA+ CS0-003', 'CEH v12', 'CompTIA Security+']
+    },
+    {
+      id: 'TI-INC-002',
+      title: 'Zero-Day Vulnerability in Enterprise VPN — Active Exploitation',
+      severity: 'critical' as const,
+      category: 'Vulnerability Intelligence',
+      mitreTactic: 'Initial Access',
+      mitreId: 'T1190',
+      description: 'Threat intel feed reports active exploitation of zero-day in your VPN vendor (CVE-2024-XXXX, CVSS 9.8). No patch available. Exploit code published on underground forums. Your organization runs the vulnerable version.',
+      timeline: [
+        { time: '14:00', event: 'Commercial TI feed: Zero-day CVE-2024-XXXX in VPN vendor, active exploitation', source: 'CrowdStrike' },
+        { time: '14:05', event: 'Vendor advisory confirms vulnerability, no patch yet, mitigation available', source: 'Vendor Advisory' },
+        { time: '14:10', event: 'Asset check: VPN-GW-01 and VPN-GW-02 running vulnerable version 8.3.2', source: 'CMDB' },
+        { time: '14:15', event: 'Exploit code found on dark web forum targeting financial sector', source: 'Dark Web Monitor' },
+        { time: '14:20', event: 'Scanning activity detected targeting VPN ports from 5 source IPs', source: 'Firewall' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Confirm vulnerability applicability to your environment', tool: 'CMDB + Vulnerability Scanner', expected: 'Both VPN gateways running vulnerable version', hint: 'Check exact version numbers against vendor advisory' },
+        { step: 2, action: 'Review VPN access logs for signs of exploitation', tool: 'SIEM', expected: 'Check for anomalous authentication or unusual POST requests to VPN', hint: 'Look for exploitation indicators mentioned in the advisory' },
+        { step: 3, action: 'Implement vendor-recommended mitigations', tool: 'Change Management', expected: 'Apply WAF rules, restrict VPN access to known IP ranges, enable MFA', hint: 'Emergency change — document risk acceptance for any service disruption' },
+        { step: 4, action: 'Create detection rules for exploitation attempts', tool: 'SIEM + IDS', expected: 'Signature-based detection for known exploit patterns', hint: 'Use IOCs from threat intel to create specific detection rules' }
+      ],
+      iocs: [
+        { type: 'CVE', value: 'CVE-2024-XXXX', context: 'Zero-day — CVSS 9.8, pre-auth RCE in VPN appliance' },
+        { type: 'IP', value: '5 scanning IPs', context: 'Active reconnaissance targeting VPN infrastructure globally' },
+        { type: 'Pattern', value: 'Anomalous POST to /api/v1/auth', context: 'Exploitation attempt signature from vendor advisory' }
+      ],
+      correctAction: 'Implement vendor mitigations immediately (WAF rules, IP restriction). Monitor VPN logs 24/7 for exploitation attempts. Brief leadership on risk of zero-day with no patch. Prepare contingency plan for VPN service disruption. Track vendor patch release timeline. Report to CERT-In if exploitation confirmed.',
+      wrongActions: [
+        'Waiting for the official patch before taking any action',
+        'Assuming your VPN is not being targeted because you are a small organization',
+        'Only monitoring without implementing available mitigations',
+        'Not informing leadership about the zero-day risk exposure'
+      ],
+      businessImpact: 'Zero-day in perimeter security device with no patch. If exploited: attacker gains pre-authentication remote code execution on VPN gateway — direct access to internal network. All remote workforce connectivity at risk. Estimated downtime cost: ₹15 Lakh/hour. Regulatory reporting mandatory if exploitation confirmed.',
+      frameworks: ['NIST CSF RS.MI-3', 'CERT-In Zero-Day Reporting', 'ISO 27001 A.12.6.1', 'CIS Control 7'],
+      certAlignment: ['CySA+ CS0-003', 'CompTIA Security+', 'CISSP Domain 6']
+    }
+  ],
   progression: [
     { level: 'learn', label: 'LEARN', description: 'Understand threat intelligence lifecycle and IOC types', tasks: ['Study IOC types (IP, domain, hash, URL, email)', 'Learn STIX/TAXII standards', 'Understand threat actor profiling', 'Review MITRE ATT&CK framework'], unlockCriteria: 'Complete reading' },
     { level: 'do', label: 'DO', description: 'Perform IOC lookups and enrichment', tasks: ['Look up suspicious IP in threat intel feeds', 'Check file hash against malware databases', 'Review threat actor profile', 'Map IOC to MITRE ATT&CK technique'], unlockCriteria: 'Complete guided lookups' },
@@ -737,7 +890,85 @@ const complianceContent: SOCToolContent = {
     where: 'GRC platform integrated with: SIEM (incident evidence), IAM (access reviews), Asset CMDB (scope), Ticketing (remediation tracking), Document Management (policies, procedures).',
     how: 'Framework Selection → Control Mapping → Current State Assessment → Gap Analysis → Remediation Planning → Evidence Collection → Continuous Monitoring → Audit Readiness → Reporting → Improvement Cycle.'
   },
-  incidents: [],
+  incidents: [
+    {
+      id: 'GRC-INC-001',
+      title: 'Data Breach Triggers Multi-Framework Compliance Response',
+      severity: 'critical' as const,
+      category: 'Regulatory Compliance Emergency',
+      mitreTactic: 'Impact',
+      mitreId: 'T1567',
+      description: 'Confirmed data breach: 50,000 customer records (including Aadhaar, PAN, bank details) exfiltrated to external cloud storage. DPDP Act 72-hour notification clock starts now. CERT-In 6-hour mandatory reporting triggered. PCI DSS incident response procedures activated. ISO 27001 nonconformity raised.',
+      timeline: [
+        { time: '10:00', event: 'SOC confirms data exfiltration — 50,000 records to external Google Drive', source: 'DLP + SIEM' },
+        { time: '10:05', event: 'DPDP Act 72-hour notification timer STARTS', source: 'GRC Engine' },
+        { time: '10:05', event: 'CERT-In 6-hour mandatory reporting timer STARTS', source: 'GRC Engine' },
+        { time: '10:15', event: 'Data classification: Aadhaar (sensitive PII), PAN, bank account numbers', source: 'Data Classification' },
+        { time: '10:30', event: 'PCI DSS incident response activated — payment card data in breach scope', source: 'GRC Engine' },
+        { time: '10:45', event: 'Legal team notified, board briefing scheduled', source: 'Legal' },
+        { time: '11:00', event: 'ISO 27001 A.16.1.5 nonconformity logged', source: 'GRC Engine' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Classify the breach under all applicable frameworks', tool: 'GRC Dashboard', expected: 'DPDP Act, CERT-In, PCI DSS, ISO 27001 all triggered', hint: 'Aadhaar = DPDP, payment data = PCI DSS, any breach = CERT-In + ISO' },
+        { step: 2, action: 'Start all regulatory notification timers', tool: 'Compliance Timer', expected: 'CERT-In: 6h, DPDP: 72h, PCI DSS: 72h, Insurance: 48h', hint: 'CERT-In is the most urgent — only 6 hours' },
+        { step: 3, action: 'Prepare CERT-In mandatory incident report', tool: 'Report Builder', expected: 'Complete report with incident type, affected systems, data scope, containment status', hint: 'CERT-In requires: incident type, systems affected, suspected cause, remediation steps' },
+        { step: 4, action: 'Collect and preserve evidence for all frameworks', tool: 'Evidence Repository', expected: 'Forensic images, logs, DLP alerts, access records — chain of custody maintained', hint: 'Evidence must be court-admissible — maintain chain of custody documentation' }
+      ],
+      iocs: [
+        { type: 'Data', value: '50,000 records', context: 'Aadhaar, PAN, bank details — multi-regulation breach scope' },
+        { type: 'Destination', value: 'drive.google.com', context: 'Personal cloud storage — unauthorized data transfer destination' },
+        { type: 'Timer', value: '6 hours / 72 hours', context: 'CERT-In mandatory reporting / DPDP Act notification deadlines' }
+      ],
+      correctAction: 'Immediately start all compliance timers. Prepare CERT-In report (6h deadline). Notify Data Protection Board under DPDP Act (72h). Activate PCI DSS incident response plan. Preserve all evidence with chain of custody. Brief legal team and board. Engage forensics firm. Prepare customer notification communications. Document everything for regulatory audit.',
+      wrongActions: [
+        'Focusing only on technical containment without starting compliance timers',
+        'Waiting to "fully investigate" before notifying CERT-In (6h deadline is absolute)',
+        'Not recognizing PCI DSS applicability because "it is only Indian regulations"',
+        'Deleting logs to "clean up" instead of preserving as evidence'
+      ],
+      businessImpact: 'Multi-framework regulatory emergency. DPDP Act: fine up to ₹250 Crore for non-compliance. CERT-In: criminal penalties for failure to report within 6 hours. PCI DSS: potential loss of card processing privileges. ISO 27001: certification at risk. Customer trust: catastrophic damage. Insurance: coverage contingent on timely notification. Estimated total cost: ₹50-500 Crore including fines, remediation, and reputation damage.',
+      frameworks: ['DPDP Act Section 8', 'CERT-In 6-Hour Rule', 'PCI DSS Req 12.10', 'ISO 27001 A.16.1.5', 'IT Act Section 43A'],
+      certAlignment: ['CISSP Domain 1', 'CISA', 'CompTIA Security+']
+    },
+    {
+      id: 'GRC-INC-002',
+      title: 'ISO 27001 Surveillance Audit — Critical Nonconformities Found',
+      severity: 'high' as const,
+      category: 'Audit & Compliance Failure',
+      mitreTactic: 'Defense Evasion',
+      mitreId: 'T1562',
+      description: 'Annual ISO 27001 surveillance audit identified 3 major nonconformities: logging disabled on 12 servers, access reviews not performed for 6 months, and incident response plan not tested in 14 months. Certification suspension risk if not remediated within 30 days.',
+      timeline: [
+        { time: 'Day 1', event: 'External auditor begins ISO 27001 surveillance audit', source: 'Audit Schedule' },
+        { time: 'Day 2', event: 'Finding 1: A.12.4.1 — Event logging disabled on 12 production servers', source: 'Auditor' },
+        { time: 'Day 2', event: 'Finding 2: A.9.2.5 — Access reviews not performed since 6 months', source: 'Auditor' },
+        { time: 'Day 3', event: 'Finding 3: A.16.1.5 — IR plan tested 14 months ago (annual requirement)', source: 'Auditor' },
+        { time: 'Day 3', event: 'Auditor issues CAR (Corrective Action Report) — 30-day remediation deadline', source: 'Auditor' },
+        { time: 'Day 3', event: 'Certification body notified — suspension review in 45 days', source: 'Certification Body' }
+      ],
+      investigationSteps: [
+        { step: 1, action: 'Review audit findings and classify severity', tool: 'GRC Dashboard', expected: '3 major nonconformities — certification at risk', hint: 'Major nonconformities require root cause analysis and corrective action plan' },
+        { step: 2, action: 'Perform root cause analysis for each finding', tool: 'RCA Template', expected: 'Logging: config drift after migration. Access reviews: process owner left. IR test: budget cut.', hint: 'Root cause should address WHY the control failed, not just WHAT happened' },
+        { step: 3, action: 'Create corrective action plan with owners and deadlines', tool: 'Remediation Tracker', expected: 'Each finding has: owner, action items, evidence required, deadline', hint: 'Actions must be completable within 30 days — prioritize accordingly' },
+        { step: 4, action: 'Implement fixes and collect evidence', tool: 'Evidence Repository', expected: 'Re-enable logging, complete access reviews, schedule IR tabletop', hint: 'Document everything — the auditor will verify evidence during follow-up' }
+      ],
+      iocs: [
+        { type: 'Finding', value: 'A.12.4.1 — Logging Disabled', context: '12 servers without event logging — blind spots in detection coverage' },
+        { type: 'Finding', value: 'A.9.2.5 — Access Reviews', context: '6 months overdue — orphaned accounts, privilege creep risk' },
+        { type: 'Finding', value: 'A.16.1.5 — IR Plan Testing', context: '14 months since last test — response capability unverified' }
+      ],
+      correctAction: 'Accept audit findings professionally. Perform root cause analysis within 5 days. Create corrective action plan with specific owners and deadlines. Re-enable logging on all 12 servers immediately. Schedule emergency access review. Plan IR tabletop exercise within 2 weeks. Provide weekly progress updates to certification body. Document all evidence meticulously.',
+      wrongActions: [
+        'Arguing with the auditor about finding severity',
+        'Treating this as a paperwork exercise without fixing underlying issues',
+        'Only fixing the 3 specific findings without checking for similar gaps',
+        'Rushing fixes without proper documentation (auditor needs evidence)'
+      ],
+      businessImpact: 'ISO 27001 certification at risk — 30-day remediation deadline. Certification suspension impacts: customer contracts requiring ISO compliance, insurance coverage, competitive positioning, regulatory standing. Many enterprise clients require ISO 27001 for vendor qualification — potential loss of key accounts. Estimated business impact of suspension: ₹5-25 Crore in lost contracts.',
+      frameworks: ['ISO 27001 Annex A', 'ISO 27001 Clause 10.1', 'NIST CSF', 'CIS Controls'],
+      certAlignment: ['CISA', 'CISSP Domain 1', 'ISO 27001 Lead Auditor']
+    }
+  ],
   progression: [
     { level: 'learn', label: 'LEARN', description: 'Understand regulatory frameworks and compliance obligations', tasks: ['Study CERT-In mandatory reporting requirements', 'Learn DPDP Act 2023 obligations', 'Understand ISO 27001 Annex A controls', 'Review PCI DSS requirements'], unlockCriteria: 'Complete reading' },
     { level: 'do', label: 'DO', description: 'Navigate compliance dashboards and collect evidence', tasks: ['Review compliance control status dashboard', 'Collect evidence for a specific control', 'Start a CERT-In 6-hour notification timer', 'Map an incident to affected frameworks'], unlockCriteria: 'Complete guided tasks' },
