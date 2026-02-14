@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import {
   BookOpen, Sparkles, Lightbulb, CheckCircle2, Globe, Target,
   Shield, Database, Users, Brain, FileText, AlertTriangle,
-  ArrowUpRight,
+  ArrowUpRight, HelpCircle,
 } from "lucide-react";
 import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
 import type { CourseCode } from "@/data/courses";
@@ -120,6 +120,61 @@ function DomainIntegration({ domains }: { domains: ConceptDefinition["domainInte
                 <p className="text-xs text-muted-foreground mt-0.5">{value}</p>
               </div>
             </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const fiveW1HConfig = [
+  { key: 'what',  label: 'WHAT',  icon: '📋', color: 'text-blue-400',    bg: 'bg-blue-500/10',    border: 'border-blue-500/20' },
+  { key: 'why',   label: 'WHY',   icon: '🎯', color: 'text-red-400',     bg: 'bg-red-500/10',     border: 'border-red-500/20' },
+  { key: 'who',   label: 'WHO',   icon: '👥', color: 'text-green-400',   bg: 'bg-green-500/10',   border: 'border-green-500/20' },
+  { key: 'when',  label: 'WHEN',  icon: '⏱️', color: 'text-amber-400',   bg: 'bg-amber-500/10',   border: 'border-amber-500/20' },
+  { key: 'where', label: 'WHERE', icon: '📍', color: 'text-purple-400',  bg: 'bg-purple-500/10',  border: 'border-purple-500/20' },
+  { key: 'how',   label: 'HOW',   icon: '⚙️', color: 'text-cyan-400',    bg: 'bg-cyan-500/10',    border: 'border-cyan-500/20' },
+] as const;
+
+function FiveW1HPanel({ data }: { data: NonNullable<ConceptDefinition["fiveW1H"]> }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  return (
+    <div className="mt-4 rounded-lg border border-border/50 bg-card/50 overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-3 bg-secondary/30 border-b border-border/30">
+        <HelpCircle className="w-4 h-4 text-primary" />
+        <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider">5W1H Deep-Dive Framework</h4>
+      </div>
+      <div className="divide-y divide-border/30">
+        {fiveW1HConfig.map(({ key, label, icon, color, bg, border }) => {
+          const value = data[key as keyof typeof data];
+          if (!value) return null;
+          const isOpen = expanded === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setExpanded(isOpen ? null : key)}
+              className="w-full text-left"
+            >
+              <div className={cn(
+                "flex items-start gap-3 px-4 py-3 transition-colors",
+                isOpen ? bg : "hover:bg-secondary/20"
+              )}>
+                <div className={cn(
+                  "shrink-0 w-16 flex items-center gap-1.5 pt-0.5",
+                )}>
+                  <span className="text-sm">{icon}</span>
+                  <span className={cn("text-xs font-bold tracking-wider", color)}>{label}</span>
+                </div>
+                <p className={cn(
+                  "text-sm leading-relaxed",
+                  isOpen ? "text-foreground" : "text-muted-foreground line-clamp-2"
+                )}>
+                  {value}
+                </p>
+              </div>
+            </button>
           );
         })}
       </div>
@@ -261,6 +316,9 @@ export function CourseConceptExplorer({
 
                 {/* Visual Example */}
                 <ConceptVisualization visual={concept.visualExample} accent={theme.accent} />
+
+                {/* 5W1H Deep-Dive Framework */}
+                {concept.fiveW1H && <FiveW1HPanel data={concept.fiveW1H} />}
 
                 {/* Framework Badges */}
                 <FrameworkBadges frameworks={concept.frameworks} />
