@@ -115,7 +115,17 @@ const CCNAModuleDetail = () => {
               onComplete={() => {
                 if (activeLab) {
                   markLabComplete(activeLab.id, 100);
-                  updateProgress(moduleId, { status: "in_progress", completedLabs: 1 });
+                  // Count how many labs in this module are now complete (including this one)
+                  const completedCount = moduleLabs.filter(
+                    (l) => l.id === activeLab.id || localStorage.getItem(`lab_${l.id}_complete`) === "true"
+                  ).length;
+                  const allDone = completedCount >= moduleLabs.length;
+                  // Also store a flag so the count is accurate on reload
+                  localStorage.setItem(`lab_${activeLab.id}_complete`, "true");
+                  updateProgress(moduleId, {
+                    status: allDone ? "completed" : "in_progress",
+                    completedLabs: completedCount,
+                  });
                   toast({ title: "🎉 Lab Completed!", description: `Great work on ${activeLab.title}!` });
                 }
               }}
