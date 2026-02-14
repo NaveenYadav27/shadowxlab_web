@@ -68,32 +68,27 @@ const Curriculum = () => {
 
   const courseParam = searchParams.get("course");
 
-  const initialCourse = useMemo(() => {
-    const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh", "linux"];
+  // URL param is the single source of truth for course selection
+  const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh", "linux"];
 
-    // 1) URL param wins (deep link)
-    if (allowed.includes(courseParam as CourseCode)) {
-      return courseParam as CourseCode;
-    }
-
-    // 2) Fallback: last selection (handles plain /curriculum links)
+  const getInitialCourse = (): CourseCode => {
+    if (allowed.includes(courseParam as CourseCode)) return courseParam as CourseCode;
     const last = localStorage.getItem("sx_last_course");
-    if (allowed.includes(last as CourseCode)) {
-      return last as CourseCode;
-    }
-
-    // 3) Default
+    if (allowed.includes(last as CourseCode)) return last as CourseCode;
     return "soc";
+  };
+
+  const [selectedCourse, setSelectedCourse] = useState<CourseCode>(getInitialCourse);
+
+  // Always sync state when URL param changes (covers SPA navigation)
+  useEffect(() => {
+    if (courseParam && allowed.includes(courseParam as CourseCode)) {
+      setSelectedCourse(courseParam as CourseCode);
+    }
   }, [courseParam]);
 
-  const [selectedCourse, setSelectedCourse] = useState<CourseCode>(initialCourse);
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
-
-  // Keep state in sync only when the URL param is actually present/changed
-  useEffect(() => {
-    if (courseParam) setSelectedCourse(initialCourse);
-  }, [courseParam, initialCourse]);
 
   // Persist last selection for non-deep-linked entrypoints
   useEffect(() => {
