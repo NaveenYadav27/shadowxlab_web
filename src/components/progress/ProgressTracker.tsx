@@ -121,9 +121,14 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
   const enrolledConfigs = allConfigs.filter(c => enrolledCodes.has(c.code));
   const displayConfigs = enrolledConfigs.length > 0 ? enrolledConfigs : allConfigs;
 
-  const [selectedCourse, setSelectedCourse] = useState<string | null>(
-    displayConfigs.length > 0 ? displayConfigs[0].code : null
-  );
+  // Respect last-selected course context for initial tab
+  const getInitialCourse = () => {
+    const lastCourse = localStorage.getItem('sx_last_course');
+    if (lastCourse && displayConfigs.some(c => c.code === lastCourse)) return lastCourse;
+    return displayConfigs.length > 0 ? displayConfigs[0].code : null;
+  };
+
+  const [selectedCourse, setSelectedCourse] = useState<string | null>(getInitialCourse);
 
   const selectedConfig = displayConfigs.find(c => c.code === selectedCourse);
 
@@ -165,7 +170,10 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
             return (
               <button
                 key={config.code}
-                onClick={() => setSelectedCourse(config.code)}
+                onClick={() => {
+                  setSelectedCourse(config.code);
+                  localStorage.setItem('sx_last_course', config.code);
+                }}
                 className={cn(
                   "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all",
                   "cursor-pointer",
