@@ -674,32 +674,269 @@ const CompliancePanel: React.FC<{ legalNotices: any[]; complianceScore: number }
   </div>
 );
 
-// Labs Panel
-const LabsPanel: React.FC<{ labs: any[]; onStartLab: (id: string) => void }> = ({ labs, onStartLab }) => (
-  <div className="space-y-4">
-    <h2 className="font-display font-semibold">Available Labs</h2>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-      {labs.map(lab => (
+// Labs Panel - Real-World Scenario Categories
+const scenarioCategories = [
+  {
+    id: 'threat-detection',
+    title: 'Threat Detection & Triage',
+    icon: AlertTriangle,
+    color: 'text-destructive',
+    bgColor: 'bg-destructive/10 border-destructive/20',
+    description: 'Live alert queues, SIEM triage, and false positive elimination under SLA pressure.',
+    realWorldContext: 'Day 1 SOC shift — you inherit a queue of 47 alerts. Clock is ticking.',
+    moduleRange: [7, 8, 9, 10, 11, 12],
+    tags: ['triage', 'siem', 'alerts', 'detection', 'l1-skills'],
+  },
+  {
+    id: 'incident-response',
+    title: 'Incident Response & Containment',
+    icon: Shield,
+    color: 'text-warning',
+    bgColor: 'bg-warning/10 border-warning/20',
+    description: 'End-to-end IR workflows: detect, contain, eradicate, recover, and document.',
+    realWorldContext: 'Ransomware hit the finance server at 2 AM. You are the first responder.',
+    moduleRange: [13, 14, 15, 16, 17],
+    tags: ['incident', 'response', 'containment', 'forensics', 'playbook'],
+  },
+  {
+    id: 'foundation-ops',
+    title: 'SOC Foundation & Operations',
+    icon: Monitor,
+    color: 'text-primary',
+    bgColor: 'bg-primary/10 border-primary/20',
+    description: 'Company onboarding, asset discovery, network mapping, and security control identification.',
+    realWorldContext: 'Your first week as SOC L1 — understand the environment before you defend it.',
+    moduleRange: [1, 2, 3, 4, 5, 6],
+    tags: ['foundation', 'onboarding', 'assets', 'network', 'controls'],
+  },
+  {
+    id: 'log-analysis',
+    title: 'Log Analysis & Evidence Collection',
+    icon: Database,
+    color: 'text-info',
+    bgColor: 'bg-info/10 border-info/20',
+    description: 'Parse auth logs, network traffic, endpoint telemetry — build timelines from raw evidence.',
+    realWorldContext: 'Legal wants a forensic timeline by EOD. All you have are 6 log sources.',
+    moduleRange: [6, 9, 10, 11],
+    tags: ['logs', 'evidence', 'timeline', 'analysis', 'forensics'],
+  },
+  {
+    id: 'compliance-grc',
+    title: 'Compliance & Regulatory Response',
+    icon: Scale,
+    color: 'text-success',
+    bgColor: 'bg-success/10 border-success/20',
+    description: 'CERT-In 6-hour reporting, DPDP Act compliance, ISO 27001 audit evidence preparation.',
+    realWorldContext: 'Breach confirmed. CERT-In wants your report in 6 hours. DPDP clock starts now.',
+    moduleRange: [15, 16, 17, 18, 19],
+    tags: ['compliance', 'legal', 'cert-in', 'dpdp', 'iso27001', 'grc'],
+  },
+  {
+    id: 'soc-readiness',
+    title: 'Full SOC Readiness & Stress Testing',
+    icon: Activity,
+    color: 'text-accent-foreground',
+    bgColor: 'bg-accent/30 border-accent/30',
+    description: 'Near-production SOC shifts with noise, pressure, conflicting priorities, and real consequences.',
+    realWorldContext: '8-hour simulated shift. Multiple incidents. Stakeholder pressure. No hand-holding.',
+    moduleRange: [18, 19],
+    tags: ['readiness', 'stress', 'shift', 'production', 'workday'],
+  },
+];
+
+const difficultyConfig = {
+  beginner: { label: 'Foundation', color: 'bg-primary/20 text-primary', order: 0 },
+  intermediate: { label: 'Operational', color: 'bg-warning/20 text-warning', order: 1 },
+  advanced: { label: 'Pressure', color: 'bg-destructive/20 text-destructive', order: 2 },
+};
+
+const LabsPanel: React.FC<{ labs: any[]; onStartLab: (id: string) => void }> = ({ labs, onStartLab }) => {
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
+
+  // Only SOC labs (moduleId 1-99)
+  const socLabs = labs.filter((l: any) => l.moduleId >= 1 && l.moduleId <= 99);
+
+  const getLabsForCategory = (cat: typeof scenarioCategories[0]) => {
+    return socLabs.filter((lab: any) => {
+      const moduleMatch = cat.moduleRange.includes(lab.moduleId);
+      const tagMatch = lab.tags?.some((t: string) => cat.tags.includes(t));
+      return moduleMatch || tagMatch;
+    });
+  };
+
+  const filteredCategories = activeCategory === 'all'
+    ? scenarioCategories
+    : scenarioCategories.filter(c => c.id === activeCategory);
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h2 className="font-display text-xl font-bold mb-1">Cyber Range — Live Scenario Labs</h2>
+        <p className="text-sm text-muted-foreground">
+          Real-world incident scenarios. Every lab mirrors an actual SOC task — triage, investigate, contain, report.
+        </p>
+      </div>
+
+      {/* Category Filter */}
+      <div className="flex flex-wrap gap-2">
         <button
-          key={lab.id}
-          onClick={() => onStartLab(lab.id)}
-          className="p-4 rounded-lg bg-card/50 border border-border/50 hover:border-primary/30 transition-colors text-left"
+          onClick={() => setActiveCategory('all')}
+          className={cn(
+            "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
+            activeCategory === 'all'
+              ? "bg-primary text-primary-foreground border-primary"
+              : "bg-secondary/30 text-muted-foreground border-border/50 hover:border-primary/30"
+          )}
         >
-          <div className="flex items-center gap-2 mb-2">
-            <Play className="w-4 h-4 text-primary" />
-            <span className="font-medium">{lab.title}</span>
-          </div>
-          <div className="text-sm text-muted-foreground line-clamp-2">{lab.description}</div>
-          <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
-            <span>{lab.duration}m</span>
-            <span>Module {lab.moduleId}</span>
-            <span className="capitalize">{lab.difficulty}</span>
-          </div>
+          All Scenarios ({socLabs.length})
         </button>
-      ))}
+        {scenarioCategories.map(cat => {
+          const count = getLabsForCategory(cat).length;
+          return (
+            <button
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.id === activeCategory ? 'all' : cat.id)}
+              className={cn(
+                "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5",
+                activeCategory === cat.id
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-secondary/30 text-muted-foreground border-border/50 hover:border-primary/30"
+              )}
+            >
+              <cat.icon className="w-3 h-3" />
+              {cat.title.split(' & ')[0]} ({count})
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Difficulty Filter */}
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-muted-foreground">Difficulty:</span>
+        {['all', 'beginner', 'intermediate', 'advanced'].map(d => (
+          <button
+            key={d}
+            onClick={() => setDifficultyFilter(d)}
+            className={cn(
+              "px-2.5 py-1 rounded text-xs font-medium transition-colors",
+              difficultyFilter === d
+                ? "bg-primary/20 text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            {d === 'all' ? 'All' : difficultyConfig[d as keyof typeof difficultyConfig]?.label || d}
+          </button>
+        ))}
+      </div>
+
+      {/* Scenario Sections */}
+      {filteredCategories.map(cat => {
+        let catLabs = getLabsForCategory(cat);
+        if (difficultyFilter !== 'all') {
+          catLabs = catLabs.filter((l: any) => l.difficulty === difficultyFilter);
+        }
+        if (catLabs.length === 0) return null;
+
+        return (
+          <div key={cat.id} className="space-y-3">
+            {/* Category Header */}
+            <div className={cn("p-4 rounded-xl border", cat.bgColor)}>
+              <div className="flex items-start gap-3">
+                <div className={cn("p-2 rounded-lg bg-background/50")}>
+                  <cat.icon className={cn("w-5 h-5", cat.color)} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-display font-semibold text-base">{cat.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-0.5">{cat.description}</p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-background/60 text-xs font-mono text-muted-foreground border border-border/30">
+                      <Eye className="w-3 h-3 text-primary/70" />
+                      {cat.realWorldContext}
+                    </span>
+                  </div>
+                </div>
+                <span className="text-xs text-muted-foreground whitespace-nowrap">
+                  {catLabs.length} lab{catLabs.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+            </div>
+
+            {/* Labs Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pl-2">
+              {catLabs.map((lab: any) => {
+                const diff = difficultyConfig[lab.difficulty as keyof typeof difficultyConfig];
+                return (
+                  <button
+                    key={lab.id}
+                    onClick={() => onStartLab(lab.id)}
+                    className="group p-4 rounded-xl bg-card/50 border border-border/50 hover:border-primary/40 hover:bg-card/80 transition-all text-left"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                          <Play className="w-3.5 h-3.5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium leading-tight group-hover:text-primary transition-colors">
+                            {lab.title}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                            Module {lab.moduleId}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
+                      {lab.description}
+                    </p>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className={cn("px-2 py-0.5 rounded text-[10px] font-medium", diff?.color || 'bg-secondary text-muted-foreground')}>
+                          {diff?.label || lab.difficulty}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="w-2.5 h-2.5" />
+                          {lab.duration}m
+                        </span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Stats Footer */}
+      <div className="mt-6 p-4 rounded-xl bg-secondary/20 border border-border/30">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div>
+            <div className="text-xl font-bold text-primary">{socLabs.length}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Total Labs</div>
+          </div>
+          <div>
+            <div className="text-xl font-bold text-primary">{scenarioCategories.length}</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Scenario Types</div>
+          </div>
+          <div>
+            <div className="text-xl font-bold text-primary">19</div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Modules Covered</div>
+          </div>
+          <div>
+            <div className="text-xl font-bold text-primary">
+              {Math.round(socLabs.reduce((acc: number, l: any) => acc + (l.duration || 0), 0) / 60)}h+
+            </div>
+            <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Total Lab Time</div>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // Alert Detail Panel
 const AlertDetailPanel: React.FC<{
