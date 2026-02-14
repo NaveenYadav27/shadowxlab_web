@@ -155,10 +155,22 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
           {displayConfigs.map(config => {
             const CourseIcon = config.icon;
             return (
-              <span key={config.code} className={cn("flex items-center gap-1.5 text-xs", config.accentColor)}>
+              <button
+                key={config.code}
+                onClick={() => {
+                  const el = document.getElementById(`course-progress-${config.code}`);
+                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className={cn(
+                  "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all",
+                  "hover:scale-105 cursor-pointer",
+                  config.accentColor,
+                  "border-border/50 hover:border-current bg-card/30 hover:bg-card/60"
+                )}
+              >
                 <CourseIcon className="w-3.5 h-3.5" />
                 {config.name}
-              </span>
+              </button>
             );
           })}
         </div>
@@ -176,7 +188,7 @@ function CourseProgressSection({ config, progress }: { config: CourseProgressCon
   const CourseIcon = config.icon;
 
   return (
-    <div className="space-y-4">
+    <div id={`course-progress-${config.code}`} className="space-y-4 scroll-mt-24">
       <div className="flex items-center gap-3">
         <CourseIcon className={cn("w-6 h-6", config.accentColor)} />
         <h3 className="font-display text-lg font-semibold">{config.name}</h3>
