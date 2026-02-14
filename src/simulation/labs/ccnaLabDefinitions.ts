@@ -511,6 +511,11 @@ export const ccnaLab_VLANHopping: LabDefinition = {
   ]
 };
 
+// Import additional foundation labs
+import { ccnaFoundationLabs } from './ccnaFoundationLabs';
+// Import extended labs
+import { allCCNAExtendedLabs } from './ccnaLabsExtended';
+
 // ================================================================
 // Export all CCNA labs
 // ================================================================
@@ -518,7 +523,9 @@ export const ccnaLab_VLANHopping: LabDefinition = {
 export const allCCNALabs: LabDefinition[] = [
   ccnaLab_OSI_Troubleshooting,
   ccnaLab_SubnetDesign,
-  ccnaLab_VLANHopping
+  ccnaLab_VLANHopping,
+  ...ccnaFoundationLabs,
+  ...allCCNAExtendedLabs
 ];
 
 // Get CCNA labs by module
