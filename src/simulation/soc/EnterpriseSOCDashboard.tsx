@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SOCToolWorkspace } from './SOCToolWorkspace';
 
 // ============================================================================
 // METRIC CARD
@@ -484,14 +485,17 @@ export const EnterpriseSOCDashboard: React.FC<EnterprisSOCDashboardProps> = ({
             </div>
           </div>
 
-          <Tabs defaultValue="offenses" className="w-full">
-            <TabsList className="w-full grid grid-cols-4">
+          <Tabs defaultValue="workspace" className="w-full">
+            <TabsList className="w-full grid grid-cols-3">
+              <TabsTrigger value="workspace">Tool Workspace</TabsTrigger>
               <TabsTrigger value="offenses">Offenses</TabsTrigger>
               <TabsTrigger value="events">Events</TabsTrigger>
-              <TabsTrigger value="assets">Assets</TabsTrigger>
-              <TabsTrigger value="reports">Reports</TabsTrigger>
             </TabsList>
             
+            <TabsContent value="workspace" className="mt-3">
+              <SOCToolWorkspace toolId={activeTool} />
+            </TabsContent>
+
             <TabsContent value="offenses" className="mt-3">
               <OffenseQueue />
             </TabsContent>
@@ -517,20 +521,6 @@ export const EnterpriseSOCDashboard: React.FC<EnterprisSOCDashboardProps> = ({
                     <p className="text-sm">No events in stream</p>
                   </div>
                 )}
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="assets" className="mt-3">
-              <div className="text-center py-8 text-muted-foreground">
-                <Server className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Asset inventory available in Module 2+</p>
-              </div>
-            </TabsContent>
-            
-            <TabsContent value="reports" className="mt-3">
-              <div className="text-center py-8 text-muted-foreground">
-                <FileText className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">Reporting module available in Module 18+</p>
               </div>
             </TabsContent>
           </Tabs>
