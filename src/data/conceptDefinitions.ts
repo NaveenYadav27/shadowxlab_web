@@ -12,6 +12,15 @@ export interface ConceptDefinition {
   };
   realWorldExample: string;
   whyItMatters: string;
+  // 5W1H Deep-Dive Framework
+  fiveW1H?: {
+    what: string;
+    why: string;
+    who: string;
+    when: string;
+    where: string;
+    how: string;
+  };
   // Framework mappings
   frameworks?: {
     name: string;
@@ -3001,6 +3010,14 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "169.254.0.0/16 = APIPA (link-local), indicates DHCP failure",
         "224.0.0.0/4 = multicast, used by routing protocols and streaming"
       ],
+      fiveW1H: {
+        what: "A 32-bit numerical label assigned to every device participating in an IP network. Composed of four octets separated by dots (dotted-decimal notation). Each octet ranges 0–255, giving a total address space of ~4.3 billion unique addresses. Divided into a network portion (identifies the subnet) and a host portion (identifies the device within that subnet).",
+        why: "Without IP addresses, no device can be identified, no packet can be routed, and no log can be attributed. Every firewall rule, every SIEM correlation, every threat intel IOC, and every incident report references IP addresses. Misreading an IP range means misclassifying an alert — internal lateral movement misidentified as external C2 traffic, or vice versa.",
+        who: "Network engineers assign and manage IP addressing schemes. Firewall admins write rules using IP ranges. SOC L1 analysts triage alerts by source/destination IP classification. Threat intel teams publish malicious IP IOCs. GRC auditors verify that segmentation policies match compliance requirements.",
+        when: "IP classification happens in the first 5 seconds of every alert triage. Before reading any other field — severity, event type, signature — you identify: Is the source internal or external? Is the destination a critical server subnet or a user VLAN?",
+        where: "IP addresses appear in: SIEM alert fields (src_ip, dst_ip), firewall logs (permit/deny), proxy logs (client_ip), DNS query logs (resolver_ip), endpoint telemetry (local_ip), cloud audit trails (principal_ip), and threat intelligence feeds (indicator_ip).",
+        how: "Step 1: Read the IP octets. Step 2: Check against RFC 1918 private ranges (10.x, 172.16-31.x, 192.168.x). Step 3: If private → internal asset, look up in asset inventory. Step 4: If public → check threat intel (VirusTotal, AbuseIPDB). Step 5: Determine direction (inbound, outbound, lateral). Step 6: Cross-reference with VLAN/subnet map."
+      },
       visualExample: {
         type: 'ascii-soc',
         title: 'IP Address Classification Quick Reference',
@@ -3025,8 +3042,15 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       whyItMatters: "You will read thousands of IP addresses per shift. Millisecond recognition of internal vs external, private vs public, normal vs suspicious is the difference between catching a threat and missing it.",
       frameworks: [
         { name: "RFC 1918", reference: "Private IPv4 address allocation" },
-        { name: "IANA", reference: "IPv4 Special-Purpose Address Registry" }
+        { name: "IANA", reference: "IPv4 Special-Purpose Address Registry" },
+        { name: "NIST SP 800-41", reference: "Firewall & IP filtering guidelines" }
       ],
+      domainIntegration: {
+        soc: "IP addresses are the primary pivot in every alert triage — source/destination classification determines investigation path",
+        grc: "IP-based segmentation is audited for PCI-DSS, HIPAA, and ISO 27001 (A.13 network security)",
+        dataSecurity: "IP ranges define data flow boundaries — DLP policies trigger when sensitive data crosses subnet boundaries",
+        iam: "IP-based access controls restrict administrative access to management subnets only"
+      },
       operationalContext: {
         shiftRelevance: "Every single alert contains IP addresses — classify them instantly",
         analystAction: "Check source/destination against internal ranges → determine direction → assess risk",
@@ -3035,7 +3059,7 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
     },
     {
       topic: "Subnet masks and CIDR notation",
-      definition: "A subnet mask separates the network portion from the host portion of an IP address. CIDR notation (/24, /16, etc.) is the compact form. Understanding subnetting lets you instantly determine if two IPs are on the same network, how many hosts a subnet can hold, and where network boundaries lie — all critical for SOC log analysis.",
+      definition: "A subnet mask separates the network portion from the host portion of an IP address. CIDR notation (/24, /16, etc.) is the compact form. Understanding subnetting lets you instantly determine if two IPs are on the same network, how many hosts a subnet can hold, and where network boundaries lie.",
       keyPoints: [
         "/24 = 255.255.255.0 = 254 usable hosts (most common LAN subnet)",
         "/16 = 255.255.0.0 = 65,534 hosts (large campus networks)",
@@ -3044,12 +3068,53 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Network address = first address (all host bits 0)",
         "Broadcast address = last address (all host bits 1)"
       ],
+      fiveW1H: {
+        what: "A 32-bit value dividing an IP address into network and host portions. Written as dotted-decimal (255.255.255.0) or CIDR prefix length (/24). Bits set to 1 = network portion, bits set to 0 = host portion. A /24 means 24 network bits and 8 host bits = 256 addresses (254 usable).",
+        why: "Every firewall rule, ACL, and routing table entry uses CIDR notation. If you cannot calculate whether 10.20.5.100 belongs to 10.20.4.0/22, you cannot verify if a firewall rule permits or blocks traffic. You cannot determine blast radius during an incident. You cannot audit network segmentation for compliance.",
+        who: "Network architects design subnet schemes. Firewall admins write CIDR-based rules daily. SOC analysts read CIDR in firewall deny logs and SIEM correlation rules. Cloud engineers define VPC subnets in CIDR. Compliance auditors verify CIDR-based isolation meets regulatory requirements.",
+        when: "Subnet math is used during: firewall rule review (is this /16 too permissive?), incident scoping (how many hosts in the affected subnet?), network design (how to subdivide a /16 into department VLANs), and change management (will adding this route conflict with existing subnets?).",
+        where: "CIDR notation appears in: firewall rulesets, routing tables, ACL configurations, cloud security groups (AWS/Azure), SIEM correlation rules, threat intelligence feeds, vulnerability scanner target definitions, and network topology documentation.",
+        how: "Step 1: Convert CIDR to binary — /24 = 11111111.11111111.11111111.00000000. Step 2: AND the IP with the mask to get the network address. Step 3: Invert the mask to get the wildcard → count host addresses (2^host_bits - 2). Step 4: First usable = network + 1, Last usable = broadcast - 1. Quick math: /24=254, /25=126, /26=62, /27=30, /28=14."
+      },
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'CIDR Quick-Calc Reference Table',
+        items: [
+          "┌──────────────────────────────────────────────────────┐",
+          "│  CIDR  │  Mask            │  Hosts │  Use Case       │",
+          "├──────────────────────────────────────────────────────┤",
+          "│  /32   │  255.255.255.255 │  1     │  Host route     │",
+          "│  /30   │  255.255.255.252 │  2     │  Point-to-point │",
+          "│  /28   │  255.255.255.240 │  14    │  Small server   │",
+          "│  /27   │  255.255.255.224 │  30    │  Mgmt VLAN      │",
+          "│  /24   │  255.255.255.0   │  254   │  Standard LAN   │",
+          "│  /22   │  255.255.252.0   │  1022  │  Large dept     │",
+          "│  /16   │  255.255.0.0     │  65534 │  Campus/site    │",
+          "│  /8    │  255.0.0.0       │  16.7M │  Enterprise     │",
+          "└──────────────────────────────────────────────────────┘"
+        ]
+      },
       realWorldExample: "Firewall rule: ALLOW 10.20.0.0/16 → 10.30.5.0/24. Translation: Any host in the 10.20.x.x range (65K+ devices) can reach the 254 hosts in the 10.30.5.x server subnet. Is this too permissive? A /16 source is the entire campus — probably should restrict to specific department VLANs.",
-      whyItMatters: "Firewall rules, ACLs, and SIEM correlation rules all use CIDR notation. If you can't read /22 vs /24, you can't audit rules, and you can't understand scope of an incident."
+      whyItMatters: "Firewall rules, ACLs, and SIEM correlation rules all use CIDR notation. If you can't read /22 vs /24, you can't audit rules, and you can't understand scope of an incident.",
+      frameworks: [
+        { name: "RFC 4632", reference: "CIDR — Classless Inter-Domain Routing" },
+        { name: "PCI-DSS", reference: "Req 1 — Network segmentation verification" },
+        { name: "NIST SP 800-41", reference: "Firewall rule review using CIDR" }
+      ],
+      domainIntegration: {
+        soc: "Every firewall log, ACL hit, and routing decision uses CIDR — reading it is non-negotiable",
+        grc: "PCI-DSS auditors verify cardholder data isolation via CIDR-based subnet segmentation",
+        dataSecurity: "DLP policies often scope data flow monitoring to specific CIDR ranges"
+      },
+      operationalContext: {
+        shiftRelevance: "Firewall deny logs and ACL violations reference CIDR — you must decode them instantly",
+        analystAction: "Read CIDR → calculate host range → determine if rule scope is appropriate → flag overly permissive rules",
+        escalationTrigger: "Overly broad CIDR rules (/8, /16) allowing unrestricted access to sensitive subnets"
+      }
     },
     {
       topic: "Subnetting for enterprise networks",
-      definition: "Enterprise subnetting divides large address spaces into manageable, purpose-specific segments. Each VLAN typically gets its own subnet. The subnet design directly maps to security zones — server subnets, user subnets, management subnets, DMZ subnets. A well-designed scheme makes SOC investigations faster because IP ranges map to business functions.",
+      definition: "Enterprise subnetting divides large address spaces into manageable, purpose-specific segments. Each VLAN typically gets its own subnet. The subnet design directly maps to security zones — server subnets, user subnets, management subnets, DMZ subnets.",
       keyPoints: [
         "VLAN-to-subnet mapping: VLAN 10 = 10.10.10.0/24 (predictable scheme)",
         "Server subnets: Smaller (/27, /28) with tight ACLs",
@@ -3057,12 +3122,56 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Management subnet: Isolated network for device management (SSH, SNMP)",
         "DMZ: Separate subnet(s) for public-facing servers"
       ],
+      fiveW1H: {
+        what: "The practice of dividing a large IP address block into smaller, purpose-specific subnets aligned with organizational structure. Each department, function, or security zone gets a dedicated subnet with its own broadcast domain and access control rules.",
+        why: "Without subnetting, all devices sit in one flat network — any compromise gives lateral access to everything. Subnetting creates security boundaries: Finance cannot directly reach Engineering servers. The DMZ is isolated from internal networks. Management interfaces are unreachable from user VLANs.",
+        who: "Network architects design the subnet plan. Security architects validate that subnets enforce security zone requirements. SOC analysts use the subnet map to instantly identify which department an IP belongs to. Change advisory boards approve subnet changes that affect segmentation.",
+        when: "Subnet design happens during: initial network deployment, data center migrations, cloud VPC creation, office expansions, and post-incident remediation (when poor segmentation allowed lateral movement).",
+        where: "Subnet schemes are documented in: network architecture diagrams, IPAM tools, CMDB asset records, firewall rule documentation, cloud VPC/VNET configurations, and security zone matrices.",
+        how: "Step 1: Inventory all departments and security zones. Step 2: Estimate host count per zone (+30% buffer). Step 3: Assign CIDR blocks using predictable numbering (VLAN 10 = .10.0/24). Step 4: Define inter-subnet ACLs. Step 5: Document and distribute. Step 6: Validate with penetration testing."
+      },
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'Enterprise Subnet Architecture',
+        items: [
+          "┌──────────────────────────────────────────────────────────┐",
+          "│  ENTERPRISE SUBNET MAP — CAMPUS A (10.10.0.0/16)        │",
+          "├──────────────────────────────────────────────────────────┤",
+          "│  VLAN 10  │ 10.10.10.0/24 │ Finance        │ 200 hosts │",
+          "│  VLAN 20  │ 10.10.20.0/24 │ Engineering    │ 180 hosts │",
+          "│  VLAN 30  │ 10.10.30.0/23 │ General Staff  │ 450 hosts │",
+          "│  VLAN 100 │ 10.10.100.0/24│ Servers        │ 50 hosts  │",
+          "│  VLAN 200 │ 10.10.200.0/28│ Management     │ 14 hosts  │",
+          "│  VLAN 250 │ 10.10.250.0/28│ DMZ            │ 10 hosts  │",
+          "├──────────────────────────────────────────────────────────┤",
+          "│  ⚡ 10.10.10.55 in log → Finance user, Campus A        │",
+          "│  ⚡ 10.10.200.3 in log → Network switch mgmt interface │",
+          "└──────────────────────────────────────────────────────────┘"
+        ]
+      },
       realWorldExample: "Enterprise design: 10.10.0.0/16 = Campus A. 10.10.10.0/24 = VLAN 10 (Finance). 10.10.20.0/24 = VLAN 20 (Engineering). 10.10.100.0/24 = Servers. 10.10.200.0/28 = Management. Now when you see 10.10.10.55 in a log, you instantly know: Finance user, Campus A.",
-      whyItMatters: "Good subnet design = fast investigations. When IP addresses tell you the department, location, and device type, you save minutes per alert. At 100+ alerts/shift, this adds up to hours."
+      whyItMatters: "Good subnet design = fast investigations. When IP addresses tell you the department, location, and device type, you save minutes per alert. At 100+ alerts/shift, this adds up to hours.",
+      frameworks: [
+        { name: "NIST SP 800-41", reference: "Network segmentation for security zones" },
+        { name: "PCI-DSS", reference: "Req 1.2 — Restrict connections to cardholder data" },
+        { name: "CIS Controls", reference: "Control 12 — Network Infrastructure Management" },
+        { name: "ISO 27001", reference: "A.13.1 — Network security management" }
+      ],
+      domainIntegration: {
+        soc: "Subnet-to-department mapping turns raw IPs into business context within seconds",
+        grc: "Auditors verify subnet isolation as evidence of network segmentation controls",
+        dataSecurity: "Data classification zones are enforced via subnet boundaries and inter-subnet ACLs",
+        iam: "Privileged access is restricted to management subnets — user VLANs cannot SSH to network devices"
+      },
+      operationalContext: {
+        shiftRelevance: "Your subnet map is your decoder ring — keep it bookmarked for every shift",
+        analystAction: "IP from alert → check subnet map → identify department/zone → assess if traffic pattern is normal",
+        escalationTrigger: "Traffic crossing security zone boundaries without matching an approved firewall rule"
+      }
     },
     {
       topic: "Private vs public addressing",
-      definition: "RFC 1918 defines three private ranges that are not routable on the public internet: 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. All internal enterprise traffic uses private addresses. NAT translates these to public IPs for internet access. SOC analysts must understand this boundary — an alert showing a private IP communicating directly with an external IP (without NAT) indicates misconfiguration or spoofing.",
+      definition: "RFC 1918 defines three private ranges not routable on the public internet: 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. All internal enterprise traffic uses private addresses. NAT translates these to public IPs for internet access.",
       keyPoints: [
         "Private IPs never appear on the public internet (without NAT)",
         "NAT gateway translates private → public for outbound traffic",
@@ -3070,12 +3179,36 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Reverse NAT needed to trace external alerts back to internal hosts",
         "Cloud services (AWS, Azure) also use private ranges internally"
       ],
+      fiveW1H: {
+        what: "Two categories of IPv4 addresses: Private (RFC 1918 — 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) used inside organizations and not routable on the internet, and Public (all other unicast addresses) assigned by ISPs and visible globally. The boundary is enforced by NAT devices at the network edge.",
+        why: "IPv4 has only ~4.3 billion addresses — not enough for every device globally. Private addressing allows unlimited reuse inside organizations. From a security perspective, the private/public boundary is a critical trust boundary: internal traffic stays private, external traffic is untrusted. Attacks crossing this boundary are high-priority SOC events.",
+        who: "ISPs and IANA/RIRs manage public IP allocation. Network engineers design internal private addressing schemes. Firewall admins manage NAT rules at the edge. SOC analysts classify every alert by private/public direction. Compliance teams audit that private networks are properly isolated.",
+        when: "Private/public classification is performed in the first 3 seconds of every alert triage. It determines investigation direction: inbound attack? Outbound compromise? Internal lateral movement? During incident response, tracing across the NAT boundary is critical for identifying the compromised internal host.",
+        where: "The private/public boundary exists at: internet-facing firewalls, NAT gateways, VPN concentrators, cloud VPC internet gateways, and proxy servers. Every packet crossing this boundary should be logged with both pre-NAT and post-NAT addresses.",
+        how: "Step 1: Read IP from alert. Step 2: Check first octet — 10.x = private, 172.16-31.x = private, 192.168.x = private, else = public. Step 3: Determine traffic direction. Step 4: If external IP, check threat intel. Step 5: If NAT involved, correlate with NAT translation logs using timestamp."
+      },
       realWorldExample: "Threat intel report: 'Your IP 203.0.113.50 was seen scanning our servers.' This is your NAT public IP. 500 internal users share this IP for outbound traffic. You need NAT translation logs + timestamp to identify which internal host (10.x.x.x) was responsible.",
-      whyItMatters: "Without understanding NAT, you cannot trace external reports back to internal sources. This is one of the most common SOC investigation challenges."
+      whyItMatters: "Without understanding NAT, you cannot trace external reports back to internal sources. This is one of the most common SOC investigation challenges.",
+      frameworks: [
+        { name: "RFC 1918", reference: "Address Allocation for Private Internets" },
+        { name: "RFC 6598", reference: "Shared Address Space (100.64.0.0/10 for CGNAT)" },
+        { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
+      ],
+      domainIntegration: {
+        soc: "Private/public classification is the first triage decision on every alert",
+        grc: "Compliance frameworks require documentation of all public-facing IP addresses and services",
+        dataSecurity: "Data leaving private address space for public destinations triggers DLP inspection",
+        iam: "Remote access from public IPs requires MFA and conditional access policies"
+      },
+      operationalContext: {
+        shiftRelevance: "Every external threat report references your public NAT IP — trace back to internal source",
+        analystAction: "Classify IP as private/public → determine direction → if external, check threat intel → if NAT, pull translation logs",
+        escalationTrigger: "Private IP address appearing in public routing tables = critical misconfiguration or spoofing"
+      }
     },
     {
       topic: "NAT and its security implications",
-      definition: "Network Address Translation hides internal IP addresses behind one or more public IPs. While NAT provides a layer of obscurity, it also creates investigation challenges: external threat reports reference NAT IPs, not internal hosts. SOC teams must correlate NAT translation tables with timestamps to identify the true source.",
+      definition: "Network Address Translation hides internal IP addresses behind one or more public IPs. While NAT provides obscurity, it creates investigation challenges: external threat reports reference NAT IPs, not internal hosts. SOC teams must correlate NAT translation tables with timestamps to identify the true source.",
       keyPoints: [
         "PAT (Port Address Translation): Many hosts share one public IP via unique ports",
         "Static NAT: 1-to-1 mapping for servers (predictable, easy to trace)",
@@ -3083,8 +3216,56 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "NAT breaks end-to-end visibility unless properly logged",
         "Double NAT: Multiple translation layers compound tracing difficulty"
       ],
+      fiveW1H: {
+        what: "NAT modifies IP packet headers as they cross a network boundary, replacing private source IPs with public IPs (and vice versa). PAT is the most common form — hundreds of internal hosts share one public IP, distinguished by unique source port numbers. Static NAT provides 1:1 mapping for servers needing consistent public addresses.",
+        why: "NAT was created to conserve IPv4 addresses but has major security implications. It provides partial obscurity (internal topology hidden) but creates forensic challenges (external reports reference public NAT IP, not the actual internal offender). Without proper NAT logging, attribution is impossible.",
+        who: "Network engineers configure NAT on firewalls and routers. SOC analysts must understand NAT to correlate external threat reports with internal hosts. Forensic investigators require NAT logs for legal attribution. Compliance teams must ensure NAT logs are retained for audit requirements.",
+        when: "NAT correlation is required when: receiving external abuse reports, investigating outbound C2 communications, tracing data exfiltration to source host, responding to law enforcement requests, and auditing outbound connection patterns. NAT logs must have at least 1-second timestamp precision.",
+        where: "NAT occurs at: perimeter firewalls, cloud NAT gateways (AWS NAT Gateway, Azure NAT), load balancers (SNAT), VPN concentrators, and sometimes at the ISP level (Carrier-Grade NAT using 100.64.0.0/10).",
+        how: "Step 1: Get public IP:port + timestamp from external report. Step 2: Query NAT/firewall translation log for that IP:port at that timestamp. Step 3: Log reveals internal_IP:port → source host identified. Step 4: Look up internal IP in asset inventory. Step 5: Proceed with investigation on the identified internal host."
+      },
+      visualExample: {
+        type: 'ascii-soc',
+        title: 'NAT Translation Log Investigation Flow',
+        items: [
+          "┌──────────────────────────────────────────────────────────┐",
+          "│  NAT INVESTIGATION WORKFLOW                              │",
+          "├──────────────────────────────────────────────────────────┤",
+          "│  External Report:                                        │",
+          "│    203.0.113.50:54321 scanned target at 14:32:00 UTC    │",
+          "│                                                          │",
+          "│  NAT Log Query:                                          │",
+          "│    SELECT * FROM nat_log                                 │",
+          "│    WHERE public_ip = '203.0.113.50'                     │",
+          "│    AND public_port = 54321                               │",
+          "│    AND timestamp BETWEEN '14:31:55' AND '14:32:05'      │",
+          "│                                                          │",
+          "│  Result:                                                  │",
+          "│    10.20.5.88:54321 → 203.0.113.50:54321                │",
+          "│    User: jsmith │ Dept: Finance │ Device: WS-FIN-088    │",
+          "├──────────────────────────────────────────────────────────┤",
+          "│  ⚠ No NAT logs? Attribution is IMPOSSIBLE.               │",
+          "└──────────────────────────────────────────────────────────┘"
+        ]
+      },
       realWorldExample: "Abuse report at 14:32 UTC from IP 203.0.113.50:54321 scanning target. NAT log lookup: 14:32:00 10.20.5.88:54321 → 203.0.113.50:54321. Source identified: 10.20.5.88 = Finance VLAN workstation. User: jsmith. Investigation can proceed.",
-      whyItMatters: "NAT is the #1 reason SOC analysts struggle with attribution. If your organization doesn't log NAT translations, you cannot identify which internal host triggered an external alert."
+      whyItMatters: "NAT is the #1 reason SOC analysts struggle with attribution. If your organization doesn't log NAT translations, you cannot identify which internal host triggered an external alert.",
+      frameworks: [
+        { name: "RFC 3022", reference: "Traditional IP Network Address Translator" },
+        { name: "CERT-In 2022", reference: "6-hour incident reporting requires source attribution" },
+        { name: "PCI-DSS", reference: "Req 10.2 — Audit trail for all system components" }
+      ],
+      domainIntegration: {
+        soc: "NAT log correlation is a daily SOC task — external reports are useless without it",
+        grc: "Regulatory bodies (CERT-In, law enforcement) require IP attribution — NAT logs are legally critical",
+        dataSecurity: "Outbound data exfiltration traces must cross the NAT boundary — logs prove which host sent data",
+        iam: "NAT logs combined with authentication logs provide full user-to-public-IP attribution chain"
+      },
+      operationalContext: {
+        shiftRelevance: "External abuse reports arrive weekly — NAT correlation is your immediate next step",
+        analystAction: "Get external IP:port + timestamp → query NAT logs → identify internal source → begin investigation",
+        escalationTrigger: "NAT logs missing or not retained = critical visibility gap, escalate to network team immediately"
+      }
     },
     {
       topic: "IPv6 addressing basics",
@@ -3096,8 +3277,32 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Modern Windows/Linux auto-enable IPv6 even if not configured",
         "Attackers use IPv6 tunneling to bypass IPv4-only security controls"
       ],
+      fiveW1H: {
+        what: "A 128-bit address protocol designed to replace IPv4. Written as eight groups of four hexadecimal digits separated by colons. Consecutive zero groups can be abbreviated with :: (used once per address). Provides ~3.4×10³⁸ unique addresses.",
+        why: "IPv4 exhaustion is real — IANA allocated the last /8 blocks in 2011. Most security tools were built for IPv4. If your firewall, IDS, or SIEM doesn't inspect IPv6, attackers can use IPv6 tunnels (Teredo, ISATAP, 6to4) to bypass all IPv4-based security controls. IPv6 ignorance = security blind spot.",
+        who: "Network architects plan IPv6 deployment. ISPs provide IPv6 connectivity. OS vendors auto-enable IPv6 on endpoints. Cloud providers support IPv6 in VPCs. SOC analysts must monitor both protocol families. Security tool vendors must support dual-stack inspection.",
+        when: "IPv6 is relevant now — most modern endpoints have it enabled by default. During incident response, check both IPv4 AND IPv6 connections on compromised hosts. During security assessments, verify that security controls cover IPv6. During tool procurement, confirm dual-stack support.",
+        where: "IPv6 appears in: endpoint network configurations, cloud provider networking, CDN traffic, mobile device connections, IoT device communications, and increasingly in enterprise WAN links. Link-local IPv6 (fe80::) exists on every modern OS interface.",
+        how: "Step 1: Check if IPv6 is enabled on your network. Step 2: Verify security tools inspect IPv6 traffic. Step 3: Monitor for IPv6 tunnel protocols in IPv4 traffic (protocol 41, UDP port 3544 for Teredo). Step 4: Include IPv6 addresses in threat intel lookups. Step 5: If not needed, consider disabling via GPO."
+      },
       realWorldExample: "Firewall only inspects IPv4 traffic. Attacker uses IPv6 tunnel (Teredo, 6to4) to communicate with C2 server, completely bypassing firewall rules. EDR detects suspicious process but firewall has no matching deny log — because traffic was IPv6.",
-      whyItMatters: "If your security stack only monitors IPv4, IPv6 is a blind spot. Many organizations have IPv6 enabled by default on endpoints without realizing it."
+      whyItMatters: "If your security stack only monitors IPv4, IPv6 is a blind spot. Many organizations have IPv6 enabled by default on endpoints without realizing it.",
+      frameworks: [
+        { name: "RFC 8200", reference: "Internet Protocol Version 6 Specification" },
+        { name: "NIST SP 800-119", reference: "Guidelines for Secure Deployment of IPv6" },
+        { name: "CIS Controls", reference: "Control 12.6 — Manage network infrastructure" }
+      ],
+      domainIntegration: {
+        soc: "IPv6 tunneling is an active evasion technique — monitor protocol 41 and Teredo (UDP 3544)",
+        grc: "Security assessments must include IPv6 scope — ignoring it creates audit findings",
+        dataSecurity: "Data exfiltration over IPv6 bypasses IPv4-only DLP controls",
+        ai: "Next-gen SIEM and NDR tools use ML to detect anomalous IPv6 traffic patterns"
+      },
+      operationalContext: {
+        shiftRelevance: "Check compromised hosts for IPv6 connections — attackers exploit the blind spot",
+        analystAction: "Verify endpoint IPv6 status → check for tunnel protocols → ensure security tools cover dual-stack",
+        escalationTrigger: "IPv6 tunnel traffic detected on hosts in IPv4-only network = potential evasion, escalate immediately"
+      }
     }
   ],
 
