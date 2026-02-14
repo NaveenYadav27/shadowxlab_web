@@ -13,6 +13,13 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import Mentor from "./pages/Mentor";
 import Reviews from "./pages/Reviews";
+import SOCAnalystTraining from "./pages/SOCAnalystTraining";
+import CybersecurityLabs from "./pages/CybersecurityLabs";
+import IncidentResponseTraining from "./pages/IncidentResponseTraining";
+import GRCComplianceTraining from "./pages/GRCComplianceTraining";
+import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
+import WhyShadowXLab from "./pages/WhyShadowXLab";
+import Contact from "./pages/Contact";
 
 // Auth pages
 import SignIn from "./pages/SignIn";
@@ -64,6 +71,13 @@ const App = () => (
               <Route path="/about" element={<About />} />
               <Route path="/mentor" element={<Mentor />} />
               <Route path="/reviews" element={<Reviews />} />
+              <Route path="/soc-analyst-training" element={<SOCAnalystTraining />} />
+              <Route path="/cybersecurity-labs" element={<CybersecurityLabs />} />
+              <Route path="/incident-response-training" element={<IncidentResponseTraining />} />
+              <Route path="/grc-compliance-training" element={<GRCComplianceTraining />} />
+              <Route path="/cybersecurity-career-roadmap" element={<CybersecurityCareerRoadmap />} />
+              <Route path="/why-shadowxlab" element={<WhyShadowXLab />} />
+              <Route path="/contact" element={<Contact />} />
               
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
