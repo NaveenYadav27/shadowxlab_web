@@ -12,6 +12,7 @@ import {
   ArrowUpRight, HelpCircle,
 } from "lucide-react";
 import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
+import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import type { CourseCode } from "@/data/courses";
 
 // Course-specific theming
@@ -27,41 +28,9 @@ const accentMap: Record<string, { accent: string; accentBg: string; accentBorder
 function ConceptVisualization({ visual, accent }: { visual: ConceptDefinition["visualExample"]; accent: string }) {
   if (!visual) return null;
 
-  if (visual.type === "ascii-soc" || visual.type === "matrix") {
-    return (
-      <div className={cn("mt-4 rounded-lg border bg-background/80 p-4 overflow-x-auto", accent === 'text-primary' ? 'border-primary/30' : 'border-current/20')}>
-        <h4 className={cn("text-sm font-semibold mb-3 flex items-center gap-2", accent)}>
-          <Target className="w-4 h-4" />
-          {visual.title}
-        </h4>
-        <div className="font-mono text-xs leading-relaxed text-foreground/90 whitespace-pre">
-          {visual.items.map((item, idx) => (
-            <div key={idx} className={cn(
-              item.includes('CRITICAL') && 'text-destructive',
-              item.includes('HIGH') && 'text-warning/90',
-              item.includes('──') && 'text-muted-foreground'
-            )}>
-              {item}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="mt-4 rounded-lg border border-border/30 bg-secondary/10 p-4">
-      <h4 className={cn("text-sm font-semibold mb-3 flex items-center gap-2", accent)}>
-        <Target className="w-4 h-4" />
-        {visual.title}
-      </h4>
-      <div className="space-y-1">
-        {visual.items.map((item, idx) => (
-          <div key={idx} className="text-sm text-foreground/90 font-mono whitespace-pre">
-            {item}
-          </div>
-        ))}
-      </div>
+    <div className={cn("mt-4 rounded-lg border bg-background/80 p-4", accent === 'text-primary' ? 'border-primary/30' : 'border-border/30')}>
+      <StyledVisualRenderer items={visual.items} title={visual.title} accent={accent} />
     </div>
   );
 }
