@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { EnterpriseSOCDashboard } from "@/simulation/soc/EnterpriseSOCDashboard";
+import { GuidedSOCSystem } from "@/simulation/guided/GuidedSOCSystem";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,8 @@ const SOCTools = () => {
         </section>
 
         <section className="pb-16">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-4 space-y-8">
+            <GuidedSOCSystem />
             <EnterpriseSOCDashboard />
           </div>
         </section>

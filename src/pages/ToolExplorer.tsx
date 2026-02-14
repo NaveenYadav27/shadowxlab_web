@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileToolSelector, type SimulatorMode, type ToolCategory, type SimulatorOption } from "@/components/mobile/MobileToolSelector";
+import { GuidedSOCSystem } from "@/simulation/guided/GuidedSOCSystem";
 
 const simulatorOptions: SimulatorOption[] = [
   { id: 'entra-users', name: 'User Management', description: 'Review users, MFA status, and group memberships', category: 'entra', icon: Users },
@@ -404,50 +405,11 @@ const ToolExplorer = () => {
           </ResizablePanelGroup>
         </div>
 
-        {/* Instructions */}
+        {/* Guided System */}
         {!isFullscreen && (
-          <Card className="mt-8">
-            <CardHeader>
-              <CardTitle className="text-lg">How to Use</CardTitle>
-              <CardDescription>
-                This sandbox lets you explore Microsoft Security tools without any lab context
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-5 gap-4">
-                <div className="p-4 rounded-lg bg-info/10 border border-info/30">
-                  <h4 className="font-medium text-info mb-2">Entra Admin Center</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Manage users, review sign-in logs, and investigate identity risks.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-success/10 border border-success/30">
-                  <h4 className="font-medium text-success mb-2">Defender XDR</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Triage alerts, view MITRE mappings, and replay attack timelines.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-accent/10 border border-accent/30">
-                  <h4 className="font-medium text-accent mb-2">Sentinel SIEM</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Write KQL queries, hunt for threats, and analyze query results.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-primary/10 border border-primary/30">
-                  <h4 className="font-medium text-primary mb-2">Purview Compliance</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Configure labels, manage DLP policies, and explore data catalog.
-                  </p>
-                </div>
-                <div className="p-4 rounded-lg bg-warning/10 border border-warning/30">
-                  <h4 className="font-medium text-warning mb-2">GRC & Compliance</h4>
-                  <p className="text-sm text-muted-foreground">
-                    CERT-In reporting, DPDP workflow, risk register, and evidence management.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="mt-8">
+            <GuidedSOCSystem />
+          </div>
         )}
       </main>
 
