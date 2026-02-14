@@ -18,7 +18,7 @@ import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useTotalLearningHours } from "@/hooks/useTotalLearningHours";
-import { getModuleRoute } from "@/lib/moduleRoutes";
+import { getModuleRoute, getCourseFromModuleId } from "@/lib/moduleRoutes";
 
 const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
@@ -67,11 +67,21 @@ const Dashboard = () => {
 
   // Find current/next module based on user's actual progress (filtered to enrolled courses)
   const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
-  const inProgressModule = enrolledProgress.find(p => p.status === "in_progress");
-  
+
+  // Respect last-selected course context so we don't default to SOC
+  const lastCourse = localStorage.getItem('sx_last_course');
+  const courseFilteredProgress = lastCourse
+    ? enrolledProgress.filter(p => getCourseFromModuleId(p.moduleId) === lastCourse)
+    : enrolledProgress;
+
+  // Prioritize current course context, fall back to any enrolled course
+  const inProgressModule = courseFilteredProgress.find(p => p.status === "in_progress")
+    || enrolledProgress.find(p => p.status === "in_progress");
+
   // Only suggest "Up Next" if user has active enrollments — prevents defaulting to SOC Module 1
   const nextAvailableModule = activeEnrollments.length > 0
-    ? enrolledProgress.find(p => p.status === "available")
+    ? (courseFilteredProgress.find(p => p.status === "available")
+      || enrolledProgress.find(p => p.status === "available"))
     : undefined;
   const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId;
   const currentModule = currentModuleId ? findModule(currentModuleId) : undefined;
