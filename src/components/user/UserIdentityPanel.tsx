@@ -5,6 +5,7 @@
 // ================================================================
 
 import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -21,6 +22,7 @@ interface UserIdentityPanelProps {
 }
 
 export const UserIdentityPanel = ({ className, compact = false }: UserIdentityPanelProps) => {
+  const navigate = useNavigate();
   const { user, isAdmin, roleLoading } = useAuth();
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
@@ -157,7 +159,8 @@ export const UserIdentityPanel = ({ className, compact = false }: UserIdentityPa
                 <Badge 
                   key={enrollment.courseCode} 
                   variant="secondary"
-                  className="px-3 py-1"
+                  className="px-3 py-1 cursor-pointer hover:bg-primary/20 hover:text-primary transition-colors"
+                  onClick={() => navigate(`/curriculum?course=${enrollment.courseCode}`)}
                 >
                   {course?.shortName || enrollment.courseCode.toUpperCase()}
                 </Badge>
