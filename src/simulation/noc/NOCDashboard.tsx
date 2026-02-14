@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { StyledNetworkTopology } from '@/components/ui/StyledVisualRenderer';
 import {
   AlertTriangle, Clock, Terminal, Network, FileText, CheckCircle2,
   XCircle, ArrowUpRight, ChevronRight, Monitor, Cpu, Activity,
@@ -123,36 +124,8 @@ const ShiftBriefing: React.FC<{ onStart: () => void }> = ({ onStart }) => (
       </div>
 
       {/* Network Overview */}
-      <div className="border border-border/30 rounded-lg p-4 bg-card/30 space-y-3">
-        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Your Network — ShadowX Corp Enterprise</h3>
-        <div className="font-mono text-[11px] text-muted-foreground leading-relaxed whitespace-pre">
-{`┌─────────────────────────────────────────────────────────────────┐
-│                        INTERNET / ISP                          │
-│                     ISP-EDGE-01 (203.0.113.1)                  │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │ OSPF Area 0
-┌──────────────────────────┴──────────────────────────────────────┐
-│  HEADQUARTERS                                                   │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────┐  ┌────────┐│
-│  │ HQ-CORE-RTR │──│ HQ-L3-DIST   │──│ HQ-ACC-SW  │  │ HQ-FW  ││
-│  │ ISR 4331    │  │ Cat 9300     │  │ Cat 9200   │  │ASA 5525││
-│  │ DHCP/NTP    │  │ VLANs 10-99 │  │ PortSec    │  │ACLs    ││
-│  └──────┬──────┘  └──────────────┘  └────────────┘  └────────┘│
-│         │  ┌──────────┐  ┌────────────┐                        │
-│         │  │ HQ-WLC   │  │ HQ-SRV     │                        │
-│         │  │ 9800-CL  │  │ DNS/DHCP   │                        │
-│         │  └──────────┘  │ NTP/Syslog │                        │
-│         │                └────────────┘                        │
-└─────────┼──────────────────────────────────────────────────────┘
-    ┌─────┼─────────────┬─────────────────┐
-    │Area 1             │Area 2           │Area 3
-┌───┴────────┐  ┌───────┴──────┐  ┌───────┴──────┐  ┌───────────┐
-│ BRANCH 1   │  │ BRANCH 2     │  │ BRANCH 3     │  │ AZURE     │
-│ ISR 1111   │  │ ISR 1111     │  │ ISR 1100     │  │ CLOUD     │
-│ 10.20.10/24│  │ 10.30.10/24  │  │ 10.40.10/24  │  │ S2S VPN   │
-│ 30 users   │  │ 25 users     │  │ 15 users     │  │ vWAN Hub  │
-└────────────┘  └──────────────┘  └──────────────┘  └───────────┘`}
-        </div>
+      <div className="border border-border/30 rounded-lg p-4 bg-card/30">
+        <StyledNetworkTopology />
       </div>
 
       {/* Start Button */}

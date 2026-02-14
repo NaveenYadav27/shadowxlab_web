@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StyledArchitectureFromAscii } from '@/components/ui/StyledVisualRenderer';
 
 // ============================================================================
 // 5W1H PANEL
@@ -382,12 +383,8 @@ const ArchitectureVisual: React.FC<{ toolId: SOCToolType }> = ({ toolId }) => {
 
   return (
     <div className="space-y-4">
-      {/* ASCII Diagram */}
-      <div className="p-4 rounded-xl bg-background border border-border/50">
-        <pre className="font-mono text-xs text-primary overflow-x-auto whitespace-pre leading-relaxed">
-          {content.asciiVisual}
-        </pre>
-      </div>
+      {/* Visual Architecture Diagram */}
+      <StyledArchitectureFromAscii asciiText={content.asciiVisual} />
 
       {/* Key Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">

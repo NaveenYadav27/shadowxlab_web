@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useSimulation } from "@/simulation/state/SimulationContext";
 import { BookOpen, Sparkles, Lightbulb, CheckCircle2, Globe, Target, Shield, Database, Users, Brain, FileText, AlertTriangle, Clock, ArrowUpRight } from "lucide-react";
 import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
+import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 
 function formatTime(date: Date) {
   try {
@@ -36,80 +37,9 @@ function buildLiveContext(sim: ReturnType<typeof useSimulation>["state"]): LiveC
 function ConceptVisualization({ visual }: { visual: ConceptDefinition["visualExample"] }) {
   if (!visual) return null;
 
-  // ASCII SOC Dashboard visualization
-  if (visual.type === "ascii-soc" || visual.type === "matrix") {
-    return (
-      <div className="mt-4 rounded-lg border border-primary/30 bg-background/80 p-4 overflow-x-auto">
-        <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
-          <Target className="w-4 h-4" />
-          {visual.title}
-        </h4>
-        <div className="font-mono text-xs leading-relaxed text-foreground/90 whitespace-pre">
-          {visual.items.map((item, idx) => (
-            <div key={idx} className={cn(
-              item.includes('🔴') && 'text-destructive',
-              item.includes('🟠') && 'text-warning',
-              item.includes('🟡') && 'text-yellow-400',
-              item.includes('🟢') && 'text-success',
-              item.includes('CRITICAL') && 'text-destructive',
-              item.includes('HIGH') && 'text-warning/90',
-              item.includes('──') && 'text-muted-foreground'
-            )}>
-              {item}
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="mt-4 rounded-lg border border-primary/20 bg-primary/5 p-4">
-      <h4 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2">
-        <Target className="w-4 h-4" />
-        {visual.title}
-      </h4>
-      
-      {visual.type === "list" && (
-        <ul className="space-y-1.5">
-          {visual.items.map((item, idx) => (
-            <li key={idx} className="text-sm text-foreground/90 font-mono">
-              {item}
-            </li>
-          ))}
-        </ul>
-      )}
-      
-      {visual.type === "diagram" && (
-        <div className="space-y-1">
-          {visual.items.map((item, idx) => (
-            <div key={idx} className="text-sm text-foreground/90 font-mono whitespace-pre">
-              {item}
-            </div>
-          ))}
-        </div>
-      )}
-      
-      {visual.type === "flow" && (
-        <div className="text-sm text-foreground/90 font-mono">
-          {visual.items.map((item, idx) => (
-            <span key={idx}>
-              {item}
-              {idx < visual.items.length - 1 && <span className="text-primary"> </span>}
-            </span>
-          ))}
-        </div>
-      )}
-      
-      {visual.type === "comparison" && (
-        <div className="grid grid-cols-1 gap-1.5">
-          {visual.items.map((item, idx) => (
-            <div key={idx} className="text-sm text-foreground/90 font-mono">
-              {item}
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="mt-4 rounded-lg border border-primary/20 bg-background/80 p-4">
+      <StyledVisualRenderer items={visual.items} title={visual.title} accent="text-primary" />
     </div>
   );
 }
