@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { modules, stageInfo, Stage } from "@/data/modules";
 import { ccnaModules, ccnaStageInfo, type CCNAStage } from "@/data/ccnaModules";
@@ -117,10 +118,14 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
   const enrolledCodes = new Set(enrollments.filter(e => e.isActive).map(e => e.courseCode));
   
   const allConfigs = buildCourseConfigs();
-  // Show enrolled courses first, then others
   const enrolledConfigs = allConfigs.filter(c => enrolledCodes.has(c.code));
-  // Only show courses that have modules defined — do NOT fall back to SOC
   const displayConfigs = enrolledConfigs.length > 0 ? enrolledConfigs : allConfigs;
+
+  const [selectedCourse, setSelectedCourse] = useState<string | null>(
+    displayConfigs.length > 0 ? displayConfigs[0].code : null
+  );
+
+  const selectedConfig = displayConfigs.find(c => c.code === selectedCourse);
 
   // Calculate stats across all enrolled courses
   const enrolledModuleIds = new Set(displayConfigs.flatMap(c => c.modules.map(m => m.id)));
@@ -151,21 +156,22 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
             style={{ width: `${overallProgress}%` }}
           />
         </div>
-        <div className="flex flex-wrap gap-3 mt-3">
+
+        {/* Course Tabs */}
+        <div className="flex flex-wrap gap-2 mt-4">
           {displayConfigs.map(config => {
             const CourseIcon = config.icon;
+            const isActive = selectedCourse === config.code;
             return (
               <button
                 key={config.code}
-                onClick={() => {
-                  const el = document.getElementById(`course-progress-${config.code}`);
-                  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
+                onClick={() => setSelectedCourse(config.code)}
                 className={cn(
                   "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-all",
-                  "hover:scale-105 cursor-pointer",
-                  config.accentColor,
-                  "border-border/50 hover:border-current bg-card/30 hover:bg-card/60"
+                  "cursor-pointer",
+                  isActive
+                    ? cn("border-current bg-current/10 font-semibold scale-105", config.accentColor)
+                    : cn("border-border/50 bg-card/30 hover:bg-card/60 text-muted-foreground hover:text-foreground")
                 )}
               >
                 <CourseIcon className="w-3.5 h-3.5" />
@@ -176,10 +182,10 @@ export const ProgressTracker = ({ progress, currentStreak = 0, totalHoursSpent =
         </div>
       </div>
 
-      {/* Per-Course Progress */}
-      {displayConfigs.map(config => (
-        <CourseProgressSection key={config.code} config={config} progress={progress} />
-      ))}
+      {/* Selected Course Progress (inline, no scroll) */}
+      {selectedConfig && (
+        <CourseProgressSection config={selectedConfig} progress={progress} />
+      )}
     </div>
   );
 };
