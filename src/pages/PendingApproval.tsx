@@ -75,8 +75,8 @@ const PendingApproval = () => {
 
               <p className="text-xs text-muted-foreground mb-6">
                 Need immediate access? Contact{" "}
-                <a href="mailto:nkyadav@shadowxlab.com" className="text-primary hover:underline">
-                  nkyadav@shadowxlab.com
+                <a href="mailto:support@shadowxlab.com" className="text-primary hover:underline">
+                  support@shadowxlab.com
                 </a>
               </p>
 
