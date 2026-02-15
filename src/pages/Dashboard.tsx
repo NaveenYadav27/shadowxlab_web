@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -19,6 +19,8 @@ import { useUserProgress } from "@/hooks/useUserProgress";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useTotalLearningHours } from "@/hooks/useTotalLearningHours";
+import { useRBAC } from "@/hooks/useRBAC";
+import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { getModuleRoute, getCourseFromModuleId } from "@/lib/moduleRoutes";
 import { allModuleLabs } from "@/simulation/labs/allModuleLabs";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
@@ -35,16 +37,19 @@ const Dashboard = () => {
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
   const { totalHours, lastActiveAt } = useTotalLearningHours();
+  const { role, isDemoUser, isBootcampStudent, isAdmin, hasActiveCohort, loading: rbacLoading } = useRBAC();
   const navigate = useNavigate();
+  const [showUpgrade, setShowUpgrade] = useState(false);
 
-  const loading = progressLoading || profileLoading || enrollmentLoading;
+  const loading = progressLoading || profileLoading || enrollmentLoading || rbacLoading;
   const displayName = getDisplayName(profile);
 
   const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules, ...linuxModules];
   const findModule = (id: number) => allModules.find(m => m.id === id);
 
   const activeEnrollments = enrollments.filter(e => e.isActive);
-  const hasEnrollments = activeEnrollments.length > 0;
+  // Only show full dashboard for admin, or bootcamp students with active cohort
+  const hasEnrollments = isAdmin || (isBootcampStudent && hasActiveCohort && activeEnrollments.length > 0);
 
   // Pick a random free preview lab (stable per session via useMemo)
   const randomFreeLab = useMemo(() => {
@@ -180,7 +185,11 @@ const Dashboard = () => {
                         { name: "Microsoft Security", modules: 20, icon: Shield, desc: "Entra ID, Defender, Sentinel, Purview" },
                         { name: "ITSM Professional", modules: 10, icon: BookOpen, desc: "Service desk, change management, SLAs" },
                       ].map(course => (
-                        <div key={course.name} className="p-5 rounded-xl border border-border/50 bg-card/50">
+                        <button 
+                          key={course.name} 
+                          className="p-5 rounded-xl border border-border/50 bg-card/50 text-left blur-[0.5px] hover:blur-0 transition-all cursor-pointer"
+                          onClick={() => setShowUpgrade(true)}
+                        >
                           <div className="flex items-center gap-3 mb-3">
                             <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
                               <Lock className="w-5 h-5 text-muted-foreground" />
@@ -193,9 +202,9 @@ const Dashboard = () => {
                           <p className="text-xs text-muted-foreground">{course.desc}</p>
                           <div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
                             <Lock className="w-3 h-3" />
-                            <span>Requires enrollment</span>
+                            <span>Available in 8-Week SOC Bootcamp. Limited to 25 participants.</span>
                           </div>
-                        </div>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -222,19 +231,18 @@ const Dashboard = () => {
                     <Lock className="w-8 h-8 mx-auto mb-3 text-primary" />
                     <h3 className="font-display font-semibold mb-2">Full Access</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Course modules and labs are unlocked by admin enrollment.
+                      Available in 8-Week SOC Bootcamp. Limited to 25 participants.
                     </p>
-                    <Link to="/contact">
-                      <Button variant="outline" size="sm" className="border-primary/30 text-primary">
-                        Request Enrollment
-                      </Button>
-                    </Link>
+                    <Button variant="outline" size="sm" className="border-primary/30 text-primary" onClick={() => setShowUpgrade(true)}>
+                      Apply Now
+                    </Button>
                   </div>
                 </div>
               </div>
             </div>
           </section>
         </main>
+        <UpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
         <Footer />
       </div>
     );

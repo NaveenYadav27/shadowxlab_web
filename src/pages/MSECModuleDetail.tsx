@@ -11,7 +11,8 @@ import {
   Building2, Scale, Users, Calendar, MapPin, Cog, Lock
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useRBAC } from "@/hooks/useRBAC";
+import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useLearningSession } from "@/hooks/useLearningSession";
@@ -375,14 +376,15 @@ export default function MSECModuleDetail() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [showLab, setShowLab] = useState(false);
   
-  const { isAdmin, user } = useAuth();
-  const { isEnrolledIn } = useCourseEnrollment();
+  const { user } = useAuth();
+  const { isAdmin, canAccessModule: rbacCanAccess } = useRBAC();
   const { updateProgress } = useUserProgress();
   const { markLabComplete } = useLabCompletions();
   const { toast } = useToast();
+  const [showUpgrade, setShowUpgrade] = useState(false);
   
   const moduleId = Number(id);
-  const canAccessModule = isAdmin || isEnrolledIn("cissp");
+  const canAccessModule = isAdmin || rbacCanAccess(moduleId);
   useLearningSession({ courseCode: "cissp", moduleId, sessionType: showLab ? "lab" : "module" });
 
   const module = msecModules.find(m => m.id === Number(id));

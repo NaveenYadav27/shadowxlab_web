@@ -17,7 +17,8 @@ import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { ConceptExplorer } from "@/components/modules/ConceptExplorer";
 import { useToast } from "@/hooks/use-toast";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
-import { useCourseEnrollment, getCourseFromModuleId } from "@/hooks/useCourseEnrollment";
+import { useRBAC } from "@/hooks/useRBAC";
+import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLearningSession } from "@/hooks/useLearningSession";
@@ -34,14 +35,12 @@ const ModuleDetail = () => {
   const module = getModuleById(moduleId);
   const moduleLabs = getLabsByModule(moduleId);
   const { toast } = useToast();
-  const { user, isAdmin } = useAuth();
-  const { isEnrolledIn } = useCourseEnrollment();
+  const { user } = useAuth();
+  const { isAdmin, canAccessModule: rbacCanAccessModule, isDemoUser } = useRBAC();
+  const [showUpgrade, setShowUpgrade] = useState(false);
   
-  // Get the course for this module
-  const moduleCourse = getCourseFromModuleId(moduleId);
-  // Module 1 is free preview for all authenticated users
-  const isFreePreview = moduleId === 1;
-  const canAccessModule = isAdmin || isFreePreview || (moduleCourse && isEnrolledIn(moduleCourse));
+  // Use RBAC for access control
+  const canAccessModule = isAdmin || rbacCanAccessModule(moduleId);
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -138,13 +137,9 @@ const ModuleDetail = () => {
   };
 
   const handleStartModule = () => {
-    // Check enrollment first
+    // Check access via RBAC
     if (user && !canAccessModule) {
-      toast({
-        title: "Enrollment required",
-        description: `You need to be enrolled in the ${moduleCourse?.toUpperCase()} course to access this module`,
-        variant: "destructive"
-      });
+      setShowUpgrade(true);
       return;
     }
     
@@ -349,14 +344,13 @@ const ModuleDetail = () => {
 
               {/* Enrollment Notice */}
               {user && !canAccessModule && (
-                <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30">
+                <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30 cursor-pointer" onClick={() => setShowUpgrade(true)}>
                   <div className="flex items-center gap-2 text-warning">
                     <Lock className="w-5 h-5" />
-                    <span className="font-medium">Enrollment Required</span>
+                    <span className="font-medium">Available in 8-Week SOC Bootcamp</span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    You need to be enrolled in the {moduleCourse?.toUpperCase()} course to access labs in this module.
-                    Contact an administrator to request enrollment.
+                    Limited to 25 participants. Apply now to unlock full access.
                   </p>
                 </div>
               )}
@@ -758,6 +752,12 @@ const ModuleDetail = () => {
           </div>
         </div>
       )}
+      <UpgradeModal 
+        open={showUpgrade} 
+        onOpenChange={setShowUpgrade} 
+        resourceType="module"
+        resourceName={module?.title}
+      />
     </div>
   );
 };
