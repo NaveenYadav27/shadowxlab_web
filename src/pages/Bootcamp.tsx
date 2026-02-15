@@ -3,7 +3,10 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { Clock, FlaskConical, Flame, Video, Briefcase, Award } from "lucide-react";
+import { 
+  Clock, FlaskConical, Flame, Video, Briefcase, Award,
+  Target, Zap, Workflow, Shield
+} from "lucide-react";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -14,9 +17,16 @@ const stagger = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
+const differentiators = [
+  { icon: Target, title: "Behavior-Driven Scenarios", desc: "Labs modeled on real attack behavior, not textbook exercises." },
+  { icon: Zap, title: "Automated Environment Provisioning", desc: "Investigation environments generated per scenario dynamically." },
+  { icon: Workflow, title: "Structured Investigation Framework", desc: "Every lab follows a repeatable analytical workflow." },
+];
+
 const snapshot = [
   { icon: Clock, label: "24+ Live Hours" },
   { icon: FlaskConical, label: "Weekly Lab Assignments" },
+  { icon: Target, label: "27+ Scenario Labs" },
   { icon: Flame, label: "Capstone Simulation" },
   { icon: Video, label: "3-Month Recording Access" },
   { icon: Briefcase, label: "Interview Preparation" },
@@ -57,13 +67,36 @@ const Bootcamp = () => (
         </div>
       </section>
 
-      {/* Program Snapshot */}
+      {/* Simulation Differentiation */}
       <section className="py-20 bg-card/30">
         <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
+              Dynamic Lab Architecture
+            </motion.h2>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {differentiators.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="p-8 rounded-xl border border-border/50 bg-background/50 hover:border-primary/30 transition-colors">
+                  <Icon className="w-8 h-8 text-primary mb-5" />
+                  <h3 className="font-display text-base font-semibold mb-2">{title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </motion.div>
+            <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
+              Labs adapt to attack models, not fixed tutorials.
+            </motion.p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Program Snapshot */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
           <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-12">Program Snapshot</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             {snapshot.map(({ icon: Icon, label }) => (
-              <div key={label} className="p-6 rounded-xl border border-border/50 bg-background/50 text-center">
+              <div key={label} className="p-6 rounded-xl border border-border/50 bg-card/50 text-center">
                 <Icon className="w-7 h-7 text-primary mx-auto mb-3" />
                 <p className="text-sm font-medium">{label}</p>
               </div>
@@ -73,17 +106,31 @@ const Bootcamp = () => (
       </section>
 
       {/* Weekly Structure */}
-      <section className="py-20">
+      <section className="py-20 bg-card/30">
         <div className="container mx-auto px-4">
           <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-12">Weekly Structure</h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 max-w-4xl mx-auto">
             {weeks.map(({ week, title }) => (
-              <div key={week} className="p-5 rounded-xl border border-border/50 bg-card/50 text-center">
+              <div key={week} className="p-5 rounded-xl border border-border/50 bg-background/50 text-center">
                 <span className="font-display text-xs text-primary/60 block mb-1">Week {week}</span>
                 <span className="font-display text-sm font-semibold">{title}</span>
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Free Lab Preview */}
+      <section className="py-20">
+        <div className="container mx-auto px-4 text-center max-w-lg">
+          <Shield className="w-9 h-9 text-primary mx-auto mb-5" />
+          <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">Free Lab Preview</h2>
+          <p className="text-muted-foreground mb-8">Access a guided lab before enrollment.</p>
+          <Link to="/demo">
+            <Button size="lg" className="bg-primary text-primary-foreground px-10 py-6 text-base">
+              Access Free Lab
+            </Button>
+          </Link>
         </div>
       </section>
 
