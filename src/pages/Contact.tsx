@@ -47,8 +47,8 @@ const Contact = () => {
                 <ContactCard
                   icon={MessageCircle}
                   title="Telegram"
-                  value="@cybermastery27"
-                  href="https://t.me/cybermastery27"
+                  value="@ShadowXLab27"
+                  href="https://t.me/ShadowXLab27"
                   description="Join our Telegram community for updates, discussions, and peer learning."
                 />
                 <ContactCard
@@ -64,8 +64,8 @@ const Contact = () => {
                 <ContactCard
                   icon={Youtube}
                   title="YouTube"
-                  value="@ShadowXLab27"
-                  href="https://www.youtube.com/@ShadowXLab27"
+                  value="@shadowxLab-vyuh"
+                  href="https://www.youtube.com/@shadowxLab-vyuh"
                   description="Training previews, cybersecurity concepts, and platform walkthroughs."
                 />
                 <div className="p-6 rounded-xl bg-background border border-primary/30">
