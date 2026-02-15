@@ -414,51 +414,72 @@ const ModuleDetail = () => {
                 Module Labs
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {moduleLabs.map((lab, index) => (
-                  <button
-                    key={lab.id}
-                    onClick={() => setActiveLab(lab)}
-                    className={cn(
-                      "text-left p-4 rounded-xl border transition-all group",
-                      completedLabs.has(lab.id)
-                        ? "border-success/30 bg-success/5"
-                        : "border-border/50 bg-card hover:border-primary/30"
-                    )}
-                  >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className={cn(
-                        "px-2 py-1 rounded text-xs font-medium",
-                        lab.difficulty === 'beginner' && "bg-success/20 text-success",
-                        lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
-                        lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
-                      )}>
-                        {lab.difficulty}
-                      </div>
-                      {completedLabs.has(lab.id) && (
-                        <div className="flex items-center gap-1 text-success text-xs">
-                          <CheckCircle2 className="w-4 h-4" />
-                          {labScores[lab.id]}%
+                {moduleLabs.map((lab, index) => {
+                  const labLocked = user && !canAccessModule;
+                  return (
+                    <button
+                      key={lab.id}
+                      onClick={() => {
+                        if (labLocked) {
+                          setShowUpgrade(true);
+                          return;
+                        }
+                        setActiveLab(lab);
+                      }}
+                      className={cn(
+                        "text-left p-4 rounded-xl border transition-all group relative",
+                        labLocked && "opacity-60",
+                        completedLabs.has(lab.id) && !labLocked
+                          ? "border-success/30 bg-success/5"
+                          : "border-border/50 bg-card hover:border-primary/30"
+                      )}
+                    >
+                      {labLocked && (
+                        <div className="absolute top-3 right-3">
+                          <Lock className="w-4 h-4 text-muted-foreground" />
                         </div>
                       )}
-                    </div>
-                    <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
-                      Lab {index + 1}: {lab.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
-                      {lab.description}
-                    </p>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {lab.duration} min
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Target className="w-3 h-3" />
-                        {lab.steps.length} steps
-                      </span>
-                    </div>
-                  </button>
-                ))}
+                      <div className="flex items-start justify-between mb-2">
+                        <div className={cn(
+                          "px-2 py-1 rounded text-xs font-medium",
+                          lab.difficulty === 'beginner' && "bg-success/20 text-success",
+                          lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
+                          lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
+                        )}>
+                          {lab.difficulty}
+                        </div>
+                        {completedLabs.has(lab.id) && !labLocked && (
+                          <div className="flex items-center gap-1 text-success text-xs">
+                            <CheckCircle2 className="w-4 h-4" />
+                            {labScores[lab.id]}%
+                          </div>
+                        )}
+                      </div>
+                      <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
+                        Lab {index + 1}: {lab.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
+                        {lab.description}
+                      </p>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {lab.duration} min
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <Target className="w-3 h-3" />
+                          {lab.steps.length} steps
+                        </span>
+                      </div>
+                      {labLocked && (
+                        <div className="mt-2 flex items-center text-xs text-muted-foreground">
+                          <Lock className="w-3 h-3 mr-1" />
+                          Enrollment Required
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -470,8 +491,25 @@ const ModuleDetail = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Topics */}
               <div className="lg:col-span-2 space-y-8">
-                {/* Concept Explorer (Live) */}
-                <ConceptExplorer module={module} />
+                {/* Concept Explorer (Live) - Only for enrolled users */}
+                {canAccessModule ? (
+                  <ConceptExplorer module={module} />
+                ) : (
+                  <div className="p-6 rounded-xl bg-background border border-border/50 relative">
+                    <div className="flex items-center gap-2 mb-4">
+                      <BookOpen className="w-5 h-5 text-muted-foreground" />
+                      <h2 className="font-display text-xl font-semibold text-muted-foreground">Operational Knowledge Base</h2>
+                      <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Deep-dive concept explorer with 5W1H analysis, scenarios, and visual aids. Available with enrollment.
+                    </p>
+                    <Button variant="outline" size="sm" className="mt-4 border-primary/30 text-primary" onClick={() => setShowUpgrade(true)}>
+                      <Lock className="w-3 h-3 mr-1" />
+                      Unlock Access
+                    </Button>
+                  </div>
+                )}
 
                 {/* What You'll Learn */}
                 <div className="p-6 rounded-xl bg-background border border-border/50">
@@ -539,33 +577,41 @@ const ModuleDetail = () => {
                     {module.tools.map((tool, index) => (
                       <li key={index}>
                         <button
-                          onClick={() => handleToolClick(tool)}
+                          onClick={() => {
+                            if (user && !canAccessModule) {
+                              setShowUpgrade(true);
+                              return;
+                            }
+                            handleToolClick(tool);
+                          }}
                           className={cn(
                             "w-full text-left text-sm px-3 py-2 rounded-lg transition-all",
-                            "bg-secondary/30 hover:bg-primary/10 hover:text-primary",
-                            "border border-transparent hover:border-primary/30",
-                            activeSimulator === tool && "bg-primary/20 text-primary border-primary/40"
+                            user && !canAccessModule
+                              ? "bg-secondary/20 text-muted-foreground cursor-pointer"
+                              : "bg-secondary/30 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/30",
+                            activeSimulator === tool && canAccessModule && "bg-primary/20 text-primary border-primary/40"
                           )}
                         >
-                          {tool}
+                          <span className="flex items-center justify-between">
+                            {tool}
+                            {user && !canAccessModule && <Lock className="w-3 h-3 text-muted-foreground" />}
+                          </span>
                         </button>
                       </li>
                     ))}
                   </ul>
-                  {activeSimulator && (
+                  {activeSimulator && canAccessModule && (
                     <div className="mt-4 p-3 rounded-lg bg-primary/10 border border-primary/20">
                       <p className="text-sm text-primary mb-2">Launch "{activeSimulator}"?</p>
                       <div className="flex gap-2">
                         <Button
                           size="sm"
                           onClick={() => {
-                            // Find related lab using explicit mapping first, then fallback
                             const mappedLabId = toolToLabMapping[activeSimulator];
                             let relatedLab = mappedLabId 
                               ? moduleLabs.find(lab => lab.id === mappedLabId) || allLabs.find(lab => lab.id === mappedLabId)
                               : null;
                             
-                            // Fallback: fuzzy match by tags or title keywords
                             if (!relatedLab) {
                               relatedLab = moduleLabs.find(lab => 
                                 lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag)) ||
