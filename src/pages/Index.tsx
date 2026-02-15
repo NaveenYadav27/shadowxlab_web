@@ -5,7 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { 
   Brain, Layers, Fish, Monitor, ArrowUpRight, Flame,
-  Users, ChevronRight
+  Users, ChevronRight, Star, Zap, FlaskConical, Clock,
+  Target, Workflow, Shield
 } from "lucide-react";
 
 const fadeInUp = {
@@ -27,6 +28,31 @@ const capabilities = [
   { icon: Flame, title: "Capstone Simulation" },
 ];
 
+const simulationCards = [
+  {
+    icon: Target,
+    title: "Live Attack Scenario Modeling",
+    desc: "Labs generated from real-world attack behavior patterns.",
+  },
+  {
+    icon: FlaskConical,
+    title: "Dynamic Lab Provisioning",
+    desc: "Investigation environments created per scenario.",
+  },
+  {
+    icon: Workflow,
+    title: "Industry-Inspired Workflows",
+    desc: "Simulated phishing, credential abuse, lateral movement patterns.",
+  },
+];
+
+const snapshotMetrics = [
+  { value: "24+", label: "Live Hours" },
+  { value: "27+", label: "Lab Scenarios" },
+  { value: "8", label: "Structured Weeks" },
+  { value: "1", label: "Capstone Simulation" },
+];
+
 const weeks = [
   "W1 Foundations",
   "W2 SIEM",
@@ -44,7 +70,8 @@ const Index = () => {
       <Header />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 md:pt-44 md:pb-32 relative">
+      <section className="pt-32 pb-16 md:pt-44 md:pb-24 relative">
+        <div className="absolute inset-0 bg-[radial-gradient(rgba(var(--primary-rgb,59,130,246),0.06)_1px,transparent_1px)] bg-[length:24px_24px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div 
@@ -60,9 +87,15 @@ const Index = () => {
             </motion.h1>
             <motion.p 
               variants={fadeInUp}
-              className="text-lg md:text-xl text-muted-foreground mb-10 tracking-wide"
+              className="text-lg md:text-xl text-muted-foreground mb-4 tracking-wide"
             >
               Live Cohort • Simulation-Driven • Limited to 25
+            </motion.p>
+            <motion.p 
+              variants={fadeInUp}
+              className="text-sm text-muted-foreground/70 mb-10"
+            >
+              Structured investigation training powered by a dynamic lab engine.
             </motion.p>
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact">
@@ -71,9 +104,9 @@ const Index = () => {
                   <ChevronRight className="w-5 h-5 ml-1" />
                 </Button>
               </Link>
-              <Link to="/free-intro">
+              <Link to="/demo">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto border-border/50 px-8 py-6 text-base text-muted-foreground hover:text-foreground">
-                  Free Intro Session
+                  Access Free Lab
                 </Button>
               </Link>
             </motion.div>
@@ -81,8 +114,47 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Investigation Capability */}
+      {/* Trust Strip */}
+      <section className="py-4 border-y border-border/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <div className="flex gap-0.5 text-primary">
+              {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-primary" />)}
+            </div>
+            <span>Trusted by cybersecurity learners</span>
+            <span className="text-border">|</span>
+            <a href="https://www.trustpilot.com/review/shadowxlab.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              View Reviews on Trustpilot
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Real-World Attack Simulation Engine */}
       <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
+              Real-World Attack Simulation Engine
+            </motion.h2>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {simulationCards.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="p-8 rounded-xl border border-border/50 bg-card/50 hover:border-primary/30 transition-colors">
+                  <Icon className="w-8 h-8 text-primary mb-5" />
+                  <h3 className="font-display text-base font-semibold mb-2">{title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </motion.div>
+            <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
+              Behavior-driven labs. Not static walkthrough exercises.
+            </motion.p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Investigation Capability */}
+      <section className="py-20 md:py-28 bg-card/30">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
             <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-4">
@@ -90,7 +162,7 @@ const Index = () => {
             </motion.h2>
             <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 max-w-4xl mx-auto mt-12">
               {capabilities.map(({ icon: Icon, title }) => (
-                <div key={title} className="p-6 md:p-8 rounded-xl border border-border/50 bg-card/50 text-center hover:border-primary/30 transition-colors">
+                <div key={title} className="p-6 md:p-8 rounded-xl border border-border/50 bg-background/50 text-center hover:border-primary/30 transition-colors">
                   <Icon className="w-8 h-8 text-primary mx-auto mb-4" />
                   <h3 className="font-display text-sm md:text-base font-semibold">{title}</h3>
                 </div>
@@ -99,6 +171,25 @@ const Index = () => {
             <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
               Operational. Structured. Practical.
             </motion.p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Program Snapshot */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
+              Program Snapshot
+            </motion.h2>
+            <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto">
+              {snapshotMetrics.map(({ value, label }) => (
+                <div key={label} className="p-6 md:p-8 rounded-xl border border-border/50 bg-card/50 text-center">
+                  <span className="font-display text-3xl md:text-4xl font-bold text-primary block mb-2">{value}</span>
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                </div>
+              ))}
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -122,8 +213,35 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Free Lab Access */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4 text-center">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="max-w-xl mx-auto">
+            <motion.div variants={fadeInUp}>
+              <Shield className="w-10 h-10 text-primary mx-auto mb-6" />
+            </motion.div>
+            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold mb-4">
+              Explore the Platform Before You Commit
+            </motion.h2>
+            <motion.p variants={fadeInUp} className="text-muted-foreground mb-8">
+              Create a free account and experience a guided investigation lab.
+            </motion.p>
+            <motion.div variants={fadeInUp}>
+              <Link to="/demo">
+                <Button size="lg" className="bg-primary text-primary-foreground px-8">
+                  Access Free Lab
+                </Button>
+              </Link>
+              <p className="text-xs text-muted-foreground/60 mt-4">
+                Preview the workflow inside the SHADOWXLAB simulation environment.
+              </p>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Cohort Model */}
-      <section className="py-24 md:py-32">
+      <section className="py-24 md:py-32 bg-card/30">
         <div className="container mx-auto px-4">
           <motion.div 
             className="max-w-xl mx-auto text-center"
@@ -139,19 +257,19 @@ const Index = () => {
       </section>
 
       {/* Investment */}
-      <section className="py-20 md:py-28 bg-card/30">
+      <section className="py-20 md:py-28">
         <div className="container mx-auto px-4">
           <motion.div 
             className="max-w-md mx-auto"
             initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
           >
-            <motion.div variants={fadeInUp} className="rounded-2xl border border-border/50 bg-background p-8 md:p-10 text-center">
+            <motion.div variants={fadeInUp} className="rounded-2xl border border-border/50 bg-card/50 p-8 md:p-10 text-center">
               <h2 className="font-display text-2xl md:text-3xl font-bold mb-2">Investment</h2>
               <p className="font-display text-5xl md:text-6xl font-bold text-primary mt-6 mb-2">₹18,999</p>
               <p className="text-sm text-muted-foreground mb-1">
                 Early <span className="text-primary font-semibold">₹16,999</span> (First 10 seats)
               </p>
-              <p className="text-xs text-muted-foreground mt-4 mb-8">24+ Live Hours • Labs • Capstone</p>
+              <p className="text-xs text-muted-foreground mt-4 mb-8">24+ Live Hours • Dynamic Labs • Capstone</p>
               <div className="flex flex-col gap-3">
                 <Link to="/contact">
                   <Button className="w-full bg-primary text-primary-foreground">Apply Now</Button>
@@ -162,27 +280,6 @@ const Index = () => {
                   </Button>
                 </Link>
               </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Experience Before Enrollment */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-4 text-center">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="max-w-xl mx-auto">
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold mb-4">
-              Experience Before Enrollment
-            </motion.h2>
-            <motion.p variants={fadeInUp} className="text-muted-foreground mb-8">
-              Attend a free 60-minute live intro session.
-            </motion.p>
-            <motion.div variants={fadeInUp}>
-              <Link to="/free-intro">
-                <Button size="lg" variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 px-8">
-                  Reserve Intro Seat
-                </Button>
-              </Link>
             </motion.div>
           </motion.div>
         </div>
