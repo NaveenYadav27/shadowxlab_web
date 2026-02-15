@@ -39,7 +39,9 @@ const ModuleDetail = () => {
   
   // Get the course for this module
   const moduleCourse = getCourseFromModuleId(moduleId);
-  const canAccessModule = isAdmin || !user || (moduleCourse && isEnrolledIn(moduleCourse));
+  // Module 1 is free preview for all authenticated users
+  const isFreePreview = moduleId === 1;
+  const canAccessModule = isAdmin || isFreePreview || (moduleCourse && isEnrolledIn(moduleCourse));
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -6,9 +7,9 @@ import { UserIdentityPanel } from "@/components/user/UserIdentityPanel";
 import { Button } from "@/components/ui/button";
 import { 
   Play, BookOpen, Clock, Award, Calendar,
-  ChevronRight, Bell, Flame, Loader2
+  ChevronRight, Bell, Flame, Loader2, Lock, Shield, Zap, FlaskConical
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { modules } from "@/data/modules";
 import { ccnaModules } from "@/data/ccnaModules";
 import { msecModules } from "@/data/msecModules";
@@ -19,21 +20,45 @@ import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useTotalLearningHours } from "@/hooks/useTotalLearningHours";
 import { getModuleRoute, getCourseFromModuleId } from "@/lib/moduleRoutes";
+import { allModuleLabs } from "@/simulation/labs/allModuleLabs";
+import type { LabDefinition } from "@/simulation/labs/LabEngine";
+
+// Curated list of beginner-friendly free preview labs
+const FREE_PREVIEW_LAB_IDS = [
+  'lab-m1-business-impact-simulation',
+  'lab-m1-virtual-company-tour',
+  'lab-alert-triage-001',
+];
 
 const Dashboard = () => {
   const { progress, loading: progressLoading } = useUserProgress();
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
   const { totalHours, lastActiveAt } = useTotalLearningHours();
+  const navigate = useNavigate();
 
   const loading = progressLoading || profileLoading || enrollmentLoading;
   const displayName = getDisplayName(profile);
 
-  // Build a unified module lookup for all courses
   const allModules = [...modules, ...ccnaModules, ...msecModules, ...itsmModules, ...linuxModules];
   const findModule = (id: number) => allModules.find(m => m.id === id);
 
-  // Determine primary enrolled course for personalized messaging
+  const activeEnrollments = enrollments.filter(e => e.isActive);
+  const hasEnrollments = activeEnrollments.length > 0;
+
+  // Pick a random free preview lab (stable per session via useMemo)
+  const randomFreeLab = useMemo(() => {
+    const allLabsFlat: LabDefinition[] = [];
+    const labsRecord = allModuleLabs as Record<number, LabDefinition[]>;
+    for (const labs of Object.values(labsRecord)) {
+      allLabsFlat.push(...labs);
+    }
+    const freeLabs = allLabsFlat.filter(l => FREE_PREVIEW_LAB_IDS.includes(l.id));
+    if (freeLabs.length === 0) return null;
+    return freeLabs[Math.floor(Math.random() * freeLabs.length)];
+  }, []);
+
+  // Enrolled user logic
   const activeCourseNames: Record<string, string> = {
     soc: 'SOC L1 analyst',
     ccna: 'CCNA network engineer',
@@ -42,11 +67,9 @@ const Dashboard = () => {
     ceh: 'ethical hacker',
     linux: 'Linux Security specialist',
   };
-  const activeEnrollments = enrollments.filter(e => e.isActive);
-  const primaryCourse = activeEnrollments.length > 0 ? activeEnrollments[0].courseCode : 'soc';
+  const primaryCourse = hasEnrollments ? activeEnrollments[0].courseCode : 'soc';
   const journeyLabel = activeCourseNames[primaryCourse] || 'cybersecurity professional';
 
-  // Filter progress to enrolled courses only
   const enrolledCourseCodes = new Set(activeEnrollments.map(e => e.courseCode));
   const enrolledModuleIds = new Set(
     allModules
@@ -58,42 +81,34 @@ const Dashboard = () => {
         if (id >= 301 && id <= 399 && enrolledCourseCodes.has('ceh')) return true;
         if (id >= 401 && id <= 499 && enrolledCourseCodes.has('itsm')) return true;
         if (id >= 501 && id <= 599 && enrolledCourseCodes.has('linux')) return true;
-        // If no enrollments, show all
-        if (activeEnrollments.length === 0) return true;
         return false;
       })
       .map(m => m.id)
   );
 
-  // Find current/next module based on user's actual progress (filtered to enrolled courses)
   const enrolledProgress = progress.filter(p => enrolledModuleIds.has(p.moduleId));
 
-  // Respect last-selected course context so we don't default to SOC
   const lastCourse = localStorage.getItem('sx_last_course');
   const courseFilteredProgress = lastCourse
     ? enrolledProgress.filter(p => getCourseFromModuleId(p.moduleId) === lastCourse)
     : enrolledProgress;
 
-  // Prioritize current course context, fall back to any enrolled course
   const inProgressModule = courseFilteredProgress.find(p => p.status === "in_progress")
     || enrolledProgress.find(p => p.status === "in_progress");
 
-  // Only suggest "Up Next" if user has active enrollments — prevents defaulting to SOC Module 1
-  const nextAvailableModule = activeEnrollments.length > 0
+  const nextAvailableModule = hasEnrollments
     ? (courseFilteredProgress.find(p => p.status === "available")
       || enrolledProgress.find(p => p.status === "available"))
     : undefined;
   const currentModuleId = inProgressModule?.moduleId ?? nextAvailableModule?.moduleId;
   const currentModule = currentModuleId ? findModule(currentModuleId) : undefined;
 
-  // Calculate real stats from user progress
   const completedModules = enrolledProgress.filter(p => p.status === "completed").length;
   const completedWithScores = enrolledProgress.filter(p => p.status === "completed" && p.score);
   const avgScore = completedWithScores.length > 0
     ? Math.round(completedWithScores.reduce((acc, p) => acc + (p.score || 0), 0) / completedWithScores.length)
     : 0;
 
-  // Show loading state while fetching user data
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -102,6 +117,130 @@ const Dashboard = () => {
     );
   }
 
+  // ===== UNENROLLED USER: Platform Overview =====
+  if (!hasEnrollments) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main className="pt-24">
+          <section className="relative py-12 overflow-hidden">
+            <CyberGrid className="absolute inset-0" />
+            <GlowOrb className="top-0 right-1/4" size="lg" />
+            <div className="container mx-auto px-4 relative z-10">
+              <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
+                Welcome, <span className="text-primary">{displayName}</span>
+              </h1>
+              <p className="text-muted-foreground mb-6">
+                Explore the SHADOWXLAB simulation platform.
+              </p>
+              <UserIdentityPanel className="max-w-md" />
+            </div>
+          </section>
+
+          <section className="py-8">
+            <div className="container mx-auto px-4">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Platform Overview */}
+                <div className="lg:col-span-2 space-y-8">
+                  {/* Free Preview Lab */}
+                  {randomFreeLab && (
+                    <div className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30">
+                      <div className="flex items-center gap-2 mb-3">
+                        <FlaskConical className="w-5 h-5 text-primary" />
+                        <span className="text-sm font-medium text-primary">Free Preview Lab</span>
+                      </div>
+                      <h2 className="font-display text-xl font-bold mb-2">{randomFreeLab.title}</h2>
+                      <p className="text-sm text-muted-foreground mb-4">{randomFreeLab.description}</p>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
+                        <div className="flex items-center gap-1">
+                          <Clock className="w-4 h-4" />
+                          <span>{randomFreeLab.duration} min</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Zap className="w-4 h-4" />
+                          <span className="capitalize">{randomFreeLab.difficulty}</span>
+                        </div>
+                      </div>
+                      <Link to={getModuleRoute(randomFreeLab.moduleId)}>
+                        <Button className="bg-primary text-primary-foreground glow-primary">
+                          <Play className="w-4 h-4 mr-2" />
+                          Try Free Lab
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
+
+                  {/* Locked Courses Overview */}
+                  <div>
+                    <h2 className="font-display text-xl font-bold mb-6">Available Courses</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {[
+                        { name: "SOC Analyst Launchpad", modules: 19, icon: Shield, desc: "Alert triage, log analysis, incident response" },
+                        { name: "CCNA Foundation", modules: 15, icon: Zap, desc: "Network fundamentals, routing, switching" },
+                        { name: "Microsoft Security", modules: 20, icon: Shield, desc: "Entra ID, Defender, Sentinel, Purview" },
+                        { name: "ITSM Professional", modules: 10, icon: BookOpen, desc: "Service desk, change management, SLAs" },
+                      ].map(course => (
+                        <div key={course.name} className="p-5 rounded-xl border border-border/50 bg-card/50">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-10 h-10 rounded-lg bg-muted/50 flex items-center justify-center">
+                              <Lock className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-sm">{course.name}</h3>
+                              <p className="text-xs text-muted-foreground">{course.modules} Modules</p>
+                            </div>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{course.desc}</p>
+                          <div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
+                            <Lock className="w-3 h-3" />
+                            <span>Requires enrollment</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="space-y-6">
+                  <div className="p-6 rounded-xl bg-card border border-border/50">
+                    <h3 className="font-display font-semibold mb-4">Quick Links</h3>
+                    <div className="space-y-2">
+                      <Link to="/curriculum">
+                        <ActionButton icon={BookOpen} label="View Curriculum" />
+                      </Link>
+                      <Link to="/bootcamp">
+                        <ActionButton icon={Flame} label="Bootcamp Details" />
+                      </Link>
+                      <Link to="/contact">
+                        <ActionButton icon={Bell} label="Request Access" />
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-xl bg-primary/5 border border-primary/20 text-center">
+                    <Lock className="w-8 h-8 mx-auto mb-3 text-primary" />
+                    <h3 className="font-display font-semibold mb-2">Full Access</h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Course modules and labs are unlocked by admin enrollment.
+                    </p>
+                    <Link to="/contact">
+                      <Button variant="outline" size="sm" className="border-primary/30 text-primary">
+                        Request Enrollment
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  // ===== ENROLLED USER: Full Dashboard =====
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -113,7 +252,6 @@ const Dashboard = () => {
 
           <div className="container mx-auto px-4 relative z-10">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-8">
-              {/* Welcome Message */}
               <div className="flex-1">
                 <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
                   Welcome back, <span className="text-primary">{displayName}</span>
@@ -121,15 +259,12 @@ const Dashboard = () => {
                 <p className="text-muted-foreground mb-6">
                   Continue your journey to becoming a {journeyLabel}.
                 </p>
-                
-                {/* User Identity Panel - Persistent across navigation */}
                 <UserIdentityPanel className="max-w-md" />
               </div>
 
-              {/* Quick Stats - Real data from user progress */}
               <div className="flex flex-wrap gap-4">
                 <QuickStat icon={Clock} value={`${totalHours}h`} label="Learning Time" highlight={totalHours > 0} />
-                <QuickStat icon={Flame} value={`${completedModules}/${allModules.length}`} label="Modules" />
+                <QuickStat icon={Flame} value={`${completedModules}/${enrolledModuleIds.size}`} label="Modules" />
                 <QuickStat icon={Award} value={avgScore > 0 ? `${avgScore}%` : "—"} label="Avg Score" />
               </div>
             </div>
@@ -140,9 +275,7 @@ const Dashboard = () => {
         <section className="py-8">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Column - Progress & Continue */}
               <div className="lg:col-span-2 space-y-8">
-                {/* Continue Learning Card */}
                 {currentModule && (
                   <div className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30">
                     <div className="flex items-start justify-between gap-4">
@@ -184,7 +317,6 @@ const Dashboard = () => {
                   </div>
                 )}
 
-                {/* Progress Tracker */}
                 <div>
                   <h2 className="font-display text-xl font-bold mb-6">Your Progress</h2>
                   <ProgressTracker 
@@ -195,9 +327,7 @@ const Dashboard = () => {
                 </div>
               </div>
 
-              {/* Right Column - Activity & Quick Actions */}
               <div className="space-y-6">
-                {/* Quick Actions */}
                 <div className="p-6 rounded-xl bg-card border border-border/50">
                   <h3 className="font-display font-semibold mb-4">Quick Actions</h3>
                   <div className="space-y-2">
@@ -216,7 +346,6 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                {/* Recent Activity */}
                 <div className="p-6 rounded-xl bg-card border border-border/50">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-display font-semibold">Recent Activity</h3>
@@ -244,7 +373,6 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                {/* Upcoming */}
                 <div className="p-6 rounded-xl bg-card border border-border/50">
                   <div className="flex items-center gap-2 mb-4">
                     <Calendar className="w-4 h-4 text-primary" />
