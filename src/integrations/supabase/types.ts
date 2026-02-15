@@ -720,7 +720,7 @@ export type Database = {
     }
     Enums: {
       access_level: "demo" | "full"
-      app_role: "admin" | "student"
+      app_role: "admin" | "student" | "demo_user" | "bootcamp_student"
       audit_event_type:
         | "USER_REGISTERED"
         | "EMAIL_VERIFIED"
@@ -872,7 +872,7 @@ export const Constants = {
   public: {
     Enums: {
       access_level: ["demo", "full"],
-      app_role: ["admin", "student"],
+      app_role: ["admin", "student", "demo_user", "bootcamp_student"],
       audit_event_type: [
         "USER_REGISTERED",
         "EMAIL_VERIFIED",
