@@ -6,8 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { 
   Brain, Layers, Fish, Monitor, ArrowUpRight, Flame,
   Users, ChevronRight, Star, Zap, FlaskConical, Clock,
-  Target, Workflow, Shield
+  Target, Workflow, Shield, Eye, Compass, Gem
 } from "lucide-react";
+import heroBg from "@/assets/hero-cybersecurity.jpg";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -64,15 +65,24 @@ const weeks = [
   "W8 Capstone",
 ];
 
+const missionValues = [
+  { icon: Target, title: "Mission", text: "Build job-ready SOC analysts through structured, simulation-driven investigation training." },
+  { icon: Eye, title: "Vision", text: "Become India's most respected cybersecurity skills lab — where practice defines readiness." },
+  { icon: Gem, title: "Values", text: "Operational depth over theory. Honest positioning. No hype, no shortcuts, no false promises." },
+];
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
       {/* Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-24 relative">
-        <div className="absolute inset-0 bg-[radial-gradient(rgba(var(--primary-rgb,59,130,246),0.06)_1px,transparent_1px)] bg-[length:24px_24px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
+      <section className="pt-32 pb-16 md:pt-44 md:pb-24 relative min-h-[70vh] flex items-center">
+        <div className="absolute inset-0">
+          <img src={heroBg} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/60 to-background" />
+        </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div 
             className="max-w-3xl mx-auto text-center"
@@ -130,7 +140,23 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Real-World Attack Simulation Engine */}
+      {/* Mission, Vision, Values */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {missionValues.map(({ icon: Icon, title, text }) => (
+                <div key={title} className="p-8 rounded-xl border border-border/50 bg-card/50 text-center hover:border-primary/30 transition-colors">
+                  <Icon className="w-9 h-9 text-primary mx-auto mb-5" />
+                  <h3 className="font-display text-lg font-bold mb-3">{title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{text}</p>
+                </div>
+              ))}
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
