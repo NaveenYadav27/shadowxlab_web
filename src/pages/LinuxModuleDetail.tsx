@@ -36,7 +36,7 @@ const LinuxModuleDetail = () => {
   );
 
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
-  const canAccessModule = isAdmin || !user || isEnrolledIn("linux");
+  const canAccessModule = isAdmin || isEnrolledIn("linux");
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);

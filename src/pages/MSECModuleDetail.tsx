@@ -8,7 +8,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { 
   ArrowLeft, Clock, FlaskConical, Play, Target, ShieldCheck, 
   BookOpen, Wrench, Award, FileText, CheckCircle2, Sparkles,
-  Building2, Scale, Users, Calendar, MapPin, Cog
+  Building2, Scale, Users, Calendar, MapPin, Cog, Lock
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -382,6 +382,7 @@ export default function MSECModuleDetail() {
   const { toast } = useToast();
   
   const moduleId = Number(id);
+  const canAccessModule = isAdmin || isEnrolledIn("cissp");
   useLearningSession({ courseCode: "cissp", moduleId, sessionType: showLab ? "lab" : "module" });
 
   const module = msecModules.find(m => m.id === Number(id));
@@ -453,6 +454,26 @@ export default function MSECModuleDetail() {
           setShowLab(false);
         }}
       />
+    );
+  }
+
+  // Access gate for unenrolled users
+  if (!canAccessModule) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-32 text-center">
+          <Lock className="w-16 h-16 mx-auto mb-6 text-muted-foreground" />
+          <h1 className="text-2xl font-bold mb-3">Module Locked</h1>
+          <p className="text-muted-foreground mb-6 max-w-md mx-auto">
+            This module requires course enrollment. Contact your administrator to get access.
+          </p>
+          <Button onClick={() => navigate("/dashboard")} variant="outline">
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
+          </Button>
+        </div>
+        <Footer />
+      </div>
     );
   }
 
