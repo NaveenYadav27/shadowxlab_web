@@ -15,6 +15,8 @@ import Mentor from "./pages/Mentor";
 import Reviews from "./pages/Reviews";
 import SOCAnalystTraining from "./pages/SOCAnalystTraining";
 import CybersecurityLabs from "./pages/CybersecurityLabs";
+import Bootcamp from "./pages/Bootcamp";
+import FreeIntro from "./pages/FreeIntro";
 import IncidentResponseTraining from "./pages/IncidentResponseTraining";
 import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
@@ -78,6 +80,8 @@ const App = () => (
               <Route path="/cybersecurity-career-roadmap" element={<CybersecurityCareerRoadmap />} />
               <Route path="/why-shadowxlab" element={<WhyShadowXLab />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/bootcamp" element={<Bootcamp />} />
+              <Route path="/free-intro" element={<FreeIntro />} />
               
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
