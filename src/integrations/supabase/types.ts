@@ -113,6 +113,86 @@ export type Database = {
         }
         Relationships: []
       }
+      cohort_enrollments: {
+        Row: {
+          cohort_id: string
+          created_at: string
+          enrolled_at: string
+          id: string
+          is_active: boolean
+          payment_status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cohort_id: string
+          created_at?: string
+          enrolled_at?: string
+          id?: string
+          is_active?: boolean
+          payment_status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cohort_id?: string
+          created_at?: string
+          enrolled_at?: string
+          id?: string
+          is_active?: boolean
+          payment_status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cohort_enrollments_cohort_id_fkey"
+            columns: ["cohort_id"]
+            isOneToOne: false
+            referencedRelation: "cohorts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cohorts: {
+        Row: {
+          created_at: string
+          current_participants: number
+          description: string | null
+          end_date: string
+          id: string
+          is_active: boolean
+          max_participants: number
+          name: string
+          start_date: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_participants?: number
+          description?: string | null
+          end_date: string
+          id?: string
+          is_active?: boolean
+          max_participants?: number
+          name: string
+          start_date: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_participants?: number
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          max_participants?: number
+          name?: string
+          start_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       course_enrollments: {
         Row: {
           course_code: Database["public"]["Enums"]["course_type"]
@@ -209,6 +289,33 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      demo_resource_config: {
+        Row: {
+          course_code: Database["public"]["Enums"]["course_type"]
+          created_at: string
+          id: string
+          is_active: boolean
+          resource_id: string
+          resource_type: string
+        }
+        Insert: {
+          course_code?: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          resource_id: string
+          resource_type: string
+        }
+        Update: {
+          course_code?: Database["public"]["Enums"]["course_type"]
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          resource_id?: string
+          resource_type?: string
         }
         Relationships: []
       }
@@ -690,6 +797,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_resource: {
+        Args: { _resource_id: string; _resource_type: string; _user_id: string }
+        Returns: boolean
+      }
       has_full_access: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
@@ -699,6 +810,10 @@ export type Database = {
         Returns: boolean
       }
       has_submitted_feedback: { Args: { _user_id: string }; Returns: boolean }
+      is_active_bootcamp_student: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
       is_assigned_to_module: {
         Args: {
           _course_code: Database["public"]["Enums"]["course_type"]
@@ -708,6 +823,10 @@ export type Database = {
         Returns: boolean
       }
       is_demo_eligible: { Args: { _user_id: string }; Returns: boolean }
+      is_demo_resource: {
+        Args: { _resource_id: string; _resource_type: string }
+        Returns: boolean
+      }
       is_enrolled_in_course: {
         Args: {
           _course_code: Database["public"]["Enums"]["course_type"]

@@ -1,4 +1,4 @@
-// SHADOWXLAB Labs Page - Functional Interactive Labs with Persistent State
+// SHADOWXLAB Labs Page - Functional Interactive Labs with RBAC
 import { useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -9,8 +9,8 @@ import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
-import { useCourseEnrollment, getCourseFromLabId } from "@/hooks/useCourseEnrollment";
-import { useAuth } from "@/hooks/useAuth";
+import { useRBAC } from "@/hooks/useRBAC";
+import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { 
   Play, Clock, Target, Award, ChevronRight, 
   ArrowLeft, Shield, BookOpen, AlertTriangle, Lock
@@ -20,9 +20,10 @@ import { useToast } from "@/hooks/use-toast";
 
 const Labs = () => {
   const [selectedLabId, setSelectedLabId] = useState<string | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [lockedLabName, setLockedLabName] = useState("");
   const { toast } = useToast();
-  const { user, isAdmin } = useAuth();
-  const { isEnrolledIn } = useCourseEnrollment();
+  const { isAdmin, isDemoUser, canAccessLab, role } = useRBAC();
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -148,17 +149,16 @@ const Labs = () => {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {allLabs.map((lab) => {
-                const labCourse = getCourseFromLabId(lab.id);
-                const canAccess = isAdmin || (!user || (labCourse && isEnrolledIn(labCourse)));
+                const hasAccess = canAccessLab(lab.id);
                 return (
                   <LabCard
                     key={lab.id}
                     lab={lab}
                     isCompleted={completedLabs.has(lab.id)}
                     score={labScores[lab.id]}
-                    isLocked={user ? !canAccess : false}
+                    isLocked={role === null ? false : !hasAccess}
                     onClick={() => {
-                      if (!user) {
+                      if (role === null) {
                         toast({
                           title: "Sign in required",
                           description: "Please sign in to access labs",
@@ -166,12 +166,9 @@ const Labs = () => {
                         });
                         return;
                       }
-                      if (!canAccess) {
-                        toast({
-                          title: "Enrollment required",
-                          description: `You need to be enrolled in the ${labCourse?.toUpperCase()} course to access this lab`,
-                          variant: "destructive"
-                        });
+                      if (!hasAccess) {
+                        setLockedLabName(lab.title);
+                        setShowUpgrade(true);
                         return;
                       }
                       setSelectedLabId(lab.id);
@@ -219,6 +216,12 @@ const Labs = () => {
           </div>
         </section>
       </main>
+      <UpgradeModal 
+        open={showUpgrade} 
+        onOpenChange={setShowUpgrade} 
+        resourceType="lab"
+        resourceName={lockedLabName}
+      />
       <Footer />
     </div>
   );

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
 
-export type UserRole = "admin" | "student" | null;
+export type UserRole = "admin" | "student" | "demo_user" | "bootcamp_student" | null;
 
 export const useAuth = () => {
   // Keep a stable hook signature across edits to avoid Fast Refresh hook-state corruption.
@@ -138,7 +138,7 @@ export const useAuth = () => {
   };
 
   const isAdmin = role === "admin";
-  const isStudent = role === "student";
+  const isStudent = role === "student" || role === "demo_user" || role === "bootcamp_student";
 
   return {
     user,

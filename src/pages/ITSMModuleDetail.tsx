@@ -12,7 +12,8 @@ import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
 import { ITSMTicketingSimulator } from "@/simulation/itsm/ITSMTicketingSimulator";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useRBAC } from "@/hooks/useRBAC";
+import { UpgradeModal } from "@/components/modals/UpgradeModal";
 import { useUserProgress } from "@/hooks/useUserProgress";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useLearningSession } from "@/hooks/useLearningSession";
@@ -26,10 +27,11 @@ const ITSMModuleDetail = () => {
   const moduleId = Number(id);
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isAdmin } = useAuth();
-  const { isEnrolledIn } = useCourseEnrollment();
+  const { user } = useAuth();
+  const { isAdmin, canAccessModule: rbacCanAccess } = useRBAC();
   const { updateProgress } = useUserProgress();
   const { markLabComplete } = useLabCompletions();
+  const [showUpgrade, setShowUpgrade] = useState(false);
 
   const module = useMemo(
     () => itsmModules.find((m) => m.id === moduleId),
@@ -37,7 +39,7 @@ const ITSMModuleDetail = () => {
   );
 
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
-  const canAccessModule = isAdmin || isEnrolledIn("itsm");
+  const canAccessModule = isAdmin || rbacCanAccess(moduleId);
 
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
   const [activeTool, setActiveTool] = useState<string | null>(null);
