@@ -53,6 +53,9 @@ import ToolExplorer from "./pages/ToolExplorer";
 import EnterpriseSim from "./pages/EnterpriseSim";
 import Support from "./pages/Support";
 
+// Pending approval
+import PendingApproval from "./pages/PendingApproval";
+
 // Error pages
 import NotFound from "./pages/NotFound";
 
@@ -111,6 +114,11 @@ const App = () => (
               {/* Invite Pending (demo expired, awaiting invitation) */}
               <Route path="/invite-pending" element={
                 <ProtectedRoute><InvitePending /></ProtectedRoute>
+              } />
+
+              {/* Pending Approval (registered but not yet approved by admin) */}
+              <Route path="/pending-approval" element={
+                <ProtectedRoute><PendingApproval /></ProtectedRoute>
               } />
               
               {/* Full Access Routes - email verified = full access */}
