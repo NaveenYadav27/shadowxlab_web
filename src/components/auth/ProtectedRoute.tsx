@@ -2,6 +2,7 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useVerificationState } from "@/hooks/useVerificationState";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
@@ -20,6 +21,7 @@ export const ProtectedRoute = ({
   const { user, loading, isAdmin, roleLoading, roleFetched } = useAuth();
   const location = useLocation();
   const verificationState = useVerificationState(user);
+  const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
 
   // Auth bootstrap loading
   if (loading) {
@@ -102,12 +104,30 @@ export const ProtectedRoute = ({
   }
 
   // ============================================================
-  // SIMPLIFIED ACCESS: Email verified = Full access
-  // No feedback gate, no demo limits for registered users
+  // ACCESS GATE: Admin must assign access before user can proceed
+  // Registered + verified ≠ full access. Admin controls everything.
   // ============================================================
 
-  // Admin-only check already handled above
-  // Once email is verified, user has full access to everything
+  // Wait for enrollment data to load
+  if (enrollmentLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Checking access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Check if user has any active enrollment (admin-assigned)
+  const hasActiveEnrollment = enrollments.some(e => e.isActive);
+
+  // If no enrollment and not on the pending page, redirect to pending
+  if (!hasActiveEnrollment && location.pathname !== "/pending-approval") {
+    return <Navigate to="/pending-approval" replace />;
+  }
+
   return <>{children}</>;
 };
 

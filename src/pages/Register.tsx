@@ -12,6 +12,7 @@ import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 import { lovable } from "@/integrations/lovable";
 
 const Register = () => {
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -48,6 +49,9 @@ const Register = () => {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/verify-email`,
+          data: {
+            full_name: fullName.trim() || undefined,
+          },
         },
       });
 
@@ -103,6 +107,22 @@ const Register = () => {
 
           {/* Registration Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="fullName" className="flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-primary" />
+                Full Name
+              </Label>
+              <Input
+                id="fullName"
+                type="text"
+                placeholder="Your full name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                className="bg-background/50"
+              />
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="email" className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-primary" />
