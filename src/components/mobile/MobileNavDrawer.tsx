@@ -15,16 +15,28 @@ interface MobileNavDrawerProps {
   onClose: () => void;
 }
 
-const navItems = [
+const publicNavItems = [
   { label: "Home", path: "/", icon: Home },
+  { label: "Bootcamp", path: "/bootcamp", icon: BookOpen },
+  { label: "Free Intro", path: "/free-intro", icon: Info },
   { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
+  { label: "Mentor", path: "/mentor", icon: User },
+  { label: "Reviews", path: "/reviews", icon: BarChart3 },
+  { label: "About", path: "/about", icon: Info },
+];
+
+const authenticatedNavItems = [
+  { label: "Dashboard", path: "/dashboard", icon: Home },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
   { label: "Labs", path: "/labs", icon: FlaskConical },
+  { label: "Cyber Range", path: "/cyber-range", icon: Target },
   { label: "Tool Explorer", path: "/tool-explorer", icon: Wrench },
   { label: "SOC Tools", path: "/soc-tools", icon: Shield },
-  { label: "Cyber Range", path: "/cyber-range", icon: Target },
   { label: "Assessment", path: "/assessment", icon: BarChart3 },
+  { label: "Enterprise Sim", path: "/enterprise-sim", icon: Target },
   { label: "Mentor", path: "/mentor", icon: User },
+  { label: "Support", path: "/support", icon: Info },
+  { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
   { label: "About", path: "/about", icon: Info },
 ];
 
@@ -77,7 +89,7 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto py-4 px-2">
               <div className="space-y-1">
-                {navItems.map((item) => {
+                {(user ? authenticatedNavItems : publicNavItems).map((item) => {
                   const Icon = item.icon;
                   const isActive = location.pathname === item.path;
                   
