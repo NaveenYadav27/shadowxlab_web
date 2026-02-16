@@ -186,25 +186,29 @@ const AdminPanel = () => {
 
     const userIds = profiles.map(p => p.user_id);
 
-    // Fetch related data in parallel
-    const [feedbackRes, demoRes, invitationRes, enrollmentRes, progressRes] = await Promise.all([
+    // Fetch related data in parallel, including auth emails via edge function
+    const [feedbackRes, demoRes, invitationRes, enrollmentRes, progressRes, authUsersRes, studentsRes] = await Promise.all([
       supabase.from("visitor_feedback").select("*").in("user_id", userIds),
       supabase.from("demo_access").select("*").in("user_id", userIds),
       supabase.from("admin_invitations").select("*").in("user_id", userIds),
       supabase.from("course_enrollments").select("*").in("user_id", userIds),
       supabase.from("user_progress").select("*").in("user_id", userIds),
+      supabase.functions.invoke("admin-list-users"),
+      supabase.from("students").select("user_id, email, full_name").in("user_id", userIds),
     ]);
 
-    // Also fetch emails from auth.users via edge function or students table
-    const { data: students } = await supabase
-      .from("students")
-      .select("user_id, email, full_name")
-      .in("user_id", userIds);
+    // Build auth email map from edge function response
+    const authEmailMap = new Map<string, string>();
+    if (authUsersRes.data?.users) {
+      for (const u of authUsersRes.data.users) {
+        authEmailMap.set(u.id, u.email);
+      }
+    }
 
     const feedbackMap = new Map(feedbackRes.data?.map(f => [f.user_id, f]));
     const demoMap = new Map(demoRes.data?.map(d => [d.user_id, d]));
     const invitationMap = new Map(invitationRes.data?.map(i => [i.user_id, i]));
-    const studentMap = new Map(students?.map(s => [s.user_id, s]));
+    const studentMap = new Map(studentsRes.data?.map(s => [s.user_id, s]));
     
     // Group enrollments by user
     const enrollmentsByUser = new Map<string, CourseEnrollment[]>();
@@ -224,9 +228,10 @@ const AdminPanel = () => {
 
     const enrichedUsers: EnrichedUser[] = profiles.map(profile => {
       const student = studentMap.get(profile.user_id);
+      const authEmail = authEmailMap.get(profile.user_id);
       return {
         user_id: profile.user_id,
-        email: student?.email || profile.display_name || profile.user_id.slice(0, 8),
+        email: authEmail || student?.email || profile.user_id.slice(0, 8),
         ssid: `SX-${profile.user_id.slice(0, 6).toUpperCase()}`,
         profile,
         feedback: feedbackMap.get(profile.user_id) || null,
@@ -650,7 +655,9 @@ const AdminPanel = () => {
                               <TableRow key={u.user_id}>
                                 <TableCell>
                                   <div className="flex flex-col">
-                                    <span className="font-medium">{u.profile?.display_name || "—"}</span>
+                                    <span className="font-medium text-sm" title={u.profile?.display_name || undefined}>
+                                      {u.profile?.display_name || "—"}
+                                    </span>
                                     <span className="text-xs text-muted-foreground">{u.email}</span>
                                   </div>
                                 </TableCell>
@@ -763,10 +770,12 @@ const AdminPanel = () => {
                                       </DialogContent>
                                     </Dialog>
                                     
-                                    {!u.invitation && u.feedback && (
+                                    {/* Approve / Invite - show for ALL non-invited users */}
+                                    {!u.invitation && (
                                       <Button
                                         variant="outline"
                                         size="sm"
+                                        title="Approve & Invite user"
                                         onClick={() => handleInviteUser(u.user_id)}
                                       >
                                         <Send className="w-3 h-3" />

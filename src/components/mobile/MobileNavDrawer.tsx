@@ -17,6 +17,7 @@ interface MobileNavDrawerProps {
 
 const navItems = [
   { label: "Home", path: "/", icon: Home },
+  { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
   { label: "Labs", path: "/labs", icon: FlaskConical },
   { label: "Tool Explorer", path: "/tool-explorer", icon: Wrench },
