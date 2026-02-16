@@ -17,6 +17,7 @@ import SOCAnalystTraining from "./pages/SOCAnalystTraining";
 import CybersecurityLabs from "./pages/CybersecurityLabs";
 import Bootcamp from "./pages/Bootcamp";
 import FreeIntro from "./pages/FreeIntro";
+import FreeLinuxLab from "./pages/FreeLinuxLab";
 import IncidentResponseTraining from "./pages/IncidentResponseTraining";
 import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
@@ -85,7 +86,7 @@ const App = () => (
               <Route path="/contact" element={<Contact />} />
               <Route path="/bootcamp" element={<Bootcamp />} />
               <Route path="/free-intro" element={<FreeIntro />} />
-              
+              <Route path="/free-lab" element={<FreeLinuxLab />} />
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
               <Route path="/login" element={<SignIn />} />
