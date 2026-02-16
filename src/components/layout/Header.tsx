@@ -90,19 +90,35 @@ export const Header = () => {
                   </Button>
                 </Link>
               ) : (
-                <Link to="/contact">
-                  <Button 
-                    size="sm" 
-                    className="bg-primary text-primary-foreground hover:bg-primary/90"
-                  >
-                    Apply Now
-                  </Button>
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link to="/signin">
+                    <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/contact">
+                    <Button 
+                      size="sm" 
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      Apply Now
+                    </Button>
+                  </Link>
+                </div>
               )}
             </div>
 
             {/* Mobile Actions */}
             <div className="flex lg:hidden items-center gap-2">
+              <Link to="/signin">
+                <Button 
+                  variant="outline"
+                  size="sm" 
+                  className="border-border/50 text-muted-foreground h-9 px-3 text-xs"
+                >
+                  Sign In
+                </Button>
+              </Link>
               <Link to="/contact">
                 <Button 
                   size="sm" 
