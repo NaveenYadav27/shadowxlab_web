@@ -8,15 +8,26 @@ import { useAuth } from "@/hooks/useAuth";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-const navItems = [
+const publicNavItems = [
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Free Intro", path: "/free-intro" },
   { label: "Live Labs", path: "/live-labs" },
-  { label: "Curriculum", path: "/curriculum" },
-  { label: "Labs", path: "/labs" },
   { label: "Mentor", path: "/mentor" },
   { label: "Reviews", path: "/reviews" },
   { label: "About", path: "/about" },
+];
+
+const authenticatedNavItems = [
+  { label: "Dashboard", path: "/dashboard" },
+  { label: "Curriculum", path: "/curriculum" },
+  { label: "Labs", path: "/labs" },
+  { label: "Cyber Range", path: "/cyber-range" },
+  { label: "Tool Explorer", path: "/tool-explorer" },
+  { label: "SOC Tools", path: "/soc-tools" },
+  { label: "Assessment", path: "/assessment" },
+  { label: "Enterprise Sim", path: "/enterprise-sim" },
+  { label: "Mentor", path: "/mentor" },
+  { label: "Support", path: "/support" },
 ];
 
 export const Header = () => {
@@ -41,12 +52,12 @@ export const Header = () => {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {navItems.map((item) => (
+              {(user ? authenticatedNavItems : publicNavItems).map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
                   className={cn(
-                    "px-3 xl:px-4 py-2 rounded-md text-sm font-medium transition-all duration-200",
+                    "px-3 xl:px-4 py-2 rounded-md text-xs font-medium transition-all duration-200",
                     location.pathname === item.path
                       ? "text-primary bg-primary/10"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
@@ -72,21 +83,22 @@ export const Header = () => {
                   Admin
                 </Link>
               )}
-              {user && (
-                <Link to="/dashboard">
+              {user ? (
+                <Link to="/profile">
                   <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
-                    Dashboard
+                    Profile
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/contact">
+                  <Button 
+                    size="sm" 
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    Apply Now
                   </Button>
                 </Link>
               )}
-              <Link to="/contact">
-                <Button 
-                  size="sm" 
-                  className="bg-primary text-primary-foreground hover:bg-primary/90"
-                >
-                  Apply Now
-                </Button>
-              </Link>
             </div>
 
             {/* Mobile Actions */}
