@@ -54,6 +54,7 @@ import AdminPanel from "./pages/AdminPanel";
 import ToolExplorer from "./pages/ToolExplorer";
 import EnterpriseSim from "./pages/EnterpriseSim";
 import Support from "./pages/Support";
+import CyberOPS from "./pages/CyberOPS";
 
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
@@ -170,6 +171,11 @@ const App = () => (
               {/* Enterprise Simulation - Authorized users only */}
               <Route path="/enterprise-sim" element={
                 <ProtectedRoute><ErrorBoundary><EnterpriseSim /></ErrorBoundary></ProtectedRoute>
+              } />
+
+              {/* CyberOPS Command Center */}
+              <Route path="/cyberops" element={
+                <ProtectedRoute><ErrorBoundary><CyberOPS /></ErrorBoundary></ProtectedRoute>
               } />
 
               {/* Admin Only Routes */}

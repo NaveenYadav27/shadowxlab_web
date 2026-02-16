@@ -22,6 +22,7 @@ const authenticatedNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "Labs", path: "/labs" },
+  { label: "CyberOPS", path: "/cyberops" },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Tool Explorer", path: "/tool-explorer" },
   { label: "SOC Tools", path: "/soc-tools" },
