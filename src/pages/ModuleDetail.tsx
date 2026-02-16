@@ -347,10 +347,10 @@ const ModuleDetail = () => {
                 <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30 cursor-pointer" onClick={() => setShowUpgrade(true)}>
                   <div className="flex items-center gap-2 text-warning">
                     <Lock className="w-5 h-5" />
-                    <span className="font-medium">Available in 8-Week SOC Bootcamp</span>
+                    <span className="font-medium">Enrollment Required</span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Limited to 25 participants. Apply now to unlock full access.
+                    Contact your admin to get enrolled in this course.
                   </p>
                 </div>
               )}

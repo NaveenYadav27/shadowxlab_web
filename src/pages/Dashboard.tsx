@@ -48,8 +48,8 @@ const Dashboard = () => {
   const findModule = (id: number) => allModules.find(m => m.id === id);
 
   const activeEnrollments = enrollments.filter(e => e.isActive);
-  // Only show full dashboard for admin, or bootcamp students with active cohort
-  const hasEnrollments = isAdmin || (isBootcampStudent && hasActiveCohort && activeEnrollments.length > 0);
+  // Show full dashboard for admin or any user with active course enrollments
+  const hasEnrollments = isAdmin || activeEnrollments.length > 0;
 
   // Pick a random free preview lab (stable per session via useMemo)
   const randomFreeLab = useMemo(() => {
@@ -202,7 +202,7 @@ const Dashboard = () => {
                           <p className="text-xs text-muted-foreground">{course.desc}</p>
                           <div className="mt-3 flex items-center gap-1 text-xs text-muted-foreground">
                             <Lock className="w-3 h-3" />
-                            <span>Available in 8-Week SOC Bootcamp. Limited to 25 participants.</span>
+                            <span>Enrollment required. Contact admin for access.</span>
                           </div>
                         </button>
                       ))}
@@ -231,7 +231,7 @@ const Dashboard = () => {
                     <Lock className="w-8 h-8 mx-auto mb-3 text-primary" />
                     <h3 className="font-display font-semibold mb-2">Full Access</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Available in 8-Week SOC Bootcamp. Limited to 25 participants.
+                      Contact your admin to get enrolled in a course.
                     </p>
                     <Button variant="outline" size="sm" className="border-primary/30 text-primary" onClick={() => setShowUpgrade(true)}>
                       Apply Now
