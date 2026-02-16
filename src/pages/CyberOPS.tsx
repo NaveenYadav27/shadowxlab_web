@@ -12,10 +12,8 @@ import { SOARSimulator } from "@/simulation/cyberops/components/SOARSimulator";
 import { FirewallSimulator } from "@/simulation/cyberops/components/FirewallSimulator";
 import { IDSIPSSimulator } from "@/simulation/cyberops/components/IDSIPSSimulator";
 import { NetworkAnalyzerSimulator } from "@/simulation/cyberops/components/NetworkAnalyzerSimulator";
-import { IDAMSimulator } from "@/simulation/cyberops/components/IDAMSimulator";
-import { PAMSimulator } from "@/simulation/cyberops/components/PAMSimulator";
+import { IdentityCloudConsole } from "@/simulation/cyberops/components/IdentityCloudConsole";
 import { VMManagerSimulator } from "@/simulation/cyberops/components/VMManagerSimulator";
-import { CloudConsoleSimulator } from "@/simulation/cyberops/components/CloudConsoleSimulator";
 import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
 import { TicketingSimulator } from "@/simulation/cyberops/components/TicketingSimulator";
 import { GRCDashboardSimulator } from "@/simulation/cyberops/components/GRCDashboardSimulator";
@@ -36,10 +34,8 @@ const simulatorMap: Record<string, React.ComponentType> = {
   firewall: FirewallSimulator,
   'ids-ips': IDSIPSSimulator,
   'network-analyzer': NetworkAnalyzerSimulator,
-  idam: IDAMSimulator,
-  pam: PAMSimulator,
+  'identity-cloud': IdentityCloudConsole,
   'vm-manager': VMManagerSimulator,
-  'cloud-console': CloudConsoleSimulator,
   cicd: CICDSimulator,
   ticketing: TicketingSimulator,
   'grc-dashboard': GRCDashboardSimulator,
