@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { 
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock, 
   Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow,
-  ChevronRight
+  ChevronRight, Crosshair
 } from "lucide-react";
 import { CyberOPSHeader } from "@/simulation/cyberops/components/CyberOPSHeader";
 import { SIEMSimulator } from "@/simulation/cyberops/components/SIEMSimulator";
@@ -17,13 +17,14 @@ import { VMManagerSimulator } from "@/simulation/cyberops/components/VMManagerSi
 import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
 import { GovernanceResilienceConsole } from "@/simulation/cyberops/components/GovernanceResilienceConsole";
 import { EnterpriseCommandCenter } from "@/simulation/cyberops/EnterpriseCommandCenter";
+import { CampaignTracker } from "@/simulation/cyberops/components/CampaignTracker";
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const iconMap: Record<string, typeof Shield> = {
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock,
-  Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow,
+  Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow, Crosshair,
 };
 
 const simulatorMap: Record<string, React.ComponentType> = {
@@ -74,6 +75,9 @@ const CyberOPS = () => {
               <TabsTrigger value="command-center" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 Command Center
               </TabsTrigger>
+              <TabsTrigger value="campaigns" className="text-xs data-[state=active]:bg-destructive/10 data-[state=active]:text-destructive gap-1">
+                <Crosshair className="w-3 h-3" /> Adversary Campaigns
+              </TabsTrigger>
               <TabsTrigger value="consoles" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 Operations Consoles
               </TabsTrigger>
@@ -82,6 +86,13 @@ const CyberOPS = () => {
             {/* Command Center Tab */}
             <TabsContent value="command-center">
               <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} />
+            </TabsContent>
+
+            {/* Adversary Campaigns Tab */}
+            <TabsContent value="campaigns">
+              <div className="border border-border/40 rounded-lg bg-card/40 overflow-hidden" style={{ height: 'calc(100vh - 220px)' }}>
+                <CampaignTracker />
+              </div>
             </TabsContent>
 
             {/* Consoles Tab */}
