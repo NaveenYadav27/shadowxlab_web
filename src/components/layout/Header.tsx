@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { Menu, ShieldCheck } from "lucide-react";
+import { LogOut, Menu, ShieldCheck } from "lucide-react";
 import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -84,11 +85,24 @@ export const Header = () => {
                 </Link>
               )}
               {user ? (
-                <Link to="/profile">
-                  <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
-                    Profile
+                <div className="flex items-center gap-2">
+                  <Link to="/profile">
+                    <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
+                      Profile
+                    </Button>
+                  </Link>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="text-muted-foreground hover:text-destructive"
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      navigate('/');
+                    }}
+                  >
+                    <LogOut className="w-4 h-4" />
                   </Button>
-                </Link>
+                </div>
               ) : (
                 <div className="flex items-center gap-2">
                   <Link to="/signin">
