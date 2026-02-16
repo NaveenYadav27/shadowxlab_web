@@ -27,6 +27,7 @@ import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishing
 import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
 import { insiderShortcutScenario } from "@/simulation/workday/scenarios/insiderShortcut";
 import { WorkdayScenario } from "@/simulation/workday/types";
+import { CyberOPSAlignmentPanel } from "@/components/modules/CyberOPSAlignmentPanel";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -660,6 +661,9 @@ const ModuleDetail = () => {
                     {module.integrations.ai && <IntegrationTag label="AI Assistance" />}
                   </div>
                 </div>
+
+                {/* CyberOPS Alignment — Modules 10-19 */}
+                <CyberOPSAlignmentPanel moduleId={module.id} />
 
                 {/* Stage Info */}
                 <div className={cn("p-6 rounded-xl border border-border/50", stageStyle)}>
