@@ -15,7 +15,7 @@ export type CyberOPSCategory =
   | 'network_infra'
   | 'identity_access'
   | 'devops_cloud'
-  | 'operations_grc';
+  | 'governance_resilience';
 
 export interface SIEMLog {
   id: string;

@@ -15,8 +15,7 @@ import { NetworkAnalyzerSimulator } from "@/simulation/cyberops/components/Netwo
 import { IdentityCloudConsole } from "@/simulation/cyberops/components/IdentityCloudConsole";
 import { VMManagerSimulator } from "@/simulation/cyberops/components/VMManagerSimulator";
 import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
-import { TicketingSimulator } from "@/simulation/cyberops/components/TicketingSimulator";
-import { GRCDashboardSimulator } from "@/simulation/cyberops/components/GRCDashboardSimulator";
+import { GovernanceResilienceConsole } from "@/simulation/cyberops/components/GovernanceResilienceConsole";
 import { EnterpriseCommandCenter } from "@/simulation/cyberops/EnterpriseCommandCenter";
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
@@ -37,8 +36,7 @@ const simulatorMap: Record<string, React.ComponentType> = {
   'identity-cloud': IdentityCloudConsole,
   'vm-manager': VMManagerSimulator,
   cicd: CICDSimulator,
-  ticketing: TicketingSimulator,
-  'grc-dashboard': GRCDashboardSimulator,
+  'governance-resilience': GovernanceResilienceConsole,
 };
 
 const CyberOPS = () => {
