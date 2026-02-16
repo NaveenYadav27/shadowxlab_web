@@ -21,6 +21,11 @@ export const CyberOPSAlignmentPanel: React.FC<Props> = ({ moduleId }) => {
         <h3 className="font-display text-lg font-semibold">CyberOPS Alignment</h3>
       </div>
 
+      {/* Phase Badge */}
+      <div className="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full bg-info/10 text-info border border-info/20 w-fit">
+        {alignment.phase}
+      </div>
+
       {/* SOC Function & Enterprise Capability */}
       <div className="space-y-1.5">
         <div className="text-xs text-muted-foreground">SOC Function</div>
