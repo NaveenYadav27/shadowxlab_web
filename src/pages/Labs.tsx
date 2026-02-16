@@ -258,13 +258,20 @@ const LabCard: React.FC<LabCardProps> = ({ lab, isCompleted, score, isLocked, on
 
       {/* Header */}
       <div className="flex items-start justify-between mb-4">
-        <div className={cn(
-          "px-2 py-1 rounded text-xs font-medium",
-          lab.difficulty === 'beginner' && "bg-success/20 text-success",
-          lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
-          lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
-        )}>
-          {lab.difficulty.charAt(0).toUpperCase() + lab.difficulty.slice(1)}
+        <div className="flex items-center gap-2">
+          <div className={cn(
+            "px-2 py-1 rounded text-xs font-medium",
+            lab.difficulty === 'beginner' && "bg-success/20 text-success",
+            lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
+            lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
+          )}>
+            {lab.difficulty.charAt(0).toUpperCase() + lab.difficulty.slice(1)}
+          </div>
+          {lab.id.startsWith('lab-free-') && (
+            <div className="px-2 py-1 rounded text-xs font-bold bg-primary/20 text-primary border border-primary/30 animate-pulse">
+              FREE
+            </div>
+          )}
         </div>
         
         {isCompleted && !isLocked && (

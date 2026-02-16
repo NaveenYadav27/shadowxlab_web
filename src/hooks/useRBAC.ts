@@ -187,6 +187,9 @@ export const useRBAC = (): UseRBACReturn => {
   }, [canAccessResource]);
 
   const canAccessLab = useCallback((labId: string): boolean => {
+    // Free labs are accessible to ALL authenticated users
+    if (labId.startsWith('lab-free-') && role !== null) return true;
+    
     // Allow demo labs that start with the demo resource pattern
     if (role === 'demo_user') {
       // Check exact match or check if any demo lab ID is a prefix
