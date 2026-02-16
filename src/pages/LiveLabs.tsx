@@ -5,12 +5,10 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/hooks/useAuth";
-import { Link, useNavigate } from "react-router-dom";
 import {
   Clock, BookOpen, Monitor, Shield, ChevronRight, ChevronDown,
   Terminal, AlertTriangle, CheckCircle2, FileText, Search,
-  Eye, Wrench, ClipboardCheck, GraduationCap, Play,
+  Eye, Wrench, ClipboardCheck, GraduationCap,
   Copy, Check, Building2, Database, Users, Lock,
   Activity, Server, Globe, Zap
 } from "lucide-react";
@@ -504,9 +502,7 @@ const SOCAlertQueue = () => (
 
 // ─── Main Page ───────────────────────────────────────────────
 const LiveLabs = () => {
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
-  const { user } = useAuth();
-  const navigate = useNavigate();
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(SECTIONS.map(s => s.id)));
 
   const toggleSection = (id: string) => {
     setExpandedSections(prev => {
@@ -585,23 +581,12 @@ const LiveLabs = () => {
             </div>
           </section>
 
-          {/* ─── Start CTA ─── */}
-          <section className="mb-8 p-4 rounded-xl border border-primary/30 bg-primary/5 flex flex-col md:flex-row items-center justify-between gap-3">
-            <div>
-              <h3 className="font-semibold">Ready to start?</h3>
-              <p className="text-xs text-muted-foreground">Complete this lab in the guided Lab Engine with scoring and progress tracking.</p>
-            </div>
-            {user ? (
-              <Button size="lg" className="bg-primary hover:bg-primary/90 gap-2" onClick={() => navigate('/labs')}>
-                <Play className="w-4 h-4" /> Launch Lab
-              </Button>
-            ) : (
-              <Link to="/register">
-                <Button size="lg" className="bg-primary hover:bg-primary/90 gap-2">
-                  <Play className="w-4 h-4" /> Register to Start
-                </Button>
-              </Link>
-            )}
+          {/* ─── Info Banner ─── */}
+          <section className="mb-8 p-4 rounded-xl border border-primary/30 bg-primary/5 flex items-center gap-3">
+            <Shield className="w-5 h-5 text-primary flex-shrink-0" />
+            <p className="text-xs text-muted-foreground">
+              This is a <span className="text-primary font-bold">complete hands-on lab manual</span>. Follow each section below sequentially. All commands, outputs, and checkpoints are directly available.
+            </p>
           </section>
 
           {/* ─── Contents ─── */}
@@ -645,16 +630,11 @@ const LiveLabs = () => {
             </div>
           </section>
 
-          {/* ─── Bottom CTA ─── */}
+          {/* ─── Bottom Note ─── */}
           <section className="text-center py-6">
-            <p className="text-muted-foreground text-sm mb-3">
-              This lab is <span className="text-primary font-bold">FREE</span> for all registered users.
+            <p className="text-muted-foreground text-sm">
+              Lab complete? Use the <span className="text-primary font-bold">Validation Checklist</span> above to verify your work.
             </p>
-            {!user && (
-              <Link to="/register">
-                <Button size="lg" className="bg-primary hover:bg-primary/90">Register & Start Learning</Button>
-              </Link>
-            )}
           </section>
         </div>
       </main>
