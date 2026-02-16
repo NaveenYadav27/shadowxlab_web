@@ -8,6 +8,17 @@ import {
 import { CyberOPSHeader } from "@/simulation/cyberops/components/CyberOPSHeader";
 import { SIEMSimulator } from "@/simulation/cyberops/components/SIEMSimulator";
 import { EDRSimulator } from "@/simulation/cyberops/components/EDRSimulator";
+import { SOARSimulator } from "@/simulation/cyberops/components/SOARSimulator";
+import { FirewallSimulator } from "@/simulation/cyberops/components/FirewallSimulator";
+import { IDSIPSSimulator } from "@/simulation/cyberops/components/IDSIPSSimulator";
+import { NetworkAnalyzerSimulator } from "@/simulation/cyberops/components/NetworkAnalyzerSimulator";
+import { IDAMSimulator } from "@/simulation/cyberops/components/IDAMSimulator";
+import { PAMSimulator } from "@/simulation/cyberops/components/PAMSimulator";
+import { VMManagerSimulator } from "@/simulation/cyberops/components/VMManagerSimulator";
+import { CloudConsoleSimulator } from "@/simulation/cyberops/components/CloudConsoleSimulator";
+import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
+import { TicketingSimulator } from "@/simulation/cyberops/components/TicketingSimulator";
+import { GRCDashboardSimulator } from "@/simulation/cyberops/components/GRCDashboardSimulator";
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
 
@@ -19,6 +30,17 @@ const iconMap: Record<string, typeof Shield> = {
 const simulatorMap: Record<string, React.ComponentType> = {
   siem: SIEMSimulator,
   edr: EDRSimulator,
+  soar: SOARSimulator,
+  firewall: FirewallSimulator,
+  'ids-ips': IDSIPSSimulator,
+  'network-analyzer': NetworkAnalyzerSimulator,
+  idam: IDAMSimulator,
+  pam: PAMSimulator,
+  'vm-manager': VMManagerSimulator,
+  'cloud-console': CloudConsoleSimulator,
+  cicd: CICDSimulator,
+  ticketing: TicketingSimulator,
+  'grc-dashboard': GRCDashboardSimulator,
 };
 
 const CyberOPS = () => {
