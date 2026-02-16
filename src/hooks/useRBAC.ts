@@ -2,11 +2,13 @@
 // useRBAC - Role-Based Access Control hook
 // Implements strict 4-tier RBAC: visitor, demo_user, bootcamp_student, admin
 // Authentication does NOT equal authorization.
+// Now integrates course enrollment checks so admin-assigned enrollments grant access.
 // ================================================================
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useCourseEnrollment, getCourseFromModuleId, getCourseFromLabId } from '@/hooks/useCourseEnrollment';
 
 export type AppRole = 'admin' | 'demo_user' | 'bootcamp_student' | null;
 
@@ -68,6 +70,15 @@ export const useRBAC = (): UseRBACReturn => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Integrate course enrollment data
+  const {
+    isEnrolledIn,
+    canAccessModule: enrollmentCanAccessModule,
+    canAccessLab: enrollmentCanAccessLab,
+    isAssignedToModule,
+    loading: enrollmentLoading,
+  } = useCourseEnrollment();
+
   const userId = user?.id;
 
   // Map auth role to RBAC role
@@ -75,10 +86,9 @@ export const useRBAC = (): UseRBACReturn => {
     if (authIsAdmin) return 'admin';
     if (authRole === 'demo_user') return 'demo_user';
     if (authRole === 'bootcamp_student') return 'bootcamp_student';
-    // Legacy 'student' mapped to demo_user
     if (authRole === 'student') return 'demo_user';
-    if (user) return 'demo_user'; // Authenticated but no role = demo_user
-    return null; // Not authenticated = visitor
+    if (user) return 'demo_user';
+    return null;
   }, [authRole, authIsAdmin, user]);
 
   const fetchRBACData = useCallback(async () => {
@@ -91,7 +101,6 @@ export const useRBAC = (): UseRBACReturn => {
       setLoading(true);
       setError(null);
 
-      // Fetch demo resources and cohort info in parallel
       const [demoRes, cohortRes] = await Promise.all([
         supabase
           .from('demo_resource_config')
@@ -150,7 +159,6 @@ export const useRBAC = (): UseRBACReturn => {
     fetchRBACData();
   }, [fetchRBACData]);
 
-  // Check if bootcamp student has an active cohort with confirmed payment
   const hasActiveCohort = useMemo(() => {
     if (!cohort) return false;
     if (cohort.paymentStatus !== 'confirmed') return false;
@@ -161,14 +169,24 @@ export const useRBAC = (): UseRBACReturn => {
     return now >= start && now <= end;
   }, [cohort]);
 
-  // Core access check
+  // Core access check — now includes course enrollment
   const canAccessResource = useCallback((resourceType: string, resourceId: string): boolean => {
-    // Admin: full access
     if (role === 'admin') return true;
 
-    // Bootcamp student: must have active cohort
-    if (role === 'bootcamp_student') {
-      return hasActiveCohort;
+    // Bootcamp student with active cohort: full access
+    if (role === 'bootcamp_student' && hasActiveCohort) return true;
+
+    // Check course enrollments (admin-assigned) — this is the key fix
+    if (resourceType === 'module') {
+      const moduleId = parseInt(resourceId, 10);
+      if (!isNaN(moduleId)) {
+        const course = getCourseFromModuleId(moduleId);
+        if (course && enrollmentCanAccessModule(course, moduleId)) return true;
+      }
+    }
+    if (resourceType === 'lab') {
+      const course = getCourseFromLabId(resourceId);
+      if (course && isEnrolledIn(course)) return true;
     }
 
     // Demo user: only demo resources
@@ -178,15 +196,29 @@ export const useRBAC = (): UseRBACReturn => {
       );
     }
 
-    // Visitor: no access
     return false;
-  }, [role, hasActiveCohort, demoResources]);
+  }, [role, hasActiveCohort, demoResources, enrollmentCanAccessModule, isEnrolledIn]);
 
   const canAccessModule = useCallback((moduleId: number | string): boolean => {
+    if (role === 'admin') return true;
+
+    // Check course enrollment first
+    const numId = typeof moduleId === 'string' ? parseInt(moduleId, 10) : moduleId;
+    if (!isNaN(numId)) {
+      const course = getCourseFromModuleId(numId);
+      if (course && enrollmentCanAccessModule(course, numId)) return true;
+    }
+
     return canAccessResource('module', String(moduleId));
-  }, [canAccessResource]);
+  }, [canAccessResource, role, enrollmentCanAccessModule]);
 
   const canAccessLab = useCallback((labId: string): boolean => {
+    if (role === 'admin') return true;
+
+    // Check course enrollment first
+    const course = getCourseFromLabId(labId);
+    if (course && isEnrolledIn(course)) return true;
+
     // Demo user: only explicitly configured demo labs
     if (role === 'demo_user') {
       return demoResources.some(
@@ -194,7 +226,7 @@ export const useRBAC = (): UseRBACReturn => {
       );
     }
     return canAccessResource('lab', labId);
-  }, [canAccessResource, role, demoResources]);
+  }, [canAccessResource, role, demoResources, isEnrolledIn]);
 
   const canAccessTool = useCallback((toolId: string): boolean => {
     return canAccessResource('tool', toolId);
@@ -206,7 +238,7 @@ export const useRBAC = (): UseRBACReturn => {
 
   return {
     role,
-    loading,
+    loading: loading || enrollmentLoading,
     error,
     isAdmin: role === 'admin',
     isDemoUser: role === 'demo_user',
