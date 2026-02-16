@@ -11,6 +11,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 const navItems = [
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Free Intro", path: "/free-intro" },
+  { label: "Live Labs", path: "/live-labs" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "Labs", path: "/labs" },
   { label: "Mentor", path: "/mentor" },
