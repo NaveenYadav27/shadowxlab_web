@@ -1,34 +1,34 @@
 import { CyberOPSTool } from '../types';
 
 export const cyberopsTools: CyberOPSTool[] = [
-  // Security Operations
-  { id: 'siem', name: 'SIEM', category: 'security_ops', description: 'Log aggregation, search, dashboards, alert queues, and correlation rules', icon: 'Search', status: 'active', courseLinks: ['soc'] },
-  { id: 'edr', name: 'EDR', category: 'security_ops', description: 'Endpoint detection, process trees, threat hunting, and isolation controls', icon: 'Shield', status: 'active', courseLinks: ['soc'] },
-  { id: 'soar', name: 'SOAR', category: 'security_ops', description: 'Playbook automation, case management, and orchestration workflows', icon: 'Workflow', status: 'active', courseLinks: ['soc'] },
+  // Threat Operations Center
+  { id: 'siem', name: 'AGH-SIEM', category: 'security_ops', description: 'Central log aggregation, threat correlation, alert queues — Apex SOC primary console', icon: 'Search', status: 'active', courseLinks: ['soc'] },
+  { id: 'edr', name: 'AGH-EDR', category: 'security_ops', description: 'Endpoint detection & response across 1,200 managed endpoints — real-time process telemetry', icon: 'Shield', status: 'active', courseLinks: ['soc'] },
+  { id: 'soar', name: 'AGH-SOAR', category: 'security_ops', description: 'Automated playbook orchestration, case management, and cross-tool response coordination', icon: 'Workflow', status: 'active', courseLinks: ['soc'] },
 
-  // Network & Infrastructure
-  { id: 'firewall', name: 'Firewall Manager', category: 'network_infra', description: 'Rule management, zone configuration, traffic policies, and NAT rules', icon: 'Flame', status: 'active', courseLinks: ['ccna'] },
-  { id: 'ids-ips', name: 'IDS/IPS Monitor', category: 'network_infra', description: 'Intrusion detection signatures, alert feeds, and prevention policies', icon: 'AlertTriangle', status: 'active', courseLinks: ['ccna', 'soc'] },
-  { id: 'network-analyzer', name: 'Network Analyzer', category: 'network_infra', description: 'Packet capture, protocol analysis, flow visualization, and traffic baseline', icon: 'Network', status: 'active', courseLinks: ['ccna'] },
+  // Network Defense Infrastructure
+  { id: 'firewall', name: 'Perimeter Gateway', category: 'network_infra', description: 'Zone-based firewall management — inter-region traffic policies, NAT, and ACL enforcement', icon: 'Flame', status: 'active', courseLinks: ['ccna'] },
+  { id: 'ids-ips', name: 'Intrusion Prevention', category: 'network_infra', description: 'Network intrusion detection signatures, inline prevention policies, and payload inspection', icon: 'AlertTriangle', status: 'active', courseLinks: ['ccna', 'soc'] },
+  { id: 'network-analyzer', name: 'Network Forensics', category: 'network_infra', description: 'Deep packet inspection, protocol analysis, NetFlow visualization, and traffic baselining', icon: 'Network', status: 'active', courseLinks: ['ccna'] },
 
-  // Identity & Access
-  { id: 'idam', name: 'IDAM Console', category: 'identity_access', description: 'Identity lifecycle, MFA policies, SSO configuration, and access reviews', icon: 'Users', status: 'active', courseLinks: ['soc'] },
-  { id: 'pam', name: 'PAM Vault', category: 'identity_access', description: 'Privileged session recording, credential checkout, and emergency access', icon: 'Lock', status: 'active', courseLinks: ['soc'] },
+  // Identity & Access Governance
+  { id: 'idam', name: 'Identity Governance', category: 'identity_access', description: 'Enterprise directory services, MFA enforcement, SSO configuration, and access certification', icon: 'Users', status: 'active', courseLinks: ['soc'] },
+  { id: 'pam', name: 'Privileged Access Vault', category: 'identity_access', description: 'Credential vault, privileged session recording, emergency break-glass, and JIT access', icon: 'Lock', status: 'active', courseLinks: ['soc'] },
 
-  // DevOps & Cloud
-  { id: 'vm-manager', name: 'VM Manager', category: 'devops_cloud', description: 'Virtual machine provisioning, snapshots, resource monitoring, and templates', icon: 'Server', status: 'active', courseLinks: ['linux'] },
-  { id: 'cloud-console', name: 'Cloud Console', category: 'devops_cloud', description: 'Security groups, IAM policies, resource dashboards, and cost analysis', icon: 'Cloud', status: 'active', courseLinks: ['soc'] },
-  { id: 'cicd', name: 'CI/CD Pipeline', category: 'devops_cloud', description: 'Build pipelines, deployment gates, security scanning, and artifact management', icon: 'GitBranch', status: 'active', courseLinks: ['linux'] },
+  // Cloud & Infrastructure Operations
+  { id: 'vm-manager', name: 'Infrastructure Manager', category: 'devops_cloud', description: 'Hybrid cloud VM fleet — provisioning, snapshots, resource utilization, and template management', icon: 'Server', status: 'active', courseLinks: ['linux'] },
+  { id: 'cloud-console', name: 'Cloud Security Console', category: 'devops_cloud', description: 'Multi-region cloud posture — security groups, IAM policies, resource inventory, and cost governance', icon: 'Cloud', status: 'active', courseLinks: ['soc'] },
+  { id: 'cicd', name: 'DevSecOps Pipeline', category: 'devops_cloud', description: 'Secure build pipelines, deployment gates, SAST/DAST scanning, and artifact integrity', icon: 'GitBranch', status: 'active', courseLinks: ['linux'] },
 
-  // Operations & GRC
-  { id: 'ticketing', name: 'Ticket System', category: 'operations_grc', description: 'Incident tickets, SLA tracking, escalation workflows, and knowledge base', icon: 'Ticket', status: 'active', courseLinks: ['itsm'] },
-  { id: 'grc-dashboard', name: 'GRC Dashboard', category: 'operations_grc', description: 'Compliance tracking, risk register, audit management, and policy engine', icon: 'FileCheck', status: 'active', courseLinks: ['soc', 'itsm'] },
+  // Operations & Compliance
+  { id: 'ticketing', name: 'Incident Management', category: 'operations_grc', description: 'Enterprise incident lifecycle, SLA enforcement, escalation workflows, and knowledge base', icon: 'Ticket', status: 'active', courseLinks: ['itsm'] },
+  { id: 'grc-dashboard', name: 'GRC Command', category: 'operations_grc', description: 'Regulatory compliance tracking, enterprise risk register, audit trail, and policy enforcement', icon: 'FileCheck', status: 'active', courseLinks: ['soc', 'itsm'] },
 ];
 
 export const categoryLabels: Record<string, { label: string; description: string }> = {
-  security_ops: { label: 'Security Operations', description: 'Threat detection, response, and automation' },
-  network_infra: { label: 'Network & Infrastructure', description: 'Perimeter defense and traffic analysis' },
-  identity_access: { label: 'Identity & Access', description: 'Identity governance and privileged access' },
-  devops_cloud: { label: 'DevOps & Cloud', description: 'Infrastructure, virtualization, and CI/CD' },
-  operations_grc: { label: 'Operations & GRC', description: 'Service management and compliance' },
+  security_ops: { label: 'Threat Operations Center', description: 'Detection, response, and automated orchestration' },
+  network_infra: { label: 'Network Defense Infrastructure', description: 'Perimeter enforcement and traffic forensics' },
+  identity_access: { label: 'Identity & Access Governance', description: 'Directory services, PAM, and access certification' },
+  devops_cloud: { label: 'Cloud & Infrastructure Operations', description: 'Hybrid cloud, virtualization, and DevSecOps' },
+  operations_grc: { label: 'Operations & Compliance', description: 'Incident lifecycle and regulatory compliance' },
 };
