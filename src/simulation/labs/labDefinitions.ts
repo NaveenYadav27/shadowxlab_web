@@ -1,5 +1,6 @@
 // SHADOWXLAB Complete Lab Definitions - Alert Triage Lab
 import { LabDefinition, LabStep } from './LabEngine';
+import { freeLabs } from './freeLabDefinitions';
 
 // Alert Triage Lab - Complete with all phases
 export const alertTriageLab: LabDefinition = {
@@ -1053,6 +1054,8 @@ export const allLabs: LabDefinition[] = [
   ...module17Labs,
   ...module18Labs,
   ...module19Labs,
+  // Free access labs (available to all registered users)
+  ...freeLabs,
 ];
 
 export const getLabById = (labId: string): LabDefinition | undefined => {
