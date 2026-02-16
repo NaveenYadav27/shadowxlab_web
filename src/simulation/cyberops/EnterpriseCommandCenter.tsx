@@ -18,6 +18,7 @@ import { firewallRules, firewallTraffic } from './data/firewallData';
 import { soarPlaybooks, soarCases } from './data/soarData';
 import { idamUsers, accessReviews } from './data/idamData';
 import { cloudResources, securityGroups, cicdPipelines } from './data/cloudVmData';
+import { getCampaignStabilityDelta, activeCampaigns } from './data/campaignData';
 
 // --- Computed Aggregations ---
 const criticalAlerts24h = siemAlerts.filter(a => a.severity === 'critical').length +
@@ -94,7 +95,8 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
     return Math.round(base + (s - 0.5) * range);
   };
 
-  const stabilityScore = jitter(76, 6);
+  const campaignDelta = getCampaignStabilityDelta();
+  const stabilityScore = Math.max(0, Math.min(100, jitter(76, 6) + campaignDelta));
   const mttdMinutes = jitter(14, 4);
   const mttrMinutes = jitter(47, 12);
   const slaCompliance = jitter(93, 5);
