@@ -814,6 +814,14 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
           <LabFlowIndicator 
             steps={convertLabStepsToFlow(lab.steps, completedSteps, currentStepIndex)}
             className="sticky top-4"
+            onStepClick={(index) => {
+              setCurrentStepIndex(index);
+              setStepFeedback(null);
+              setShowHint(false);
+              setSelectedOptions(new Set());
+              setTextInput('');
+              setShowPostDebrief(null);
+            }}
           />
         </div>
 
