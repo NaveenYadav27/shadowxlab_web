@@ -18,6 +18,10 @@ import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
 import { GovernanceResilienceConsole } from "@/simulation/cyberops/components/GovernanceResilienceConsole";
 import { EnterpriseCommandCenter } from "@/simulation/cyberops/EnterpriseCommandCenter";
 import { CampaignTracker } from "@/simulation/cyberops/components/CampaignTracker";
+import { LiveAlertPipeline } from "@/simulation/cyberops/components/LiveAlertPipeline";
+import { SOCTeamBoard } from "@/simulation/cyberops/components/SOCTeamBoard";
+import { ToolStatusGrid } from "@/simulation/cyberops/components/ToolStatusGrid";
+import { CyberOPSStateProvider } from "@/simulation/cyberops/state/CyberOPSStateEngine";
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -45,6 +49,30 @@ const CyberOPS = () => {
 
   const ActiveSimulator = activeTool ? simulatorMap[activeTool] : null;
   const activeToolData = activeTool ? cyberopsTools.find(t => t.id === activeTool) : null;
+
+  return (
+    <CyberOPSStateProvider>
+      <CyberOPSInner
+        activeTool={activeTool}
+        setActiveTool={setActiveTool}
+        ActiveSimulator={ActiveSimulator}
+        activeToolData={activeToolData}
+      />
+    </CyberOPSStateProvider>
+  );
+};
+
+const CyberOPSInner = ({
+  activeTool,
+  setActiveTool,
+  ActiveSimulator,
+  activeToolData,
+}: {
+  activeTool: string | null;
+  setActiveTool: (id: string | null) => void;
+  ActiveSimulator: React.ComponentType | null;
+  activeToolData: typeof cyberopsTools[0] | undefined;
+}) => {
 
   const categories = Object.entries(categoryLabels);
 
@@ -84,7 +112,23 @@ const CyberOPS = () => {
             </TabsList>
 
             {/* Command Center Tab */}
-            <TabsContent value="command-center">
+            <TabsContent value="command-center" className="space-y-5">
+              {/* Live Alert Pipeline */}
+              <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                <LiveAlertPipeline />
+              </div>
+
+              {/* SOC Team + Tool Grid side by side */}
+              <div className="grid lg:grid-cols-2 gap-4">
+                <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                  <SOCTeamBoard />
+                </div>
+                <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                  <ToolStatusGrid onNavigateToTool={(id) => setActiveTool(id)} />
+                </div>
+              </div>
+
+              {/* Original metrics and charts */}
               <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} />
             </TabsContent>
 
