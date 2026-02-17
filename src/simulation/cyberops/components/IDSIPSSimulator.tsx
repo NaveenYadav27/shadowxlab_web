@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, Shield, FileText, ToggleLeft, ToggleRight, Clock } from "lucide-react";
 import { idsSignatures, idsAlerts } from "../data/idsData";
+import { Alert5W1HPanel } from "./Alert5W1HPanel";
 
 const sevColor: Record<string, string> = {
   low: 'bg-success/20 text-success border-success/30', medium: 'bg-warning/20 text-warning border-warning/30',
@@ -57,10 +58,24 @@ export const IDSIPSSimulator = () => {
                   </div>
                   <div className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(a.timestamp).toLocaleTimeString()}</div>
                 </div>
-                {selectedAlert === a.id && a.payload && (
-                  <div className="mt-3 pt-3 border-t border-border/30">
-                    <div className="text-xs font-medium mb-1">Payload:</div>
-                    <pre className="text-[10px] font-mono bg-background/50 rounded p-2 text-destructive break-all whitespace-pre-wrap">{a.payload}</pre>
+                {selectedAlert === a.id && (
+                  <div className="mt-3 pt-3 border-t border-border/30 space-y-2">
+                    {a.payload && (
+                      <>
+                        <div className="text-xs font-medium mb-1">Payload:</div>
+                        <pre className="text-[10px] font-mono bg-background/50 rounded p-2 text-destructive break-all whitespace-pre-wrap">{a.payload}</pre>
+                      </>
+                    )}
+                    <Alert5W1HPanel
+                      alert={{
+                        severity: a.severity,
+                        source: 'IDS/IPS',
+                        description: a.signatureName,
+                        sourceIP: a.srcIP,
+                        destIP: a.dstIP,
+                        timestamp: a.timestamp,
+                      }}
+                    />
                   </div>
                 )}
               </div>

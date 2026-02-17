@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Flame, Shield, Activity, Search, ToggleLeft, ToggleRight, Clock } from "lucide-react";
+import { Flame, Shield, Activity, Search, ToggleLeft, ToggleRight, Clock, ChevronDown } from "lucide-react";
 import { firewallRules, firewallZones, firewallTraffic } from "../data/firewallData";
 import type { FirewallRule } from "../data/firewallData";
+import { Alert5W1HPanel } from "./Alert5W1HPanel";
 
 const actionColor: Record<string, string> = {
   allow: 'bg-success/20 text-success', deny: 'bg-destructive/20 text-destructive',
@@ -21,6 +22,7 @@ const zoneTypeColor: Record<string, string> = {
 export const FirewallSimulator = () => {
   const [rules, setRules] = useState(firewallRules);
   const [search, setSearch] = useState('');
+  const [selectedTraffic, setSelectedTraffic] = useState<string | null>(null);
 
   const toggleRule = (id: string) => {
     setRules(prev => prev.map(r => r.id === id ? { ...r, enabled: !r.enabled } : r));
@@ -86,15 +88,35 @@ export const FirewallSimulator = () => {
         <TabsContent value="traffic" className="flex-1 overflow-auto px-4 pb-4">
           <div className="space-y-1 mt-3">
             {firewallTraffic.map(t => (
-              <div key={t.id} className="font-mono text-xs p-2 rounded border border-border/20 bg-secondary/10 flex items-center gap-2">
-                <span className="text-muted-foreground">{new Date(t.timestamp).toLocaleTimeString()}</span>
-                <Badge variant="outline" className={cn("text-[9px] px-1", actionColor[t.action])}>{t.action}</Badge>
-                <span>{t.srcIP}:{t.srcPort}</span>
-                <span className="text-muted-foreground">→</span>
-                <span>{t.dstIP}:{t.dstPort}</span>
-                <span className="text-primary">{t.protocol}</span>
-                <span className="text-muted-foreground ml-auto">{t.bytes > 0 ? `${(t.bytes / 1024).toFixed(1)}KB` : '—'}</span>
-                <span className="text-muted-foreground text-[9px]">{t.rule}</span>
+              <div key={t.id} className="rounded border border-border/20 bg-secondary/10 overflow-hidden">
+                <button
+                  className="w-full font-mono text-xs p-2 flex items-center gap-2 text-left hover:bg-secondary/20 transition-colors"
+                  onClick={() => setSelectedTraffic(selectedTraffic === t.id ? null : t.id)}
+                >
+                  <span className="text-muted-foreground">{new Date(t.timestamp).toLocaleTimeString()}</span>
+                  <Badge variant="outline" className={cn("text-[9px] px-1", actionColor[t.action])}>{t.action}</Badge>
+                  <span>{t.srcIP}:{t.srcPort}</span>
+                  <span className="text-muted-foreground">→</span>
+                  <span>{t.dstIP}:{t.dstPort}</span>
+                  <span className="text-primary">{t.protocol}</span>
+                  <span className="text-muted-foreground ml-auto">{t.bytes > 0 ? `${(t.bytes / 1024).toFixed(1)}KB` : '—'}</span>
+                  <span className="text-muted-foreground text-[9px]">{t.rule}</span>
+                  <ChevronDown className={cn("w-3 h-3 text-muted-foreground transition-transform", selectedTraffic === t.id && "rotate-180")} />
+                </button>
+                {selectedTraffic === t.id && (
+                  <div className="px-2 pb-2">
+                    <Alert5W1HPanel
+                      alert={{
+                        severity: t.action === 'DROP' || t.action === 'DENY' ? 'high' : 'info',
+                        source: 'Firewall',
+                        description: `${t.action} — ${t.srcIP} → ${t.dstIP}:${t.dstPort} (${t.protocol})`,
+                        sourceIP: t.srcIP,
+                        destIP: t.dstIP,
+                        timestamp: t.timestamp,
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             ))}
           </div>

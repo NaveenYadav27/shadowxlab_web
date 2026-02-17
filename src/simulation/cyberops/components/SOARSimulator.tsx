@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { soarPlaybooks, soarCases, escalationMatrix, soarIntegrations } from "../data/soarData";
 import type { SOARPlaybook, SOARCase } from "../data/soarData";
+import { Alert5W1HPanel } from "./Alert5W1HPanel";
 
 const stepStatusColor: Record<string, string> = {
   pending: 'text-muted-foreground',
@@ -211,6 +212,15 @@ export const SOARSimulator = () => {
                 </div>
                 {selectedCase === c.id && (
                   <div className="mt-2.5 pt-2.5 border-t border-border/30 space-y-2">
+                    <Alert5W1HPanel
+                      alert={{
+                        severity: c.severity,
+                        source: 'SOAR',
+                        description: c.title,
+                        affectedAssets: c.indicators,
+                        timestamp: c.timeline[0]?.time,
+                      }}
+                    />
                     <div className="text-[10px] font-medium">IOCs</div>
                     <div className="flex flex-wrap gap-1">
                       {c.indicators.map((ind, i) => (
