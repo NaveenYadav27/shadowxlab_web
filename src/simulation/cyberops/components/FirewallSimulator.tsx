@@ -104,7 +104,7 @@ export const FirewallSimulator = () => {
                   <ChevronDown className={cn("w-3 h-3 text-muted-foreground transition-transform", selectedTraffic === t.id && "rotate-180")} />
                 </button>
                 {selectedTraffic === t.id && (
-                  <div className="px-2 pb-2">
+                  <div className="px-2 pb-2" onClick={e => e.stopPropagation()}>
                     <Alert5W1HPanel
                       alertId={t.id}
                       alert={{

@@ -59,7 +59,7 @@ export const IDSIPSSimulator = () => {
                   <div className="text-[10px] text-muted-foreground flex items-center gap-1"><Clock className="w-3 h-3" />{new Date(a.timestamp).toLocaleTimeString()}</div>
                 </div>
                 {selectedAlert === a.id && (
-                  <div className="mt-3 pt-3 border-t border-border/30 space-y-2">
+                  <div className="mt-3 pt-3 border-t border-border/30 space-y-2" onClick={e => e.stopPropagation()}>
                     {a.payload && (
                       <>
                         <div className="text-xs font-medium mb-1">Payload:</div>

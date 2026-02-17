@@ -211,7 +211,7 @@ export const SOARSimulator = () => {
                   <Badge variant="outline" className="text-[9px]">{c.status.replace('_', ' ')}</Badge>
                 </div>
                 {selectedCase === c.id && (
-                  <div className="mt-2.5 pt-2.5 border-t border-border/30 space-y-2">
+                  <div className="mt-2.5 pt-2.5 border-t border-border/30 space-y-2" onClick={e => e.stopPropagation()}>
                     <Alert5W1HPanel
                       alertId={c.id}
                       alert={{
