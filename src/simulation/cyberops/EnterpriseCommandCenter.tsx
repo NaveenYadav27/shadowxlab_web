@@ -206,12 +206,55 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
       </div>
       </TooltipProvider>
 
-      {/* Trend Charts + Event Feed */}
-      <div className="grid lg:grid-cols-[1fr_1fr_300px] gap-4">
-        {/* Detection Efficiency */}
+      {/* Alert Category Dashboards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <AlertCategoryCard
+          icon={Flame}
+          title="Malware & Ransomware"
+          critical={edrAlerts.filter(a => a.severity === 'critical').length}
+          high={edrAlerts.filter(a => a.severity === 'high').length}
+          total={edrAlerts.length}
+          latestEvent="Ransomware detected — WKS-HR-07"
+          color="destructive"
+          onClick={() => onNavigateToTool('edr')}
+        />
+        <AlertCategoryCard
+          icon={Key}
+          title="Identity & Access"
+          critical={idamUsers.filter(u => u.riskLevel === 'critical').length}
+          high={idamUsers.filter(u => u.riskLevel === 'high').length}
+          total={suspiciousIdentityEvents}
+          latestEvent="Brute force on svc_backup — locked"
+          color="amber"
+          onClick={() => onNavigateToTool('idam')}
+        />
+        <AlertCategoryCard
+          icon={Network}
+          title="Network & Perimeter"
+          critical={firewallTraffic.filter(t => t.action === 'DROP').length}
+          high={highRiskFwRules}
+          total={firewallTraffic.length}
+          latestEvent="SQL injection from 198.51.100.78"
+          color="blue"
+          onClick={() => onNavigateToTool('firewall')}
+        />
+        <AlertCategoryCard
+          icon={CloudCog}
+          title="Cloud & Compliance"
+          critical={cloudResources.filter(r => r.status === 'critical').length}
+          high={complianceFailures}
+          total={cloudMisconfigs + complianceFailures}
+          latestEvent="S3 bucket ACL changed to public-read"
+          color="purple"
+          onClick={() => onNavigateToTool('cloud-console')}
+        />
+      </div>
+
+      {/* Trend Charts row */}
+      <div className="grid lg:grid-cols-2 gap-4">
         <div className="border border-border/40 rounded-lg p-3 bg-card/40">
           <h3 className="font-display text-xs font-semibold mb-2">Detection Efficiency — 30 Days</h3>
-          <ResponsiveContainer width="100%" height={140}>
+          <ResponsiveContainer width="100%" height={120}>
             <LineChart data={detectionTrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
               <XAxis dataKey="day" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" interval={4} />
@@ -221,11 +264,9 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
             </LineChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Response Time */}
         <div className="border border-border/40 rounded-lg p-3 bg-card/40">
           <h3 className="font-display text-xs font-semibold mb-2">Response Time Trend — 30 Days</h3>
-          <ResponsiveContainer width="100%" height={140}>
+          <ResponsiveContainer width="100%" height={120}>
             <AreaChart data={responseTrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
               <XAxis dataKey="day" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" interval={4} />
@@ -235,44 +276,26 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
             </AreaChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Cross-Tool Event Feed */}
-        <div className="border border-border/40 rounded-lg p-3 bg-card/40">
-          <div className="flex items-center gap-1.5 mb-2">
-            <Activity className="w-3 h-3 text-primary" />
-            <h3 className="font-display text-xs font-semibold">Cross-Tool Events</h3>
-          </div>
-          <div className="space-y-1 max-h-[168px] overflow-y-auto">
-            {correlatedEvents.map((evt, i) => (
-              <div key={i} className={cn('px-2 py-1.5 rounded border text-[10px]', sevBg[evt.severity] || 'border-border/30')}>
-                <div className="flex justify-between mb-0.5">
-                  <span className={cn('font-semibold uppercase', sevColor[evt.severity])}>{evt.source}</span>
-                  <span className="text-muted-foreground font-mono">{evt.time}</span>
-                </div>
-                <p className="text-foreground/80 leading-relaxed">{evt.text}</p>
-                <div className="flex gap-1 mt-1">
-                  {evt.tools.map(t => (
-                    <span key={t} className="px-1 py-0.5 rounded bg-secondary/50 text-[8px] text-muted-foreground">{t}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
-      {/* Risk Posture Trend (full width) */}
+      {/* Recent Cross-Tool Events (compact) */}
       <div className="border border-border/40 rounded-lg p-3 bg-card/40">
-        <h3 className="font-display text-xs font-semibold mb-2">Enterprise Risk Posture — 30 Day Trend</h3>
-        <ResponsiveContainer width="100%" height={120}>
-          <AreaChart data={riskTrend}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-            <XAxis dataKey="day" tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" interval={4} />
-            <YAxis tick={{ fontSize: 9 }} stroke="hsl(var(--muted-foreground))" domain={[0, 60]} />
-            <Tooltip contentStyle={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', fontSize: 10 }} />
-            <Area type="monotone" dataKey="value" stroke="hsl(var(--destructive))" fill="hsl(var(--destructive))" fillOpacity={0.08} strokeWidth={2} name="Risk Index %" />
-          </AreaChart>
-        </ResponsiveContainer>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <Activity className="w-3 h-3 text-primary" />
+            <h3 className="font-display text-xs font-semibold">Recent Cross-Tool Events</h3>
+          </div>
+          <span className="text-[9px] text-muted-foreground">{correlatedEvents.length} events</span>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5 max-h-[120px] overflow-y-auto">
+          {correlatedEvents.slice(0, 4).map((evt, i) => (
+            <div key={i} className={cn('flex items-center gap-2 px-2 py-1.5 rounded border text-[10px]', sevBg[evt.severity] || 'border-border/30')}>
+              <span className={cn('font-semibold uppercase whitespace-nowrap', sevColor[evt.severity])}>{evt.source}</span>
+              <p className="text-foreground/80 truncate flex-1">{evt.text}</p>
+              <span className="text-muted-foreground font-mono whitespace-nowrap">{evt.time}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -329,3 +352,42 @@ const ExecCard: React.FC<{ label: string; value: string; trend: 'up' | 'down' | 
     <p className="text-[10px] text-muted-foreground leading-relaxed">{description}</p>
   </div>
 );
+
+const alertColorMap: Record<string, { border: string; bg: string; icon: string; badge: string }> = {
+  destructive: { border: 'border-destructive/30 hover:border-destructive/50', bg: 'bg-destructive/5', icon: 'text-destructive', badge: 'bg-destructive/20 text-destructive' },
+  amber: { border: 'border-amber-500/30 hover:border-amber-500/50', bg: 'bg-amber-500/5', icon: 'text-amber-400', badge: 'bg-amber-500/20 text-amber-400' },
+  blue: { border: 'border-blue-500/30 hover:border-blue-500/50', bg: 'bg-blue-500/5', icon: 'text-blue-400', badge: 'bg-blue-500/20 text-blue-400' },
+  purple: { border: 'border-purple-500/30 hover:border-purple-500/50', bg: 'bg-purple-500/5', icon: 'text-purple-400', badge: 'bg-purple-500/20 text-purple-400' },
+};
+
+const AlertCategoryCard: React.FC<{
+  icon: typeof Shield;
+  title: string;
+  critical: number;
+  high: number;
+  total: number;
+  latestEvent: string;
+  color: string;
+  onClick: () => void;
+}> = ({ icon: Icon, title, critical, high, total, latestEvent, color, onClick }) => {
+  const c = alertColorMap[color] || alertColorMap.destructive;
+  return (
+    <button onClick={onClick} className={cn('text-left p-3 rounded-lg border transition-all hover:scale-[1.02] hover:shadow-lg group', c.border, c.bg)}>
+      <div className="flex items-center gap-2 mb-2">
+        <Icon className={cn('w-4 h-4', c.icon)} />
+        <span className="text-xs font-semibold text-foreground">{title}</span>
+      </div>
+      <div className="flex items-center gap-2 mb-2">
+        {critical > 0 && <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded', c.badge)}>{critical} Critical</span>}
+        {high > 0 && <span className="text-[9px] font-medium px-1.5 py-0.5 rounded bg-secondary/50 text-muted-foreground">{high} High</span>}
+      </div>
+      <p className="text-[10px] text-muted-foreground truncate mb-1.5">{latestEvent}</p>
+      <div className="flex items-center justify-between">
+        <span className="text-[9px] text-muted-foreground">{total} total alerts</span>
+        <div className="flex items-center gap-0.5 text-[9px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+          View <ChevronRight className="w-2.5 h-2.5" />
+        </div>
+      </div>
+    </button>
+  );
+};
