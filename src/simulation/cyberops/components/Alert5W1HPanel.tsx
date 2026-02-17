@@ -9,6 +9,7 @@ import {
   Users, FileQuestion, Clock, MapPin, HelpCircle, Wrench,
   CheckCircle2, ChevronDown, ChevronUp, Target, Lightbulb, Eye, EyeOff
 } from "lucide-react";
+import { SOCWorkflowGuide } from "./SOCWorkflowGuide";
 
 export interface AlertContext {
   severity: string;
@@ -318,7 +319,14 @@ export function Alert5W1HPanel({ alert, alertId, onComplete, className }: Alert5
             </div>
           );
         })}
-      </div>
+        {/* SOC Workflow Handling Guide — auto-matched to this alert */}
+        <SOCWorkflowGuide
+          description={alert.description}
+          mitreId={alert.mitreId}
+          severity={alert.severity}
+          className="mt-1"
+        />
+        </div>
 
       {/* Footer */}
       {onComplete && (
