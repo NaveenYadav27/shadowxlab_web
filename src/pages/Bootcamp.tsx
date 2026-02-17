@@ -5,7 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { 
   Clock, FlaskConical, Flame, Video, Briefcase, Award,
-  Target, Zap, Workflow, Shield
+  Target, Zap, Workflow, Shield, CheckCircle, ArrowRight,
+  Activity, AlertTriangle, BarChart3, Users
 } from "lucide-react";
 
 const fadeInUp = {
@@ -17,31 +18,33 @@ const stagger = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const differentiators = [
-  { icon: Target, title: "Behavior-Driven Scenarios", desc: "Labs modeled on real attack behavior, not textbook exercises." },
-  { icon: Zap, title: "Automated Environment Provisioning", desc: "Investigation environments generated per scenario dynamically." },
-  { icon: Workflow, title: "Structured Investigation Framework", desc: "Every lab follows a repeatable analytical workflow." },
+const programHighlights = [
+  { icon: Workflow, title: "Structured 19-Module Path", desc: "Progressive capability development from enterprise context through resilience validation." },
+  { icon: Target, title: "Mapped to NIST & SOC Maturity", desc: "Every module aligns to NIST CSF functions and the ShadowXLab SOC Maturity Model." },
+  { icon: AlertTriangle, title: "Real Adversary Campaigns", desc: "Multi-stage threat simulations that trigger cross-tool alerts and degrade stability scores." },
+  { icon: Activity, title: "Full SOC Shift Simulation", desc: "Operate a complete shift under time pressure with SLA enforcement and consequence-driven outcomes." },
+  { icon: BarChart3, title: "Analyst Score & Certification", desc: "Quantified performance evaluation across detection, response, timeliness, and thoroughness." },
 ];
 
 const snapshot = [
   { icon: Clock, label: "24+ Live Hours" },
-  { icon: FlaskConical, label: "Weekly Lab Assignments" },
-  { icon: Target, label: "27+ Scenario Labs" },
-  { icon: Flame, label: "Capstone Simulation" },
+  { icon: FlaskConical, label: "27+ Operational Scenarios" },
+  { icon: Target, label: "19 Enterprise Modules" },
+  { icon: Flame, label: "Capstone Shift Simulation" },
   { icon: Video, label: "3-Month Recording Access" },
   { icon: Briefcase, label: "Interview Preparation" },
-  { icon: Award, label: "Certificate of Completion" },
+  { icon: Award, label: "Maturity Certification" },
 ];
 
 const weeks = [
-  { week: 1, title: "Foundations" },
-  { week: 2, title: "SIEM" },
-  { week: 3, title: "Network" },
-  { week: 4, title: "Phishing" },
-  { week: 5, title: "Endpoint" },
+  { week: 1, title: "Enterprise Context" },
+  { week: 2, title: "Detection Foundations" },
+  { week: 3, title: "Network & Perimeter" },
+  { week: 4, title: "Threat Investigation" },
+  { week: 5, title: "Endpoint Operations" },
   { week: 6, title: "Incident Response" },
-  { week: 7, title: "Threat Context" },
-  { week: 8, title: "Capstone" },
+  { week: 7, title: "Automation & GRC" },
+  { week: 8, title: "Resilience Validation" },
 ];
 
 const Bootcamp = () => (
@@ -50,43 +53,51 @@ const Bootcamp = () => (
     <main className="pt-28 pb-16">
       {/* Hero */}
       <section className="pb-20 md:pb-28">
-        <div className="container mx-auto px-4 text-center max-w-3xl">
+        <div className="container mx-auto px-4 text-center max-w-4xl">
           <motion.div initial="hidden" animate="visible" variants={stagger}>
-            <motion.h1 variants={fadeInUp} className="font-display text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
-              8-Week SOC Analyst<br /><span className="text-primary">Bootcamp</span>
+            <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/30 bg-primary/5 mb-8">
+              <Users className="w-4 h-4 text-primary" />
+              <span className="text-sm text-primary font-medium">Limited to 25 Participants</span>
+            </motion.div>
+            <motion.h1 variants={fadeInUp} className="font-display text-3xl md:text-5xl font-bold mb-6">
+              Operate Inside a Live <span className="text-primary">Enterprise SOC</span>
             </motion.h1>
-            <motion.p variants={fadeInUp} className="text-lg text-muted-foreground mb-8">
-              Limited to 25 Participants
+            <motion.p variants={fadeInUp} className="text-lg text-muted-foreground mb-10 max-w-2xl mx-auto">
+              8-week cohort program executing structured detection, response, and governance workflows 
+              within a persistent enterprise CyberOPS environment.
             </motion.p>
-            <motion.div variants={fadeInUp}>
+            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact">
-                <Button size="lg" className="bg-primary text-primary-foreground px-10 py-6 text-base">Apply Now</Button>
+                <Button size="lg" className="bg-primary text-primary-foreground px-10 py-6 text-base">
+                  Apply for Cohort
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
+              <Link to="/demo">
+                <Button size="lg" variant="outline" className="border-border/50 px-10 py-6 text-base text-muted-foreground hover:text-foreground">
+                  Access Free Scenario
+                </Button>
               </Link>
             </motion.div>
           </motion.div>
         </div>
       </section>
 
-      {/* Simulation Differentiation */}
+      {/* Program Highlights */}
       <section className="py-20 bg-card/30">
         <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
-              Dynamic Lab Architecture
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {differentiators.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="p-8 rounded-xl border border-border/50 bg-background/50 hover:border-primary/30 transition-colors">
-                  <Icon className="w-8 h-8 text-primary mb-5" />
-                  <h3 className="font-display text-base font-semibold mb-2">{title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
-                </div>
-              ))}
-            </motion.div>
-            <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
-              Labs adapt to attack models, not fixed tutorials.
-            </motion.p>
-          </motion.div>
+          <h2 className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
+            Program <span className="text-primary">Architecture</span>
+          </h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {programHighlights.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="p-6 rounded-xl border border-border/50 bg-background/50 hover:border-primary/30 transition-colors">
+                <Icon className="w-7 h-7 text-primary mb-4" />
+                <h3 className="font-display text-sm font-semibold mb-2">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -120,15 +131,15 @@ const Bootcamp = () => (
         </div>
       </section>
 
-      {/* Free Lab Preview */}
+      {/* Free Scenario Access */}
       <section className="py-20">
         <div className="container mx-auto px-4 text-center max-w-lg">
           <Shield className="w-9 h-9 text-primary mx-auto mb-5" />
-          <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">Free Lab Preview</h2>
-          <p className="text-muted-foreground mb-8">Access a guided lab before enrollment.</p>
+          <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">Explore Before You Commit</h2>
+          <p className="text-muted-foreground mb-8">Access a guided operational scenario within the CyberOPS environment.</p>
           <Link to="/demo">
             <Button size="lg" className="bg-primary text-primary-foreground px-10 py-6 text-base">
-              Access Free Lab
+              Access Free Scenario
             </Button>
           </Link>
         </div>
@@ -152,7 +163,7 @@ const Bootcamp = () => (
             </div>
 
             <Link to="/contact">
-              <Button className="w-full bg-primary text-primary-foreground">Apply Now</Button>
+              <Button className="w-full bg-primary text-primary-foreground">Apply for Cohort</Button>
             </Link>
           </div>
         </div>

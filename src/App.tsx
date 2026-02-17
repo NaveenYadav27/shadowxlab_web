@@ -23,6 +23,8 @@ import IncidentResponseTraining from "./pages/IncidentResponseTraining";
 import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
 import WhyShadowXLab from "./pages/WhyShadowXLab";
+import Enterprise from "./pages/Enterprise";
+import Academic from "./pages/Academic";
 import Contact from "./pages/Contact";
 
 // Auth pages
@@ -90,6 +92,8 @@ const App = () => (
               <Route path="/free-intro" element={<FreeIntro />} />
               <Route path="/free-lab" element={<FreeLinuxLab />} />
               <Route path="/live-labs" element={<LiveLabs />} />
+              <Route path="/enterprise" element={<Enterprise />} />
+              <Route path="/academic" element={<Academic />} />
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
               <Route path="/login" element={<SignIn />} />
