@@ -68,7 +68,7 @@ const CyberOPS = () => {
   }
 
   // Access gate: admin or cyberops enrollment required
-  const hasAccess = isAdmin || isEnrolledIn('cyberops' as any);
+  const hasAccess = isAdmin || isEnrolledIn('cyberops' as any) || isEnrolledIn('soc');
 
   if (!hasAccess) {
     return (
