@@ -93,7 +93,7 @@ export const useVerificationState = (user: User | null): VerificationState => {
       const invitation = invitationRes.data;
 
       // Check email verification — treat any truthy email_confirmed_at as verified
-      const emailVerified = profile?.email_verified ?? !!userEmailConfirmed;
+      const emailVerified = !!userEmailConfirmed || (profile?.email_verified ?? false);
       const mobileVerified = true;
       const isBlocked = profile?.is_blocked ?? false;
       const feedbackSubmitted = !!feedback;
