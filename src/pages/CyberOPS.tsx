@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { 
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock, 
@@ -49,10 +50,22 @@ const simulatorMap: Record<string, React.ComponentType> = {
 };
 
 const CyberOPS = () => {
-  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTool = searchParams.get('tool') || null;
+  const [activeTool, setActiveToolState] = useState<string | null>(initialTool);
   const { isAdmin } = useAuth();
   const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
-  // analystTier hook moved to CyberOPSInner where it's actually used
+
+  const setActiveTool = (id: string | null) => {
+    setActiveToolState(id);
+    const params = new URLSearchParams(searchParams);
+    if (id) {
+      params.set('tool', id);
+    } else {
+      params.delete('tool');
+    }
+    setSearchParams(params, { replace: true });
+  };
 
   const ActiveSimulator = activeTool ? simulatorMap[activeTool] : null;
   const activeToolData = activeTool ? cyberopsTools.find(t => t.id === activeTool) : null;
@@ -140,7 +153,11 @@ const CyberOPSInner = ({
       
       <div className="flex-1 overflow-auto">
         <div className="max-w-[1400px] mx-auto px-6 py-5">
-          <Tabs defaultValue="command-center" className="space-y-4">
+          <Tabs defaultValue={new URLSearchParams(window.location.search).get('tab') || "command-center"} className="space-y-4" onValueChange={(val) => {
+              const params = new URLSearchParams(window.location.search);
+              params.set('tab', val);
+              window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+            }}>
             <TabsList className="bg-card/60 border border-border/40">
               <TabsTrigger value="command-center" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 Command Center
