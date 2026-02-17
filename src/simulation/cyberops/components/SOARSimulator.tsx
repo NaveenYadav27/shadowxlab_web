@@ -213,6 +213,7 @@ export const SOARSimulator = () => {
                 {selectedCase === c.id && (
                   <div className="mt-2.5 pt-2.5 border-t border-border/30 space-y-2">
                     <Alert5W1HPanel
+                      alertId={c.id}
                       alert={{
                         severity: c.severity,
                         source: 'SOAR',

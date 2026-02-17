@@ -24,8 +24,13 @@ export interface AlertContext {
   destIP?: string;
 }
 
+// Module-level cache to persist responses across unmount/remount cycles
+const responseCache = new Map<string, Record<string, string>>();
+const revealedCache = new Map<string, Set<string>>();
+
 interface Alert5W1HPanelProps {
   alert: AlertContext;
+  alertId?: string; // unique ID to persist responses across unmount/remount
   onComplete?: () => void;
   className?: string;
 }
@@ -150,19 +155,29 @@ const SECTIONS: Section[] = [
   },
 ];
 
-export function Alert5W1HPanel({ alert, onComplete, className }: Alert5W1HPanelProps) {
-  const [responses, setResponses] = useState<Record<string, string>>({});
+export function Alert5W1HPanel({ alert, alertId, onComplete, className }: Alert5W1HPanelProps) {
+  const cacheKey = alertId || `${alert.source}-${alert.description}`.slice(0, 60);
+  const [responses, setResponses] = useState<Record<string, string>>(() => responseCache.get(cacheKey) || {});
   const [expandedSection, setExpandedSection] = useState<string>('who');
   const [isMinimized, setIsMinimized] = useState(false);
-  const [revealedSections, setRevealedSections] = useState<Set<string>>(new Set());
+  const [revealedSections, setRevealedSections] = useState<Set<string>>(() => revealedCache.get(cacheKey) || new Set());
 
   const completedSections = SECTIONS.filter(s => (responses[s.key]?.trim().length || 0) >= 5);
   const allComplete = completedSections.length === SECTIONS.length;
+
+  const handleResponseChange = (key: string, value: string) => {
+    setResponses(prev => {
+      const next = { ...prev, [key]: value };
+      responseCache.set(cacheKey, next);
+      return next;
+    });
+  };
 
   const toggleReveal = (key: string) => {
     setRevealedSections(prev => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key); else next.add(key);
+      revealedCache.set(cacheKey, next);
       return next;
     });
   };
@@ -266,7 +281,7 @@ export function Alert5W1HPanel({ alert, onComplete, className }: Alert5W1HPanelP
                   </ul>
                   <Textarea
                     value={responses[key] || ''}
-                    onChange={e => setResponses(prev => ({ ...prev, [key]: e.target.value }))}
+                    onChange={e => handleResponseChange(key, e.target.value)}
                     placeholder={`Your ${label} analysis...`}
                     className="min-h-[48px] text-[11px]"
                     rows={2}

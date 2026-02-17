@@ -219,6 +219,7 @@ export const SIEMSimulator = () => {
                       <div><span className="text-muted-foreground">Correlated:</span> {alert.correlatedEvents} events</div>
                     </div>
                     <Alert5W1HPanel
+                      alertId={alert.id}
                       alert={{
                         severity: alert.severity,
                         source: alert.source,

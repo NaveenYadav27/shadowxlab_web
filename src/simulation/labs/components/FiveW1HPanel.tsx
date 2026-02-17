@@ -10,6 +10,8 @@ interface Props {
   prompts: FiveW1HPrompt;
   onComplete: () => void;
   className?: string;
+  savedResponses?: Record<string, string>;
+  onResponsesChange?: (responses: Record<string, string>) => void;
 }
 
 const SECTIONS: { key: keyof FiveW1HPrompt; label: string; icon: typeof Users }[] = [
@@ -21,8 +23,8 @@ const SECTIONS: { key: keyof FiveW1HPrompt; label: string; icon: typeof Users }[
   { key: 'how', label: 'HOW', icon: Wrench },
 ];
 
-export function FiveW1HPanel({ prompts, onComplete, className }: Props) {
-  const [responses, setResponses] = useState<Record<string, string>>({});
+export function FiveW1HPanel({ prompts, onComplete, className, savedResponses, onResponsesChange }: Props) {
+  const [responses, setResponses] = useState<Record<string, string>>(savedResponses || {});
   const [expandedSection, setExpandedSection] = useState<string>('who');
 
   const completedSections = SECTIONS.filter(s => (responses[s.key]?.trim().length || 0) >= 5);
@@ -81,7 +83,11 @@ export function FiveW1HPanel({ prompts, onComplete, className }: Props) {
                   </ul>
                   <Textarea
                     value={responses[key] || ''}
-                    onChange={e => setResponses(prev => ({ ...prev, [key]: e.target.value }))}
+                    onChange={e => {
+                      const newResponses = { ...responses, [key]: e.target.value };
+                      setResponses(newResponses);
+                      onResponsesChange?.(newResponses);
+                    }}
                     placeholder={`Brief ${label} analysis...`}
                     className="min-h-[60px] text-xs"
                     rows={2}

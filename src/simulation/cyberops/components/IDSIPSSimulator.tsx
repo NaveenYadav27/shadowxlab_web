@@ -67,6 +67,7 @@ export const IDSIPSSimulator = () => {
                       </>
                     )}
                     <Alert5W1HPanel
+                      alertId={a.id}
                       alert={{
                         severity: a.severity,
                         source: 'IDS/IPS',

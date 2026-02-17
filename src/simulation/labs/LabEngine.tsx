@@ -134,6 +134,7 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
   
   // 5W1H & Operational Overlay state
   const [fiveW1HCompleted, setFiveW1HCompleted] = useState(false);
+  const [fiveW1HResponses, setFiveW1HResponses] = useState<Record<string, string>>({});
   const [showPostDebrief, setShowPostDebrief] = useState<{
     actionName: string; wasCorrect: boolean; seniorReview: string;
   } | null>(null);
@@ -833,6 +834,8 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
             <FiveW1HPanel
               prompts={fiveW1HPrompts}
               onComplete={() => setFiveW1HCompleted(true)}
+              savedResponses={fiveW1HResponses}
+              onResponsesChange={setFiveW1HResponses}
               className="mb-6"
             />
           )}
