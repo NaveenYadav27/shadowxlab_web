@@ -3,8 +3,10 @@ import { cn } from "@/lib/utils";
 import { 
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock, 
   Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow,
-  ChevronRight, Crosshair
+  ChevronRight, Crosshair, Loader2, ShieldOff
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { CyberOPSHeader } from "@/simulation/cyberops/components/CyberOPSHeader";
 import { SIEMSimulator } from "@/simulation/cyberops/components/SIEMSimulator";
 import { EDRSimulator } from "@/simulation/cyberops/components/EDRSimulator";
@@ -47,9 +49,45 @@ const simulatorMap: Record<string, React.ComponentType> = {
 
 const CyberOPS = () => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
+  const { isAdmin } = useAuth();
+  const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
 
   const ActiveSimulator = activeTool ? simulatorMap[activeTool] : null;
   const activeToolData = activeTool ? cyberopsTools.find(t => t.id === activeTool) : null;
+
+  // Loading state
+  if (enrollmentLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Checking access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Access gate: admin or cyberops enrollment required
+  const hasAccess = isAdmin || isEnrolledIn('cyberops' as any);
+
+  if (!hasAccess) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center p-8 max-w-md">
+          <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
+            <ShieldOff className="w-8 h-8 text-destructive" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Access Restricted</h1>
+          <p className="text-muted-foreground mb-4">
+            CyberOPS Command Center requires admin-assigned access. Contact your administrator to request enrollment.
+          </p>
+          <p className="text-xs text-muted-foreground/60">
+            This environment is restricted to authorized personnel only.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <CyberOPSStateProvider>

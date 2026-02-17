@@ -3,7 +3,7 @@
 // Course type definitions and enrollment utilities
 // ================================================================
 
-export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux';
+export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops';
 
 export interface Course {
   code: CourseCode;
@@ -111,6 +111,21 @@ export const courses: Record<CourseCode, Course> = {
     estimatedHours: 65,
     prerequisites: [],
     certificationAlignment: ['CompTIA Linux+', 'LPIC-1', 'CompTIA CySA+']
+  },
+  cyberops: {
+    code: 'cyberops',
+    name: 'CyberOPS Command Center',
+    shortName: 'CyberOPS',
+    description: 'Enterprise SOC Command Center simulation with 5W1H operational framework, structured reasoning, and real-time alert pipeline management.',
+    tagline: 'Enterprise SOC Operations Command',
+    icon: 'Crosshair',
+    color: 'orange',
+    isActive: true,
+    moduleCount: 0,
+    labCount: 0,
+    estimatedHours: 40,
+    prerequisites: ['soc'],
+    certificationAlignment: ['CompTIA CySA+', 'GIAC GSOM']
   }
 };
 
@@ -158,6 +173,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-emerald-400',
       border: 'border-emerald-500/30',
       glow: 'shadow-emerald-500/20'
+    },
+    cyberops: {
+      bg: 'bg-orange-500/10',
+      text: 'text-orange-400',
+      border: 'border-orange-500/30',
+      glow: 'shadow-orange-500/20'
     }
   };
   return colorMap[code];
