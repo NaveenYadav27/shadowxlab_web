@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { 
-  Brain, Layers, Fish, Monitor, ArrowUpRight, Flame,
-  Users, ChevronRight, Star, Zap, FlaskConical, Clock,
-  Target, Workflow, Shield, Eye, Compass, Gem
+  Shield, Target, Zap, Eye, Gem, ChevronRight, Star,
+  Building2, GraduationCap, Users, Activity, BarChart3,
+  Lock, Network, AlertTriangle, CheckCircle, Layers,
+  TrendingUp, Gauge, FileCheck, ArrowRight
 } from "lucide-react";
 import heroBg from "@/assets/hero-cybersecurity.jpg";
 
@@ -20,55 +21,102 @@ const stagger = {
   visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const capabilities = [
-  { icon: Brain, title: "SOC Thinking" },
-  { icon: Layers, title: "Log Correlation" },
-  { icon: Fish, title: "Phishing Investigation" },
-  { icon: Monitor, title: "Endpoint Analysis" },
-  { icon: ArrowUpRight, title: "Escalation Discipline" },
-  { icon: Flame, title: "Capstone Simulation" },
+const platformCapabilities = [
+  { icon: Activity, title: "Enterprise Security Command Center", desc: "Unified operational visibility across detection, response, and governance." },
+  { icon: AlertTriangle, title: "Adversary Campaign Engine", desc: "Multi-stage threat simulation with cross-tool alert correlation." },
+  { icon: Gauge, title: "Cyber Stability Score", desc: "Real-time organizational resilience measurement across eight dimensions." },
+  { icon: BarChart3, title: "MTTD / MTTR Analytics", desc: "Quantified detection and response efficiency benchmarking." },
+  { icon: TrendingUp, title: "Risk Posture Trends", desc: "30-day rolling analysis of security posture trajectory." },
+  { icon: FileCheck, title: "Compliance Alignment Engine", desc: "Live mapping to NIST CSF, ISO 27001, and regulatory frameworks." },
 ];
 
-const simulationCards = [
+const phases = [
   {
-    icon: Target,
-    title: "Live Attack Scenario Modeling",
-    desc: "Labs generated from real-world attack behavior patterns.",
+    phase: "Phase 1",
+    title: "Identify & Protect",
+    modules: "Modules 1–6",
+    color: "hsl(var(--stage-foundation))",
+    capabilities: ["Enterprise governance context", "Asset & infrastructure awareness", "Network monitoring foundations", "Control & threat baseline", "Adversary modeling", "Log literacy & evidence recognition"]
   },
   {
-    icon: FlaskConical,
-    title: "Dynamic Lab Provisioning",
-    desc: "Investigation environments created per scenario.",
+    phase: "Phase 2",
+    title: "Detect",
+    modules: "Modules 7–9",
+    color: "hsl(var(--stage-controlled))",
+    capabilities: ["Endpoint log investigation", "Network-based detection", "Central detection engine operation"]
   },
   {
-    icon: Workflow,
-    title: "Industry-Inspired Workflows",
-    desc: "Simulated phishing, credential abuse, lateral movement patterns.",
+    phase: "Phase 3",
+    title: "Respond & Automate",
+    modules: "Modules 10–15",
+    color: "hsl(var(--stage-operational))",
+    capabilities: ["SOC governance & workflow", "Alert triage & classification", "Endpoint containment", "Threat intelligence & MITRE", "Incident response lifecycle", "Response automation & SOAR"]
+  },
+  {
+    phase: "Phase 4",
+    title: "Recover & Validate",
+    modules: "Modules 16–19",
+    color: "hsl(var(--stage-readiness))",
+    capabilities: ["GRC & compliance alignment", "Multi-incident stress handling", "Full SOC shift execution", "Analyst readiness benchmarking"]
   },
 ];
 
-const snapshotMetrics = [
-  { value: "24+", label: "Live Hours" },
-  { value: "27+", label: "Lab Scenarios" },
-  { value: "8", label: "Structured Weeks" },
-  { value: "1", label: "Capstone Simulation" },
+const nistMapping = [
+  { function: "Identify", modules: "1–6, 16", description: "Asset management, risk assessment, governance alignment" },
+  { function: "Protect", modules: "2–4, 15", description: "Access control, infrastructure security, automation safeguards" },
+  { function: "Detect", modules: "7–9, 11", description: "Continuous monitoring, anomaly detection, event correlation" },
+  { function: "Respond", modules: "12–15, 18", description: "Containment, mitigation, incident lifecycle management" },
+  { function: "Recover", modules: "16–19", description: "Recovery planning, resilience validation, improvement execution" },
 ];
 
-const weeks = [
-  "W1 Foundations",
-  "W2 SIEM",
-  "W3 Network",
-  "W4 Phishing",
-  "W5 Endpoint",
-  "W6 Incident Response",
-  "W7 Threat Context",
-  "W8 Capstone",
+const maturityLevels = [
+  { level: 1, title: "Visibility", modules: "Modules 1–6", desc: "Foundational awareness of enterprise assets, threats, and evidence sources." },
+  { level: 2, title: "Detection Capability", modules: "Modules 7–9", desc: "Operational proficiency in endpoint, network, and SIEM-based detection." },
+  { level: 3, title: "Structured Response", modules: "Modules 10–14", desc: "Disciplined triage, containment, and incident lifecycle management." },
+  { level: 4, title: "Automation & Governance", modules: "Modules 15–16", desc: "SOAR-driven acceleration and compliance-aligned operations." },
+  { level: 5, title: "Operational Resilience", modules: "Modules 17–19", desc: "Enterprise-grade stress testing, shift execution, and readiness validation." },
+];
+
+const offerings = [
+  {
+    icon: Building2,
+    title: "For Enterprises",
+    items: [
+      "Cyber Stability Assessment",
+      "Quarterly Resilience Validation",
+      "Executive Cyber Resilience Report",
+    ],
+    cta: "Schedule Enterprise Demo",
+    link: "/enterprise",
+  },
+  {
+    icon: GraduationCap,
+    title: "For Academic Institutions",
+    items: [
+      "SOC Infrastructure Licensing",
+      "Enterprise-Aligned Curriculum",
+      "Maturity Certification Framework",
+    ],
+    cta: "Institutional Partnership",
+    link: "/academic",
+  },
+  {
+    icon: Users,
+    title: "For Individuals",
+    items: [
+      "SOC Analyst Bootcamp",
+      "Live Enterprise CyberOPS Access",
+      "Shift Simulation & Assessment",
+    ],
+    cta: "Apply for Cohort",
+    link: "/bootcamp",
+  },
 ];
 
 const missionValues = [
-  { icon: Target, title: "Mission", text: "Build job-ready SOC analysts through structured, simulation-driven investigation training." },
-  { icon: Eye, title: "Vision", text: "Become India's most respected cybersecurity skills lab — where practice defines readiness." },
-  { icon: Gem, title: "Values", text: "Operational depth over theory. Honest positioning. No hype, no shortcuts, no false promises." },
+  { icon: Target, title: "Mission", text: "Operationalize cybersecurity readiness through enterprise-grade simulation and measurable resilience validation." },
+  { icon: Eye, title: "Vision", text: "Establish the definitive standard for SOC capability measurement and cyber resilience benchmarking." },
+  { icon: Gem, title: "Values", text: "Operational depth over theory. Measurable outcomes over certificates. Enterprise rigor over academic abstraction." },
 ];
 
 const Index = () => {
@@ -85,38 +133,43 @@ const Index = () => {
         </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div 
-            className="max-w-3xl mx-auto text-center"
+            className="max-w-4xl mx-auto text-center"
             initial="hidden" animate="visible" variants={stagger}
           >
             <motion.h1 
               variants={fadeInUp}
-              className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6"
+              className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6"
             >
-              8-Week SOC Analyst<br />
-              <span className="text-primary">Bootcamp</span>
+              Enterprise Cybersecurity Stability<br />
+              & <span className="text-primary">SOC Readiness Platform</span>
             </motion.h1>
             <motion.p 
               variants={fadeInUp}
-              className="text-lg md:text-xl text-muted-foreground mb-4 tracking-wide"
+              className="text-lg md:text-xl text-muted-foreground mb-4 tracking-wide font-display"
             >
-              Live Cohort • Simulation-Driven • Limited to 25
+              <span className="text-primary">Measure</span> · <span className="text-primary">Strengthen</span> · <span className="text-primary">Validate</span>
             </motion.p>
             <motion.p 
               variants={fadeInUp}
-              className="text-sm text-muted-foreground/70 mb-10"
+              className="text-sm md:text-base text-muted-foreground/70 mb-10 max-w-2xl mx-auto"
             >
-              Structured investigation training powered by a dynamic lab engine.
+              Operational resilience across Detection, Response, Identity, Cloud & Governance.
             </motion.p>
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/contact">
+              <Link to="/enterprise">
                 <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground px-8 py-6 text-base">
-                  Apply for Cohort
+                  For Enterprises
                   <ChevronRight className="w-5 h-5 ml-1" />
                 </Button>
               </Link>
-              <Link to="/demo">
+              <Link to="/academic">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto border-border/50 px-8 py-6 text-base text-muted-foreground hover:text-foreground">
-                  Access Free Lab
+                  For Academic Institutions
+                </Button>
+              </Link>
+              <Link to="/cyberops">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-primary/30 px-8 py-6 text-base text-primary hover:bg-primary/10">
+                  Explore CyberOPS Environment
                 </Button>
               </Link>
             </motion.div>
@@ -157,62 +210,66 @@ const Index = () => {
         </div>
       </section>
 
-      <section className="py-20 md:py-28">
+      {/* Platform Positioning */}
+      <section className="py-20 md:py-28 bg-card/30">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
-              Real-World Attack Simulation Engine
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {simulationCards.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="p-8 rounded-xl border border-border/50 bg-card/50 hover:border-primary/30 transition-colors">
-                  <Icon className="w-8 h-8 text-primary mb-5" />
-                  <h3 className="font-display text-base font-semibold mb-2">{title}</h3>
+            <motion.div variants={fadeInUp} className="text-center mb-16">
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
+                The CyberOPS <span className="text-primary">Enterprise Environment</span>
+              </h2>
+              <p className="text-muted-foreground max-w-3xl mx-auto">
+                A unified security operations infrastructure simulating real enterprise detection, response, 
+                automation, governance, and resilience workflows.
+              </p>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+              {platformCapabilities.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="p-6 rounded-xl border border-border/50 bg-background/50 hover:border-primary/30 transition-colors">
+                  <Icon className="w-7 h-7 text-primary mb-4" />
+                  <h3 className="font-display text-sm font-semibold mb-2">{title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{desc}</p>
                 </div>
               ))}
             </motion.div>
-            <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
-              Behavior-driven labs. Not static walkthrough exercises.
-            </motion.p>
           </motion.div>
         </div>
       </section>
 
-      {/* Investigation Capability */}
-      <section className="py-20 md:py-28 bg-card/30">
-        <div className="container mx-auto px-4">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-4">
-              Investigation Capability
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 max-w-4xl mx-auto mt-12">
-              {capabilities.map(({ icon: Icon, title }) => (
-                <div key={title} className="p-6 md:p-8 rounded-xl border border-border/50 bg-background/50 text-center hover:border-primary/30 transition-colors">
-                  <Icon className="w-8 h-8 text-primary mx-auto mb-4" />
-                  <h3 className="font-display text-sm md:text-base font-semibold">{title}</h3>
-                </div>
-              ))}
-            </motion.div>
-            <motion.p variants={fadeInUp} className="text-center text-sm text-muted-foreground mt-8 tracking-widest uppercase">
-              Operational. Structured. Practical.
-            </motion.p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Program Snapshot */}
+      {/* SOC Capability Framework */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
-              Program Snapshot
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 max-w-4xl mx-auto">
-              {snapshotMetrics.map(({ value, label }) => (
-                <div key={label} className="p-6 md:p-8 rounded-xl border border-border/50 bg-card/50 text-center">
-                  <span className="font-display text-3xl md:text-4xl font-bold text-primary block mb-2">{value}</span>
-                  <span className="text-sm text-muted-foreground">{label}</span>
+            <motion.div variants={fadeInUp} className="text-center mb-4">
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
+                Full-Spectrum <span className="text-primary">SOC Capability Framework</span>
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
+                19 enterprise-aligned modules spanning the complete SOC operational lifecycle.
+              </p>
+              <div className="flex flex-wrap justify-center gap-3 text-xs text-muted-foreground">
+                <span className="px-3 py-1 rounded-full border border-border/50 bg-card/50">✔ SOC Tier 1–3</span>
+                <span className="px-3 py-1 rounded-full border border-border/50 bg-card/50">✔ NIST CSF</span>
+                <span className="px-3 py-1 rounded-full border border-border/50 bg-card/50">✔ ISO 27001</span>
+                <span className="px-3 py-1 rounded-full border border-border/50 bg-card/50">✔ Enterprise Cyber Resilience Score</span>
+              </div>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto mt-12">
+              {phases.map(({ phase, title, modules, color, capabilities }) => (
+                <div key={phase} className="p-6 rounded-xl border border-border/50 bg-card/50" style={{ borderLeftWidth: 3, borderLeftColor: color }}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="font-display text-xs font-bold px-2 py-1 rounded" style={{ backgroundColor: `${color}20`, color }}>{phase}</span>
+                    <h3 className="font-display text-base font-bold">{title}</h3>
+                    <span className="text-xs text-muted-foreground ml-auto">{modules}</span>
+                  </div>
+                  <ul className="space-y-2">
+                    {capabilities.map((cap) => (
+                      <li key={cap} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-primary/50 mt-0.5 flex-shrink-0" />
+                        {cap}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </motion.div>
@@ -220,18 +277,63 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 8-Week Roadmap */}
+      {/* NIST CSF Alignment */}
       <section className="py-20 md:py-28 bg-card/30">
         <div className="container mx-auto px-4">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
-            <motion.h2 variants={fadeInUp} className="font-display text-2xl md:text-3xl font-bold text-center mb-12">
-              8-Week Roadmap
-            </motion.h2>
-            <motion.div variants={fadeInUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 max-w-4xl mx-auto">
-              {weeks.map((week, i) => (
-                <div key={week} className="p-5 rounded-xl border border-border/50 bg-background/50 text-center">
-                  <span className="font-display text-xs text-primary/60 block mb-1">Week {i + 1}</span>
-                  <span className="font-display text-sm font-semibold">{week.replace(/^W\d\s/, "")}</span>
+            <motion.div variants={fadeInUp} className="text-center mb-12">
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
+                NIST CSF <span className="text-primary">Alignment</span>
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Comprehensive operational alignment with the NIST Cybersecurity Framework.
+              </p>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="max-w-4xl mx-auto">
+              <div className="rounded-xl border border-border/50 overflow-hidden">
+                <div className="grid grid-cols-3 gap-px bg-border/30">
+                  <div className="p-4 bg-card/80 font-display text-xs font-bold text-primary">Function</div>
+                  <div className="p-4 bg-card/80 font-display text-xs font-bold text-primary">Modules</div>
+                  <div className="p-4 bg-card/80 font-display text-xs font-bold text-primary">Operational Scope</div>
+                </div>
+                {nistMapping.map(({ function: fn, modules, description }) => (
+                  <div key={fn} className="grid grid-cols-3 gap-px bg-border/30">
+                    <div className="p-4 bg-background/80 font-display text-sm font-semibold">{fn}</div>
+                    <div className="p-4 bg-background/80 text-sm text-primary">{modules}</div>
+                    <div className="p-4 bg-background/80 text-sm text-muted-foreground">{description}</div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* SOC Maturity Model */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.div variants={fadeInUp} className="text-center mb-12">
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
+                ShadowXLab <span className="text-primary">SOC Maturity Model</span>™
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Measurable progression from foundational awareness to enterprise resilience validation.
+              </p>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="max-w-3xl mx-auto space-y-4">
+              {maturityLevels.map(({ level, title, modules, desc }) => (
+                <div key={level} className="flex items-start gap-4 p-5 rounded-xl border border-border/50 bg-card/50 hover:border-primary/30 transition-colors">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
+                    <span className="font-display text-lg font-bold text-primary">L{level}</span>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-display text-sm font-bold">{title}</h3>
+                      <span className="text-xs text-muted-foreground">{modules}</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{desc}</p>
+                  </div>
                 </div>
               ))}
             </motion.div>
@@ -239,7 +341,42 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Free Lab Access */}
+      {/* Split Offering */}
+      <section className="py-20 md:py-28 bg-card/30">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.div variants={fadeInUp} className="text-center mb-12">
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-4">
+                Engagement <span className="text-primary">Pathways</span>
+              </h2>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              {offerings.map(({ icon: Icon, title, items, cta, link }) => (
+                <div key={title} className="p-8 rounded-xl border border-border/50 bg-background/50 hover:border-primary/30 transition-colors flex flex-col">
+                  <Icon className="w-8 h-8 text-primary mb-5" />
+                  <h3 className="font-display text-lg font-bold mb-4">{title}</h3>
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {items.map((item) => (
+                      <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <CheckCircle className="w-4 h-4 text-primary/50 mt-0.5 flex-shrink-0" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to={link}>
+                    <Button className="w-full bg-primary text-primary-foreground">
+                      {cta}
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
+                </div>
+              ))}
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Explore Platform */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-4 text-center">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} className="max-w-xl mx-auto">
@@ -250,62 +387,14 @@ const Index = () => {
               Explore the Platform Before You Commit
             </motion.h2>
             <motion.p variants={fadeInUp} className="text-muted-foreground mb-8">
-              Create a free account and experience a guided investigation lab.
+              Access a guided operational scenario within the CyberOPS environment.
             </motion.p>
             <motion.div variants={fadeInUp}>
               <Link to="/demo">
                 <Button size="lg" className="bg-primary text-primary-foreground px-8">
-                  Access Free Lab
+                  Access Free Scenario
                 </Button>
               </Link>
-              <p className="text-xs text-muted-foreground/60 mt-4">
-                Preview the workflow inside the SHADOWXLAB simulation environment.
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Cohort Model */}
-      <section className="py-24 md:py-32 bg-card/30">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="max-w-xl mx-auto text-center"
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
-          >
-            <motion.div variants={fadeInUp}>
-              <Users className="w-10 h-10 text-primary mx-auto mb-6" />
-              <h2 className="font-display text-4xl md:text-5xl font-bold mb-4">25 Seats Per Batch</h2>
-              <p className="text-muted-foreground text-lg tracking-wide">Live • Structured • Feedback-Driven</p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Investment */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-4">
-          <motion.div 
-            className="max-w-md mx-auto"
-            initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}
-          >
-            <motion.div variants={fadeInUp} className="rounded-2xl border border-border/50 bg-card/50 p-8 md:p-10 text-center">
-              <h2 className="font-display text-2xl md:text-3xl font-bold mb-2">Investment</h2>
-              <p className="font-display text-5xl md:text-6xl font-bold text-primary mt-6 mb-2">₹18,999</p>
-              <p className="text-sm text-muted-foreground mb-1">
-                Early <span className="text-primary font-semibold">₹16,999</span> (First 10 seats)
-              </p>
-              <p className="text-xs text-muted-foreground mt-4 mb-8">24+ Live Hours • Dynamic Labs • Capstone</p>
-              <div className="flex flex-col gap-3">
-                <Link to="/contact">
-                  <Button className="w-full bg-primary text-primary-foreground">Apply Now</Button>
-                </Link>
-                <Link to="/contact">
-                  <Button variant="outline" className="w-full border-border/50 text-muted-foreground hover:text-foreground">
-                    Request Details
-                  </Button>
-                </Link>
-              </div>
             </motion.div>
           </motion.div>
         </div>
@@ -316,16 +405,11 @@ const Index = () => {
       {/* JSON-LD */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
-        "@type": "Course",
-        "name": "8-Week SOC Analyst Bootcamp — SHADOWXLAB",
-        "description": "Live cohort-based SOC analyst training with simulation-driven labs, limited to 25 participants.",
-        "provider": {
-          "@type": "Organization",
-          "name": "SHADOWXLAB",
-          "url": "https://shadowxlab.com"
-        },
-        "educationalLevel": "Beginner to Advanced",
-        "about": ["SOC Operations", "Cybersecurity", "Incident Response", "SIEM"]
+        "@type": "Organization",
+        "name": "SHADOWXLAB",
+        "description": "Enterprise Cybersecurity Stability & SOC Readiness Platform. Measure, strengthen, and validate operational resilience across Detection, Response, Identity, Cloud & Governance.",
+        "url": "https://shadowxlab.com",
+        "sameAs": ["https://www.trustpilot.com/review/shadowxlab.com"]
       })}} />
     </div>
   );
