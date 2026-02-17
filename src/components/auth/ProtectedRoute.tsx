@@ -100,7 +100,7 @@ export const ProtectedRoute = ({
 
   // Step 1: Email verification required (for all routes)
   if (!verificationState.emailVerified && location.pathname !== "/verify-email") {
-    return <Navigate to="/verify-email" replace />;
+    return <Navigate to="/verify-email" state={{ from: location }} replace />;
   }
 
   // ============================================================

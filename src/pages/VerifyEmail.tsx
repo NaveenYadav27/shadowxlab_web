@@ -1,6 +1,6 @@
 // Verify Email Page - Email verification pending screen
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,9 +12,13 @@ import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 const VerifyEmail = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
   const [isResending, setIsResending] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
+
+  // Determine redirect target: where the user was trying to go, or /dashboard
+  const redirectTarget = (location.state as any)?.from?.pathname || "/dashboard";
 
   useEffect(() => {
     if (!loading && !user) {
@@ -31,8 +35,7 @@ const VerifyEmail = () => {
         .update({ email_verified: true })
         .eq("user_id", user.id)
         .then(() => {
-          // Redirect to dashboard after email verification (mobile verification disabled)
-          setTimeout(() => navigate("/dashboard"), 2000);
+          setTimeout(() => navigate(redirectTarget, { replace: true }), 2000);
         });
     }
   }, [user, loading, navigate]);
@@ -77,7 +80,7 @@ const VerifyEmail = () => {
         title: "Email Verified!",
         description: "Redirecting to dashboard...",
       });
-      setTimeout(() => navigate("/dashboard"), 1500);
+      setTimeout(() => navigate(redirectTarget, { replace: true }), 1500);
     } else {
       toast({
         title: "Not Yet Verified",
