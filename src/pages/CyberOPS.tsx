@@ -30,6 +30,13 @@ import { CyberOPSStateProvider } from "@/simulation/cyberops/state/CyberOPSState
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IncidentCaseManager } from "@/simulation/cyberops/components/IncidentCaseManager";
+import { ThreatIntelFeed } from "@/simulation/cyberops/components/ThreatIntelFeed";
+import { PlaybookLibrary } from "@/simulation/cyberops/components/PlaybookLibrary";
+import { AnalystPerformanceDashboard } from "@/simulation/cyberops/components/AnalystPerformanceDashboard";
+import { CSATDashboard } from "@/simulation/cyberops/components/CSATDashboard";
+import { SimulationControlPanel } from "@/simulation/cyberops/components/SimulationControlPanel";
+
 
 const iconMap: Record<string, typeof Shield> = {
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock,
@@ -128,6 +135,7 @@ const CyberOPSInner = ({
   activeToolData: typeof cyberopsTools[0] | undefined;
 }) => {
   const { tier: analystTier, canSeeTool, canSeeAlertCategory } = useAnalystRole();
+  const { isAdmin: isAdminUser } = useAuth();
 
   const categories = Object.entries(categoryLabels);
 
@@ -167,6 +175,12 @@ const CyberOPSInner = ({
               </TabsTrigger>
               <TabsTrigger value="consoles" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
                 Operations Consoles
+              </TabsTrigger>
+              <TabsTrigger value="ops-hub" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                Ops Hub
+              </TabsTrigger>
+              <TabsTrigger value="analytics" className="text-xs data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
+                Analytics
               </TabsTrigger>
             </TabsList>
 
@@ -244,6 +258,31 @@ const CyberOPSInner = ({
                 })}
               </div>
             </TabsContent>
+
+            {/* Ops Hub Tab */}
+            <TabsContent value="ops-hub" className="space-y-5">
+              <div className="grid lg:grid-cols-2 gap-4">
+                <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                  <IncidentCaseManager />
+                </div>
+                <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                  <ThreatIntelFeed />
+                </div>
+              </div>
+              <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                <PlaybookLibrary />
+              </div>
+            </TabsContent>
+
+            {/* Analytics Tab */}
+            <TabsContent value="analytics" className="space-y-5">
+              <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                <AnalystPerformanceDashboard />
+              </div>
+              <div className="border border-border/40 rounded-lg p-4 bg-card/40">
+                <CSATDashboard />
+              </div>
+            </TabsContent>
           </Tabs>
         </div>
 
@@ -257,6 +296,8 @@ const CyberOPSInner = ({
           </p>
         </div>
       </div>
+      {/* Admin-only Simulation Control Panel */}
+      {isAdminUser && <SimulationControlPanel />}
     </div>
   );
 };
