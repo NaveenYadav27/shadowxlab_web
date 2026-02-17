@@ -11,6 +11,7 @@ import {
 import { edrEndpoints, edrAlerts, historicalInfections, containmentHistory, suspiciousGeoLogins } from "../data/edrData";
 import type { EDREndpoint, EDRProcess, EDRAlert } from "../types";
 import type { HistoricalInfection, ContainmentAction, SuspiciousGeoLogin } from "../data/edrData";
+import { Alert5W1HPanel } from "./Alert5W1HPanel";
 
 const statusIcon: Record<string, { icon: typeof Monitor; color: string }> = {
   online: { icon: Wifi, color: 'text-success' },
@@ -314,6 +315,16 @@ export const EDRSimulator = () => {
                       {alert.fileHash && <div><span className="text-muted-foreground">Hash:</span> <span className="font-mono">{alert.fileHash}</span></div>}
                       {alert.processName && <div><span className="text-muted-foreground">Process:</span> {alert.processName}</div>}
                     </div>
+                    <Alert5W1HPanel
+                      alert={{
+                        severity: alert.severity,
+                        source: 'EDR',
+                        description: alert.description,
+                        hostname: alert.hostname,
+                        mitreTactic: alert.mitreTechnique,
+                        timestamp: alert.timestamp,
+                      }}
+                    />
                     <div className="bg-primary/5 border border-primary/20 rounded p-2">
                       <div className="text-[9px] font-medium text-primary mb-0.5">Recommended Action</div>
                       <div className="text-[10px] text-muted-foreground">{alert.recommendation}</div>

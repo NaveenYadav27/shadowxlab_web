@@ -12,6 +12,7 @@ import {
 import { siemLogs, siemAlerts, siemCorrelationRules, savedQueries, detectionCoverage, mitreMapping } from "../data/siemData";
 import type { SIEMAlert, SIEMLog } from "../types";
 import type { CorrelationRuleVersioned } from "../data/siemData";
+import { Alert5W1HPanel } from "./Alert5W1HPanel";
 
 const severityColor: Record<string, string> = {
   info: 'bg-info/20 text-info border-info/30',
@@ -217,6 +218,17 @@ export const SIEMSimulator = () => {
                       <div><span className="text-muted-foreground">MITRE Tactic:</span> {alert.mitreTactic || 'N/A'}</div>
                       <div><span className="text-muted-foreground">Correlated:</span> {alert.correlatedEvents} events</div>
                     </div>
+                    <Alert5W1HPanel
+                      alert={{
+                        severity: alert.severity,
+                        source: alert.source,
+                        description: alert.description,
+                        affectedAssets: alert.affectedAssets,
+                        mitreTactic: alert.mitreTactic,
+                        mitreId: alert.mitreId,
+                        timestamp: alert.timestamp,
+                      }}
+                    />
                     {alert.status !== 'closed' && alert.status !== 'false_positive' && (
                       <div className="flex gap-1.5 pt-1">
                         <Button size="sm" variant="outline" className="text-[10px] h-6 px-2 border-primary/30 text-primary" onClick={(e) => { e.stopPropagation(); handleAlertAction(alert.id, 'investigating'); }}>
