@@ -1,9 +1,11 @@
-// Live Alert Pipeline — visual flow showing alert lifecycle stages with interactive details
-import { useState, useMemo } from 'react';
+// Live Alert Pipeline — visual flow showing alert lifecycle stages with 5W1H context & action gating
+import { useState, useMemo, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useCyberOPSState, type AlertStage, type LiveAlert } from '../state/CyberOPSStateEngine';
+import { OperationalContextPanel } from './OperationalContextPanel';
+import { ActionGatePanel } from './ActionGatePanel';
 import {
   Radio, Search, Microscope, ShieldAlert, CheckCircle2, Archive,
   ChevronRight, ChevronDown, AlertTriangle, Clock, User, X,
@@ -30,17 +32,11 @@ const sevText: Record<string, string> = {
   critical: 'text-destructive', high: 'text-amber-400', medium: 'text-yellow-500', low: 'text-muted-foreground',
 };
 
-const NEXT_STAGE: Partial<Record<AlertStage, AlertStage>> = {
-  detected: 'triaged',
-  triaged: 'investigating',
-  investigating: 'containing',
-  containing: 'resolved',
-  resolved: 'closed',
-};
-
 export const LiveAlertPipeline = ({ className }: { className?: string }) => {
   const { state, advanceAlert } = useCyberOPSState();
   const [expandedAlert, setExpandedAlert] = useState<string | null>(null);
+  const [acknowledgedAlerts, setAcknowledgedAlerts] = useState<Set<string>>(new Set());
+  const [selectedTier, setSelectedTier] = useState<'L1' | 'L2' | 'L3'>('L1');
 
   const byStage = useMemo(() => {
     const map: Record<AlertStage, LiveAlert[]> = {
@@ -54,6 +50,19 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
     setExpandedAlert(prev => prev === id ? null : id);
   };
 
+  const handleAcknowledge = useCallback((alertId: string) => {
+    setAcknowledgedAlerts(prev => new Set(prev).add(alertId));
+  }, []);
+
+  const handleActionComplete = useCallback((alertId: string, action: any, consequence: any) => {
+    if (action.targetStage && action.targetStage !== 'investigating') {
+      const alert = state.alerts.find(a => a.id === alertId);
+      if (alert) {
+        advanceAlert(alertId, action.targetStage, alert.assignedTo || 'Analyst', alert.source);
+      }
+    }
+  }, [state.alerts, advanceAlert]);
+
   return (
     <TooltipProvider delayDuration={200}>
     <div className={cn('space-y-3', className)}>
@@ -62,9 +71,29 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
           <Radio className="w-4 h-4 text-primary animate-pulse" />
           Live Alert Pipeline
         </h3>
-        <span className="text-[10px] text-muted-foreground font-mono">
-          {state.alerts.filter(a => a.stage !== 'resolved' && a.stage !== 'closed').length} active
-        </span>
+        <div className="flex items-center gap-3">
+          {/* Role selector */}
+          <div className="flex items-center gap-1 text-[10px]">
+            <span className="text-muted-foreground">Acting as:</span>
+            {(['L1', 'L2', 'L3'] as const).map(tier => (
+              <button
+                key={tier}
+                onClick={() => setSelectedTier(tier)}
+                className={cn(
+                  'px-2 py-0.5 rounded-md font-semibold transition-colors',
+                  selectedTier === tier
+                    ? tier === 'L1' ? 'bg-primary/20 text-primary' : tier === 'L2' ? 'bg-amber-500/20 text-amber-400' : 'bg-destructive/20 text-destructive'
+                    : 'text-muted-foreground hover:bg-secondary/30'
+                )}
+              >
+                {tier}
+              </button>
+            ))}
+          </div>
+          <span className="text-[10px] text-muted-foreground font-mono">
+            {state.alerts.filter(a => a.stage !== 'resolved' && a.stage !== 'closed').length} active
+          </span>
+        </div>
       </div>
 
       {/* Stage flow visualization with tooltips */}
@@ -99,13 +128,12 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
       </div>
 
       {/* Active alerts in pipeline — clickable */}
-      <div className="space-y-1 max-h-[400px] overflow-y-auto">
+      <div className="space-y-1 max-h-[600px] overflow-y-auto">
         {state.alerts.filter(a => a.stage !== 'closed').slice(0, 15).map(alert => {
           const stageInfo = STAGES.find(s => s.key === alert.stage)!;
-          const timeElapsed = Math.round((Date.now() - alert.createdAt) / 60000);
           const slaRemaining = Math.max(0, Math.round((alert.slaDeadline - Date.now()) / 60000));
           const isExpanded = expandedAlert === alert.id;
-          const nextStage = NEXT_STAGE[alert.stage];
+          const isAcknowledged = acknowledgedAlerts.has(alert.id);
 
           return (
             <div key={alert.id}>
@@ -118,7 +146,6 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
                   isExpanded && 'ring-1 ring-primary/40'
                 )}
               >
-                {/* Severity + ID */}
                 <div className="flex flex-col items-center min-w-[44px]">
                   <Badge variant="outline" className={cn('text-[8px] px-1 py-0 mb-0.5', sevText[alert.severity])}>
                     {alert.severity.toUpperCase()}
@@ -126,19 +153,16 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
                   <span className="font-mono text-muted-foreground">{alert.id}</span>
                 </div>
 
-                {/* Title + Assets */}
                 <div className="flex-1 min-w-0 text-left">
                   <div className="font-medium text-[11px] truncate">{alert.title}</div>
                   <div className="text-muted-foreground truncate">{alert.affectedAssets.join(', ')}</div>
                 </div>
 
-                {/* Stage badge */}
                 <div className={cn('flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary/30', stageInfo.color)}>
                   <stageInfo.icon className="w-3 h-3" />
                   <span className="text-[9px] font-semibold">{stageInfo.label}</span>
                 </div>
 
-                {/* Analyst */}
                 {alert.assignedTo && (
                   <div className="flex items-center gap-1 text-[9px] text-muted-foreground min-w-[70px]">
                     <User className="w-3 h-3" />
@@ -146,7 +170,6 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
                   </div>
                 )}
 
-                {/* SLA */}
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className={cn(
@@ -162,120 +185,43 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
                   <TooltipContent side="top" className="text-xs">
                     {alert.slaBreach
                       ? 'SLA breached — response deadline exceeded. Escalation required.'
-                      : `${slaRemaining} minutes remaining before SLA breach. ${alert.severity === 'critical' ? 'Critical SLA: 15m' : alert.severity === 'high' ? 'High SLA: 30m' : 'Standard SLA: 2h'}`
+                      : `${slaRemaining} minutes remaining. ${alert.severity === 'critical' ? 'Critical SLA: 15m' : alert.severity === 'high' ? 'High SLA: 30m' : 'Standard SLA: 2h'}`
                     }
                   </TooltipContent>
                 </Tooltip>
 
-                {/* Cross-tool indicators */}
                 <div className="flex gap-0.5">
                   {alert.involvedTools.slice(0, 3).map(t => (
                     <span key={t} className="px-1 py-0.5 rounded bg-secondary/50 text-[7px] text-muted-foreground uppercase">{t.split('-')[0]}</span>
                   ))}
                 </div>
 
-                {/* Expand indicator */}
                 <ChevronDown className={cn('w-3 h-3 text-muted-foreground transition-transform', isExpanded && 'rotate-180')} />
               </button>
 
-              {/* Expanded Detail Panel */}
+              {/* Expanded: 5W1H Context + Action Gate */}
               {isExpanded && (
-                <div className="ml-4 mr-2 mt-1 mb-2 p-3 rounded-lg border border-primary/20 bg-card/60 space-y-3 text-xs animate-in slide-in-from-top-2 duration-200">
-                  {/* Description */}
-                  <p className="text-foreground/90 leading-relaxed">{alert.description}</p>
+                <div className="ml-2 mr-2 mt-1 mb-2 space-y-3 animate-in slide-in-from-top-2 duration-200">
+                  {/* 5W1H Operational Context */}
+                  <OperationalContextPanel
+                    alert={alert}
+                    onAcknowledge={() => handleAcknowledge(alert.id)}
+                    acknowledged={isAcknowledged}
+                  />
 
-                  {/* Detail Grid */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                    {alert.mitreTactic && (
-                      <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-secondary/20">
-                        <Crosshair className="w-3 h-3 text-destructive flex-shrink-0" />
-                        <div>
-                          <div className="text-[9px] text-muted-foreground">MITRE ATT&CK</div>
-                          <div className="text-[10px] font-semibold">{alert.mitreTactic} {alert.mitreId && `(${alert.mitreId})`}</div>
-                        </div>
+                  {/* Action Gate — only after acknowledgment */}
+                  {isAcknowledged && alert.stage !== 'resolved' && alert.stage !== 'closed' && (
+                    <div className="border border-border/30 rounded-lg p-3 bg-card/60">
+                      <div className="text-[11px] font-semibold mb-2 flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5 text-primary" />
+                        Response Actions — {selectedTier}
                       </div>
-                    )}
-                    {alert.sourceIP && (
-                      <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-secondary/20">
-                        <Globe className="w-3 h-3 text-primary flex-shrink-0" />
-                        <div>
-                          <div className="text-[9px] text-muted-foreground">Source IP</div>
-                          <div className="text-[10px] font-mono font-semibold">{alert.sourceIP}</div>
-                        </div>
-                      </div>
-                    )}
-                    {alert.destIP && (
-                      <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-secondary/20">
-                        <MapPin className="w-3 h-3 text-primary flex-shrink-0" />
-                        <div>
-                          <div className="text-[9px] text-muted-foreground">Destination</div>
-                          <div className="text-[10px] font-mono font-semibold">{alert.destIP}</div>
-                        </div>
-                      </div>
-                    )}
-                    <div className="flex items-center gap-1.5 px-2 py-1.5 rounded-md bg-secondary/20">
-                      <Clock className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                      <div>
-                        <div className="text-[9px] text-muted-foreground">Time Elapsed</div>
-                        <div className="text-[10px] font-mono font-semibold">{timeElapsed}m</div>
-                      </div>
+                      <ActionGatePanel
+                        alert={alert}
+                        currentTier={selectedTier}
+                        onActionComplete={(action, consequence) => handleActionComplete(alert.id, action, consequence)}
+                      />
                     </div>
-                  </div>
-
-                  {/* Affected Assets */}
-                  <div>
-                    <div className="text-[9px] text-muted-foreground mb-1">Affected Assets</div>
-                    <div className="flex flex-wrap gap-1">
-                      {alert.affectedAssets.map(a => (
-                        <span key={a} className="px-2 py-0.5 rounded-md bg-destructive/10 border border-destructive/20 text-[10px] font-mono text-destructive">
-                          <Server className="w-2.5 h-2.5 inline mr-1" />{a}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Involved Tools */}
-                  <div>
-                    <div className="text-[9px] text-muted-foreground mb-1">Cross-Tool Correlation</div>
-                    <div className="flex flex-wrap gap-1">
-                      {alert.involvedTools.map(t => (
-                        <span key={t} className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[10px] font-medium text-primary">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions taken */}
-                  {alert.actions.length > 0 && (
-                    <div>
-                      <div className="text-[9px] text-muted-foreground mb-1">Action Log ({alert.actions.length})</div>
-                      <div className="space-y-0.5 max-h-[100px] overflow-y-auto">
-                        {alert.actions.map(act => (
-                          <div key={act.id} className="flex items-center gap-2 px-2 py-1 rounded bg-secondary/10 text-[9px]">
-                            <span className="text-muted-foreground font-mono">{new Date(act.timestamp).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
-                            <span className="font-medium">{act.analyst}</span>
-                            <span className="text-muted-foreground">→</span>
-                            <span>{act.action}</span>
-                            <span className="text-muted-foreground ml-auto">{act.tool}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Advance action button */}
-                  {nextStage && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        advanceAlert(alert.id, nextStage, alert.assignedTo || 'Analyst', alert.source);
-                      }}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary/10 border border-primary/30 text-primary text-[11px] font-medium hover:bg-primary/20 transition-colors"
-                    >
-                      <ArrowRight className="w-3 h-3" />
-                      Advance to {STAGES.find(s => s.key === nextStage)?.label}
-                    </button>
                   )}
                 </div>
               )}
