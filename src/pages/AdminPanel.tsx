@@ -26,12 +26,13 @@ import { itsmModules } from "@/data/itsmModules";
 import { linuxModules } from "@/data/linuxModules";
 import { courses, getActiveCourses, type CourseCode } from "@/data/courses";
 import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
+import { assignAnalystTier, removeAnalystTier, ANALYST_TIER_OPTIONS, type AnalystTier } from "@/hooks/useAnalystRole";
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   CheckCircle2, XCircle,
   FileText, BookOpen, GraduationCap, Search,
   Trash2, UserX, UserCheck, BarChart3, Activity,
-  Eye, ChevronDown, ChevronUp
+  Eye, ChevronDown, ChevronUp, ShieldAlert
 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -163,6 +164,9 @@ const AdminPanel = () => {
   // Learning sessions
   const [learningSessions, setLearningSessions] = useState<any[]>([]);
 
+  // Analyst tier assignments
+  const [analystTierMap, setAnalystTierMap] = useState<Record<string, AnalystTier | null>>({});
+
   useEffect(() => {
     if (!loading && roleFetched && !isAdmin) {
       navigate("/");
@@ -178,8 +182,39 @@ const AdminPanel = () => {
 
   const fetchAllData = async () => {
     setIsLoading(true);
-    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments()]);
+    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers()]);
     setIsLoading(false);
+  };
+
+  const fetchAnalystTiers = async () => {
+    const { data } = await supabase
+      .from('analyst_role_assignments')
+      .select('user_id, analyst_tier, is_active');
+    const map: Record<string, AnalystTier | null> = {};
+    (data || []).forEach(d => {
+      if (d.is_active) map[d.user_id] = d.analyst_tier as AnalystTier;
+    });
+    setAnalystTierMap(map);
+  };
+
+  const handleAssignAnalystTier = async (userId: string, tier: AnalystTier | 'remove') => {
+    if (tier === 'remove') {
+      const { error } = await removeAnalystTier(userId);
+      if (error) {
+        toast({ title: "Error", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Analyst Tier Removed", description: "SOC role assignment cleared." });
+        setAnalystTierMap(prev => ({ ...prev, [userId]: null }));
+      }
+    } else {
+      const { error } = await assignAnalystTier(userId, tier, user?.id || '');
+      if (error) {
+        toast({ title: "Error", description: error.message, variant: "destructive" });
+      } else {
+        toast({ title: "Analyst Tier Assigned", description: `User assigned as ${ANALYST_TIER_OPTIONS.find(o => o.value === tier)?.label}` });
+        setAnalystTierMap(prev => ({ ...prev, [userId]: tier }));
+      }
+    }
   };
 
   const fetchModuleAssignments = async () => {
@@ -599,6 +634,37 @@ const AdminPanel = () => {
                         </AlertDialogContent>
                       </AlertDialog>
                     </div>
+                  </div>
+
+                  <Separator />
+
+                  {/* CyberOPS Analyst Tier Assignment */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold flex items-center gap-1.5">
+                      <ShieldAlert className="w-4 h-4 text-primary" /> CyberOPS Analyst Tier
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Assign a SOC analyst role to control which tools, alerts, and actions this student can access in the CyberOPS platform.
+                    </p>
+                    <Select
+                      value={analystTierMap[u.user_id] || 'none'}
+                      onValueChange={(val) => handleAssignAnalystTier(u.user_id, val === 'none' ? 'remove' : val as AnalystTier)}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select analyst tier..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">— Not Assigned —</SelectItem>
+                        {ANALYST_TIER_OPTIONS.map(opt => (
+                          <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {analystTierMap[u.user_id] && (
+                      <Badge variant="secondary" className="text-xs">
+                        Active: {ANALYST_TIER_OPTIONS.find(o => o.value === analystTierMap[u.user_id])?.label}
+                      </Badge>
+                    )}
                   </div>
                 </div>
               )}

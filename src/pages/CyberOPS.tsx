@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { CyberOPSHeader } from "@/simulation/cyberops/components/CyberOPSHeader";
 import { SIEMSimulator } from "@/simulation/cyberops/components/SIEMSimulator";
 import { EDRSimulator } from "@/simulation/cyberops/components/EDRSimulator";
@@ -51,6 +52,7 @@ const CyberOPS = () => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const { isAdmin } = useAuth();
   const { isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  // analystTier hook moved to CyberOPSInner where it's actually used
 
   const ActiveSimulator = activeTool ? simulatorMap[activeTool] : null;
   const activeToolData = activeTool ? cyberopsTools.find(t => t.id === activeTool) : null;
@@ -112,6 +114,7 @@ const CyberOPSInner = ({
   ActiveSimulator: React.ComponentType | null;
   activeToolData: typeof cyberopsTools[0] | undefined;
 }) => {
+  const { tier: analystTier, canSeeTool, canSeeAlertCategory } = useAnalystRole();
 
   const categories = Object.entries(categoryLabels);
 
@@ -171,7 +174,7 @@ const CyberOPSInner = ({
               <ShiftLeadershipPanel />
 
               {/* Original metrics and charts */}
-              <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} />
+              <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} analystTier={analystTier} canSeeTool={canSeeTool} canSeeAlertCategory={canSeeAlertCategory} />
             </TabsContent>
 
             {/* Adversary Campaigns Tab */}
@@ -185,7 +188,8 @@ const CyberOPSInner = ({
             <TabsContent value="consoles">
               <div className="space-y-6">
                 {categories.map(([catKey, catMeta]) => {
-                  const tools = cyberopsTools.filter(t => t.category === catKey);
+                  const tools = cyberopsTools.filter(t => t.category === catKey && canSeeTool(t.id));
+                  if (tools.length === 0) return null;
                   return (
                     <div key={catKey}>
                       <div className="flex items-center gap-2 mb-2">
