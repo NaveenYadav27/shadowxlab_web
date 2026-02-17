@@ -14,6 +14,7 @@ import { SessionRestoreBanner } from '@/components/SessionRestoreBanner';
 import { OperationalContextBanner } from './components/OperationalContextBanner';
 import { FiveW1HPanel } from './components/FiveW1HPanel';
 import { PostActionDebrief } from './components/PostActionDebrief';
+import { GuidedWalkthrough } from './components/GuidedWalkthrough';
 import { getLabOperationalContext, generate5W1HPrompts } from './labCyberOPSMapping';
 import {
   AlertDialog,
@@ -968,6 +969,15 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
                 )}
               </div>
             )}
+
+            {/* Guided Walkthrough — expert step-by-step guidance */}
+            <GuidedWalkthrough
+              step={currentStep}
+              stepIndex={currentStepIndex}
+              totalSteps={lab.steps.length}
+              hasAttempted={!!stepFeedback || completedSteps.has(currentStepIndex)}
+              wasCorrect={stepFeedback?.type === 'correct'}
+            />
 
             {/* Expected Action */}
             {currentStep.expectedAction && (
