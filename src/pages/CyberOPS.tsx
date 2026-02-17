@@ -170,8 +170,10 @@ const CyberOPSInner = ({
                 </div>
               </div>
 
-              {/* Shift Leadership Insights — L3/CISO view */}
-              <ShiftLeadershipPanel />
+              {/* Shift Leadership Insights — only for L3/CISO/IC roles */}
+              {(analystTier === 'soc_l3' || analystTier === 'incident_commander') && (
+                <ShiftLeadershipPanel />
+              )}
 
               {/* Original metrics and charts */}
               <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} analystTier={analystTier} canSeeTool={canSeeTool} canSeeAlertCategory={canSeeAlertCategory} />
