@@ -13,11 +13,13 @@ export interface LabFlowStep {
 interface LabFlowIndicatorProps {
   steps: LabFlowStep[];
   className?: string;
+  onStepClick?: (stepIndex: number) => void;
 }
 
 export const LabFlowIndicator: React.FC<LabFlowIndicatorProps> = ({ 
   steps, 
-  className 
+  className,
+  onStepClick 
 }) => {
   return (
     <div className={cn("rounded-xl bg-card/80 border border-border/50 p-6", className)}>
@@ -30,7 +32,15 @@ export const LabFlowIndicator: React.FC<LabFlowIndicatorProps> = ({
       {/* Steps */}
       <div className="space-y-5">
         {steps.map((step, index) => (
-          <div key={step.number} className="flex items-start gap-4">
+          <button 
+            key={step.number} 
+            className={cn(
+              "flex items-start gap-4 w-full text-left rounded-lg px-2 py-1 -mx-2 transition-colors",
+              (step.isCompleted || step.isActive) && onStepClick ? "cursor-pointer hover:bg-primary/5" : "",
+              !step.isCompleted && !step.isActive && onStepClick ? "cursor-pointer hover:bg-muted/30" : ""
+            )}
+            onClick={() => onStepClick?.(index)}
+          >
             {/* Step Number Circle */}
             <div className="relative flex-shrink-0">
               <div 
@@ -78,7 +88,7 @@ export const LabFlowIndicator: React.FC<LabFlowIndicatorProps> = ({
                 {step.description}
               </p>
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
