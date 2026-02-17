@@ -111,6 +111,7 @@ type CyberOPSAction =
 
 // --- Initial Data ---
 const initialAnalysts: SOCAnalyst[] = [
+  { id: 'a0', name: 'Naveen Yadav (CISO)', tier: 'L3', status: 'active', currentAlertId: null, workload: 20, shiftsCompleted: 480, alertsHandled: 8200, avgResponseTime: 8.5, specialization: 'Strategic Oversight & Incident Command' },
   { id: 'a1', name: 'Priya Sharma', tier: 'L1', status: 'active', currentAlertId: null, workload: 35, shiftsCompleted: 142, alertsHandled: 1847, avgResponseTime: 4.2, specialization: 'Triage & Log Analysis' },
   { id: 'a2', name: 'Ravi Patel', tier: 'L1', status: 'active', currentAlertId: null, workload: 52, shiftsCompleted: 98, alertsHandled: 1203, avgResponseTime: 5.8, specialization: 'Phishing & Email Security' },
   { id: 'a3', name: 'Ananya Reddy', tier: 'L2', status: 'active', currentAlertId: null, workload: 68, shiftsCompleted: 210, alertsHandled: 3421, avgResponseTime: 12.5, specialization: 'Incident Response & Forensics' },
