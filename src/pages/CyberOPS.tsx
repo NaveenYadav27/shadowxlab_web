@@ -21,6 +21,7 @@ import { CampaignTracker } from "@/simulation/cyberops/components/CampaignTracke
 import { LiveAlertPipeline } from "@/simulation/cyberops/components/LiveAlertPipeline";
 import { SOCTeamBoard } from "@/simulation/cyberops/components/SOCTeamBoard";
 import { ToolStatusGrid } from "@/simulation/cyberops/components/ToolStatusGrid";
+import { ShiftLeadershipPanel } from "@/simulation/cyberops/components/ShiftLeadershipPanel";
 import { CyberOPSStateProvider } from "@/simulation/cyberops/state/CyberOPSStateEngine";
 import { cyberopsTools, categoryLabels } from "@/simulation/cyberops/data/toolRegistry";
 import { Badge } from "@/components/ui/badge";
@@ -127,6 +128,9 @@ const CyberOPSInner = ({
                   <ToolStatusGrid onNavigateToTool={(id) => setActiveTool(id)} />
                 </div>
               </div>
+
+              {/* Shift Leadership Insights — L3/CISO view */}
+              <ShiftLeadershipPanel />
 
               {/* Original metrics and charts */}
               <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} />
