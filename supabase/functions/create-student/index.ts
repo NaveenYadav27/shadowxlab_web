@@ -8,8 +8,8 @@ const corsHeaders = {
 };
 
 // Valid course codes matching the database enum
-type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm';
-const VALID_COURSES: CourseCode[] = ['soc', 'ccna', 'cissp', 'ceh', 'itsm'];
+type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops';
+const VALID_COURSES: CourseCode[] = ['soc', 'ccna', 'cissp', 'ceh', 'itsm', 'linux', 'cyberops'];
 
 interface CreateStudentRequest {
   email: string;
