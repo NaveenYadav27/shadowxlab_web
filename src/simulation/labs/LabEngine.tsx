@@ -11,6 +11,10 @@ import { generateLabSOCIntegration } from '../soc/labIntegration';
 import { useSOCEnvironment } from '../soc/SOCEnvironment';
 import { useLocalStorage, useLabSession, useLabCompletions } from '@/hooks/useLocalStorage';
 import { SessionRestoreBanner } from '@/components/SessionRestoreBanner';
+import { OperationalContextBanner } from './components/OperationalContextBanner';
+import { FiveW1HPanel } from './components/FiveW1HPanel';
+import { PostActionDebrief } from './components/PostActionDebrief';
+import { getLabOperationalContext, generate5W1HPrompts } from './labCyberOPSMapping';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -127,13 +131,31 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   const [decisions, setDecisions] = useState<LabDecision[]>([]);
   const [labStartTime, setLabStartTime] = useState<Date | null>(null);
+  
+  // 5W1H & Operational Overlay state
+  const [fiveW1HCompleted, setFiveW1HCompleted] = useState(false);
+  const [showPostDebrief, setShowPostDebrief] = useState<{
+    actionName: string; wasCorrect: boolean; seniorReview: string;
+  } | null>(null);
 
   const currentStep = lab.steps[currentStepIndex];
   const progress = (completedSteps.size / lab.steps.length) * 100;
   
+  // Enterprise operational context for this lab
+  const operationalContext = useMemo(() => getLabOperationalContext(lab.moduleId), [lab.moduleId]);
+  const fiveW1HPrompts = useMemo(() => generate5W1HPrompts(lab.moduleId), [lab.moduleId]);
+  
   // Generate SOC integration for this lab
   const socIntegration = useMemo(() => generateLabSOCIntegration(lab), [lab]);
   
+  // Determine if current step needs 5W1H gate (first hands_on step)
+  const needsFiveW1HGate = useMemo(() => {
+    if (fiveW1HCompleted) return false;
+    // Show 5W1H when entering the first hands_on phase
+    return currentStep.phase === 'hands_on' && 
+      !lab.steps.slice(0, currentStepIndex).some(s => s.phase === 'hands_on');
+  }, [currentStep.phase, currentStepIndex, fiveW1HCompleted, lab.steps]);
+
   // Calculate current score
   const correctDecisions = decisions.filter(d => d.isCorrect).length;
   const totalDecisions = decisions.length;
@@ -340,6 +362,17 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
     if (step.consequence) {
       const effect = isCorrect ? step.consequence.correct : step.consequence.incorrect;
       applyConsequence(effect);
+      
+      // Show post-action debrief for hands_on steps
+      if (step.phase === 'hands_on') {
+        setShowPostDebrief({
+          actionName: step.title,
+          wasCorrect: isCorrect,
+          seniorReview: isCorrect
+            ? 'Correct operational decision. Evidence was evaluated systematically before action.'
+            : 'Action taken without complete validation. In a production environment, this could escalate the incident or trigger compliance violations.',
+        });
+      }
     }
 
     // Terminal output
@@ -385,6 +418,7 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
     setTextInput('');
     setStepFeedback(null);
     setShowHint(false);
+    setShowPostDebrief(null);
 
     if (currentStepIndex < lab.steps.length - 1) {
       const nextIndex = currentStepIndex + 1;
@@ -453,6 +487,8 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
     setIsLabStarted(false);
     setLabStartTime(null);
     setShowRestoreBanner(false);
+    setFiveW1HCompleted(false);
+    setShowPostDebrief(null);
     setTerminalOutput([
       `[LAB] Environment reset`,
       `[LAB] Ready to restart: ${lab.title}`
@@ -660,6 +696,9 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
               </div>
             </div>
 
+            {/* Enterprise Operational Context */}
+            <OperationalContextBanner context={operationalContext} className="text-left mb-8" />
+
             <div className="text-left mb-8">
               <h3 className="font-semibold mb-3">Learning Objectives:</h3>
               <ul className="space-y-2">
@@ -771,6 +810,7 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
       <div className="grid lg:grid-cols-5 gap-0">
         {/* Lab Flow Sidebar */}
         <div className="lg:col-span-2 p-6 border-r border-border/50 bg-background/30">
+          <OperationalContextBanner context={operationalContext} className="mb-4" />
           <LabFlowIndicator 
             steps={convertLabStepsToFlow(lab.steps, completedSteps, currentStepIndex)}
             className="sticky top-4"
@@ -780,7 +820,17 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
         {/* Instructions Panel */}
         <div className="lg:col-span-3 p-6">
 
-          {/* Current Step */}
+          {/* 5W1H Gate — blocks hands_on until reflection is complete */}
+          {needsFiveW1HGate && (
+            <FiveW1HPanel
+              prompts={fiveW1HPrompts}
+              onComplete={() => setFiveW1HCompleted(true)}
+              className="mb-6"
+            />
+          )}
+
+          {/* Current Step (hidden behind 5W1H gate if needed) */}
+          {!needsFiveW1HGate && (
           <div className="space-y-4">
             <div>
               <div className="flex items-center gap-2 text-sm text-primary mb-2">
@@ -918,7 +968,24 @@ export const LabEngine = forwardRef<HTMLDivElement, LabEngineProps>(({ lab, next
                 <p className="text-sm text-muted-foreground font-mono">{currentStep.expectedAction}</p>
               </div>
             )}
+
+            {/* Post-Action Debrief */}
+            {showPostDebrief && (
+              <PostActionDebrief
+                actionName={showPostDebrief.actionName}
+                wasCorrect={showPostDebrief.wasCorrect}
+                seniorReview={showPostDebrief.seniorReview}
+                items={[
+                  { label: 'Stability Score', value: showPostDebrief.wasCorrect ? '+2%' : '-5%', trend: showPostDebrief.wasCorrect ? 'up' : 'down' },
+                  { label: 'MTTD', value: showPostDebrief.wasCorrect ? 'Improved' : 'Degraded', trend: showPostDebrief.wasCorrect ? 'up' : 'down' },
+                  { label: 'SLA Status', value: showPostDebrief.wasCorrect ? 'On Track' : 'At Risk', trend: showPostDebrief.wasCorrect ? 'up' : 'down' },
+                  { label: 'Risk Index', value: showPostDebrief.wasCorrect ? 'Reduced' : 'Elevated', trend: showPostDebrief.wasCorrect ? 'up' : 'down' },
+                ]}
+                className="mt-4"
+              />
+            )}
           </div>
+          )}
 
           {/* Navigation */}
           <div className="flex items-center justify-between mt-8">
