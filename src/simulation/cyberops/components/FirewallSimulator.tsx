@@ -106,6 +106,7 @@ export const FirewallSimulator = () => {
                 {selectedTraffic === t.id && (
                   <div className="px-2 pb-2">
                     <Alert5W1HPanel
+                      alertId={t.id}
                       alert={{
                         severity: t.action === 'DROP' || t.action === 'DENY' ? 'high' : 'info',
                         source: 'Firewall',

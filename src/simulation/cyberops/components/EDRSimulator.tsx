@@ -316,6 +316,7 @@ export const EDRSimulator = () => {
                       {alert.processName && <div><span className="text-muted-foreground">Process:</span> {alert.processName}</div>}
                     </div>
                     <Alert5W1HPanel
+                      alertId={alert.id}
                       alert={{
                         severity: alert.severity,
                         source: 'EDR',
