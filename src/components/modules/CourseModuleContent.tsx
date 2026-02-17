@@ -69,6 +69,12 @@ const courseThemes: Record<CourseCode, {
     accentBorder: 'border-emerald-500/30',
     icon: Shield,
   },
+  cyberops: {
+    accent: 'text-orange-400',
+    accentBg: 'bg-orange-500/10',
+    accentBorder: 'border-orange-500/30',
+    icon: Shield,
+  },
 };
 
 // TopicExplorer removed — replaced by CourseConceptExplorer
