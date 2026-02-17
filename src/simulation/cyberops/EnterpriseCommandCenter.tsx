@@ -7,8 +7,9 @@ import {
   Shield, AlertTriangle, Clock, TrendingDown, TrendingUp, Gauge,
   Key, CloudCog, Server, Activity, FileCheck, Workflow, Eye, EyeOff,
   ArrowUpRight, ArrowDownRight, Minus, Building2, Users, Lock,
-  Search, Flame, Network, ChevronRight
+  Search, Flame, Network, ChevronRight, Info
 } from 'lucide-react';
+import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 // Aggregate from all tool data
@@ -180,26 +181,30 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
       </div>
 
       {/* Primary Metrics */}
+      <TooltipProvider delayDuration={200}>
       <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
-        <MetricTile icon={Gauge} label="Cyber Stability" value={`${stabilityScore}%`} bad={stabilityScore < 75} />
-        <MetricTile icon={Clock} label="MTTD" value={`${mttdMinutes}m`} bad={mttdMinutes > 15} />
-        <MetricTile icon={TrendingDown} label="MTTR" value={`${mttrMinutes}m`} bad={mttrMinutes > 50} />
-        <MetricTile icon={AlertTriangle} label="Critical (24h)" value={String(criticalAlerts24h)} bad={criticalAlerts24h > 2} />
-        <MetricTile icon={FileCheck} label="SLA Compliance" value={`${slaCompliance}%`} bad={slaCompliance < 95} />
-        <MetricTile icon={Server} label="Infra Risk" value={`${infraRisk}%`} bad={infraRisk > 35} />
-        <MetricTile icon={Key} label="Identity Risk" value={`${identityRisk}%`} bad={identityRisk > 25} />
-        <MetricTile icon={CloudCog} label="Cloud Exposures" value={String(cloudMisconfigs)} bad={cloudMisconfigs > 3} />
+        <MetricTile icon={Gauge} label="Cyber Stability" value={`${stabilityScore}%`} bad={stabilityScore < 75} tooltip="Composite score aggregating threat detection, response efficiency, compliance, and infrastructure health across all enterprise domains. Below 75% triggers executive escalation." />
+        <MetricTile icon={Clock} label="MTTD" value={`${mttdMinutes}m`} bad={mttdMinutes > 15} tooltip="Mean Time To Detect — average time from threat occurrence to first detection by SIEM/EDR/IDS. Industry benchmark: <15 minutes for critical threats." />
+        <MetricTile icon={TrendingDown} label="MTTR" value={`${mttrMinutes}m`} bad={mttrMinutes > 50} tooltip="Mean Time To Respond — average time from detection to containment/resolution. Includes triage, investigation, and containment phases. Target: <45 minutes." />
+        <MetricTile icon={AlertTriangle} label="Critical (24h)" value={String(criticalAlerts24h)} bad={criticalAlerts24h > 2} tooltip="Number of critical-severity alerts generated across SIEM and EDR in the last 24 hours. Each requires immediate L2/L3 analyst investigation and CERT-In reporting if confirmed." />
+        <MetricTile icon={FileCheck} label="SLA Compliance" value={`${slaCompliance}%`} bad={slaCompliance < 95} tooltip="Percentage of alerts acknowledged and triaged within their severity-defined SLA windows: Critical=15m, High=30m, Medium=2h. Below 95% triggers process review." />
+        <MetricTile icon={Server} label="Infra Risk" value={`${infraRisk}%`} bad={infraRisk > 35} tooltip="Infrastructure risk index combining firewall rule violations, unpatched systems, cloud misconfigurations, and network anomalies. Higher = more exposed attack surface." />
+        <MetricTile icon={Key} label="Identity Risk" value={`${identityRisk}%`} bad={identityRisk > 25} tooltip="Identity threat score from IAM/PAM — includes dormant accounts, failed MFA, privilege escalation attempts, and overdue access reviews. Maps to MITRE T1078." />
+        <MetricTile icon={CloudCog} label="Cloud Exposures" value={String(cloudMisconfigs)} tooltip="Count of cloud misconfigurations: public buckets, overpermissive security groups, unencrypted resources, and CIS benchmark failures across AWS/Azure/GCP." bad={cloudMisconfigs > 3} />
       </div>
+      </TooltipProvider>
 
       {/* Operational Indicators */}
+      <TooltipProvider delayDuration={200}>
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-2">
-        <OpIndicator label="Critical Alerts (24h)" value={criticalAlerts24h} sub={`+${highAlerts24h} high`} bad={true} onClick={() => onNavigateToTool('siem')} />
-        <OpIndicator label="Suspicious Identity Events" value={suspiciousIdentityEvents} sub={`${idamUsers.filter(u => u.status === 'locked').length} locked`} bad={suspiciousIdentityEvents > 3} onClick={() => onNavigateToTool('idam')} />
-        <OpIndicator label="Cloud Misconfigurations" value={cloudMisconfigs} sub={`${cloudResources.filter(r => r.status === 'critical').length} critical`} bad={cloudMisconfigs > 2} onClick={() => onNavigateToTool('cloud-console')} />
-        <OpIndicator label="High-Risk FW Rules" value={highRiskFwRules} sub={`${firewallRules.filter(r => r.enabled).length} active rules`} bad={highRiskFwRules > 0} onClick={() => onNavigateToTool('firewall')} />
-        <OpIndicator label="Active SOAR Automations" value={activeAutomations} sub={`${runningPlaybooks} executing`} bad={false} onClick={() => onNavigateToTool('soar')} />
-        <OpIndicator label="Compliance Failures" value={complianceFailures} sub={`${accessReviews.filter(r => r.reviewStatus === 'pending').length} reviews pending`} bad={complianceFailures > 3} onClick={() => onNavigateToTool('grc-dashboard')} />
+        <OpIndicator label="Critical Alerts (24h)" value={criticalAlerts24h} sub={`+${highAlerts24h} high`} bad={true} onClick={() => onNavigateToTool('siem')} tooltip="Active critical-severity detections from SIEM + EDR requiring immediate investigation. Click to open the Enterprise Threat Detection Engine." />
+        <OpIndicator label="Suspicious Identity Events" value={suspiciousIdentityEvents} sub={`${idamUsers.filter(u => u.status === 'locked').length} locked`} bad={suspiciousIdentityEvents > 3} onClick={() => onNavigateToTool('idam')} tooltip="Identity anomalies including brute force, impossible travel, dormant reactivation, and privilege escalation attempts flagged by IAM/PAM systems." />
+        <OpIndicator label="Cloud Misconfigurations" value={cloudMisconfigs} sub={`${cloudResources.filter(r => r.status === 'critical').length} critical`} bad={cloudMisconfigs > 2} onClick={() => onNavigateToTool('cloud-console')} tooltip="Cloud security posture gaps: public S3 buckets, open security groups, unencrypted databases, and CIS/NIST benchmark failures across all providers." />
+        <OpIndicator label="High-Risk FW Rules" value={highRiskFwRules} sub={`${firewallRules.filter(r => r.enabled).length} active rules`} bad={highRiskFwRules > 0} onClick={() => onNavigateToTool('firewall')} tooltip="Firewall rules allowing any-to-any traffic or disabled threat prevention rules. Each represents a potential lateral movement or exfiltration pathway." />
+        <OpIndicator label="Active SOAR Automations" value={activeAutomations} sub={`${runningPlaybooks} executing`} bad={false} onClick={() => onNavigateToTool('soar')} tooltip="Running SOAR playbooks automating containment, enrichment, and notification workflows. More active automations = better response efficiency." />
+        <OpIndicator label="Compliance Failures" value={complianceFailures} sub={`${accessReviews.filter(r => r.reviewStatus === 'pending').length} reviews pending`} bad={complianceFailures > 3} onClick={() => onNavigateToTool('grc-dashboard')} tooltip="Outstanding GRC control failures + overdue access reviews. Each unresolved failure increases regulatory exposure under ISO 27001, PCI DSS, and DPDP Act." />
       </div>
+      </TooltipProvider>
 
       {/* Trend Charts + Event Feed */}
       <div className="grid lg:grid-cols-[1fr_1fr_300px] gap-4">
@@ -275,23 +280,41 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
 
 // --- Sub-components ---
 
-const MetricTile: React.FC<{ icon: typeof Shield; label: string; value: string; bad: boolean }> = ({ icon: Icon, label, value, bad }) => (
-  <div className={cn('px-2.5 py-2 rounded-lg border text-center', bad ? 'border-destructive/30 bg-destructive/5' : 'border-border/40 bg-card/60')}>
-    <Icon className={cn('w-3.5 h-3.5 mx-auto mb-0.5', bad ? 'text-destructive' : 'text-primary')} />
-    <div className={cn('text-base font-mono font-bold leading-none', bad ? 'text-destructive' : 'text-foreground')}>{value}</div>
-    <div className="text-[8px] text-muted-foreground mt-0.5 leading-tight">{label}</div>
-  </div>
+const MetricTile: React.FC<{ icon: typeof Shield; label: string; value: string; bad: boolean; tooltip?: string }> = ({ icon: Icon, label, value, bad, tooltip }) => (
+  <UITooltip>
+    <TooltipTrigger asChild>
+      <div className={cn('px-2.5 py-2 rounded-lg border text-center cursor-help transition-all hover:scale-105 hover:shadow-md', bad ? 'border-destructive/30 bg-destructive/5 hover:border-destructive/50' : 'border-border/40 bg-card/60 hover:border-primary/40')}>
+        <Icon className={cn('w-3.5 h-3.5 mx-auto mb-0.5', bad ? 'text-destructive' : 'text-primary')} />
+        <div className={cn('text-base font-mono font-bold leading-none', bad ? 'text-destructive' : 'text-foreground')}>{value}</div>
+        <div className="text-[8px] text-muted-foreground mt-0.5 leading-tight">{label}</div>
+      </div>
+    </TooltipTrigger>
+    {tooltip && (
+      <TooltipContent side="bottom" className="max-w-[280px] text-xs leading-relaxed">
+        <p>{tooltip}</p>
+      </TooltipContent>
+    )}
+  </UITooltip>
 );
 
-const OpIndicator: React.FC<{ label: string; value: number; sub: string; bad: boolean; onClick: () => void }> = ({ label, value, sub, bad, onClick }) => (
-  <button onClick={onClick} className={cn('text-left px-3 py-2.5 rounded-lg border transition-all hover:bg-secondary/20 group', bad ? 'border-destructive/20' : 'border-border/40')}>
-    <div className={cn('text-xl font-mono font-bold', bad ? 'text-destructive' : 'text-foreground')}>{value}</div>
-    <div className="text-[10px] font-medium text-foreground/80">{label}</div>
-    <div className="text-[9px] text-muted-foreground">{sub}</div>
-    <div className="flex items-center gap-0.5 mt-1 text-[9px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-      Open <ChevronRight className="w-2.5 h-2.5" />
-    </div>
-  </button>
+const OpIndicator: React.FC<{ label: string; value: number; sub: string; bad: boolean; onClick: () => void; tooltip?: string }> = ({ label, value, sub, bad, onClick, tooltip }) => (
+  <UITooltip>
+    <TooltipTrigger asChild>
+      <button onClick={onClick} className={cn('text-left px-3 py-2.5 rounded-lg border transition-all hover:bg-secondary/20 hover:scale-[1.02] hover:shadow-md group', bad ? 'border-destructive/20 hover:border-destructive/40' : 'border-border/40 hover:border-primary/40')}>
+        <div className={cn('text-xl font-mono font-bold', bad ? 'text-destructive' : 'text-foreground')}>{value}</div>
+        <div className="text-[10px] font-medium text-foreground/80">{label}</div>
+        <div className="text-[9px] text-muted-foreground">{sub}</div>
+        <div className="flex items-center gap-0.5 mt-1 text-[9px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+          Open <ChevronRight className="w-2.5 h-2.5" />
+        </div>
+      </button>
+    </TooltipTrigger>
+    {tooltip && (
+      <TooltipContent side="bottom" className="max-w-[280px] text-xs leading-relaxed">
+        <p>{tooltip}</p>
+      </TooltipContent>
+    )}
+  </UITooltip>
 );
 
 const ExecCard: React.FC<{ label: string; value: string; trend: 'up' | 'down' | 'flat'; description: string }> = ({ label, value, trend, description }) => (
