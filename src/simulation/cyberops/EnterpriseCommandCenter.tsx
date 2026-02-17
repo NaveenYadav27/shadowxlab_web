@@ -7,9 +7,10 @@ import {
   Shield, AlertTriangle, Clock, TrendingDown, TrendingUp, Gauge,
   Key, CloudCog, Server, Activity, FileCheck, Workflow, Eye, EyeOff,
   ArrowUpRight, ArrowDownRight, Minus, Building2, Users, Lock,
-  Search, Flame, Network, ChevronRight, Info
+  Search, Flame, Network, ChevronRight, Info, ShieldAlert
 } from 'lucide-react';
 import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { type AnalystTier, ANALYST_TIER_LABELS } from '@/hooks/useAnalystRole';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 // Aggregate from all tool data
@@ -79,9 +80,12 @@ const sevBg: Record<string, string> = {
 
 interface ESCCProps {
   onNavigateToTool: (toolId: string) => void;
+  analystTier?: AnalystTier | null;
+  canSeeTool?: (toolId: string) => boolean;
+  canSeeAlertCategory?: (category: string) => boolean;
 }
 
-export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool }) => {
+export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool, analystTier, canSeeTool, canSeeAlertCategory }) => {
   const [executiveView, setExecutiveView] = useState(false);
   const [tick, setTick] = useState(0);
 
@@ -169,15 +173,23 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
   // --- Operations View ---
   return (
     <div className="space-y-5">
-      {/* Header with Executive toggle */}
+      {/* Header with Executive toggle + Analyst Tier */}
       <div className="flex items-center justify-between">
         <div>
           <h2 className="font-display text-lg font-bold">Enterprise Security Command Center</h2>
           <p className="text-xs text-muted-foreground">Apex Global Holdings — Financial Services | 1,200 endpoints | APAC · EMEA · US</p>
         </div>
-        <button onClick={() => setExecutiveView(true)} className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border/50 rounded-md px-3 py-1.5 hover:bg-secondary/30 transition-colors">
-          <EyeOff className="w-3.5 h-3.5" /> Executive View
-        </button>
+        <div className="flex items-center gap-2">
+          {analystTier && (
+            <div className="flex items-center gap-1.5 text-xs border border-primary/30 rounded-md px-3 py-1.5 bg-primary/5 text-primary">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              {ANALYST_TIER_LABELS[analystTier]?.split('—')[0]?.trim() || analystTier}
+            </div>
+          )}
+          <button onClick={() => setExecutiveView(true)} className="flex items-center gap-1.5 text-xs text-muted-foreground border border-border/50 rounded-md px-3 py-1.5 hover:bg-secondary/30 transition-colors">
+            <EyeOff className="w-3.5 h-3.5" /> Executive View
+          </button>
+        </div>
       </div>
 
       {/* Primary Metrics */}
@@ -206,48 +218,56 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool 
       </div>
       </TooltipProvider>
 
-      {/* Alert Category Dashboards */}
+      {/* Alert Category Dashboards — filtered by analyst tier */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <AlertCategoryCard
-          icon={Flame}
-          title="Malware & Ransomware"
-          critical={edrAlerts.filter(a => a.severity === 'critical').length}
-          high={edrAlerts.filter(a => a.severity === 'high').length}
-          total={edrAlerts.length}
-          latestEvent="Ransomware detected — WKS-HR-07"
-          color="destructive"
-          onClick={() => onNavigateToTool('edr')}
-        />
-        <AlertCategoryCard
-          icon={Key}
-          title="Identity & Access"
-          critical={idamUsers.filter(u => u.riskLevel === 'critical').length}
-          high={idamUsers.filter(u => u.riskLevel === 'high').length}
-          total={suspiciousIdentityEvents}
-          latestEvent="Brute force on svc_backup — locked"
-          color="amber"
-          onClick={() => onNavigateToTool('idam')}
-        />
-        <AlertCategoryCard
-          icon={Network}
-          title="Network & Perimeter"
-          critical={firewallTraffic.filter(t => t.action === 'DROP').length}
-          high={highRiskFwRules}
-          total={firewallTraffic.length}
-          latestEvent="SQL injection from 198.51.100.78"
-          color="blue"
-          onClick={() => onNavigateToTool('firewall')}
-        />
-        <AlertCategoryCard
-          icon={CloudCog}
-          title="Cloud & Compliance"
-          critical={cloudResources.filter(r => r.status === 'critical').length}
-          high={complianceFailures}
-          total={cloudMisconfigs + complianceFailures}
-          latestEvent="S3 bucket ACL changed to public-read"
-          color="purple"
-          onClick={() => onNavigateToTool('cloud-console')}
-        />
+        {(!canSeeAlertCategory || canSeeAlertCategory('malware')) && (
+          <AlertCategoryCard
+            icon={Flame}
+            title="Malware & Ransomware"
+            critical={edrAlerts.filter(a => a.severity === 'critical').length}
+            high={edrAlerts.filter(a => a.severity === 'high').length}
+            total={edrAlerts.length}
+            latestEvent="Ransomware detected — WKS-HR-07"
+            color="destructive"
+            onClick={() => onNavigateToTool('edr')}
+          />
+        )}
+        {(!canSeeAlertCategory || canSeeAlertCategory('identity')) && (
+          <AlertCategoryCard
+            icon={Key}
+            title="Identity & Access"
+            critical={idamUsers.filter(u => u.riskLevel === 'critical').length}
+            high={idamUsers.filter(u => u.riskLevel === 'high').length}
+            total={suspiciousIdentityEvents}
+            latestEvent="Brute force on svc_backup — locked"
+            color="amber"
+            onClick={() => onNavigateToTool('idam')}
+          />
+        )}
+        {(!canSeeAlertCategory || canSeeAlertCategory('network')) && (
+          <AlertCategoryCard
+            icon={Network}
+            title="Network & Perimeter"
+            critical={firewallTraffic.filter(t => t.action === 'DROP').length}
+            high={highRiskFwRules}
+            total={firewallTraffic.length}
+            latestEvent="SQL injection from 198.51.100.78"
+            color="blue"
+            onClick={() => onNavigateToTool('firewall')}
+          />
+        )}
+        {(!canSeeAlertCategory || canSeeAlertCategory('cloud')) && (
+          <AlertCategoryCard
+            icon={CloudCog}
+            title="Cloud & Compliance"
+            critical={cloudResources.filter(r => r.status === 'critical').length}
+            high={complianceFailures}
+            total={cloudMisconfigs + complianceFailures}
+            latestEvent="S3 bucket ACL changed to public-read"
+            color="purple"
+            onClick={() => onNavigateToTool('cloud-console')}
+          />
+        )}
       </div>
 
       {/* Trend Charts row */}

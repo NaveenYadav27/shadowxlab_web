@@ -44,6 +44,42 @@ export type Database = {
         }
         Relationships: []
       }
+      analyst_role_assignments: {
+        Row: {
+          analyst_tier: Database["public"]["Enums"]["analyst_tier"]
+          assigned_at: string
+          assigned_by: string | null
+          created_at: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          analyst_tier?: Database["public"]["Enums"]["analyst_tier"]
+          assigned_at?: string
+          assigned_by?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          analyst_tier?: Database["public"]["Enums"]["analyst_tier"]
+          assigned_at?: string
+          assigned_by?: string | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           country: string | null
@@ -839,6 +875,13 @@ export type Database = {
     }
     Enums: {
       access_level: "demo" | "full"
+      analyst_tier:
+        | "soc_l1"
+        | "soc_l2"
+        | "soc_l3"
+        | "grc_analyst"
+        | "threat_hunter"
+        | "incident_commander"
       app_role: "admin" | "student" | "demo_user" | "bootcamp_student"
       audit_event_type:
         | "USER_REGISTERED"
@@ -998,6 +1041,14 @@ export const Constants = {
   public: {
     Enums: {
       access_level: ["demo", "full"],
+      analyst_tier: [
+        "soc_l1",
+        "soc_l2",
+        "soc_l3",
+        "grc_analyst",
+        "threat_hunter",
+        "incident_commander",
+      ],
       app_role: ["admin", "student", "demo_user", "bootcamp_student"],
       audit_event_type: [
         "USER_REGISTERED",
