@@ -309,7 +309,7 @@ export const EDRSimulator = () => {
                   </div>
                 </div>
                 {selectedAlert?.id === alert.id && (
-                  <div className="mt-2 pt-2 border-t border-border/30 space-y-2">
+                  <div className="mt-2 pt-2 border-t border-border/30 space-y-2" onClick={e => e.stopPropagation()}>
                     <div className="grid grid-cols-2 gap-2 text-[10px]">
                       {alert.filePath && <div><span className="text-muted-foreground">File:</span> <span className="font-mono break-all">{alert.filePath}</span></div>}
                       {alert.fileHash && <div><span className="text-muted-foreground">Hash:</span> <span className="font-mono">{alert.fileHash}</span></div>}

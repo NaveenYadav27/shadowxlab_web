@@ -211,7 +211,7 @@ export const SIEMSimulator = () => {
                 </div>
 
                 {selectedAlert?.id === alert.id && (
-                  <div className="mt-2 pt-2 border-t border-border/30 space-y-2">
+                  <div className="mt-2 pt-2 border-t border-border/30 space-y-2" onClick={e => e.stopPropagation()}>
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[10px]">
                       <div><span className="text-muted-foreground">Source:</span> {alert.source}</div>
                       <div><span className="text-muted-foreground">Assets:</span> {alert.affectedAssets.join(', ')}</div>
