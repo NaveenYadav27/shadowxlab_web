@@ -37,6 +37,7 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
   const [expandedAlert, setExpandedAlert] = useState<string | null>(null);
   const [acknowledgedAlerts, setAcknowledgedAlerts] = useState<Set<string>>(new Set());
   const [selectedTier, setSelectedTier] = useState<'L1' | 'L2' | 'L3'>('L1');
+  const [isPipelineOpen, setIsPipelineOpen] = useState(false);
 
   const byStage = useMemo(() => {
     const map: Record<AlertStage, LiveAlert[]> = {
@@ -65,170 +66,185 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
 
   return (
     <TooltipProvider delayDuration={200}>
-    <div className={cn('space-y-3', className)}>
-      <div className="flex items-center justify-between">
+    <div className={cn('space-y-2', className)}>
+      {/* Collapsed header — always visible */}
+      <button
+        onClick={() => setIsPipelineOpen(prev => !prev)}
+        className="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-border/40 bg-card/80 hover:bg-secondary/20 transition-colors"
+      >
         <h3 className="font-display text-sm font-bold flex items-center gap-2">
           <Radio className="w-4 h-4 text-primary animate-pulse" />
           Live Alert Pipeline
         </h3>
         <div className="flex items-center gap-3">
-          {/* Role selector */}
-          <div className="flex items-center gap-1 text-[10px]">
-            <span className="text-muted-foreground">Acting as:</span>
-            {(['L1', 'L2', 'L3'] as const).map(tier => (
-              <button
-                key={tier}
-                onClick={() => setSelectedTier(tier)}
-                className={cn(
-                  'px-2 py-0.5 rounded-md font-semibold transition-colors',
-                  selectedTier === tier
-                    ? tier === 'L1' ? 'bg-primary/20 text-primary' : tier === 'L2' ? 'bg-amber-500/20 text-amber-400' : 'bg-destructive/20 text-destructive'
-                    : 'text-muted-foreground hover:bg-secondary/30'
-                )}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
+          {!isPipelineOpen && (
+            <div className="flex items-center gap-1">
+              {STAGES.filter(s => byStage[s.key].length > 0).map(stage => (
+                <span key={stage.key} className={cn('text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-secondary/30', stage.color)}>
+                  {stage.label[0]}{byStage[stage.key].length}
+                </span>
+              ))}
+            </div>
+          )}
           <span className="text-[10px] text-muted-foreground font-mono">
             {state.alerts.filter(a => a.stage !== 'resolved' && a.stage !== 'closed').length} active
           </span>
+          <ChevronDown className={cn('w-4 h-4 text-muted-foreground transition-transform', isPipelineOpen && 'rotate-180')} />
         </div>
-      </div>
+      </button>
 
-      {/* Stage flow visualization with tooltips */}
-      <div className="flex items-center gap-0.5 overflow-x-auto pb-1">
-        {STAGES.map((stage, i) => (
-          <div key={stage.key} className="flex items-center">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className={cn(
-                  'flex flex-col items-center px-2 py-1.5 rounded-lg border min-w-[90px] transition-all cursor-help hover:scale-105',
-                  byStage[stage.key].length > 0 ? 'border-primary/30 bg-primary/5 hover:border-primary/50' : 'border-border/30 bg-secondary/10 hover:border-border/50'
-                )}>
-                  <stage.icon className={cn('w-3.5 h-3.5 mb-0.5', stage.color)} />
-                  <span className="text-[9px] font-semibold">{stage.label}</span>
-                  <span className={cn(
-                    'text-lg font-mono font-bold leading-none',
-                    byStage[stage.key].length > 0 ? stage.color : 'text-muted-foreground/40'
-                  )}>
-                    {byStage[stage.key].length}
-                  </span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="max-w-[260px] text-xs leading-relaxed">
-                <p>{stage.tooltip}</p>
-              </TooltipContent>
-            </Tooltip>
-            {i < STAGES.length - 1 && (
-              <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mx-0.5" />
-            )}
+      {isPipelineOpen && (
+        <div className="space-y-3 animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-end gap-3 px-1">
+            <div className="flex items-center gap-1 text-[10px]">
+              <span className="text-muted-foreground">Acting as:</span>
+              {(['L1', 'L2', 'L3'] as const).map(tier => (
+                <button
+                  key={tier}
+                  onClick={() => setSelectedTier(tier)}
+                  className={cn(
+                    'px-2 py-0.5 rounded-md font-semibold transition-colors',
+                    selectedTier === tier
+                      ? tier === 'L1' ? 'bg-primary/20 text-primary' : tier === 'L2' ? 'bg-amber-500/20 text-amber-400' : 'bg-destructive/20 text-destructive'
+                      : 'text-muted-foreground hover:bg-secondary/30'
+                  )}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
 
-      {/* Active alerts in pipeline — clickable */}
-      <div className="space-y-1 max-h-[600px] overflow-y-auto">
-        {state.alerts.filter(a => a.stage !== 'closed').slice(0, 15).map(alert => {
-          const stageInfo = STAGES.find(s => s.key === alert.stage)!;
-          const slaRemaining = Math.max(0, Math.round((alert.slaDeadline - Date.now()) / 60000));
-          const isExpanded = expandedAlert === alert.id;
-          const isAcknowledged = acknowledgedAlerts.has(alert.id);
-
-          return (
-            <div key={alert.id}>
-              <button
-                onClick={() => toggleExpand(alert.id)}
-                className={cn(
-                  'w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border text-[10px] transition-all hover:bg-secondary/10 cursor-pointer',
-                  sevBg[alert.severity],
-                  alert.slaBreach && 'ring-1 ring-destructive/50 animate-pulse',
-                  isExpanded && 'ring-1 ring-primary/40'
-                )}
-              >
-                <div className="flex flex-col items-center min-w-[44px]">
-                  <Badge variant="outline" className={cn('text-[8px] px-1 py-0 mb-0.5', sevText[alert.severity])}>
-                    {alert.severity.toUpperCase()}
-                  </Badge>
-                  <span className="font-mono text-muted-foreground">{alert.id}</span>
-                </div>
-
-                <div className="flex-1 min-w-0 text-left">
-                  <div className="font-medium text-[11px] truncate">{alert.title}</div>
-                  <div className="text-muted-foreground truncate">{alert.affectedAssets.join(', ')}</div>
-                </div>
-
-                <div className={cn('flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary/30', stageInfo.color)}>
-                  <stageInfo.icon className="w-3 h-3" />
-                  <span className="text-[9px] font-semibold">{stageInfo.label}</span>
-                </div>
-
-                {alert.assignedTo && (
-                  <div className="flex items-center gap-1 text-[9px] text-muted-foreground min-w-[70px]">
-                    <User className="w-3 h-3" />
-                    <span className="truncate">{alert.assignedTo.split(' ')[0]}</span>
-                  </div>
-                )}
-
+          <div className="flex items-center gap-0.5 overflow-x-auto pb-1">
+            {STAGES.map((stage, i) => (
+              <div key={stage.key} className="flex items-center">
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div className={cn(
-                      'flex items-center gap-0.5 min-w-[40px] cursor-help',
-                      alert.slaBreach ? 'text-destructive' : slaRemaining < 5 ? 'text-warning' : 'text-muted-foreground'
+                      'flex flex-col items-center px-2 py-1.5 rounded-lg border min-w-[90px] transition-all cursor-help hover:scale-105',
+                      byStage[stage.key].length > 0 ? 'border-primary/30 bg-primary/5 hover:border-primary/50' : 'border-border/30 bg-secondary/10 hover:border-border/50'
                     )}>
-                      <Clock className="w-3 h-3" />
-                      <span className="font-mono text-[9px]">
-                        {alert.slaBreach ? 'BREACH' : `${slaRemaining}m`}
+                      <stage.icon className={cn('w-3.5 h-3.5 mb-0.5', stage.color)} />
+                      <span className="text-[9px] font-semibold">{stage.label}</span>
+                      <span className={cn(
+                        'text-lg font-mono font-bold leading-none',
+                        byStage[stage.key].length > 0 ? stage.color : 'text-muted-foreground/40'
+                      )}>
+                        {byStage[stage.key].length}
                       </span>
                     </div>
                   </TooltipTrigger>
-                  <TooltipContent side="top" className="text-xs">
-                    {alert.slaBreach
-                      ? 'SLA breached — response deadline exceeded. Escalation required.'
-                      : `${slaRemaining} minutes remaining. ${alert.severity === 'critical' ? 'Critical SLA: 15m' : alert.severity === 'high' ? 'High SLA: 30m' : 'Standard SLA: 2h'}`
-                    }
+                  <TooltipContent side="bottom" className="max-w-[260px] text-xs leading-relaxed">
+                    <p>{stage.tooltip}</p>
                   </TooltipContent>
                 </Tooltip>
+                {i < STAGES.length - 1 && (
+                  <ChevronRight className="w-3 h-3 text-muted-foreground/30 flex-shrink-0 mx-0.5" />
+                )}
+              </div>
+            ))}
+          </div>
 
-                <div className="flex gap-0.5">
-                  {alert.involvedTools.slice(0, 3).map(t => (
-                    <span key={t} className="px-1 py-0.5 rounded bg-secondary/50 text-[7px] text-muted-foreground uppercase">{t.split('-')[0]}</span>
-                  ))}
-                </div>
+          <div className="space-y-1 max-h-[400px] overflow-y-auto">
+            {state.alerts.filter(a => a.stage !== 'closed').slice(0, 15).map(alert => {
+              const stageInfo = STAGES.find(s => s.key === alert.stage)!;
+              const slaRemaining = Math.max(0, Math.round((alert.slaDeadline - Date.now()) / 60000));
+              const isExpanded = expandedAlert === alert.id;
+              const isAcknowledged = acknowledgedAlerts.has(alert.id);
 
-                <ChevronDown className={cn('w-3 h-3 text-muted-foreground transition-transform', isExpanded && 'rotate-180')} />
-              </button>
+              return (
+                <div key={alert.id}>
+                  <button
+                    onClick={() => toggleExpand(alert.id)}
+                    className={cn(
+                      'w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border text-[10px] transition-all hover:bg-secondary/10 cursor-pointer',
+                      sevBg[alert.severity],
+                      alert.slaBreach && 'ring-1 ring-destructive/50 animate-pulse',
+                      isExpanded && 'ring-1 ring-primary/40'
+                    )}
+                  >
+                    <div className="flex flex-col items-center min-w-[44px]">
+                      <Badge variant="outline" className={cn('text-[8px] px-1 py-0 mb-0.5', sevText[alert.severity])}>
+                        {alert.severity.toUpperCase()}
+                      </Badge>
+                      <span className="font-mono text-muted-foreground">{alert.id}</span>
+                    </div>
 
-              {/* Expanded: 5W1H Context + Action Gate */}
-              {isExpanded && (
-                <div className="ml-2 mr-2 mt-1 mb-2 space-y-3 animate-in slide-in-from-top-2 duration-200">
-                  {/* 5W1H Operational Context */}
-                  <OperationalContextPanel
-                    alert={alert}
-                    onAcknowledge={() => handleAcknowledge(alert.id)}
-                    acknowledged={isAcknowledged}
-                  />
+                    <div className="flex-1 min-w-0 text-left">
+                      <div className="font-medium text-[11px] truncate">{alert.title}</div>
+                      <div className="text-muted-foreground truncate">{alert.affectedAssets.join(', ')}</div>
+                    </div>
 
-                  {/* Action Gate — only after acknowledgment */}
-                  {isAcknowledged && alert.stage !== 'resolved' && alert.stage !== 'closed' && (
-                    <div className="border border-border/30 rounded-lg p-3 bg-card/60">
-                      <div className="text-[11px] font-semibold mb-2 flex items-center gap-1.5">
-                        <Shield className="w-3.5 h-3.5 text-primary" />
-                        Response Actions — {selectedTier}
+                    <div className={cn('flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-secondary/30', stageInfo.color)}>
+                      <stageInfo.icon className="w-3 h-3" />
+                      <span className="text-[9px] font-semibold">{stageInfo.label}</span>
+                    </div>
+
+                    {alert.assignedTo && (
+                      <div className="flex items-center gap-1 text-[9px] text-muted-foreground min-w-[70px]">
+                        <User className="w-3 h-3" />
+                        <span className="truncate">{alert.assignedTo.split(' ')[0]}</span>
                       </div>
-                      <ActionGatePanel
+                    )}
+
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className={cn(
+                          'flex items-center gap-0.5 min-w-[40px] cursor-help',
+                          alert.slaBreach ? 'text-destructive' : slaRemaining < 5 ? 'text-warning' : 'text-muted-foreground'
+                        )}>
+                          <Clock className="w-3 h-3" />
+                          <span className="font-mono text-[9px]">
+                            {alert.slaBreach ? 'BREACH' : `${slaRemaining}m`}
+                          </span>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="text-xs">
+                        {alert.slaBreach
+                          ? 'SLA breached — response deadline exceeded. Escalation required.'
+                          : `${slaRemaining} minutes remaining. ${alert.severity === 'critical' ? 'Critical SLA: 15m' : alert.severity === 'high' ? 'High SLA: 30m' : 'Standard SLA: 2h'}`
+                        }
+                      </TooltipContent>
+                    </Tooltip>
+
+                    <div className="flex gap-0.5">
+                      {alert.involvedTools.slice(0, 3).map(t => (
+                        <span key={t} className="px-1 py-0.5 rounded bg-secondary/50 text-[7px] text-muted-foreground uppercase">{t.split('-')[0]}</span>
+                      ))}
+                    </div>
+
+                    <ChevronDown className={cn('w-3 h-3 text-muted-foreground transition-transform', isExpanded && 'rotate-180')} />
+                  </button>
+
+                  {isExpanded && (
+                    <div className="ml-2 mr-2 mt-1 mb-2 space-y-3 animate-in slide-in-from-top-2 duration-200">
+                      <OperationalContextPanel
                         alert={alert}
-                        currentTier={selectedTier}
-                        onActionComplete={(action, consequence) => handleActionComplete(alert.id, action, consequence)}
+                        onAcknowledge={() => handleAcknowledge(alert.id)}
+                        acknowledged={isAcknowledged}
                       />
+
+                      {isAcknowledged && alert.stage !== 'resolved' && alert.stage !== 'closed' && (
+                        <div className="border border-border/30 rounded-lg p-3 bg-card/60">
+                          <div className="text-[11px] font-semibold mb-2 flex items-center gap-1.5">
+                            <Shield className="w-3.5 h-3.5 text-primary" />
+                            Response Actions — {selectedTier}
+                          </div>
+                          <ActionGatePanel
+                            alert={alert}
+                            currentTier={selectedTier}
+                            onActionComplete={(action, consequence) => handleActionComplete(alert.id, action, consequence)}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
     </TooltipProvider>
   );
