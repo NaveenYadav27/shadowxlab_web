@@ -57,6 +57,7 @@ import ToolExplorer from "./pages/ToolExplorer";
 import EnterpriseSim from "./pages/EnterpriseSim";
 import Support from "./pages/Support";
 import CyberOPS from "./pages/CyberOPS";
+import WallMode from "./pages/WallMode";
 
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
@@ -180,6 +181,11 @@ const App = () => (
               {/* CyberOPS Command Center */}
               <Route path="/cyberops" element={
                 <ProtectedRoute><ErrorBoundary><CyberOPS /></ErrorBoundary></ProtectedRoute>
+              } />
+
+              {/* Wall Mode — SOC command center display */}
+              <Route path="/wall" element={
+                <ProtectedRoute><WallMode /></ProtectedRoute>
               } />
 
               {/* Admin Only Routes */}
