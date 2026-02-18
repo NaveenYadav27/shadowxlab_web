@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileToolSelector, type SimulatorMode, type ToolCategory, type SimulatorOption } from "@/components/mobile/MobileToolSelector";
 import { GuidedSOCSystem } from "@/simulation/guided/GuidedSOCSystem";
+import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
 
 const simulatorOptions: SimulatorOption[] = [
   { id: 'entra-users', name: 'User Management', description: 'Review users, MFA status, and group memberships', category: 'entra', icon: Users },
@@ -277,8 +278,11 @@ const ToolExplorer = () => {
             <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
               <Shield className="w-5 h-5 text-primary" />
             </div>
-            <div>
-              <h1 className="text-3xl font-display font-bold">Tool Explorer</h1>
+            <div className="flex-1">
+              <div className="flex items-center gap-3">
+                <h1 className="text-3xl font-display font-bold">Tool Explorer</h1>
+                <WallModeLauncher />
+              </div>
               <p className="text-muted-foreground">
                 Explore Microsoft Security tools in a sandbox environment
               </p>
