@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Lock, Shield, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
+import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
 
 const SOCTools = () => {
   const { user, isAdmin } = useAuth();
@@ -113,9 +114,12 @@ const SOCTools = () => {
 
           <div className="container mx-auto px-4 relative z-10">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/10 border border-success/30 text-success text-sm mb-4">
-                <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                SOC Enrolled
+              <div className="flex items-center gap-3 mb-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-success/10 border border-success/30 text-success text-sm">
+                  <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                  SOC Enrolled
+                </div>
+                <WallModeLauncher />
               </div>
               <h1 className="font-display text-4xl md:text-5xl font-bold">
                 SOC <span className="text-primary text-glow">Tools</span>

@@ -21,6 +21,7 @@ import { useSimulationResults } from "@/hooks/useSimulationResults";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { ArrowLeft } from "lucide-react";
+import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
 
 const EnterpriseSimInner = () => {
   const [activeView, setActiveView] = useState<EnterpriseView>('dashboard');
@@ -91,7 +92,12 @@ const EnterpriseSimInner = () => {
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
       {/* Top bar with live metrics */}
-      <EnterpriseTopBar />
+      <div className="relative">
+        <EnterpriseTopBar />
+        <div className="absolute top-2 right-4 z-10">
+          <WallModeLauncher />
+        </div>
+      </div>
 
       {/* Main layout: sidebar + content */}
       <div className="flex flex-1 min-h-0">

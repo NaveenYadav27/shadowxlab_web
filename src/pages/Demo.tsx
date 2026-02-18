@@ -21,6 +21,7 @@ import {
   Terminal,
   Loader2
 } from "lucide-react";
+import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
 
 // Whitelisted demo labs
 const DEMO_LABS = [
@@ -151,7 +152,10 @@ const Demo = () => {
                   <Clock className={`w-6 h-6 ${isActive ? "text-warning" : "text-primary"}`} />
                 </div>
                 <div>
-                  <h1 className="font-display text-2xl font-bold">Demo Access</h1>
+                  <div className="flex items-center gap-3">
+                    <h1 className="font-display text-2xl font-bold">Demo Access</h1>
+                    <WallModeLauncher />
+                  </div>
                   <p className="text-muted-foreground text-sm">
                     {isActive 
                       ? "Explore available labs before time runs out" 

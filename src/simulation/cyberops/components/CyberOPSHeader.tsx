@@ -3,6 +3,7 @@ import { Shield, ArrowLeft, Building2, Globe, Clock, Server } from "lucide-react
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
 
 interface CyberOPSHeaderProps {
   activeTool?: string;
@@ -81,6 +82,7 @@ export const CyberOPSHeader = ({ activeTool, onBack }: CyberOPSHeaderProps) => (
         )}
       </div>
       <div className="flex items-center gap-4 text-[11px] font-mono text-muted-foreground">
+        <WallModeLauncher />
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span>All Systems Operational</span>
