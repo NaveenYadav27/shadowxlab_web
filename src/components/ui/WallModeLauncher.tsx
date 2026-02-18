@@ -1,46 +1,166 @@
-// WallModeLauncher — Floating button for L3+ analysts to launch Wall Mode
+// WallModeLauncher — Dropdown with all eligible dashboards + layout picker
 // Only renders for soc_l3, incident_commander (admins auto-resolve to IC)
 
-import { Monitor } from "lucide-react";
+import { useState } from "react";
+import { Monitor, ChevronDown, LayoutGrid, Columns2, Square, Grid2x2 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { isWallModeAllowed } from "@/config/wallModeConfig";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 const WALL_MODE_TIERS = ["soc_l3", "incident_commander"] as const;
+
+const WALL_DASHBOARDS = [
+  { path: "/cyberops", label: "CyberOPS Command Center", description: "Enterprise SIEM, EDR, SOAR consoles" },
+  { path: "/soc-tools", label: "SOC Tools Workspace", description: "SIEM, EDR, NDR, SOAR, GRC" },
+  { path: "/enterprise-sim", label: "Enterprise Simulation", description: "Full enterprise ops environment" },
+  { path: "/tool-explorer", label: "Tool Explorer", description: "Microsoft Security & GRC tools" },
+  { path: "/demo", label: "Demo Environment", description: "Time-limited showcase labs" },
+];
+
+const LAYOUT_OPTIONS = [
+  { split: 1, label: "Single", icon: Square, grid: "1×1" },
+  { split: 2, label: "Dual", icon: Columns2, grid: "1×2" },
+  { split: 4, label: "Quad", icon: Grid2x2, grid: "2×2" },
+  { split: 8, label: "Octa", icon: LayoutGrid, grid: "4×2" },
+] as const;
 
 export const WallModeLauncher = () => {
   const { tier, loading } = useAnalystRole();
   const location = useLocation();
+  const [selectedSplit, setSelectedSplit] = useState<number>(4);
 
   // Don't render while loading or if tier not eligible
   if (loading || !tier || !WALL_MODE_TIERS.includes(tier as any)) return null;
 
-  // Don't render if current page isn't wall-mode eligible
+  // Must be on a wall-mode eligible page
   if (!isWallModeAllowed(location.pathname)) return null;
 
-  const wallUrl = `/wall?url=${encodeURIComponent(location.pathname)}&split=4`;
+  const launchWallMode = (path: string, split: number) => {
+    window.open(`/wall?url=${encodeURIComponent(path)}&split=${split}`, "_blank", "noopener,noreferrer");
+  };
 
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <a href={wallUrl} target="_blank" rel="noopener noreferrer">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 text-[10px] font-mono border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 gap-1.5"
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 px-2.5 text-[10px] font-mono border-primary/30 text-primary hover:bg-primary/10 hover:border-primary/50 gap-1.5"
+        >
+          <Monitor className="w-3.5 h-3.5" />
+          Wall Mode
+          <ChevronDown className="w-3 h-3 opacity-60" />
+        </Button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent
+        align="end"
+        className="w-72 bg-card border-border/60 z-50"
+      >
+        {/* Layout selector */}
+        <DropdownMenuLabel className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
+          Screen Layout
+        </DropdownMenuLabel>
+        <div className="flex items-center gap-1 px-2 pb-2">
+          {LAYOUT_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const isActive = selectedSplit === opt.split;
+            return (
+              <button
+                key={opt.split}
+                onClick={() => setSelectedSplit(opt.split)}
+                className={cn(
+                  "flex-1 flex flex-col items-center gap-0.5 py-1.5 px-1 rounded-md border text-[9px] font-mono transition-all cursor-pointer",
+                  isActive
+                    ? "border-primary/50 bg-primary/10 text-primary"
+                    : "border-border/30 text-muted-foreground hover:border-border/60 hover:bg-muted/20"
+                )}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{opt.grid}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <DropdownMenuSeparator />
+
+        {/* Current page quick launch */}
+        <DropdownMenuLabel className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
+          Quick Launch (This Page)
+        </DropdownMenuLabel>
+        <DropdownMenuItem
+          onClick={() => launchWallMode(location.pathname, selectedSplit)}
+          className="cursor-pointer mx-1 rounded-md"
+        >
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded bg-primary/15 flex items-center justify-center">
+              <Monitor className="w-3.5 h-3.5 text-primary" />
+            </div>
+            <div>
+              <div className="text-xs font-semibold">Current Dashboard</div>
+              <div className="text-[10px] text-muted-foreground">{location.pathname} · {selectedSplit} screens</div>
+            </div>
+          </div>
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
+
+        {/* All dashboards */}
+        <DropdownMenuLabel className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">
+          All Dashboards
+        </DropdownMenuLabel>
+        {WALL_DASHBOARDS.map((dashboard) => {
+          const isCurrent = location.pathname === dashboard.path;
+          return (
+            <DropdownMenuItem
+              key={dashboard.path}
+              onClick={() => launchWallMode(dashboard.path, selectedSplit)}
+              className={cn(
+                "cursor-pointer mx-1 rounded-md",
+                isCurrent && "bg-primary/5"
+              )}
             >
-              <Monitor className="w-3.5 h-3.5" />
-              Wall Mode
-            </Button>
-          </a>
-        </TooltipTrigger>
-        <TooltipContent className="text-[10px]">
-          Launch SOC Wall Display (2×2 grid) — L3+ only
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+              <div className="flex items-center gap-2 w-full">
+                <div className={cn(
+                  "w-1.5 h-1.5 rounded-full flex-shrink-0",
+                  isCurrent ? "bg-primary" : "bg-muted-foreground/30"
+                )} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-medium flex items-center gap-1.5">
+                    {dashboard.label}
+                    {isCurrent && (
+                      <span className="text-[8px] font-mono text-primary bg-primary/10 px-1 rounded">ACTIVE</span>
+                    )}
+                  </div>
+                  <div className="text-[10px] text-muted-foreground truncate">{dashboard.description}</div>
+                </div>
+                <span className="text-[9px] font-mono text-muted-foreground/60 flex-shrink-0">
+                  {selectedSplit}×
+                </span>
+              </div>
+            </DropdownMenuItem>
+          );
+        })}
+
+        <DropdownMenuSeparator />
+        <div className="px-3 py-1.5">
+          <p className="text-[9px] text-muted-foreground/50 font-mono">L3+ · Opens in new tab · Same-origin only</p>
+        </div>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
