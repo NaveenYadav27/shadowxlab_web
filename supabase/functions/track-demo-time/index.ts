@@ -60,8 +60,15 @@ serve(async (req: Request): Promise<Response> => {
         { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    const elapsedSeconds = Math.min(body.elapsed_since_last_heartbeat || 30, 60);
+    const rawElapsed = typeof body.elapsed_since_last_heartbeat === 'number' ? body.elapsed_since_last_heartbeat : 30;
+    const elapsedSeconds = Math.max(0, Math.min(rawElapsed, 60));
     const newTimeUsed = demoAccess.demo_time_used_seconds + elapsedSeconds;
+
+    // Validate lab_id format if provided
+    if (body.lab_id && (typeof body.lab_id !== 'string' || body.lab_id.length > 100)) {
+      return new Response(JSON.stringify({ error: "Invalid lab_id" }), 
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
     const isNowExpired = newTimeUsed >= DEMO_DURATION_SECONDS;
 
     let labIds = demoAccess.demo_lab_ids_accessed || [];

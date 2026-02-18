@@ -44,14 +44,31 @@ serve(async (req: Request): Promise<Response> => {
 
     const body = await req.json();
 
-    if (!body.target_user_id) {
-      return new Response(JSON.stringify({ error: "target_user_id required" }), 
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (!body.target_user_id || !UUID_REGEX.test(body.target_user_id)) {
+      return new Response(JSON.stringify({ error: "Valid target_user_id (UUID) required" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
     const validRecommendations = ["invite", "reject", "needs_review"];
     if (!validRecommendations.includes(body.recommendation)) {
       return new Response(JSON.stringify({ error: "Invalid recommendation" }), 
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+
+    // Length limits on optional text fields
+    const MAX_TEXT_LENGTH = 2000;
+    if (body.struggle_areas && (typeof body.struggle_areas !== 'string' || body.struggle_areas.length > MAX_TEXT_LENGTH)) {
+      return new Response(JSON.stringify({ error: `struggle_areas must be at most ${MAX_TEXT_LENGTH} characters` }), 
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+    if (body.decision_errors && (typeof body.decision_errors !== 'string' || body.decision_errors.length > MAX_TEXT_LENGTH)) {
+      return new Response(JSON.stringify({ error: `decision_errors must be at most ${MAX_TEXT_LENGTH} characters` }), 
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+    if (body.suitability_assessment && (typeof body.suitability_assessment !== 'string' || body.suitability_assessment.length > MAX_TEXT_LENGTH)) {
+      return new Response(JSON.stringify({ error: `suitability_assessment must be at most ${MAX_TEXT_LENGTH} characters` }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 

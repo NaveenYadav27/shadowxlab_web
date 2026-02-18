@@ -67,8 +67,16 @@ serve(async (req: Request): Promise<Response> => {
 
     const { email, fullName, courses }: CreateStudentRequest = await req.json();
 
-    if (!email) {
-      return new Response(JSON.stringify({ error: "Email is required" }), {
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email) || email.length > 255) {
+      return new Response(JSON.stringify({ error: "A valid email is required (max 255 characters)" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+
+    if (fullName && (typeof fullName !== 'string' || fullName.length > 255)) {
+      return new Response(JSON.stringify({ error: "fullName must be at most 255 characters" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });

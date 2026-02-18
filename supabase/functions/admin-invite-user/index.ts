@@ -43,8 +43,9 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     const body = await req.json();
-    if (!body.target_user_id) {
-      return new Response(JSON.stringify({ error: "target_user_id required" }), 
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!body.target_user_id || !UUID_REGEX.test(body.target_user_id)) {
+      return new Response(JSON.stringify({ error: "Valid target_user_id (UUID) required" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
