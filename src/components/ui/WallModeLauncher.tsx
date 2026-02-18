@@ -86,6 +86,15 @@ export const WallModeLauncher = () => {
     window.open(`/wall?url=${encodeURIComponent(path)}&split=${split}`, "_blank", "noopener,noreferrer");
   };
 
+  // Launch all sections of a dashboard across panels (one tab per panel)
+  const launchAllSections = (dashboard: WallDashboard) => {
+    if (!dashboard.sections || dashboard.sections.length === 0) return;
+    const sectionUrls = dashboard.sections.map(s => `${dashboard.path}?${s.param}`);
+    const split = Math.min(sectionUrls.length, 8) as number;
+    const urlsParam = sectionUrls.map(u => encodeURIComponent(u)).join(",");
+    window.open(`/wall?urls=${urlsParam}&split=${split}`, "_blank", "noopener,noreferrer");
+  };
+
   const currentDashboard = WALL_DASHBOARDS.find(d => location.pathname === d.path);
 
   return (
@@ -141,6 +150,21 @@ export const WallModeLauncher = () => {
               <Layers className="w-3 h-3" />
               Page Sections — {currentDashboard.label}
             </DropdownMenuLabel>
+            {/* Launch ALL sections across panels */}
+            <DropdownMenuItem
+              onClick={() => launchAllSections(currentDashboard)}
+              className="cursor-pointer mx-1 rounded-md bg-primary/5 border border-primary/20 mb-1"
+            >
+              <div className="flex items-center gap-2 w-full">
+                <div className="w-6 h-6 rounded bg-primary/15 flex items-center justify-center flex-shrink-0">
+                  <LayoutGrid className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-semibold text-primary">All Sections → Separate Panels</div>
+                  <div className="text-[10px] text-muted-foreground">Each tab fills one panel · {currentDashboard.sections.length} panels</div>
+                </div>
+              </div>
+            </DropdownMenuItem>
             {currentDashboard.sections.map((section) => {
               const sectionUrl = `${currentDashboard.path}?${section.param}`;
               return (
