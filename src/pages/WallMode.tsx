@@ -25,14 +25,22 @@ const WallMode = () => {
   const allowed = useMemo(() => isWallModeAllowed(targetUrl), [targetUrl]);
   const grid = useMemo(() => getGridConfig(layout), [layout]);
 
-  // Build the iframe src — same origin, include query params
-  const iframeSrc = useMemo(() => {
-    // Ensure same-origin by using relative path
-    const base = targetUrl.startsWith("/") ? targetUrl : `/${targetUrl}`;
-    // Append a wall-mode param so the embedded page can optionally hide its own nav
+  // Parse multi-URL support: urls param is comma-separated list
+  const extraUrls = searchParams.get("urls")?.split(",").filter(Boolean) || [];
+
+  // Build iframe src for each panel
+  const buildIframeSrc = useCallback((url: string) => {
+    const base = url.startsWith("/") ? url : `/${url}`;
     const separator = base.includes("?") ? "&" : "?";
     return `${base}${separator}_wall=1`;
-  }, [targetUrl]);
+  }, []);
+
+  // Generate panel URLs: if urls param provided, distribute them across panels
+  // Otherwise fall back to single targetUrl for all panels
+  const panelUrls = useMemo(() => {
+    const allUrls = extraUrls.length > 0 ? extraUrls : [targetUrl];
+    return Array.from({ length: layout }, (_, i) => allUrls[i % allUrls.length]);
+  }, [extraUrls, targetUrl, layout]);
 
   const switchLayout = useCallback((newLayout: WallLayout) => {
     if (newLayout !== layout) {
@@ -109,7 +117,7 @@ const WallMode = () => {
           gap: "1px",
         }}
       >
-        {Array.from({ length: layout }).map((_, i) => (
+        {panelUrls.map((url, i) => (
           <div
             key={i}
             className="relative border border-zinc-800/60 overflow-hidden bg-zinc-950"
@@ -118,11 +126,11 @@ const WallMode = () => {
             {/* Panel index label */}
             {layout > 1 && (
               <div className="absolute top-1 left-1 z-10 bg-black/70 text-zinc-600 text-[9px] font-mono px-1.5 py-0.5 rounded pointer-events-none">
-                P{i + 1}
+                P{i + 1} · {url.split("?")[0].split("/").pop() || url}
               </div>
             )}
             <iframe
-              src={iframeSrc}
+              src={buildIframeSrc(url)}
               title={`Wall Panel ${i + 1}`}
               className="w-full h-full border-0"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
