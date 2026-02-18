@@ -186,7 +186,10 @@ const CyberOPSInner = ({
 
             {/* Command Center Tab */}
             <TabsContent value="command-center" className="space-y-5">
-              {/* Live Alert Pipeline */}
+              {/* Enterprise Command Center — global metrics & charts */}
+              <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} analystTier={analystTier} canSeeTool={canSeeTool} canSeeAlertCategory={canSeeAlertCategory} />
+
+              {/* Live Alert Pipeline (collapsed by default) */}
               <div className="border border-border/40 rounded-lg p-4 bg-card/40">
                 <LiveAlertPipeline />
               </div>
@@ -205,9 +208,6 @@ const CyberOPSInner = ({
               {(analystTier === 'soc_l3' || analystTier === 'incident_commander') && (
                 <ShiftLeadershipPanel />
               )}
-
-              {/* Original metrics and charts */}
-              <EnterpriseCommandCenter onNavigateToTool={(id) => setActiveTool(id)} analystTier={analystTier} canSeeTool={canSeeTool} canSeeAlertCategory={canSeeAlertCategory} />
             </TabsContent>
 
             {/* Adversary Campaigns Tab */}
