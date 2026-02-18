@@ -79,8 +79,13 @@ serve(async (req: Request): Promise<Response> => {
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    if (!body.biggest_challenge || body.biggest_challenge.trim().length < 20) {
+    if (!body.biggest_challenge || typeof body.biggest_challenge !== 'string' || body.biggest_challenge.trim().length < 20) {
       return new Response(JSON.stringify({ error: "biggest_challenge must be at least 20 characters" }), 
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    }
+
+    if (body.biggest_challenge.length > 5000) {
+      return new Response(JSON.stringify({ error: "biggest_challenge must be at most 5000 characters" }), 
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 

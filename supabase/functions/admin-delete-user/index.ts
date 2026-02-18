@@ -42,8 +42,16 @@ Deno.serve(async (req) => {
 
     const { target_user_id, action } = await req.json();
 
-    if (!target_user_id) {
-      return new Response(JSON.stringify({ error: "target_user_id required" }), {
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!target_user_id || !UUID_REGEX.test(target_user_id)) {
+      return new Response(JSON.stringify({ error: "Valid target_user_id (UUID) required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const validActions = ["delete", "suspend", "reactivate"];
+    if (!action || !validActions.includes(action)) {
+      return new Response(JSON.stringify({ error: "Invalid action. Use: delete, suspend, reactivate" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

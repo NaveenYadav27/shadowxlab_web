@@ -43,9 +43,11 @@ Deno.serve(async (req) => {
     }
 
     const { resource_type, resource_id } = await req.json();
-    if (!resource_type || !resource_id) {
+    if (!resource_type || !resource_id || 
+        typeof resource_type !== 'string' || typeof resource_id !== 'string' ||
+        resource_type.length > 100 || resource_id.length > 200) {
       return new Response(
-        JSON.stringify({ error: "Missing resource_type or resource_id", allowed: false }),
+        JSON.stringify({ error: "Missing or invalid resource_type or resource_id", allowed: false }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
