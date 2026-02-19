@@ -10,6 +10,8 @@ import {
 import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import { PractiseExercises } from "@/components/modules/PractiseExercises";
+import { ImplementExercises } from "@/components/modules/ImplementExercises";
+import { ExcelExercises } from "@/components/modules/ExcelExercises";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -234,6 +236,14 @@ function ProgressionSection({ concept }: { concept: ConceptDefinition }) {
           {/* Interactive exercises for Practise tab */}
           {stage.level === 'practise' && (
             <PractiseExercises topic={concept.topic} />
+          )}
+          {/* Interactive exercises for Implement tab */}
+          {stage.level === 'implement' && (
+            <ImplementExercises topic={concept.topic} />
+          )}
+          {/* Interactive exercises for Excel tab */}
+          {stage.level === 'excel' && (
+            <ExcelExercises topic={concept.topic} />
           )}
         </div>
       ))}
