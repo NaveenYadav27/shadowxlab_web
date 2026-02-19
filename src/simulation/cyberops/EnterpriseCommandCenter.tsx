@@ -300,6 +300,17 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
         </div>
       </div>
 
+      {/* Global Metrics Explanation */}
+      <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
+        <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+          <Gauge className="w-3.5 h-3.5 text-primary" />
+          Global Security Metrics — Real-Time Operational Posture
+        </div>
+        <div className="text-[10px] text-muted-foreground leading-relaxed">
+          These metrics aggregate data from all security tools (SIEM, EDR, Firewall, IAM, Cloud, GRC) into a unified operational view. <span className="text-primary font-medium">Click any metric</span> to drill down into contributing factors and navigate directly to the responsible tool. Red indicators trigger <span className="text-destructive font-medium">executive escalation</span> thresholds defined by the SOC SLA framework.
+        </div>
+      </div>
+
       {/* Primary Metrics — all clickable with drill-down */}
       <TooltipProvider delayDuration={200}>
       <div className="grid grid-cols-4 lg:grid-cols-8 gap-2">
@@ -322,6 +333,17 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
           onNavigate={onNavigateToTool}
         />
       )}
+
+      {/* Operational Indicators Explanation */}
+      <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
+        <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+          <Activity className="w-3.5 h-3.5 text-primary" />
+          Operational Indicators — Cross-Domain Threat Signals
+        </div>
+        <div className="text-[10px] text-muted-foreground leading-relaxed">
+          Each indicator aggregates signals from a specific security domain. <span className="text-primary font-medium">Click any indicator</span> to navigate directly to the responsible console for investigation. CSAT tracks stakeholder satisfaction with SOC operations — a key metric for operational maturity assessment. Red values indicate thresholds that require analyst attention within current SLA windows.
+        </div>
+      </div>
 
       {/* CSAT Compact + Operational Indicators */}
       <TooltipProvider delayDuration={200}>
@@ -351,6 +373,17 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
 
       {/* CSAT Expanded */}
       {csatExpanded && <CSATPanel data={csatData} onClose={() => setCsatExpanded(false)} />}
+
+      {/* Alert Categories Explanation */}
+      <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
+        <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+          <Flame className="w-3.5 h-3.5 text-primary" />
+          Alert Category Dashboards — Categorized Threat Overview
+        </div>
+        <div className="text-[10px] text-muted-foreground leading-relaxed">
+          Alerts are categorized by attack domain rather than raw event feed. This provides <span className="text-primary font-medium">situational awareness</span> across Malware &amp; Ransomware (EDR), Identity &amp; Access (IAM/PAM), Network &amp; Perimeter (Firewall/IDS), and Cloud &amp; Compliance (Cloud Security/GRC). <span className="text-primary font-medium">Click any category</span> to navigate to the associated console for detailed investigation. Critical/High counts reflect severity distribution.
+        </div>
+      </div>
 
       {/* Alert Category Dashboards — filtered by analyst tier */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -384,6 +417,17 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
         )}
       </div>
 
+      {/* Trend Charts Explanation */}
+      <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
+        <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+          <TrendingUp className="w-3.5 h-3.5 text-primary" />
+          Performance Trends — 30-Day Operational Analysis
+        </div>
+        <div className="text-[10px] text-muted-foreground leading-relaxed">
+          <span className="text-primary font-medium">Detection Efficiency</span> measures the percentage of threats identified within SLA windows — an improving trend indicates better rule tuning and analyst responsiveness. <span className="text-primary font-medium">Response Time (MTTR)</span> tracks how quickly the SOC contains and resolves incidents — a decreasing trend shows operational maturity. Hover over data points for daily values.
+        </div>
+      </div>
+
       {/* Trend Charts */}
       <div className="grid lg:grid-cols-2 gap-4">
         <div className="border border-border/40 rounded-lg p-3 bg-card/40">
@@ -409,6 +453,17 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
               <Area type="monotone" dataKey="value" stroke="hsl(var(--chart-2))" fill="hsl(var(--chart-2))" fillOpacity={0.1} strokeWidth={2} dot={{ r: 2 }} activeDot={{ r: 5 }} name="MTTR (min)" />
             </AreaChart>
           </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Cross-Tool Events Explanation */}
+      <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
+        <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+          <Workflow className="w-3.5 h-3.5 text-primary" />
+          Cross-Tool Correlated Events — Multi-Source Detection
+        </div>
+        <div className="text-[10px] text-muted-foreground leading-relaxed">
+          These events are <span className="text-primary font-medium">correlated across multiple security tools</span> — a single incident may generate alerts in SIEM, EDR, Firewall, and SOAR simultaneously. The tool tags show which systems detected the activity. <span className="text-primary font-medium">Click any event</span> to navigate directly to the originating tool for investigation. Events are ordered by recency and color-coded by severity.
         </div>
       </div>
 

@@ -275,8 +275,36 @@ export const EDRSimulator = () => {
 
         {/* ENDPOINTS TAB */}
         <TabsContent value="endpoints" className="flex-1 overflow-auto px-4 pb-4">
+          {/* Section Explanation */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+              <Monitor className="w-3.5 h-3.5 text-primary" />
+              Fleet Management — Endpoint Inventory &amp; Health Monitoring
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed mb-2">
+              The Fleet view is the EDR's asset inventory — every managed endpoint across the enterprise. SOC analysts use this to assess device health, identify compromised or isolated hosts, and take containment actions. Each endpoint shows a <span className="text-primary font-medium">Health Score (H)</span> combining agent status, alert count, and patch level, alongside a <span className="text-primary font-medium">Risk Score (R)</span> based on behavioral telemetry.
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-success mb-0.5">Online</div>
+                <div className="text-muted-foreground">Agent connected, reporting telemetry. Normal operational state.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-destructive mb-0.5">Compromised</div>
+                <div className="text-muted-foreground">Confirmed malicious activity. Requires immediate investigation and likely isolation.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-warning mb-0.5">Isolated</div>
+                <div className="text-muted-foreground">Network quarantined — can't reach other hosts. Used during active incident containment.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-muted-foreground mb-0.5">Offline</div>
+                <div className="text-muted-foreground">Agent not reporting. May be powered off, disconnected, or agent tampered with.</div>
+              </div>
+            </div>
+          </div>
           {/* Filters */}
-          <div className="flex items-center gap-2 mt-3 mb-2">
+          <div className="flex items-center gap-2 mb-2">
             <div className="relative flex-1 max-w-xs">
               <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
               <input
@@ -568,7 +596,31 @@ export const EDRSimulator = () => {
 
         {/* PROCESS TREE TAB */}
         <TabsContent value="process-tree" className="flex-1 overflow-auto px-4 pb-4">
-          <div className="mt-3 space-y-3">
+          {/* Section Explanation */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+              <GitBranch className="w-3.5 h-3.5 text-primary" />
+              Process Explorer — Parent-Child Process Tree Analysis
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed mb-2">
+              Process trees reveal <span className="text-primary font-medium">execution chains</span> — how one process spawned another. This is critical for identifying attack patterns: a Word document spawning PowerShell (macro execution), or svchost.exe running from a temp directory (masquerading). Suspicious processes are highlighted with a <span className="text-destructive font-medium">red border</span> and show threat indicators.
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">What to Look For</div>
+                <div className="text-muted-foreground">Unusual parent→child chains, encoded command lines, high resource usage, processes running from temp/user directories.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">Key Indicators</div>
+                <div className="text-muted-foreground">PID (Process ID), CPU/Memory usage, command-line arguments, and threat indicator badges on suspicious processes.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">SOC Action</div>
+                <div className="text-muted-foreground">Click to expand child processes. Trace the execution chain to determine if the activity is legitimate automation or an attack sequence.</div>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-3">
             {endpoints.filter(ep => ep.processes.length > 0).map(ep => (
               <div key={ep.id} className="rounded-lg border border-border/30 overflow-hidden">
                 <div className={cn(
@@ -594,7 +646,35 @@ export const EDRSimulator = () => {
 
         {/* INFECTION HISTORY TAB */}
         <TabsContent value="infections" className="flex-1 overflow-auto px-4 pb-4">
-          <div className="mt-3 space-y-1.5">
+          {/* Section Explanation */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 text-primary" />
+              Infection History — Malware Detection &amp; Resolution Timeline
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed mb-2">
+              Historical record of all malware detections across the fleet. Each entry shows the <span className="text-primary font-medium">malware family</span>, infection vector (how it entered), affected files, and resolution status. The <span className="text-orange-400 font-medium">LATERAL</span> badge indicates the malware attempted or succeeded in spreading to other endpoints — a critical escalation trigger under SANS IRP.
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-destructive mb-0.5">Active</div>
+                <div className="text-muted-foreground">Malware still executing. Requires immediate containment.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-warning mb-0.5">Contained</div>
+                <div className="text-muted-foreground">Isolated but not fully eradicated. Monitor for persistence.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-orange-400 mb-0.5">Reinfection</div>
+                <div className="text-muted-foreground">Previously resolved malware returned. Indicates incomplete eradication.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-success mb-0.5">Resolved</div>
+                <div className="text-muted-foreground">Fully eradicated and verified clean. Document lessons learned.</div>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-1.5">
             {historicalInfections.map(inf => (
               <div key={inf.id} className="rounded-lg border border-border/30 p-2.5 bg-secondary/10">
                 <div className="flex items-start justify-between">
@@ -630,7 +710,31 @@ export const EDRSimulator = () => {
 
         {/* CONTAINMENT LOG TAB */}
         <TabsContent value="containment" className="flex-1 overflow-auto px-4 pb-4">
-          <div className="mt-3 space-y-1.5">
+          {/* Section Explanation */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+              <History className="w-3.5 h-3.5 text-primary" />
+              Containment Log — Response Action Audit Trail
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed mb-2">
+              Every containment action taken on an endpoint is logged here for audit and compliance. This is the <span className="text-primary font-medium">evidence chain</span> required by NIST CSF Respond (RS) and SANS IRP Phase 3 (Containment). Actions include network isolation, process termination, hash blocking, and account disabling. The <span className="text-primary font-medium">rollback</span> badge indicates the action can be reversed.
+            </div>
+            <div className="grid grid-cols-3 gap-2 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">Why It Matters</div>
+                <div className="text-muted-foreground">Regulatory frameworks (CERT-In 6h, DPDP 72h) require documented evidence of containment actions with timestamps and authorization.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">Action Types</div>
+                <div className="text-muted-foreground">Isolate (network quarantine), Kill Process (terminate malicious execution), Block Hash (prevent re-execution), Disable Account.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-foreground mb-0.5">Result Tracking</div>
+                <div className="text-muted-foreground">Success = fully executed. Partial = some targets unreachable. Failed = action blocked or endpoint offline.</div>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-1.5">
             {containmentHistory.map(ca => {
               const ep = endpoints.find(e => e.id === ca.endpointId);
               return (
@@ -664,7 +768,35 @@ export const EDRSimulator = () => {
 
         {/* GEO ANOMALIES TAB */}
         <TabsContent value="geo" className="flex-1 overflow-auto px-4 pb-4">
-          <div className="mt-3 space-y-1.5">
+          {/* Section Explanation */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
+              <Globe className="w-3.5 h-3.5 text-primary" />
+              Geo Anomalies — Location-Based Login Risk Detection
+            </div>
+            <div className="text-[10px] text-muted-foreground leading-relaxed mb-2">
+              Detects logins from unexpected geographic locations by comparing against each user's baseline. The <span className="text-destructive font-medium">IMPOSSIBLE TRAVEL</span> flag triggers when a user logs in from two locations too far apart to have physically traveled between in the time window — a strong indicator of credential compromise or session hijacking.
+            </div>
+            <div className="grid grid-cols-4 gap-2 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-success mb-0.5">Low Risk</div>
+                <div className="text-muted-foreground">Login from known location, within normal patterns.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-warning mb-0.5">Medium Risk</div>
+                <div className="text-muted-foreground">Unusual location but plausible (travel, VPN). Verify with user.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-orange-400 mb-0.5">High Risk</div>
+                <div className="text-muted-foreground">Login from high-risk region or first-time country. Escalate for verification.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-destructive mb-0.5">Impossible Travel</div>
+                <div className="text-muted-foreground">Physically impossible location change. Assume credential compromise — force password reset + MFA re-enrollment.</div>
+              </div>
+            </div>
+          </div>
+          <div className="space-y-1.5">
             {suspiciousGeoLogins.map((geo, i) => {
               const ep = endpoints.find(e => e.id === geo.endpointId);
               return (
