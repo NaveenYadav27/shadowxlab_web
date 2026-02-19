@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
+import { PractiseExercises } from "@/components/modules/PractiseExercises";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -218,16 +219,22 @@ function ProgressionSection({ concept }: { concept: ConceptDefinition }) {
       </div>
 
       {stages.filter(s => s.level === activeLevel).map(stage => (
-        <div key={stage.level} className={cn("p-3 rounded-xl border", stage.bg)}>
-          <h4 className="font-display font-bold text-sm mb-1">{stage.label}</h4>
-          <div className="space-y-1.5 mt-2">
-            {stage.tasks.map((task, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm">
-                <span className="w-5 h-5 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
-                <span className="text-muted-foreground text-xs">{task}</span>
-              </div>
-            ))}
+        <div key={stage.level}>
+          <div className={cn("p-3 rounded-xl border", stage.bg)}>
+            <h4 className="font-display font-bold text-sm mb-1">{stage.label}</h4>
+            <div className="space-y-1.5 mt-2">
+              {stage.tasks.map((task, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm">
+                  <span className="w-5 h-5 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
+                  <span className="text-muted-foreground text-xs">{task}</span>
+                </div>
+              ))}
+            </div>
           </div>
+          {/* Interactive exercises for Practise tab */}
+          {stage.level === 'practise' && (
+            <PractiseExercises topic={concept.topic} />
+          )}
         </div>
       ))}
     </div>
