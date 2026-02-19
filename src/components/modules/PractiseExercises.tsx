@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   Clock, AlertTriangle, CheckCircle2, XCircle, ArrowUpRight,
   Shield, Activity, Timer, Target, RotateCcw, ChevronRight,
-  Zap, HelpCircle, Volume2, VolumeX
+  Zap, HelpCircle, Volume2, VolumeX, Search, Globe, Hash, Mail, Server
 } from "lucide-react";
 
 // ── Alert / Scenario Types ──────────────────────────────────────────────────
@@ -308,6 +308,144 @@ const ALL_TRIAGE_ALERTS: TriageAlert[] = [
   },
 ];
 
+// ── OSINT Quick Analysis Scenarios ──────────────────────────────────────────
+
+interface OSINTScenario {
+  id: string;
+  indicator: string;
+  indicatorType: "ip" | "domain" | "hash" | "email" | "url";
+  context: string;
+  osintFindings: { source: string; finding: string; verdict: "malicious" | "suspicious" | "clean" | "informational" }[];
+  correctVerdict: "malicious" | "suspicious" | "clean";
+  explanation: string;
+  recommended_actions: string[];
+  mitre?: string;
+  frameworks: string[];
+}
+
+const ALL_OSINT_SCENARIOS: OSINTScenario[] = [
+  {
+    id: "OSINT-001", indicator: "185.220.101.45", indicatorType: "ip",
+    context: "This IP was observed in outbound connections from FIN-WS-03 during a phishing investigation. PowerShell beacon traffic every 60 seconds.",
+    osintFindings: [
+      { source: "VirusTotal", finding: "12/89 vendors flag as malicious. Associated with Cobalt Strike C2 infrastructure.", verdict: "malicious" },
+      { source: "AbuseIPDB", finding: "Confidence of abuse: 95%. 2,847 reports in last 90 days. Categories: Hacking, Brute-Force, Web Attack.", verdict: "malicious" },
+      { source: "Shodan", finding: "Open ports: 80, 443, 4444, 8080. Running Apache 2.4.49 (vulnerable CVE-2021-41773). SSL cert CN: *.temp-vps.xyz", verdict: "suspicious" },
+      { source: "WHOIS", finding: "Registered to 'Privacy Shield LLC' via Namecheap. Created 14 days ago. Location: Frankfurt, DE.", verdict: "suspicious" },
+      { source: "GreyNoise", finding: "Classified as 'malicious'. Observed scanning 45,000+ IPs in last 7 days targeting ports 445, 3389.", verdict: "malicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Multiple high-confidence sources confirm this IP is associated with active C2 infrastructure. The combination of Cobalt Strike association, recent domain registration with privacy protection, vulnerable services, and mass scanning activity confirms malicious intent. Block immediately at firewall and hunt for any other internal hosts communicating with this IP.",
+    recommended_actions: ["Block IP at perimeter firewall", "Search SIEM for all historical connections to this IP", "Isolate FIN-WS-03 for forensic analysis", "Check for lateral movement from compromised host", "Submit IOC to threat intel sharing platform (MISP/STIX)"],
+    mitre: "T1071.001", frameworks: ["NIST CSF - DE.CM", "MITRE ATT&CK - C2", "SANS IR - Identification"],
+  },
+  {
+    id: "OSINT-002", indicator: "cloudserve-india.com", indicatorType: "domain",
+    context: "This domain appeared in a vendor invoice email received by the finance team. The legitimate vendor domain is cloudserveindia.in.",
+    osintFindings: [
+      { source: "VirusTotal", finding: "1/89 vendors flag as phishing. Domain created 3 days ago.", verdict: "suspicious" },
+      { source: "WHOIS", finding: "Registrar: GoDaddy. Created: 3 days ago. Registrant: 'Business Services Inc' with privacy protection.", verdict: "suspicious" },
+      { source: "URLScan.io", finding: "Page mimics CloudServe India login portal. Captures credentials and redirects to legitimate site.", verdict: "malicious" },
+      { source: "Google Safe Browsing", finding: "Not yet flagged — too new for detection.", verdict: "informational" },
+      { source: "Certificate Transparency", finding: "Let's Encrypt certificate issued 3 days ago. Single domain cert, no history.", verdict: "suspicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Typosquatting/lookalike domain for BEC. Key: (1) 3-day-old domain vs established vendor, (2) privacy-protected, (3) credential harvesting confirmed, (4) Google Safe Browsing hasn't caught it yet — shows why OSINT analysis matters.",
+    recommended_actions: ["Block domain at DNS/proxy", "Quarantine all emails from this domain", "Alert finance team about BEC attempt", "Report to registrar for takedown", "Check if credentials were submitted"],
+    mitre: "T1566.002", frameworks: ["NIST CSF - DE.AE", "MITRE ATT&CK - Initial Access", "DPDP Act - Breach assessment"],
+  },
+  {
+    id: "OSINT-003", indicator: "e3b0c44298fc1c149afbf4c8996fb924", indicatorType: "hash",
+    context: "SHA-256 hash extracted from suspicious executable 'update_agent.exe' found on 3 endpoints during threat hunt.",
+    osintFindings: [
+      { source: "VirusTotal", finding: "54/72 vendors detect as malicious. Family: Lazarus/AppleJeus. First seen: 5 days ago.", verdict: "malicious" },
+      { source: "Hybrid Analysis", finding: "Sandbox: Creates persistence via scheduled task, connects to C2 at 45.77.65.211:443.", verdict: "malicious" },
+      { source: "MalwareBazaar", finding: "Tagged: APT38, Lazarus Group, DPRK. Campaign: Operation DreamJob.", verdict: "malicious" },
+      { source: "MITRE ATT&CK", finding: "Techniques: T1053.005, T1082, T1041.", verdict: "malicious" },
+      { source: "CISA Advisory", finding: "AA22-108A: TraderTraitor malware attributed to Lazarus Group.", verdict: "malicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Unanimous malicious verdict with nation-state attribution (Lazarus/DPRK). Confirmed APT campaign with persistence, C2, and exfiltration. Requires CERT-In 6-hour notification.",
+    recommended_actions: ["Isolate all 3 endpoints", "Block hash org-wide via EDR", "Block C2 IP at firewall", "Full memory forensics", "Notify CERT-In within 6 hours", "Engage IR retainer firm"],
+    mitre: "T1588.001", frameworks: ["NIST CSF - RS.AN", "CERT-In 6h reporting", "MITRE ATT&CK - Resource Development"],
+  },
+  {
+    id: "OSINT-004", indicator: "admin@techsecure-support.freshdesk.com", indicatorType: "email",
+    context: "This email sent 'password reset required' to 15 employees. Actual support address is support@techsecure.freshdesk.com.",
+    osintFindings: [
+      { source: "Email Headers", finding: "SPF: FAIL. DKIM: NONE. DMARC: FAIL (p=none).", verdict: "malicious" },
+      { source: "Have I Been Pwned", finding: "Email not found in breaches. Likely newly created.", verdict: "informational" },
+      { source: "Hunter.io", finding: "Domain techsecure-support.freshdesk.com doesn't exist in Freshdesk.", verdict: "malicious" },
+      { source: "PhishTank", finding: "URL submitted 2 hours ago. Pending verification.", verdict: "suspicious" },
+      { source: "Sender IP", finding: "198.51.100.42: Bulletproof hosting. 89% abuse confidence.", verdict: "malicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Confirmed phishing impersonating company support. SPF/DKIM/DMARC all fail. Freshdesk subdomain doesn't exist. Bulletproof hosting. DMARC p=none means no enforcement — a configuration gap enabling the attack.",
+    recommended_actions: ["Quarantine all emails from sender", "Alert 15 targeted employees", "Check for credential submissions", "Upgrade DMARC to p=quarantine or p=reject", "Block sender IP"],
+    mitre: "T1566.001", frameworks: ["NIST CSF - PR.AT", "DMARC/SPF/DKIM standards", "SANS IR - Containment"],
+  },
+  {
+    id: "OSINT-005", indicator: "login.microsoftonline-secure.com", indicatorType: "url",
+    context: "User reported after clicking a Teams message link claiming to be a SharePoint doc from their manager.",
+    osintFindings: [
+      { source: "URLScan.io", finding: "Pixel-perfect Microsoft login clone. Evilginx2 AitM proxy capturing credentials AND MFA tokens.", verdict: "malicious" },
+      { source: "VirusTotal", finding: "8/89 vendors flag as phishing. Domain 6 hours old.", verdict: "malicious" },
+      { source: "WHOIS", finding: "Registered 6 hours ago via Porkbun. WHOIS privacy. Cloudflare hosted.", verdict: "malicious" },
+      { source: "Microsoft Domains", finding: "NOT an official Microsoft domain. Legitimate: login.microsoftonline.com", verdict: "malicious" },
+      { source: "Certificate", finding: "Cloudflare Universal SSL. No history.", verdict: "suspicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "AitM phishing via Evilginx2 bypasses MFA by capturing session tokens. If credentials were entered, MFA is also compromised — password reset alone is insufficient.",
+    recommended_actions: ["Revoke ALL sessions if credentials entered", "Reset password AND revoke MFA tokens", "Block domain at proxy/DNS", "Check Azure AD sign-in logs", "Hunt for similar Teams messages to other employees"],
+    mitre: "T1557", frameworks: ["NIST CSF - DE.AE", "MITRE ATT&CK - Credential Access / AitM", "Zero Trust Architecture"],
+  },
+  {
+    id: "OSINT-006", indicator: "8.8.8.8", indicatorType: "ip",
+    context: "EDR flagged outbound DNS traffic from DEV-WS-05 to this IP. Company uses internal DNS 10.0.0.53/54.",
+    osintFindings: [
+      { source: "VirusTotal", finding: "0/89 malicious. Google Public DNS.", verdict: "clean" },
+      { source: "WHOIS", finding: "Google LLC. ASN: AS15169. In use since 2009.", verdict: "clean" },
+      { source: "Shodan", finding: "Google Public DNS. Billions of queries daily.", verdict: "clean" },
+      { source: "Internal Policy", finding: "All endpoints MUST use internal resolvers. External DNS = policy violation.", verdict: "informational" },
+      { source: "GreyNoise", finding: "Classified: benign. Google infrastructure.", verdict: "clean" },
+    ],
+    correctVerdict: "clean",
+    explanation: "8.8.8.8 is Google Public DNS — not malicious. BUT using external DNS bypasses company DNS monitoring/filtering. This is a POLICY violation, not a threat. Investigate WHY the endpoint uses external DNS — could be misconfiguration, shadow IT, or intentional bypass.",
+    recommended_actions: ["Classify IP as clean", "Investigate why endpoint uses external DNS", "Check DNS policy enforcement via GPO/firewall", "Review for shadow IT tools on DEV-WS-05"],
+    frameworks: ["NIST CSF - ID.GV", "CIS Controls - Control 9", "Zero Trust - DNS control plane"],
+  },
+  {
+    id: "OSINT-007", indicator: "github.com/techsecure-internal/devops-configs", indicatorType: "url",
+    context: "Security scan found this PUBLIC GitHub repo with internal DevOps configs, Terraform state, and .env files containing API keys.",
+    osintFindings: [
+      { source: "GitHub Analysis", finding: "PUBLIC repo. Contains AWS keys, DB passwords, internal IP ranges in .env files.", verdict: "malicious" },
+      { source: "TruffleHog", finding: "12 valid secrets: 3 AWS keys, 4 DB passwords, 2 API tokens, 3 SSH keys.", verdict: "malicious" },
+      { source: "Git History", finding: "Created by 'rk-devops' 2 weeks ago. Commits reference 'backing up configs'.", verdict: "suspicious" },
+      { source: "AWS Key Check", finding: "2 of 3 AWS keys ACTIVE with S3/EC2 permissions.", verdict: "malicious" },
+      { source: "HR Check", finding: "User matches employee Rajesh K. (DevOps) — resigned last week.", verdict: "malicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Critical secret exposure by departing employee. 12 valid secrets publicly exposed including active AWS keys. Whether negligent or intentional, impact is identical. Resignation timing makes this an insider threat investigation.",
+    recommended_actions: ["IMMEDIATELY rotate ALL exposed secrets", "Request GitHub takedown", "Revoke employee access", "Audit 30-day access logs", "Coordinate with HR/Legal", "Scan for repository forks"],
+    mitre: "T1552.004", frameworks: ["NIST CSF - PR.AC", "MITRE ATT&CK - Credential Access", "DPDP Act if PII exposed"],
+  },
+  {
+    id: "OSINT-008", indicator: "invoice-march2026.pdf.exe", indicatorType: "hash",
+    context: "Email gateway quarantined this file from a vendor impersonation email. Double extension detected.",
+    osintFindings: [
+      { source: "File Analysis", finding: "Double extension: .pdf.exe — executable masquerading as PDF.", verdict: "malicious" },
+      { source: "VirusTotal (name)", finding: "Similar filenames in 23 campaigns over 30 days. Commodity phishing.", verdict: "suspicious" },
+      { source: "Sender Domain", finding: "Registered 2 days ago. SPF/DKIM not configured.", verdict: "malicious" },
+      { source: "YARA Rules", finding: "Matches 'suspicious_double_extension' and 'office_macro_downloader'.", verdict: "malicious" },
+      { source: "Threat Intel", finding: "Pattern matches Agent Tesla campaign targeting Indian financial sector.", verdict: "malicious" },
+    ],
+    correctVerdict: "malicious",
+    explanation: "Double extensions exploit Windows hiding known extensions — users see 'invoice.pdf'. Combined with new sender domain, YARA matches, and active Agent Tesla campaign alignment. Even without hash, filename + context = sufficient confidence.",
+    recommended_actions: ["Keep quarantined", "Block sender domain", "Alert users about double-extension attacks", "Submit to sandbox", "Check for similar attachments to other employees"],
+    mitre: "T1036.007", frameworks: ["MITRE ATT&CK - Defense Evasion", "NIST CSF - PR.DS", "Email Security Best Practices"],
+  },
+];
+
 // ── Comprehensive Escalation Scenarios ──────────────────────────────────────
 
 const ALL_ESCALATION_SCENARIOS: EscalationScenario[] = [
@@ -484,6 +622,25 @@ function getScenariosForTopic(topic: string): EscalationScenario[] {
     if (/data|dlp/.test(topic.toLowerCase()) && /exfil|storage|backup|pii/.test(text)) score += 3;
     if (/cloud/.test(topic.toLowerCase()) && /azure|cloud|storage|nsg/.test(text)) score += 3;
     if (/compliance|grc/.test(topic.toLowerCase()) && /cert-in|dpdp|compliance|audit/.test(text)) score += 3;
+    return { scenario: s, score };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, Math.max(3, Math.min(scored.length, 5))).map(s => s.scenario);
+}
+
+function getOSINTForTopic(topic: string): OSINTScenario[] {
+  const keywords = getTopicKeywords(topic);
+  const lower = topic.toLowerCase();
+  const scored = ALL_OSINT_SCENARIOS.map(s => {
+    const text = (s.indicator + s.context + s.explanation + s.indicatorType + s.frameworks.join(" ")).toLowerCase();
+    let score = 0;
+    keywords.forEach(k => { if (text.includes(k)) score += 2; });
+    if (/network|firewall|dns/.test(lower) && s.indicatorType === "ip") score += 3;
+    if (/phishing|email|bec/.test(lower) && (s.indicatorType === "email" || s.indicatorType === "domain")) score += 3;
+    if (/malware|hash|edr|endpoint/.test(lower) && s.indicatorType === "hash") score += 3;
+    if (/cloud|url|web/.test(lower) && s.indicatorType === "url") score += 3;
+    if (/identity|credential|iam/.test(lower) && /credential|mfa|login/.test(text)) score += 3;
+    if (/osint|threat intel|ioc/.test(lower)) score += 5;
     return { scenario: s, score };
   });
   scored.sort((a, b) => b.score - a.score);
@@ -846,16 +1003,230 @@ interface PractiseExercisesProps {
   className?: string;
 }
 
+// ── Exercise 3: OSINT Quick Analysis ─────────────────────────────────────────
+
+function OSINTExercise({ scenarios }: { scenarios: OSINTScenario[] }) {
+  const [idx, setIdx] = useState(0);
+  const [revealedSources, setRevealedSources] = useState<Set<number>>(new Set());
+  const [verdict, setVerdict] = useState<"malicious" | "suspicious" | "clean" | null>(null);
+  const [showResult, setShowResult] = useState(false);
+  const [completed, setCompleted] = useState<boolean[]>([]);
+  const sla = useSLATimer(120, !showResult && idx < scenarios.length);
+
+  const scenario = scenarios[idx];
+  if (!scenario) return null;
+
+  const indicatorIcon: Record<string, React.ReactNode> = {
+    ip: <Server className="w-4 h-4" />,
+    domain: <Globe className="w-4 h-4" />,
+    hash: <Hash className="w-4 h-4" />,
+    email: <Mail className="w-4 h-4" />,
+    url: <Globe className="w-4 h-4" />,
+  };
+
+  const verdictColor: Record<string, string> = {
+    malicious: "border-destructive/30 text-destructive bg-destructive/10",
+    suspicious: "border-warning/30 text-warning bg-warning/10",
+    clean: "border-success/30 text-success bg-success/10",
+    informational: "border-primary/30 text-primary bg-primary/10",
+  };
+
+  const revealSource = (i: number) => setRevealedSources(prev => new Set(prev).add(i));
+  const revealAll = () => setRevealedSources(new Set(scenario.osintFindings.map((_, i) => i)));
+
+  const submitVerdict = (v: "malicious" | "suspicious" | "clean") => {
+    setVerdict(v);
+    setShowResult(true);
+  };
+
+  const next = () => {
+    setCompleted(prev => [...prev, verdict === scenario.correctVerdict]);
+    setVerdict(null);
+    setShowResult(false);
+    setRevealedSources(new Set());
+    if (idx < scenarios.length - 1) setIdx(prev => prev + 1);
+  };
+
+  const allRevealed = revealedSources.size === scenario.osintFindings.length;
+  const score = completed.filter(Boolean).length;
+
+  if (idx >= scenarios.length - 1 && showResult && completed.length === scenarios.length - 1) {
+    const finalCompleted = [...completed, verdict === scenario.correctVerdict];
+    const finalScore = finalCompleted.filter(Boolean).length;
+    return (
+      <div className="rounded-xl border border-border/30 bg-card p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h4 className="font-display font-bold text-sm flex items-center gap-2">
+            <Search className="w-4 h-4 text-primary" /> OSINT Analysis Complete
+          </h4>
+          <Badge variant="outline" className="text-xs">{finalScore}/{scenarios.length} correct</Badge>
+        </div>
+        <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="bg-secondary/20 rounded-lg p-2 border border-border/20">
+            <div className="text-xl font-display font-bold text-foreground">{finalScore}/{scenarios.length}</div>
+            <div className="text-[10px] text-muted-foreground">Correct</div>
+          </div>
+          <div className="bg-secondary/20 rounded-lg p-2 border border-border/20">
+            <div className={cn("text-xl font-display font-bold", finalScore >= scenarios.length - 1 ? "text-success" : finalScore >= scenarios.length / 2 ? "text-warning" : "text-destructive")}>
+              {finalScore >= scenarios.length - 1 ? "Strong" : finalScore >= scenarios.length / 2 ? "Developing" : "Needs Practice"}
+            </div>
+            <div className="text-[10px] text-muted-foreground">Assessment</div>
+          </div>
+          <div className="bg-secondary/20 rounded-lg p-2 border border-border/20">
+            <div className="text-xl font-display font-bold text-foreground">{Math.round(sla.elapsed / scenarios.length)}s</div>
+            <div className="text-[10px] text-muted-foreground">Avg per IOC</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-xl border border-border/30 bg-card overflow-hidden">
+      <div className="px-3 py-2 bg-secondary/10 border-b border-border/30 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Search className="w-4 h-4 text-primary" />
+          <span className="text-xs font-semibold">OSINT Quick Analysis</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Timer className={cn("w-3.5 h-3.5", sla.remaining < 30 ? "text-warning" : "text-muted-foreground")} />
+          <span className="text-[10px] font-mono">{Math.floor(sla.remaining / 60)}:{String(sla.remaining % 60).padStart(2, "0")}</span>
+          <span className="text-[10px] text-muted-foreground">IOC {idx + 1}/{scenarios.length}</span>
+        </div>
+      </div>
+
+      <div className="p-3 space-y-3">
+        {/* Indicator */}
+        <div className="bg-background/50 rounded-lg p-3 border border-border/20">
+          <div className="flex items-center gap-2 mb-1.5">
+            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center text-primary">{indicatorIcon[scenario.indicatorType]}</div>
+            <div>
+              <Badge variant="outline" className="text-[9px] border-primary/30 text-primary mb-0.5">{scenario.indicatorType.toUpperCase()}</Badge>
+              <div className="font-mono text-sm font-bold text-foreground break-all">{scenario.indicator}</div>
+            </div>
+          </div>
+          <div className="text-[10px] text-muted-foreground mt-2 pt-2 border-t border-border/20">
+            <span className="font-semibold text-foreground">Context: </span>{scenario.context}
+          </div>
+        </div>
+
+        {/* OSINT Sources — reveal one at a time */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold text-foreground">OSINT Sources ({revealedSources.size}/{scenario.osintFindings.length})</span>
+            {!allRevealed && (
+              <Button variant="ghost" size="sm" className="text-[9px] h-5 text-primary" onClick={revealAll}>Reveal All</Button>
+            )}
+          </div>
+          {scenario.osintFindings.map((f, i) => (
+            <div key={i} className={cn("rounded-lg border p-2 transition-all", revealedSources.has(i) ? "border-border/30" : "border-border/20 bg-secondary/10 cursor-pointer hover:bg-secondary/20")} onClick={() => !revealedSources.has(i) && revealSource(i)}>
+              {revealedSources.has(i) ? (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-semibold text-foreground">{f.source}</span>
+                    <Badge variant="outline" className={cn("text-[8px]", verdictColor[f.verdict])}>{f.verdict.toUpperCase()}</Badge>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground">{f.finding}</div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Search className="w-3 h-3 text-muted-foreground" />
+                  <span className="text-[10px] text-muted-foreground">Click to query: <span className="font-semibold text-foreground">{f.source}</span></span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Frameworks */}
+        {allRevealed && scenario.frameworks.length > 0 && (
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-2">
+            <div className="text-[10px] font-semibold text-primary mb-1">Relevant Frameworks</div>
+            <div className="flex flex-wrap gap-1">
+              {scenario.frameworks.map((fw, i) => (
+                <Badge key={i} variant="outline" className="text-[8px] border-primary/20 text-primary/80">{fw}</Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Verdict buttons */}
+        {!showResult ? (
+          <div className="space-y-1.5">
+            <div className="text-[10px] font-semibold text-foreground">Your Verdict:</div>
+            <div className="grid grid-cols-3 gap-1.5">
+              <Button variant="outline" className="border-destructive/30 text-destructive hover:bg-destructive/10 h-auto py-2" onClick={() => submitVerdict("malicious")}>
+                <div className="text-center">
+                  <AlertTriangle className="w-3.5 h-3.5 mx-auto mb-0.5" />
+                  <div className="text-[10px] font-semibold">Malicious</div>
+                </div>
+              </Button>
+              <Button variant="outline" className="border-warning/30 text-warning hover:bg-warning/10 h-auto py-2" onClick={() => submitVerdict("suspicious")}>
+                <div className="text-center">
+                  <HelpCircle className="w-3.5 h-3.5 mx-auto mb-0.5" />
+                  <div className="text-[10px] font-semibold">Suspicious</div>
+                </div>
+              </Button>
+              <Button variant="outline" className="border-success/30 text-success hover:bg-success/10 h-auto py-2" onClick={() => submitVerdict("clean")}>
+                <div className="text-center">
+                  <Shield className="w-3.5 h-3.5 mx-auto mb-0.5" />
+                  <div className="text-[10px] font-semibold">Clean</div>
+                </div>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className={cn("rounded-lg border p-3 space-y-2", verdict === scenario.correctVerdict ? "border-success/30 bg-success/5" : "border-destructive/30 bg-destructive/5")}>
+            <div className="flex items-center gap-2">
+              {verdict === scenario.correctVerdict ? <CheckCircle2 className="w-4 h-4 text-success" /> : <XCircle className="w-4 h-4 text-destructive" />}
+              <span className="text-xs font-semibold">
+                {verdict === scenario.correctVerdict ? "Correct Analysis" : `Incorrect — Correct verdict: ${scenario.correctVerdict.toUpperCase()}`}
+              </span>
+              {scenario.mitre && <Badge variant="outline" className="text-[8px] border-primary/30 text-primary">{scenario.mitre}</Badge>}
+            </div>
+            <p className="text-[10px] text-muted-foreground leading-relaxed">{scenario.explanation}</p>
+            <div className="mt-2">
+              <div className="text-[10px] font-semibold text-foreground mb-1">Recommended Actions:</div>
+              <ul className="space-y-0.5">
+                {scenario.recommended_actions.map((a, i) => (
+                  <li key={i} className="text-[10px] text-muted-foreground flex items-start gap-1.5">
+                    <ChevronRight className="w-3 h-3 text-primary mt-0.5 shrink-0" />
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {idx < scenarios.length - 1 && (
+              <Button size="sm" className="text-[10px] h-7 mt-1" onClick={next}>
+                Next IOC <ChevronRight className="w-3 h-3 ml-1" />
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Main Practise Exercises Component ────────────────────────────────────────
+
+interface PractiseExercisesProps {
+  topic: string;
+  className?: string;
+}
+
 export function PractiseExercises({ topic, className }: PractiseExercisesProps) {
   const [activeExercise, setActiveExercise] = useState(0);
   const [key, setKey] = useState(0);
 
   const alertPool = useMemo(() => getAlertsForTopic(topic), [topic]);
   const scenarioPool = useMemo(() => getScenariosForTopic(topic), [topic]);
+  const osintPool = useMemo(() => getOSINTForTopic(topic), [topic]);
 
   const exercises = [
-    { label: "SLA Triage (5 Alerts)", icon: Timer, description: `Classify 5 alerts related to "${topic}" as TP or FP under SLA pressure` },
-    { label: "Escalation Decisions", icon: ArrowUpRight, description: "Analyze execution chains and decide: escalate or handle at L1?" },
+    { label: "SLA Triage", icon: Timer, description: `Classify 5 alerts related to "${topic}" as TP or FP under SLA pressure` },
+    { label: "Escalation", icon: ArrowUpRight, description: "Analyze execution chains and decide: escalate or handle at L1?" },
+    { label: "OSINT Analysis", icon: Search, description: "Investigate IOCs using OSINT sources — determine verdict from threat intel, WHOIS, VirusTotal, and more" },
   ];
 
   return (
@@ -875,7 +1246,7 @@ export function PractiseExercises({ topic, className }: PractiseExercisesProps) 
         </Button>
       </div>
 
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5 flex-wrap">
         {exercises.map((ex, i) => {
           const Icon = ex.icon;
           return (
@@ -901,6 +1272,7 @@ export function PractiseExercises({ topic, className }: PractiseExercisesProps) 
       <div key={key}>
         {activeExercise === 0 && <TriageExercise alertPool={alertPool} />}
         {activeExercise === 1 && <EscalationExercise scenarios={scenarioPool} />}
+        {activeExercise === 2 && <OSINTExercise scenarios={osintPool} />}
       </div>
     </div>
   );
