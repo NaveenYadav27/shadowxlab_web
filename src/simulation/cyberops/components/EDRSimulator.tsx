@@ -103,6 +103,89 @@ const deviceHealthScore = (ep: EDREndpoint): number => {
 const healthColor = (score: number) =>
   score >= 80 ? 'text-success' : score >= 50 ? 'text-warning' : 'text-destructive';
 
+// --- NIST CSF Phase Mapping ---
+const getNISTPhase = (alert: EDRAlert): { phase: string; explanation: string } => {
+  const technique = alert.mitreTechnique || '';
+  const type = alert.threatType.toLowerCase();
+  if (type.includes('exfiltration') || technique === 'T1041') return { phase: 'Respond', explanation: 'Data exfiltration detected — active incident requiring immediate containment and response coordination. NIST Respond (RS): execute response plan, coordinate communications, and perform analysis to ensure adequate response.' };
+  if (type.includes('ransomware') || technique === 'T1486') return { phase: 'Respond', explanation: 'Ransomware activity in progress — critical response phase. NIST Respond (RS): contain the impact, mitigate the incident, and communicate with stakeholders. Recovery planning must begin simultaneously.' };
+  if (type.includes('credential') || technique.startsWith('T1003') || technique.startsWith('T1558')) return { phase: 'Detect', explanation: 'Credential access technique detected by EDR behavioral analysis. NIST Detect (DE): continuous monitoring identified anomalous credential access patterns. Validate detection and escalate to Respond if confirmed.' };
+  if (type.includes('web shell') || technique === 'T1505.003') return { phase: 'Detect', explanation: 'Persistence mechanism detected — web shell creation identified through file integrity monitoring. NIST Detect (DE): detection processes and procedures executed successfully. Transition to Respond for containment.' };
+  if (type.includes('living off the land') || technique === 'T1059.001') return { phase: 'Detect', explanation: 'LOLBin abuse detected through behavioral analysis — encoded PowerShell execution flagged. NIST Detect (DE): anomalies and events detected through continuous monitoring of endpoint telemetry.' };
+  if (type.includes('policy violation') || technique === 'T1052.001') return { phase: 'Protect', explanation: 'Policy violation indicates a gap in protective controls. NIST Protect (PR): access control and data security policies should prevent unauthorized device connections. Review and strengthen DLP controls.' };
+  if (type.includes('outdated') || type.includes('unauthorized')) return { phase: 'Identify', explanation: 'Asset management gap identified — outdated agent or unauthorized software. NIST Identify (ID): asset management and risk assessment functions require attention to maintain security posture.' };
+  if (type.includes('suspicious email') || technique === 'T1566.001') return { phase: 'Detect', explanation: 'Phishing attempt detected and quarantined. NIST Detect (DE): email security controls successfully identified malicious content. Verify no payloads executed before quarantine.' };
+  return { phase: 'Detect', explanation: 'Anomalous activity detected by EDR telemetry. NIST Detect (DE): security continuous monitoring identified this event for analyst review and triage.' };
+};
+
+// --- SANS IRP Lifecycle Mapping ---
+const getSANSPhase = (alert: EDRAlert): { phase: string; explanation: string } => {
+  const status = alert.status;
+  const type = alert.threatType.toLowerCase();
+  if (status === 'new') return { phase: 'Identification', explanation: `SANS Phase 2 — Identification: This alert has been generated but not yet triaged. Determine if "${alert.threatType}" represents a genuine security incident or a false positive. Validate IOCs, correlate with other data sources, and document initial findings.` };
+  if (status === 'investigating') return { phase: 'Containment', explanation: `SANS Phase 3 — Containment: Investigation is underway for "${alert.threatType}". Short-term containment (isolate affected system) should be implemented while long-term containment strategy is developed. Preserve forensic evidence before any remediation.` };
+  if (status === 'contained') return { phase: 'Eradication', explanation: `SANS Phase 4 — Eradication: The threat "${alert.threatType}" has been contained. Remove malware, close vulnerabilities exploited, and verify no persistence mechanisms remain. Scan related systems for indicators of lateral movement.` };
+  if (status === 'resolved') return { phase: 'Recovery', explanation: `SANS Phase 5 — Recovery: The incident "${alert.threatType}" has been resolved. Restore affected systems to normal operation, verify system integrity, and monitor for re-infection. Update detection rules based on learned IOCs.` };
+  if (type.includes('ransomware') || type.includes('exfiltration')) return { phase: 'Containment', explanation: 'SANS Phase 3 — Containment: Active destructive/exfiltration threat requires immediate short-term containment. Isolate affected endpoints, block C2 communications, and preserve evidence. Do NOT restart affected systems.' };
+  return { phase: 'Identification', explanation: 'SANS Phase 2 — Identification: Validate whether this alert represents a true security incident. Correlate with SIEM events, check user activity baselines, and assess business impact before escalating.' };
+};
+
+// --- Process Context Explanations ---
+const getProcessContext = (alert: EDRAlert): { what: string; whySuspicious: string; legitimate: string } | null => {
+  if (!alert.processName) return null;
+  const proc = alert.processName.toLowerCase();
+  if (proc.includes('powershell')) return {
+    what: 'PowerShell is a Windows command-line shell and scripting language built on .NET. It provides full system administration capabilities including file manipulation, registry access, network operations, and WMI queries.',
+    whySuspicious: 'Encoded commands (-enc flag) hide the true intent. Spawning child processes (cmd.exe, curl.exe) and making outbound connections indicates potential C2 callback or data staging. This is a classic "Living off the Land" technique.',
+    legitimate: 'Legitimate: IT automation scripts, Group Policy scripts, SCCM deployments. Malicious: Encoded payloads, downloading remote scripts (IEX), memory injection, disabling security tools. Key differentiator: check if there is an approved change ticket or scheduled task.'
+  };
+  if (proc.includes('svchost')) return {
+    what: 'svchost.exe (Service Host) is a critical Windows system process that hosts multiple Windows services. Each instance loads one or more DLLs that implement actual service functionality. It ALWAYS runs from C:\\Windows\\System32\\.',
+    whySuspicious: 'This instance runs from a Temp folder (AppData\\Local\\Temp) — legitimate svchost NEVER runs from user directories. The process name includes "_update" which is a masquerading technique. File encryption activity confirms ransomware behavior.',
+    legitimate: 'Legitimate: Only runs from System32, spawned by services.exe, runs as SYSTEM/LOCAL SERVICE/NETWORK SERVICE. Malicious indicators: wrong path, wrong parent process, user-context execution, unusual resource consumption, file encryption operations.'
+  };
+  if (proc.includes('curl')) return {
+    what: 'curl.exe is a command-line data transfer tool that supports HTTP, HTTPS, FTP, and other protocols. In Windows, it is built into System32 since Windows 10 version 1803.',
+    whySuspicious: 'POST request to an uncategorized external domain with a data file (@collected_data.zip) indicates data exfiltration. The domain "update-service-cdn.xyz" uses a CDN-like name to evade casual inspection. The parent process is suspicious PowerShell.',
+    legitimate: 'Legitimate: API testing, software updates, health checks by monitoring tools. Malicious indicators: uploading local files to unknown domains, execution chain from suspicious parent, large outbound data transfers, use of non-standard ports.'
+  };
+  if (proc.includes('apache') || proc.includes('httpd')) return {
+    what: 'Apache HTTP Server (apache2/httpd) is the web server process serving HTTP/HTTPS requests. It handles incoming web traffic and executes server-side scripts (PHP, Python, etc.).',
+    whySuspicious: 'A PHP file was created in the web root after SQL injection attempts — classic web shell deployment pattern. Web shells allow persistent remote access through the web server, bypassing perimeter defenses.',
+    legitimate: 'Legitimate: Creating files via CMS, deployment scripts, log rotation. Malicious: Creating executable files (.php, .jsp) in web-accessible directories, especially after injection attempts. Check Apache access/error logs for the attack vector.'
+  };
+  if (proc.includes('lsass')) return {
+    what: 'LSASS (Local Security Authority Subsystem Service) manages Windows authentication, including password validation, token generation, and Kerberos ticket granting. It stores credential material in memory.',
+    whySuspicious: 'Abnormal TGS (Ticket Granting Service) request volume indicates Kerberoasting — requesting service tickets for offline cracking of service account passwords. This is a stealthy credential access technique.',
+    legitimate: 'Legitimate: Normal Kerberos authentication generates TGS requests. Malicious indicators: high volume of TGS requests from a single source in short timeframe, requests for SPNs across multiple services, unusual requesting account.'
+  };
+  if (proc.includes('anydesk')) return {
+    what: 'AnyDesk is a commercial remote desktop application that provides remote access to computers over the internet. It creates encrypted tunnels and allows full desktop control.',
+    whySuspicious: 'Remote access tool installed without IT approval on a kiosk device. Kiosk devices should have locked-down configurations. Unauthorized remote access tools can be used for persistent backdoor access or data theft.',
+    legitimate: 'Legitimate: IT-approved remote support, vendor access with authorization. Malicious: Unauthorized installation, especially on restricted devices. Always verify against software whitelist and change management records.'
+  };
+  if (proc.includes('edr-agent') || proc.includes('agent')) return {
+    what: 'The EDR agent is the endpoint security software that provides behavioral detection, telemetry collection, and response capabilities. It monitors process execution, file changes, network connections, and registry modifications.',
+    whySuspicious: 'The agent version is significantly outdated, reducing detection coverage for newer threat techniques. Outdated agents may miss behavioral detections, have unpatched vulnerabilities, or lack updated threat intelligence.',
+    legitimate: 'Agent updates should follow IT patch management policy. Outdated agents on offline/remote devices are common but must be remediated. Verify if the device has been unreachable for updates or if updates were blocked.'
+  };
+  if (proc.includes('explorer')) return {
+    what: 'explorer.exe is the Windows shell process providing the desktop, taskbar, and file management UI. It is the default parent process for user-launched applications.',
+    whySuspicious: 'USB mass storage connection through explorer.exe violates DLP policy. USB devices can be used for data exfiltration (T1052.001) or to introduce malware. The policy violation indicates a gap in device control enforcement.',
+    legitimate: 'Legitimate: Normal file browsing, application launching. In this context: verify if USB use was authorized for a specific business purpose. Check DLP logs for any files copied to the device.'
+  };
+  if (proc.includes('exchange') || proc.includes('msexchange')) return {
+    what: 'Microsoft Exchange Server processes handle email routing, storage, and delivery. msexchange.exe manages mailbox databases, transport rules, and email security filtering.',
+    whySuspicious: 'A macro-enabled document (.xlsm) was detected in email — macro-enabled files are a primary delivery mechanism for malware. The document was quarantined, but verification is needed to confirm no user opened it before quarantine.',
+    legitimate: 'Legitimate: Normal email processing, spam filtering, quarantine operations. Key concern: did any recipient open the attachment before quarantine? Check email gateway logs for delivery confirmations and endpoint telemetry for file execution events.'
+  };
+  return {
+    what: `${alert.processName} is a process detected on the endpoint. Every running program is a process with its own memory space, permissions, and resource usage.`,
+    whySuspicious: `This process was flagged due to: ${alert.description}. EDR behavioral analysis identified activity patterns that deviate from the established baseline for this endpoint and user.`,
+    legitimate: 'Investigate: check process hash against threat intel, verify parent process chain, review command-line arguments, and compare against known-good baseline. Consult CMDB for approved software inventory.'
+  };
+};
+
 export const EDRSimulator = () => {
   const [selectedEndpoint, setSelectedEndpoint] = useState<EDREndpoint | null>(null);
   const [selectedAlert, setSelectedAlert] = useState<EDRAlert | null>(null);
@@ -283,57 +366,203 @@ export const EDRSimulator = () => {
 
         {/* ALERTS TAB */}
         <TabsContent value="alerts" className="flex-1 overflow-auto px-4 pb-4">
-          <div className="space-y-1.5 mt-3">
-            {edrAlerts.map(alert => (
-              <div
-                key={alert.id}
-                className={cn(
-                  "rounded-lg border p-2.5 cursor-pointer transition-all hover:bg-secondary/20",
-                  selectedAlert?.id === alert.id ? "border-primary bg-primary/5" : "border-border/30"
-                )}
-                onClick={() => setSelectedAlert(selectedAlert?.id === alert.id ? null : alert)}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant="outline" className={cn("text-[9px]", severityColor[alert.severity])}>{alert.severity.toUpperCase()}</Badge>
-                      <span className="text-[10px] text-muted-foreground font-mono">{alert.hostname}</span>
-                      {alert.mitreTechnique && <Badge variant="outline" className="text-[9px] border-primary/30 text-primary">{alert.mitreTechnique}</Badge>}
-                    </div>
-                    <div className="font-medium text-sm">{alert.threatType}</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">{alert.description}</div>
-                  </div>
-                  <div className="text-[9px] text-muted-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {new Date(alert.timestamp).toLocaleTimeString()}
-                  </div>
-                </div>
-                {selectedAlert?.id === alert.id && (
-                  <div className="mt-2 pt-2 border-t border-border/30 space-y-2" onClick={e => e.stopPropagation()}>
-                    <div className="grid grid-cols-2 gap-2 text-[10px]">
-                      {alert.filePath && <div><span className="text-muted-foreground">File:</span> <span className="font-mono break-all">{alert.filePath}</span></div>}
-                      {alert.fileHash && <div><span className="text-muted-foreground">Hash:</span> <span className="font-mono">{alert.fileHash}</span></div>}
-                      {alert.processName && <div><span className="text-muted-foreground">Process:</span> {alert.processName}</div>}
-                    </div>
-                    <Alert5W1HPanel
-                      alertId={alert.id}
-                      alert={{
-                        severity: alert.severity,
-                        source: 'EDR',
-                        description: alert.description,
-                        hostname: alert.hostname,
-                        mitreTactic: alert.mitreTechnique,
-                        timestamp: alert.timestamp,
-                      }}
-                    />
-                    <div className="bg-primary/5 border border-primary/20 rounded p-2">
-                      <div className="text-[9px] font-medium text-primary mb-0.5">Recommended Action</div>
-                      <div className="text-[10px] text-muted-foreground">{alert.recommendation}</div>
-                    </div>
-                  </div>
-                )}
+          {/* EDR Context Legend */}
+          <div className="mt-3 mb-3 rounded-lg border border-border/30 bg-secondary/10 p-3">
+            <div className="text-[11px] font-semibold text-foreground mb-2 flex items-center gap-2">
+              <Shield className="w-3.5 h-3.5 text-primary" />
+              EDR Alert Context — Process, Service &amp; Application Definitions
+            </div>
+            <div className="grid grid-cols-3 gap-3 text-[10px]">
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-primary mb-0.5">Process</div>
+                <div className="text-muted-foreground">An executable running in memory (e.g., <span className="font-mono text-foreground">powershell.exe</span>). Each process has a PID, parent process, command-line args, and resource usage. Suspicious processes often have encoded commands, spawn child processes, or connect to external IPs.</div>
               </div>
-            ))}
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-primary mb-0.5">Service</div>
+                <div className="text-muted-foreground">A background process managed by the OS (e.g., <span className="font-mono text-foreground">svchost.exe</span>, <span className="font-mono text-foreground">systemd</span>). Services run without user interaction. Attackers masquerade malware as legitimate services for persistence and privilege escalation.</div>
+              </div>
+              <div className="bg-background/50 rounded p-2 border border-border/20">
+                <div className="font-semibold text-primary mb-0.5">Application</div>
+                <div className="text-muted-foreground">User-facing software (e.g., <span className="font-mono text-foreground">outlook.exe</span>, <span className="font-mono text-foreground">chrome.exe</span>). Applications interact with files, networks, and APIs. Compromised apps may load malicious DLLs, connect to C2 servers, or exfiltrate data through legitimate channels.</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            {edrAlerts.map(alert => {
+              const isSelected = selectedAlert?.id === alert.id;
+              const nistPhase = getNISTPhase(alert);
+              const sansPhase = getSANSPhase(alert);
+              const processContext = getProcessContext(alert);
+
+              return (
+                <div
+                  key={alert.id}
+                  className={cn(
+                    "rounded-lg border transition-all",
+                    isSelected ? "border-primary bg-primary/5" : "border-border/30 hover:bg-secondary/20"
+                  )}
+                >
+                  {/* Alert Header — always visible */}
+                  <div
+                    className="p-3 cursor-pointer"
+                    onClick={() => setSelectedAlert(isSelected ? null : alert)}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                          <Badge variant="outline" className={cn("text-[9px]", severityColor[alert.severity])}>{alert.severity.toUpperCase()}</Badge>
+                          <span className="text-[10px] text-muted-foreground font-mono">{alert.id}</span>
+                          <span className="text-[10px] text-muted-foreground font-mono">{alert.hostname}</span>
+                          {alert.mitreTechnique && <Badge variant="outline" className="text-[9px] border-primary/30 text-primary">{alert.mitreTechnique}</Badge>}
+                          <Badge variant="outline" className={cn("text-[9px]",
+                            alert.status === 'new' ? 'border-destructive/30 text-destructive' :
+                            alert.status === 'investigating' ? 'border-warning/30 text-warning' :
+                            alert.status === 'contained' ? 'border-primary/30 text-primary' :
+                            'border-success/30 text-success'
+                          )}>{alert.status.toUpperCase()}</Badge>
+                        </div>
+                        <div className="font-medium text-sm">{alert.threatType}</div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">{alert.description}</div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                        <div className="text-[9px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {new Date(alert.timestamp).toLocaleTimeString()}
+                        </div>
+                        {isSelected ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Expanded Investigation Panel */}
+                  {isSelected && (
+                    <div className="border-t border-border/30 space-y-0" onClick={e => e.stopPropagation()}>
+
+                      {/* Alert Forensic Details */}
+                      <div className="p-3 bg-secondary/10 grid grid-cols-2 md:grid-cols-4 gap-3 text-[10px]">
+                        {alert.filePath && (
+                          <div>
+                            <span className="text-muted-foreground block">File Path</span>
+                            <span className="font-mono break-all text-foreground">{alert.filePath}</span>
+                          </div>
+                        )}
+                        {alert.fileHash && (
+                          <div>
+                            <span className="text-muted-foreground block">File Hash</span>
+                            <span className="font-mono text-foreground">{alert.fileHash}</span>
+                          </div>
+                        )}
+                        {alert.processName && (
+                          <div>
+                            <span className="text-muted-foreground block">Process</span>
+                            <span className="font-mono text-foreground">{alert.processName}</span>
+                          </div>
+                        )}
+                        <div>
+                          <span className="text-muted-foreground block">Endpoint</span>
+                          <span className="font-mono text-foreground">{alert.hostname} ({alert.endpointId})</span>
+                        </div>
+                      </div>
+
+                      {/* Process Context Explanation */}
+                      {processContext && (
+                        <div className="px-3 py-2 border-t border-border/20 bg-secondary/5">
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Activity className="w-3.5 h-3.5 text-primary" />
+                            <span className="text-[10px] font-semibold text-primary">EDR Activity Context</span>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px]">
+                            <div className="bg-background/50 rounded p-2 border border-border/20">
+                              <div className="font-semibold text-foreground mb-0.5">What is {alert.processName}?</div>
+                              <div className="text-muted-foreground">{processContext.what}</div>
+                            </div>
+                            <div className="bg-background/50 rounded p-2 border border-border/20">
+                              <div className="font-semibold text-foreground mb-0.5">Why is this suspicious?</div>
+                              <div className="text-muted-foreground">{processContext.whySuspicious}</div>
+                            </div>
+                            <div className="bg-background/50 rounded p-2 border border-border/20">
+                              <div className="font-semibold text-foreground mb-0.5">Legitimate vs. Malicious</div>
+                              <div className="text-muted-foreground">{processContext.legitimate}</div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* NIST CSF & SANS IRP Lifecycle */}
+                      <div className="px-3 py-2 border-t border-border/20">
+                        <div className="grid grid-cols-2 gap-3">
+                          {/* NIST CSF */}
+                          <div className="rounded-lg border border-border/30 bg-secondary/10 p-2.5">
+                            <div className="flex items-center gap-1.5 mb-2">
+                              <Shield className="w-3.5 h-3.5 text-primary" />
+                              <span className="text-[10px] font-semibold">NIST CSF Phase</span>
+                            </div>
+                            <div className="flex gap-1 mb-2">
+                              {['Identify', 'Protect', 'Detect', 'Respond', 'Recover'].map(phase => (
+                                <div key={phase} className={cn(
+                                  "px-1.5 py-0.5 rounded text-[8px] font-medium border",
+                                  nistPhase.phase === phase
+                                    ? "bg-primary/15 border-primary/40 text-primary"
+                                    : "bg-secondary/30 border-border/20 text-muted-foreground/50"
+                                )}>
+                                  {phase}
+                                </div>
+                              ))}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">{nistPhase.explanation}</div>
+                          </div>
+
+                          {/* SANS IRP */}
+                          <div className="rounded-lg border border-border/30 bg-secondary/10 p-2.5">
+                            <div className="flex items-center gap-1.5 mb-2">
+                              <ShieldAlert className="w-3.5 h-3.5 text-primary" />
+                              <span className="text-[10px] font-semibold">SANS IRP Lifecycle</span>
+                            </div>
+                            <div className="flex gap-1 mb-2 flex-wrap">
+                              {['Preparation', 'Identification', 'Containment', 'Eradication', 'Recovery', 'Lessons Learned'].map(phase => (
+                                <div key={phase} className={cn(
+                                  "px-1.5 py-0.5 rounded text-[8px] font-medium border",
+                                  sansPhase.phase === phase
+                                    ? "bg-primary/15 border-primary/40 text-primary"
+                                    : "bg-secondary/30 border-border/20 text-muted-foreground/50"
+                                )}>
+                                  {phase}
+                                </div>
+                              ))}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground">{sansPhase.explanation}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 5W1H Investigation Panel */}
+                      <div className="px-3 py-2 border-t border-border/20">
+                        <Alert5W1HPanel
+                          alertId={alert.id}
+                          alert={{
+                            severity: alert.severity,
+                            source: 'EDR',
+                            description: alert.description,
+                            hostname: alert.hostname,
+                            mitreTactic: alert.mitreTechnique,
+                            timestamp: alert.timestamp,
+                          }}
+                        />
+                      </div>
+
+                      {/* Recommended Action */}
+                      <div className="px-3 py-2 border-t border-border/20">
+                        <div className="bg-primary/5 border border-primary/20 rounded p-2.5">
+                          <div className="text-[9px] font-medium text-primary mb-0.5">Recommended Action</div>
+                          <div className="text-[10px] text-muted-foreground">{alert.recommendation}</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </TabsContent>
 
