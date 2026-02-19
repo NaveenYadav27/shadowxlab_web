@@ -9,9 +9,12 @@ import {
   Key, CloudCog, Server, Activity, FileCheck, Workflow, Eye, EyeOff,
   ArrowUpRight, ArrowDownRight, Minus, Building2, Users, Lock,
   Search, Flame, Network, ChevronRight, Info, ShieldAlert,
-  X, Star, ThumbsUp, ThumbsDown, MessageSquare
+  X, Star, ThumbsUp, ThumbsDown, MessageSquare, BookOpen
 } from 'lucide-react';
 import { Tooltip as UITooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
+import { SECURITY_TERM_GLOSSARY, WORKFLOW_PHASE_LABELS } from './data/socWorkflowGuide';
+import { TermGlossaryTooltip } from './components/TermGlossaryTooltip';
 import { type AnalystTier, ANALYST_TIER_LABELS } from '@/hooks/useAnalystRole';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
@@ -300,14 +303,14 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
         </div>
       </div>
 
-      {/* Global Metrics Explanation */}
+      {/* Global Metrics Explanation with Glossary Terms */}
       <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
         <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
           <Gauge className="w-3.5 h-3.5 text-primary" />
           Global Security Metrics — Real-Time Operational Posture
         </div>
         <div className="text-[10px] text-muted-foreground leading-relaxed">
-          These metrics aggregate data from all security tools (SIEM, EDR, Firewall, IAM, Cloud, GRC) into a unified operational view. <span className="text-primary font-medium">Click any metric</span> to drill down into contributing factors and navigate directly to the responsible tool. Red indicators trigger <span className="text-destructive font-medium">executive escalation</span> thresholds defined by the SOC SLA framework.
+          These metrics aggregate data from all security tools (<TermGlossaryTooltip term="SIEM" />, <TermGlossaryTooltip term="EDR" />, Firewall, IAM, Cloud, GRC) into a unified operational view. <span className="text-primary font-medium">Click any metric</span> to drill down into contributing factors and navigate directly to the responsible tool. Red indicators trigger <span className="text-destructive font-medium">executive escalation</span> thresholds defined by the SOC <TermGlossaryTooltip term="SLA" /> framework. All metrics are aligned to <TermGlossaryTooltip term="NIST CSF" /> functions and <TermGlossaryTooltip term="SANS IRP" /> phases.
         </div>
       </div>
 
@@ -334,14 +337,14 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
         />
       )}
 
-      {/* Operational Indicators Explanation */}
+      {/* Operational Indicators Explanation with Term Links */}
       <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
         <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
           <Activity className="w-3.5 h-3.5 text-primary" />
           Operational Indicators — Cross-Domain Threat Signals
         </div>
         <div className="text-[10px] text-muted-foreground leading-relaxed">
-          Each indicator aggregates signals from a specific security domain. <span className="text-primary font-medium">Click any indicator</span> to navigate directly to the responsible console for investigation. CSAT tracks stakeholder satisfaction with SOC operations — a key metric for operational maturity assessment. Red values indicate thresholds that require analyst attention within current SLA windows.
+          Each indicator aggregates signals from a specific security domain. <span className="text-primary font-medium">Click any indicator</span> to navigate directly to the responsible console for investigation. <TermGlossaryTooltip term="CSAT" /> tracks stakeholder satisfaction with SOC operations — a key metric for operational maturity assessment. <TermGlossaryTooltip term="Threat Intelligence" /> feeds enrich every indicator with <TermGlossaryTooltip term="IOC" /> correlation. Red values indicate thresholds requiring analyst attention within <TermGlossaryTooltip term="SLA" /> windows.
         </div>
       </div>
 
@@ -374,14 +377,14 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
       {/* CSAT Expanded */}
       {csatExpanded && <CSATPanel data={csatData} onClose={() => setCsatExpanded(false)} />}
 
-      {/* Alert Categories Explanation */}
+      {/* Alert Categories Explanation with Term Links */}
       <div className="rounded-lg border border-border/30 bg-secondary/10 p-3">
         <div className="text-[11px] font-semibold text-foreground mb-1.5 flex items-center gap-2">
           <Flame className="w-3.5 h-3.5 text-primary" />
           Alert Category Dashboards — Categorized Threat Overview
         </div>
         <div className="text-[10px] text-muted-foreground leading-relaxed">
-          Alerts are categorized by attack domain rather than raw event feed. This provides <span className="text-primary font-medium">situational awareness</span> across Malware &amp; Ransomware (EDR), Identity &amp; Access (IAM/PAM), Network &amp; Perimeter (Firewall/IDS), and Cloud &amp; Compliance (Cloud Security/GRC). <span className="text-primary font-medium">Click any category</span> to navigate to the associated console for detailed investigation. Critical/High counts reflect severity distribution.
+          Alerts are categorized by attack domain per the <TermGlossaryTooltip term="Kill Chain" /> model. This provides <span className="text-primary font-medium">situational awareness</span> across Malware &amp; Ransomware (<TermGlossaryTooltip term="EDR" />), Identity &amp; Access (<TermGlossaryTooltip term="MFA" />/<TermGlossaryTooltip term="PAM" />), Network &amp; Perimeter (<TermGlossaryTooltip term="IDS/IPS" />), and Cloud &amp; Compliance (<TermGlossaryTooltip term="DLP" />). <span className="text-primary font-medium">Click any category</span> to investigate. Each alert is mapped to <TermGlossaryTooltip term="MITRE ATT&CK" /> techniques.
         </div>
       </div>
 
@@ -424,7 +427,7 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
           Performance Trends — 30-Day Operational Analysis
         </div>
         <div className="text-[10px] text-muted-foreground leading-relaxed">
-          <span className="text-primary font-medium">Detection Efficiency</span> measures the percentage of threats identified within SLA windows — an improving trend indicates better rule tuning and analyst responsiveness. <span className="text-primary font-medium">Response Time (MTTR)</span> tracks how quickly the SOC contains and resolves incidents — a decreasing trend shows operational maturity. Hover over data points for daily values.
+          <span className="text-primary font-medium">Detection Efficiency</span> measures the percentage of threats identified within <TermGlossaryTooltip term="SLA" /> windows — improving trends indicate better rule tuning and analyst responsiveness (<TermGlossaryTooltip term="MTTD" />). <span className="text-primary font-medium">Response Time</span> tracks <TermGlossaryTooltip term="MTTR" /> — how quickly the SOC contains and resolves incidents. These metrics are core to <TermGlossaryTooltip term="NIST CSF" /> Detect and Respond functions. Hover over data points for daily values.
         </div>
       </div>
 
@@ -463,7 +466,7 @@ export const EnterpriseCommandCenter: React.FC<ESCCProps> = ({ onNavigateToTool,
           Cross-Tool Correlated Events — Multi-Source Detection
         </div>
         <div className="text-[10px] text-muted-foreground leading-relaxed">
-          These events are <span className="text-primary font-medium">correlated across multiple security tools</span> — a single incident may generate alerts in SIEM, EDR, Firewall, and SOAR simultaneously. The tool tags show which systems detected the activity. <span className="text-primary font-medium">Click any event</span> to navigate directly to the originating tool for investigation. Events are ordered by recency and color-coded by severity.
+          These events are <span className="text-primary font-medium">correlated across multiple security tools</span> — a single incident may generate alerts in <TermGlossaryTooltip term="SIEM" />, <TermGlossaryTooltip term="EDR" />, Firewall, and <TermGlossaryTooltip term="SOAR" /> simultaneously. The tool tags show which systems detected the activity. <span className="text-primary font-medium">Click any event</span> to navigate to the originating tool. <TermGlossaryTooltip term="Lateral Movement" /> and <TermGlossaryTooltip term="C2" /> events require immediate <TermGlossaryTooltip term="Containment" />.
         </div>
       </div>
 
