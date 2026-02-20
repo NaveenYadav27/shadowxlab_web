@@ -18,6 +18,9 @@ export const cyberopsTools: CyberOPSTool[] = [
   { id: 'vm-manager', name: 'Infrastructure Manager', category: 'devops_cloud', description: 'Hybrid cloud VM fleet — provisioning, snapshots, resource utilization, and template management', icon: 'Server', status: 'active', courseLinks: ['linux'] },
   { id: 'cicd', name: 'DevSecOps Pipeline', category: 'devops_cloud', description: 'Secure build pipelines, deployment gates, SAST/DAST scanning, and artifact integrity', icon: 'GitBranch', status: 'active', courseLinks: ['linux'] },
 
+  // Vulnerability & Risk Management
+  { id: 'vuln-scanner', name: 'Vuln Management', category: 'vuln_risk', description: 'Vulnerability scanner results, CVE/CVSS analysis, asset risk scoring, remediation tracking, and compliance posture', icon: 'Bug', status: 'active', courseLinks: ['soc', 'ccna'] },
+
   // Governance, Risk & Operational Resilience
   { id: 'governance-resilience', name: 'Governance & Resilience', category: 'governance_resilience', description: 'Unified incident-to-control mapping, SLA enforcement, compliance coverage, risk register, operational maturity scoring, and executive reporting', icon: 'Shield', status: 'active', courseLinks: ['soc', 'itsm'] },
 ];
@@ -27,5 +30,6 @@ export const categoryLabels: Record<string, { label: string; description: string
   network_infra: { label: 'Network Defense Infrastructure', description: 'Perimeter enforcement and traffic forensics' },
   identity_access: { label: 'Identity & Cloud Risk Management', description: 'Unified identity governance, privileged access, and cloud security posture' },
   devops_cloud: { label: 'Cloud & Infrastructure Operations', description: 'Hybrid cloud, virtualization, and DevSecOps' },
+  vuln_risk: { label: 'Vulnerability & Risk Management', description: 'Scan results, CVE analysis, asset risk scoring, and remediation workflows' },
   governance_resilience: { label: 'Governance, Risk & Operational Resilience', description: 'Incident lifecycle, compliance coverage, risk posture, and executive reporting' },
 };
