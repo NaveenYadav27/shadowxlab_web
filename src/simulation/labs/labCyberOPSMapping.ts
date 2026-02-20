@@ -2,6 +2,8 @@
 // Maps every lab to its enterprise operational context
 
 import { cyberopsAlignmentMap } from '@/data/cyberopsAlignment';
+import { getRequiredTierForModule, canTierAccessModule } from '@/config/roleTierMapping';
+import type { AnalystTier } from '@/hooks/useAnalystRole';
 
 export type RoleLevel = 'soc_l1' | 'soc_l2' | 'soc_l3' | 'grc_analyst';
 
@@ -43,14 +45,18 @@ const ROLE_LABELS: Record<RoleLevel, string> = {
   grc_analyst: 'GRC Analyst — Policy Mapping',
 };
 
-// Module-based role assignment
+// Module-based role assignment — now uses centralized tier mapping
 function getRoleForModule(moduleId: number): RoleLevel {
-  if (moduleId <= 9) return 'soc_l1';
-  if (moduleId <= 11) return 'soc_l1';
-  if (moduleId <= 14) return 'soc_l2';
-  if (moduleId === 16) return 'grc_analyst';
-  if (moduleId >= 17) return 'soc_l3';
-  return 'soc_l2';
+  const tierConfig = getRequiredTierForModule(moduleId);
+  if (!tierConfig) return 'soc_l1';
+  
+  switch (tierConfig.tier) {
+    case 'soc_l1': return 'soc_l1';
+    case 'soc_l2': return 'soc_l2';
+    case 'soc_l3': return 'soc_l3';
+    case 'incident_commander': return 'soc_l3';
+    default: return 'soc_l2';
+  }
 }
 
 // Business sensitivity by module tier

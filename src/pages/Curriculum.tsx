@@ -37,6 +37,8 @@ import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnalystRole } from "@/hooks/useAnalystRole";
+import { getAllRoleTiers, canTierAccessModule } from "@/config/roleTierMapping";
 import {
   Clock,
   FlaskConical,
@@ -90,6 +92,8 @@ const Curriculum = () => {
 
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
+  const { tier: analystTier } = useAnalystRole();
+  const roleTiers = getAllRoleTiers();
 
   // Persist last selection for non-deep-linked entrypoints
   useEffect(() => {
@@ -286,43 +290,62 @@ const Curriculum = () => {
           </div>
         </section>
 
-        {/* SOC Course Content */}
+        {/* SOC Course Content — Grouped by Role Tier */}
         {selectedCourse === 'soc' && (
           <>
-            {socStages.map((stage, stageIndex) => {
-              const stageModules = getModulesByStage(stage);
-              const info = stageInfo[stage];
+            {roleTiers.map((tierConfig, tierIndex) => {
+              const tierModules = modules.filter(
+                (m) => m.id >= tierConfig.moduleRange[0] && m.id <= tierConfig.moduleRange[1]
+              );
+              const userCanAccess = isAdmin || canTierAccessModule(analystTier, tierConfig.moduleRange[0]);
 
               return (
-                <section key={stage} className="py-16 relative">
+                <section key={tierConfig.tier} className="py-16 relative">
                   <div className="container mx-auto px-4">
-                    {/* Stage Header */}
-                    <div className="flex items-center gap-4 mb-8">
-                      <StageIndicator stage={stage} size="lg" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">{info.description}</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Modules {stageModules[0]?.id}–{stageModules[stageModules.length - 1]?.id}
+                    {/* Tier Header */}
+                    <div className={cn("flex items-center gap-4 mb-8 px-4 py-3 rounded-lg border", tierConfig.bgColor, tierConfig.borderColor)}>
+                      <span className="text-2xl">{tierConfig.icon}</span>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <h3 className={cn("font-display font-semibold", tierConfig.color)}>{tierConfig.label}</h3>
+                          {user && !isAdmin && (
+                            userCanAccess ? (
+                              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-success/10 text-success border border-success/30">
+                                <ShieldCheck className="w-3 h-3" /> Unlocked
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted/50 text-muted-foreground border border-border/50">
+                                <Lock className="w-3 h-3" /> Requires Tier Promotion
+                              </span>
+                            )
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">{tierConfig.description}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Modules {tierConfig.moduleRange[0]}–{tierConfig.moduleRange[1]}
                         </p>
                       </div>
                     </div>
 
                     {/* Module Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {stageModules.map((module, index) => (
-                        <div 
-                          key={module.id}
-                          className="animate-fade-in-up"
-                          style={{ animationDelay: `${index * 100}ms` }}
-                        >
-                          <ModuleCard module={module} />
-                        </div>
-                      ))}
+                      {tierModules.map((module, index) => {
+                        const moduleLocked = user && !isAdmin && !canTierAccessModule(analystTier, module.id);
+                        return (
+                          <div 
+                            key={module.id}
+                            className="animate-fade-in-up"
+                            style={{ animationDelay: `${index * 100}ms` }}
+                          >
+                            <ModuleCard module={module} tierLocked={!!moduleLocked} />
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  {/* Stage Separator */}
-                  {stageIndex < socStages.length - 1 && (
+                  {/* Tier Separator */}
+                  {tierIndex < roleTiers.length - 1 && (
                     <div className="container mx-auto px-4 mt-16">
                       <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
                     </div>
