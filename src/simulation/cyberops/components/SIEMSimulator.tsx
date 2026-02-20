@@ -13,6 +13,7 @@ import { siemLogs, siemAlerts, siemCorrelationRules, savedQueries, detectionCove
 import type { SIEMAlert, SIEMLog } from "../types";
 import type { CorrelationRuleVersioned } from "../data/siemData";
 import { Alert5W1HPanel } from "./Alert5W1HPanel";
+import { BusinessImpactAnalysis } from "./BusinessImpactAnalysis";
 
 const severityColor: Record<string, string> = {
   info: 'bg-info/20 text-info border-info/30',
@@ -229,6 +230,17 @@ export const SIEMSimulator = () => {
                         mitreId: alert.mitreId,
                         timestamp: alert.timestamp,
                       }}
+                    />
+                    <BusinessImpactAnalysis
+                      alert={{
+                        id: alert.id,
+                        severity: alert.severity as "critical" | "high" | "medium" | "low",
+                        title: alert.ruleName,
+                        mitreTactic: alert.mitreTactic,
+                        affectedAssets: alert.affectedAssets,
+                        timestamp: alert.timestamp,
+                      }}
+                      compact
                     />
                     {alert.status !== 'closed' && alert.status !== 'false_positive' && (
                       <div className="flex gap-1.5 pt-1">

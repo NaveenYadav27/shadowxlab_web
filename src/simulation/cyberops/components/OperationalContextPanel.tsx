@@ -7,8 +7,10 @@ import type { LiveAlert, AnalystTier } from '../state/CyberOPSStateEngine';
 import {
   User, Shield, Clock, MapPin, HelpCircle, Route,
   CheckCircle2, AlertTriangle, ChevronDown, ChevronRight,
-  Building2, Server, Globe, Crosshair, ArrowRight, Zap
+  Building2, Server, Globe, Crosshair, ArrowRight, Zap,
+  Landmark
 } from 'lucide-react';
+import { BusinessImpactAnalysis } from './BusinessImpactAnalysis';
 
 // --- Operational context generators ---
 
@@ -224,6 +226,25 @@ export const OperationalContextPanel = ({ alert, onAcknowledge, acknowledged }: 
             </ul>
           </div>
         </div>
+      ),
+    },
+    {
+      id: 'business_impact',
+      label: 'BUSINESS IMPACT',
+      icon: Landmark,
+      color: 'text-amber-400',
+      content: (
+        <BusinessImpactAnalysis
+          alert={{
+            id: alert.id,
+            severity: alert.severity as "critical" | "high" | "medium" | "low",
+            title: alert.title,
+            mitreTactic: alert.mitreTactic,
+            affectedAssets: alert.affectedAssets,
+            timestamp: new Date(alert.createdAt).toISOString(),
+          }}
+          compact
+        />
       ),
     },
     {
