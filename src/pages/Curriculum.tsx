@@ -4,6 +4,8 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { modules, stageInfo, Stage, getModulesByStage } from "@/data/modules";
+import { SortFilterBar, type FilterState } from "@/components/filters/SortFilterBar";
+import { getRequiredTierForModule } from "@/config/roleTierMapping";
 import {
   ccnaModules,
   ccnaStageInfo,
@@ -94,6 +96,35 @@ const Curriculum = () => {
   const { isEnrolledIn } = useCourseEnrollment();
   const { tier: analystTier } = useAnalystRole();
   const roleTiers = getAllRoleTiers();
+
+  // Sort & Filter state for SOC
+  const [filters, setFilters] = useState<FilterState>({
+    roleTier: 'all',
+    sort: 'default',
+    severity: 'all',
+    mitreTactic: 'all',
+  });
+
+  // Filtered & sorted SOC modules
+  const filteredSOCTiers = useMemo(() => {
+    let tiers = roleTiers;
+    if (filters.roleTier !== 'all') {
+      tiers = tiers.filter(t => t.tier === filters.roleTier);
+    }
+    return tiers.map(tierConfig => {
+      let tierModules = modules.filter(
+        m => m.id >= tierConfig.moduleRange[0] && m.id <= tierConfig.moduleRange[1]
+      );
+      if (filters.sort === 'difficulty-asc') {
+        const order = ['foundation', 'controlled', 'operational', 'readiness'];
+        tierModules = [...tierModules].sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage));
+      } else if (filters.sort === 'difficulty-desc') {
+        const order = ['foundation', 'controlled', 'operational', 'readiness'];
+        tierModules = [...tierModules].sort((a, b) => order.indexOf(b.stage) - order.indexOf(a.stage));
+      }
+      return { tierConfig, tierModules };
+    });
+  }, [filters, roleTiers]);
 
   // Persist last selection for non-deep-linked entrypoints
   useEffect(() => {
@@ -293,10 +324,21 @@ const Curriculum = () => {
         {/* SOC Course Content — Grouped by Role Tier */}
         {selectedCourse === 'soc' && (
           <>
-            {roleTiers.map((tierConfig, tierIndex) => {
-              const tierModules = modules.filter(
-                (m) => m.id >= tierConfig.moduleRange[0] && m.id <= tierConfig.moduleRange[1]
-              );
+            {/* Sort & Filter Bar */}
+            <div className="container mx-auto px-4 mb-4">
+              <SortFilterBar
+                filters={filters}
+                onChange={setFilters}
+                showRoleTier
+                showSeverity={false}
+                showMitre={false}
+                showDifficulty
+                showProgress
+              />
+            </div>
+
+            {filteredSOCTiers.map(({ tierConfig, tierModules }, tierIndex) => {
+              if (tierModules.length === 0) return null;
               const userCanAccess = isAdmin || canTierAccessModule(analystTier, tierConfig.moduleRange[0]);
 
               return (
@@ -345,7 +387,7 @@ const Curriculum = () => {
                   </div>
 
                   {/* Tier Separator */}
-                  {tierIndex < roleTiers.length - 1 && (
+                  {tierIndex < filteredSOCTiers.length - 1 && (
                     <div className="container mx-auto px-4 mt-16">
                       <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
                     </div>
