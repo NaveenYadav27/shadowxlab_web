@@ -18,8 +18,14 @@ import {
 import {
   Building2, Shield, TrendingDown, Users, Scale,
   Landmark, Briefcase, BadgeIndianRupee, Target,
-  AlertTriangle, Clock, ChevronRight
+  AlertTriangle, Clock, ChevronRight, Calculator,
+  GitBranch, FileText, Timer
 } from "lucide-react";
+import { IncidentRoleEcosystem } from "./IncidentRoleEcosystem";
+import { IncidentCostCalculator } from "./IncidentCostCalculator";
+import { RegulatoryTimelineTracker } from "./RegulatoryTimelineTracker";
+import { BoardCommunicationSimulator } from "./BoardCommunicationSimulator";
+import { AttackChainCascade } from "./AttackChainCascade";
 
 // --- Types ---
 
@@ -381,6 +387,77 @@ export const BusinessImpactAnalysis = ({ alert, compact = false }: BusinessImpac
                   </div>
                 ))}
               </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Incident Cost Calculator */}
+          <AccordionItem value="cost_calc" className="border-none">
+            <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <Calculator className="w-3.5 h-3.5 text-primary" />
+                Incident Cost Calculator (IBM/Ponemon India)
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-3 pb-3">
+              <IncidentCostCalculator severity={alert.severity} affectedAssets={alert.affectedAssets} />
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Regulatory Timeline Tracker */}
+          <AccordionItem value="regulatory" className="border-none">
+            <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <Timer className="w-3.5 h-3.5 text-warning" />
+                Regulatory Timeline Tracker
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-3 pb-3">
+              <RegulatoryTimelineTracker severity={alert.severity} incidentTimestamp={alert.timestamp} />
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Board Communication Simulator */}
+          <AccordionItem value="board_comms" className="border-none">
+            <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <FileText className="w-3.5 h-3.5 text-primary" />
+                Board Communication Simulator
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-3 pb-3">
+              <BoardCommunicationSimulator
+                severity={alert.severity}
+                alertTitle={alert.title}
+                mitreTactic={alert.mitreTactic}
+                affectedAssets={alert.affectedAssets}
+                timestamp={alert.timestamp}
+              />
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Attack Chain → Business Cascade */}
+          <AccordionItem value="cascade" className="border-none">
+            <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <GitBranch className="w-3.5 h-3.5 text-destructive" />
+                Attack Chain → Business Cascade
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-3 pb-3">
+              <AttackChainCascade severity={alert.severity} mitreTactic={alert.mitreTactic} />
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Incident Role Ecosystem */}
+          <AccordionItem value="roles" className="border-none">
+            <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+              <div className="flex items-center gap-2">
+                <Users className="w-3.5 h-3.5 text-primary" />
+                Incident Role Ecosystem — 22 Roles (RACI + NIST CSF)
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="px-3 pb-3">
+              <IncidentRoleEcosystem severity={alert.severity} compact={compact} />
             </AccordionContent>
           </AccordionItem>
         </Accordion>
