@@ -29,6 +29,7 @@ const authenticatedNavItems = [
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Assessment", path: "/assessment" },
   { label: "Enterprise Sim", path: "/enterprise-sim" },
+  { label: "Mentor Guide", path: "/mentor-guide" },
   { label: "Mentor", path: "/mentor" },
   { label: "Support", path: "/support" },
 ];
