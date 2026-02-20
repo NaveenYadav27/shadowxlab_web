@@ -11,12 +11,20 @@ import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
+  Collapsible, CollapsibleContent, CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+import {
   Building2, Shield, Users, Scale, Briefcase, BadgeIndianRupee,
   TrendingDown, Eye, Search, Radio, Server, Globe, Lock,
   FileText, Megaphone, UserCheck, Landmark, AlertTriangle,
   ChevronRight, Layers, Network, Cloud, Bug, Gavel,
-  HeartPulse, Phone, ShieldCheck, BookOpen, Target
+  HeartPulse, Phone, ShieldCheck, BookOpen, Target,
+  GraduationCap, Lightbulb, AlertOctagon, Link2, Swords, Brain
 } from 'lucide-react';
+import {
+  TEACHING_PHASES, CROSS_ROLE_DEPENDENCIES, ECOSYSTEM_CONCEPTS,
+  WAR_ROOM_SCENARIOS, TEACHING_PRINCIPLES,
+} from '../data/mentorIncidentGuide';
 
 // --- Types ---
 
@@ -638,6 +646,7 @@ interface IncidentRoleEcosystemProps {
 
 export const IncidentRoleEcosystem = ({ severity, compact = false }: IncidentRoleEcosystemProps) => {
   const [expandedRole, setExpandedRole] = useState<string | null>(null);
+  const [showMentorGuide, setShowMentorGuide] = useState(false);
   const tiers = ['executive', 'governance', 'technical', 'business', 'external'] as const;
 
   return (
@@ -763,6 +772,310 @@ export const IncidentRoleEcosystem = ({ severity, compact = false }: IncidentRol
             </div>
           );
         })}
+
+        {/* === MENTOR TEACHING GUIDE === */}
+        <div className="mt-3 rounded-lg border border-primary/20 overflow-hidden">
+          <Collapsible open={showMentorGuide} onOpenChange={setShowMentorGuide}>
+            <CollapsibleTrigger className="w-full px-3 py-2.5 flex items-center gap-2 bg-primary/5 hover:bg-primary/10 transition-colors border-b border-primary/10">
+              <GraduationCap className="w-4 h-4 text-primary" />
+              <span className="text-[11px] font-bold text-primary">Mentor's Teaching Guide — Incident Ecosystem</span>
+              <Badge variant="outline" className="text-[7px] px-1 py-0 border-primary/20 text-primary ml-1">Faculty Only</Badge>
+              <ChevronRight className={cn("w-3.5 h-3.5 text-primary ml-auto transition-transform", showMentorGuide && "rotate-90")} />
+            </CollapsibleTrigger>
+
+            <CollapsibleContent>
+              <div className="bg-card/40">
+                <Accordion type="multiple" className="divide-y divide-border/20">
+
+                  {/* Teaching Principles */}
+                  <AccordionItem value="principles" className="border-none">
+                    <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                      <div className="flex items-center gap-2">
+                        <Brain className="w-3.5 h-3.5 text-primary" />
+                        Core Teaching Principles ({TEACHING_PRINCIPLES.length})
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <div className="space-y-2">
+                        {TEACHING_PRINCIPLES.map((p, i) => (
+                          <div key={i} className="rounded-md border border-primary/10 bg-primary/5 p-2">
+                            <div className="text-[10px] font-semibold text-primary mb-0.5">{p.principle}</div>
+                            <p className="text-[9px] text-foreground/80 leading-relaxed">{p.explanation}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Progressive Teaching Phases */}
+                  <AccordionItem value="phases" className="border-none">
+                    <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                      <div className="flex items-center gap-2">
+                        <Layers className="w-3.5 h-3.5 text-primary" />
+                        Progressive Teaching Phases ({TEACHING_PHASES.length} Phases)
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <Accordion type="single" collapsible className="space-y-1">
+                        {TEACHING_PHASES.map(phase => (
+                          <AccordionItem key={phase.id} value={phase.id} className="border border-border/20 rounded-md overflow-hidden">
+                            <AccordionTrigger className="px-2.5 py-1.5 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                              <div className="flex items-center gap-2 text-left">
+                                <Badge variant="outline" className="text-[7px] px-1 py-0 border-primary/30 text-primary shrink-0">{phase.phase}</Badge>
+                                <span className="truncate">{phase.title}</span>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-2.5 pb-2.5 space-y-2">
+                              {/* Objective */}
+                              <div className="rounded border border-border/15 p-2 bg-secondary/5">
+                                <div className="text-[8px] text-muted-foreground font-semibold mb-0.5">OBJECTIVE</div>
+                                <p className="text-[9px] text-foreground/80 leading-relaxed">{phase.objective}</p>
+                              </div>
+
+                              {/* Mentor Narrative */}
+                              <div className="rounded border border-primary/15 bg-primary/5 p-2">
+                                <div className="text-[8px] text-primary font-semibold mb-0.5 flex items-center gap-1">
+                                  <GraduationCap className="w-2.5 h-2.5" /> MENTOR NARRATIVE
+                                </div>
+                                <p className="text-[9px] text-foreground/80 leading-relaxed italic">"{phase.mentorNarrative}"</p>
+                              </div>
+
+                              {/* Key Question */}
+                              <div className="rounded border border-warning/15 bg-warning/5 p-2">
+                                <div className="text-[8px] text-warning font-semibold mb-0.5">KEY QUESTION FOR STUDENTS</div>
+                                <p className="text-[9px] text-foreground/80 leading-relaxed">{phase.keyQuestion}</p>
+                              </div>
+
+                              {/* Misconception → Corrected Thinking */}
+                              <div className="grid grid-cols-2 gap-2">
+                                <div className="rounded border border-destructive/15 bg-destructive/5 p-2">
+                                  <div className="text-[7px] text-destructive font-semibold mb-0.5 flex items-center gap-1">
+                                    <AlertOctagon className="w-2.5 h-2.5" /> COMMON MISCONCEPTION
+                                  </div>
+                                  <p className="text-[8px] text-foreground/70 leading-relaxed">{phase.commonMisconception}</p>
+                                </div>
+                                <div className="rounded border border-emerald-500/15 bg-emerald-500/5 p-2">
+                                  <div className="text-[7px] text-emerald-400 font-semibold mb-0.5 flex items-center gap-1">
+                                    <Lightbulb className="w-2.5 h-2.5" /> CORRECTED THINKING
+                                  </div>
+                                  <p className="text-[8px] text-foreground/70 leading-relaxed">{phase.correctedThinking}</p>
+                                </div>
+                              </div>
+
+                              {/* Roles Introduced */}
+                              <div className="flex flex-wrap items-center gap-1">
+                                <span className="text-[8px] text-muted-foreground font-semibold">Roles Introduced:</span>
+                                {phase.rolesIntroduced.map(id => (
+                                  <Badge key={id} variant="outline" className="text-[7px] px-1 py-0 border-primary/20 text-primary">
+                                    {INCIDENT_ROLES.find(r => r.id === id)?.shortTitle || id}
+                                  </Badge>
+                                ))}
+                              </div>
+
+                              {/* Real-World Failure Pattern */}
+                              <div className="rounded border border-destructive/20 bg-destructive/5 p-2 space-y-1">
+                                <div className="text-[8px] text-destructive font-semibold flex items-center gap-1">
+                                  <AlertTriangle className="w-2.5 h-2.5" /> REAL-WORLD FAILURE PATTERN
+                                </div>
+                                <p className="text-[8px] text-foreground/70"><span className="text-muted-foreground font-semibold">Scenario:</span> {phase.realWorldFailure.scenario}</p>
+                                <p className="text-[8px] text-foreground/70"><span className="text-destructive/80 font-semibold">What went wrong:</span> {phase.realWorldFailure.whatWentWrong}</p>
+                                <p className="text-[8px] text-foreground/70"><span className="text-destructive/80 font-semibold">Consequence:</span> {phase.realWorldFailure.consequence}</p>
+                                <div className="rounded bg-secondary/20 p-1.5 mt-1">
+                                  <p className="text-[8px] text-primary font-medium"><span className="font-semibold">Lesson:</span> {phase.realWorldFailure.lesson}</p>
+                                </div>
+                              </div>
+
+                              {/* Assessment Checkpoint */}
+                              <div className="rounded border border-border/20 bg-secondary/5 p-2">
+                                <div className="text-[8px] text-muted-foreground font-semibold mb-0.5">ASSESSMENT CHECKPOINT</div>
+                                <p className="text-[9px] text-foreground/80 leading-relaxed">{phase.assessmentCheckpoint}</p>
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Deep Ecosystem Concepts */}
+                  <AccordionItem value="concepts" className="border-none">
+                    <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                      <div className="flex items-center gap-2">
+                        <Lightbulb className="w-3.5 h-3.5 text-warning" />
+                        Deep Ecosystem Concepts ({ECOSYSTEM_CONCEPTS.length})
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <div className="space-y-1.5">
+                        {ECOSYSTEM_CONCEPTS.map(concept => (
+                          <Collapsible key={concept.id}>
+                            <CollapsibleTrigger className="w-full px-2.5 py-1.5 rounded-md border border-border/20 flex items-center gap-2 text-left hover:bg-secondary/5 transition-colors">
+                              <Badge variant="outline" className={cn("text-[7px] px-1 py-0 shrink-0", {
+                                'border-emerald-500/30 text-emerald-400': concept.depth === 'foundational',
+                                'border-warning/30 text-warning': concept.depth === 'intermediate',
+                                'border-destructive/30 text-destructive': concept.depth === 'advanced',
+                              })}>{concept.depth}</Badge>
+                              <span className="text-[9px] font-semibold flex-1">{concept.concept}</span>
+                              <ChevronRight className="w-3 h-3 text-muted-foreground" />
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="px-2.5 pb-2 pt-1 space-y-1.5">
+                              <p className="text-[9px] text-foreground/80 leading-relaxed">{concept.explanation}</p>
+                              <div className="rounded border border-primary/10 bg-primary/5 p-1.5">
+                                <div className="text-[7px] text-primary font-semibold mb-0.5">WHY IT MATTERS</div>
+                                <p className="text-[8px] text-foreground/70">{concept.whyItMatters}</p>
+                              </div>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <div className="rounded border border-emerald-500/10 bg-emerald-500/5 p-1.5">
+                                  <div className="text-[7px] text-emerald-400 font-semibold mb-0.5">HOW TO TEACH</div>
+                                  <p className="text-[8px] text-foreground/70">{concept.howToTeach}</p>
+                                </div>
+                                <div className="rounded border border-destructive/10 bg-destructive/5 p-1.5">
+                                  <div className="text-[7px] text-destructive font-semibold mb-0.5">ANTI-PATTERN</div>
+                                  <p className="text-[8px] text-foreground/70">{concept.antiPattern}</p>
+                                </div>
+                              </div>
+                            </CollapsibleContent>
+                          </Collapsible>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* Cross-Role Dependencies */}
+                  <AccordionItem value="dependencies" className="border-none">
+                    <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                      <div className="flex items-center gap-2">
+                        <Link2 className="w-3.5 h-3.5 text-primary" />
+                        Cross-Role Dependencies ({CROSS_ROLE_DEPENDENCIES.length})
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <div className="space-y-1.5">
+                        {CROSS_ROLE_DEPENDENCIES.map(dep => (
+                          <Collapsible key={dep.id}>
+                            <CollapsibleTrigger className="w-full px-2.5 py-1.5 rounded-md border border-border/20 flex items-center gap-2 text-left hover:bg-secondary/5 transition-colors">
+                              <Link2 className="w-3 h-3 text-primary shrink-0" />
+                              <span className="text-[9px] font-semibold flex-1">{dep.title}</span>
+                              <div className="flex gap-0.5">
+                                {dep.roles.slice(0, 3).map(id => (
+                                  <Badge key={id} variant="outline" className="text-[6px] px-0.5 py-0 border-border/30">
+                                    {INCIDENT_ROLES.find(r => r.id === id)?.shortTitle || id}
+                                  </Badge>
+                                ))}
+                                {dep.roles.length > 3 && <Badge variant="outline" className="text-[6px] px-0.5 py-0 border-border/20">+{dep.roles.length - 3}</Badge>}
+                              </div>
+                              <ChevronRight className="w-3 h-3 text-muted-foreground" />
+                            </CollapsibleTrigger>
+                            <CollapsibleContent className="px-2.5 pb-2 pt-1 space-y-1.5">
+                              <p className="text-[9px] text-foreground/80 leading-relaxed">{dep.description}</p>
+                              <div className="grid grid-cols-2 gap-1.5">
+                                <div className="rounded border border-destructive/10 bg-destructive/5 p-1.5">
+                                  <div className="text-[7px] text-destructive font-semibold mb-0.5">FAILURE MODE</div>
+                                  <p className="text-[8px] text-foreground/70">{dep.failureMode}</p>
+                                </div>
+                                <div className="rounded border border-warning/10 bg-warning/5 p-1.5">
+                                  <div className="text-[7px] text-warning font-semibold mb-0.5">OPERATIONAL IMPACT</div>
+                                  <p className="text-[8px] text-foreground/70">{dep.operationalImpact}</p>
+                                </div>
+                              </div>
+                              <div className="rounded border border-primary/15 bg-primary/5 p-1.5">
+                                <div className="text-[7px] text-primary font-semibold mb-0.5 flex items-center gap-1">
+                                  <GraduationCap className="w-2.5 h-2.5" /> MENTOR INSIGHT
+                                </div>
+                                <p className="text-[8px] text-foreground/70 italic">{dep.mentorInsight}</p>
+                              </div>
+                            </CollapsibleContent>
+                          </Collapsible>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  {/* War Room Scenarios */}
+                  <AccordionItem value="warroom" className="border-none">
+                    <AccordionTrigger className="px-3 py-2 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                      <div className="flex items-center gap-2">
+                        <Swords className="w-3.5 h-3.5 text-destructive" />
+                        War Room Scenarios ({WAR_ROOM_SCENARIOS.length})
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-3 pb-3">
+                      <Accordion type="single" collapsible className="space-y-1">
+                        {WAR_ROOM_SCENARIOS.map(scenario => (
+                          <AccordionItem key={scenario.id} value={scenario.id} className="border border-border/20 rounded-md overflow-hidden">
+                            <AccordionTrigger className="px-2.5 py-1.5 text-[10px] font-semibold hover:no-underline hover:bg-secondary/10">
+                              <div className="flex items-center gap-2 text-left">
+                                <Badge variant="outline" className={cn("text-[7px] px-1 py-0 shrink-0",
+                                  scenario.severity === 'critical' ? 'border-destructive/30 text-destructive' : 'border-warning/30 text-warning'
+                                )}>{scenario.severity}</Badge>
+                                <span className="truncate">{scenario.title}</span>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="px-2.5 pb-2.5 space-y-2">
+                              {/* Narrative */}
+                              <div className="rounded border border-border/15 bg-secondary/5 p-2">
+                                <div className="text-[8px] text-muted-foreground font-semibold mb-0.5">SCENARIO</div>
+                                <p className="text-[9px] text-foreground/80 leading-relaxed">{scenario.narrative}</p>
+                              </div>
+
+                              {/* Role Activation Sequence */}
+                              <div className="rounded border border-primary/10 p-2">
+                                <div className="text-[8px] text-primary font-semibold mb-1">ROLE ACTIVATION SEQUENCE</div>
+                                <div className="space-y-0.5">
+                                  {scenario.roleActivationSequence.map((step, i) => (
+                                    <div key={i} className="flex items-start gap-1.5 text-[8px] text-foreground/70">
+                                      <ChevronRight className="w-2.5 h-2.5 text-primary flex-shrink-0 mt-0.5" />
+                                      <span className="font-mono">{step}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+
+                              {/* Decision Points */}
+                              <div className="space-y-1.5">
+                                <div className="text-[8px] text-warning font-semibold">CRITICAL DECISION POINTS</div>
+                                {scenario.decisionPoints.map((dp, i) => (
+                                  <div key={i} className="rounded border border-warning/15 bg-warning/5 p-2 space-y-1">
+                                    <div className="flex items-center gap-2">
+                                      <Badge variant="outline" className="text-[7px] px-1 py-0 border-warning/30 text-warning font-mono">{dp.timeOffset}</Badge>
+                                      <span className="text-[8px] text-foreground/80 font-medium">{dp.decision}</span>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5 mt-1">
+                                      <div className="rounded bg-emerald-500/5 border border-emerald-500/10 p-1.5">
+                                        <div className="text-[7px] text-emerald-400 font-semibold mb-0.5">✓ CORRECT</div>
+                                        <p className="text-[8px] text-foreground/70">{dp.correctAction}</p>
+                                      </div>
+                                      <div className="rounded bg-destructive/5 border border-destructive/10 p-1.5">
+                                        <div className="text-[7px] text-destructive font-semibold mb-0.5">✗ WRONG</div>
+                                        <p className="text-[8px] text-foreground/70">{dp.wrongAction}</p>
+                                      </div>
+                                    </div>
+                                    <p className="text-[8px] text-warning/80 mt-0.5"><span className="font-semibold">Consequence:</span> {dp.consequence}</p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* Debrief Questions */}
+                              <div className="rounded border border-border/15 bg-secondary/5 p-2">
+                                <div className="text-[8px] text-muted-foreground font-semibold mb-1">DEBRIEF QUESTIONS</div>
+                                <ol className="space-y-0.5 list-decimal list-inside">
+                                  {scenario.debriefQuestions.map((q, i) => (
+                                    <li key={i} className="text-[8px] text-foreground/70">{q}</li>
+                                  ))}
+                                </ol>
+                              </div>
+                            </AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                </Accordion>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
       </div>
     </TooltipProvider>
   );
