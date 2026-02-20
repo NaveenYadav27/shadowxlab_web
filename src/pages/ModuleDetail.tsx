@@ -28,6 +28,9 @@ import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ran
 import { insiderShortcutScenario } from "@/simulation/workday/scenarios/insiderShortcut";
 import { WorkdayScenario } from "@/simulation/workday/types";
 import { CyberOPSAlignmentPanel } from "@/components/modules/CyberOPSAlignmentPanel";
+import { useAnalystRole } from "@/hooks/useAnalystRole";
+import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTierMapping";
+import { ShieldCheck } from "lucide-react";
 
 const ModuleDetail = () => {
   const { id } = useParams();
@@ -38,10 +41,14 @@ const ModuleDetail = () => {
   const { toast } = useToast();
   const { user } = useAuth();
   const { isAdmin, canAccessModule: rbacCanAccessModule, isDemoUser } = useRBAC();
+  const { tier: analystTier } = useAnalystRole();
   const [showUpgrade, setShowUpgrade] = useState(false);
   
-  // Use RBAC for access control
-  const canAccessModule = isAdmin || rbacCanAccessModule(moduleId);
+  const requiredTier = getRequiredTierForModule(moduleId);
+  const tierAccessGranted = isAdmin || canTierAccessModule(analystTier, moduleId);
+  
+  // Use RBAC for enrollment + tier for progressive unlock
+  const canAccessModule = isAdmin || (rbacCanAccessModule(moduleId) && tierAccessGranted);
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
@@ -316,6 +323,14 @@ const ModuleDetail = () => {
                   {String(module.id).padStart(2, '0')}
                 </span>
                 <StageIndicator stage={module.stage} />
+                {requiredTier && (
+                  <span className={cn(
+                    "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border",
+                    requiredTier.bgColor, requiredTier.color, requiredTier.borderColor
+                  )}>
+                    {requiredTier.shortLabel}
+                  </span>
+                )}
               </div>
 
               {/* Title */}
@@ -348,10 +363,15 @@ const ModuleDetail = () => {
                 <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30 cursor-pointer" onClick={() => setShowUpgrade(true)}>
                   <div className="flex items-center gap-2 text-warning">
                     <Lock className="w-5 h-5" />
-                    <span className="font-medium">Enrollment Required</span>
+                    <span className="font-medium">
+                      {!rbacCanAccessModule(moduleId) ? 'Enrollment Required' : 'Tier Promotion Required'}
+                    </span>
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Contact your admin to get enrolled in this course.
+                    {!rbacCanAccessModule(moduleId) 
+                      ? 'Contact your admin to get enrolled in this course.'
+                      : `This module requires ${requiredTier?.label || 'a higher analyst tier'}. Ask your admin to promote your tier.`
+                    }
                   </p>
                 </div>
               )}
