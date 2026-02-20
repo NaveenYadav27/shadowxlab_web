@@ -1,5 +1,5 @@
 // SHADOWXLAB Labs Page - Functional Interactive Labs with RBAC
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useRBAC } from "@/hooks/useRBAC";
 import { UpgradeModal } from "@/components/modals/UpgradeModal";
+import { SortFilterBar, type FilterState } from "@/components/filters/SortFilterBar";
+import { getRequiredTierForModule } from "@/config/roleTierMapping";
 import { 
   Play, Clock, Target, Award, ChevronRight, 
   ArrowLeft, Shield, BookOpen, AlertTriangle, Lock
@@ -27,6 +29,38 @@ const Labs = () => {
   
   // Use persistent state for completions
   const { completedLabs, labScores, markLabComplete } = useLabCompletions();
+
+  // Sort & Filter state
+  const [filters, setFilters] = useState<FilterState>({
+    roleTier: 'all', sort: 'default', severity: 'all', mitreTactic: 'all',
+  });
+
+  const filteredLabs = useMemo(() => {
+    let labs = [...allLabs];
+    // Filter by role tier
+    if (filters.roleTier !== 'all') {
+      const tierRanges: Record<string, [number, number]> = {
+        soc_l1: [1, 6], soc_l2: [7, 12], soc_l3: [13, 16], incident_commander: [17, 19],
+      };
+      const range = tierRanges[filters.roleTier];
+      if (range) labs = labs.filter(l => l.moduleId >= range[0] && l.moduleId <= range[1]);
+    }
+    // Sort
+    if (filters.sort === 'difficulty-asc') {
+      const order = { beginner: 0, intermediate: 1, advanced: 2 };
+      labs.sort((a, b) => (order[a.difficulty] ?? 0) - (order[b.difficulty] ?? 0));
+    } else if (filters.sort === 'difficulty-desc') {
+      const order = { beginner: 0, intermediate: 1, advanced: 2 };
+      labs.sort((a, b) => (order[b.difficulty] ?? 0) - (order[a.difficulty] ?? 0));
+    } else if (filters.sort === 'progress') {
+      labs.sort((a, b) => {
+        const ac = completedLabs.has(a.id) ? 1 : 0;
+        const bc = completedLabs.has(b.id) ? 1 : 0;
+        return ac - bc; // incomplete first
+      });
+    }
+    return labs;
+  }, [filters, completedLabs]);
 
   const selectedLab = selectedLabId ? getLabById(selectedLabId) : null;
 
@@ -147,8 +181,18 @@ const Labs = () => {
         {/* Labs Grid */}
         <section className="py-12">
           <div className="container mx-auto px-4">
+            <SortFilterBar
+              filters={filters}
+              onChange={setFilters}
+              showRoleTier
+              showSeverity={false}
+              showMitre={false}
+              showDifficulty
+              showProgress
+              className="mb-6"
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {allLabs.map((lab) => {
+              {filteredLabs.map((lab) => {
                 const hasAccess = canAccessLab(lab.id);
                 return (
                   <LabCard

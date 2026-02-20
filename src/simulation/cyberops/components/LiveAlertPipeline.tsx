@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useCyberOPSState, type AlertStage, type LiveAlert } from '../state/CyberOPSStateEngine';
 import { OperationalContextPanel } from './OperationalContextPanel';
 import { ActionGatePanel } from './ActionGatePanel';
+import { SortFilterBar, ALERT_SORT_OPTIONS, type FilterState } from '@/components/filters/SortFilterBar';
 import {
   Radio, Search, Microscope, ShieldAlert, CheckCircle2, Archive,
   ChevronRight, ChevronDown, AlertTriangle, Clock, User, X,
@@ -38,14 +39,40 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
   const [acknowledgedAlerts, setAcknowledgedAlerts] = useState<Set<string>>(new Set());
   const [selectedTier, setSelectedTier] = useState<'L1' | 'L2' | 'L3'>('L1');
   const [isPipelineOpen, setIsPipelineOpen] = useState(false);
+  const [filters, setFilters] = useState<FilterState>({
+    roleTier: 'all', sort: 'default', severity: 'all', mitreTactic: 'all',
+  });
+
+  // Filtered alerts
+  const filteredAlerts = useMemo(() => {
+    let alerts = [...state.alerts];
+    if (filters.severity !== 'all') {
+      alerts = alerts.filter(a => a.severity === filters.severity);
+    }
+    if (filters.mitreTactic !== 'all') {
+      alerts = alerts.filter(a => a.mitreTactic === filters.mitreTactic);
+    }
+    if (filters.sort === 'severity-desc') {
+      const order = { critical: 0, high: 1, medium: 2, low: 3 };
+      alerts.sort((a, b) => (order[a.severity] ?? 4) - (order[b.severity] ?? 4));
+    } else if (filters.sort === 'severity-asc') {
+      const order = { critical: 0, high: 1, medium: 2, low: 3 };
+      alerts.sort((a, b) => (order[b.severity] ?? 4) - (order[a.severity] ?? 4));
+    } else if (filters.sort === 'sla') {
+      alerts.sort((a, b) => a.slaDeadline - b.slaDeadline);
+    } else if (filters.sort === 'mitre') {
+      alerts.sort((a, b) => (a.mitreTactic || '').localeCompare(b.mitreTactic || ''));
+    }
+    return alerts;
+  }, [state.alerts, filters]);
 
   const byStage = useMemo(() => {
     const map: Record<AlertStage, LiveAlert[]> = {
       detected: [], triaged: [], investigating: [], containing: [], resolved: [], closed: [],
     };
-    state.alerts.forEach(a => map[a.stage]?.push(a));
+    filteredAlerts.forEach(a => map[a.stage]?.push(a));
     return map;
-  }, [state.alerts]);
+  }, [filteredAlerts]);
 
   const toggleExpand = (id: string) => {
     setExpandedAlert(prev => prev === id ? null : id);
@@ -95,6 +122,18 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
 
       {isPipelineOpen && (
         <div className="space-y-3 animate-in slide-in-from-top-2 duration-200">
+          <SortFilterBar
+            filters={filters}
+            onChange={setFilters}
+            showRoleTier={false}
+            showSeverity
+            showMitre
+            showDifficulty={false}
+            showProgress={false}
+            sortOptions={ALERT_SORT_OPTIONS}
+            compact
+            className="mb-1"
+          />
           <div className="flex items-center justify-end gap-3 px-1">
             <div className="flex items-center gap-1 text-[10px]">
               <span className="text-muted-foreground">Acting as:</span>
@@ -146,7 +185,7 @@ export const LiveAlertPipeline = ({ className }: { className?: string }) => {
           </div>
 
           <div className="space-y-1 max-h-[400px] overflow-y-auto">
-            {state.alerts.filter(a => a.stage !== 'closed').slice(0, 15).map(alert => {
+            {filteredAlerts.filter(a => a.stage !== 'closed').slice(0, 20).map(alert => {
               const stageInfo = STAGES.find(s => s.key === alert.stage)!;
               const slaRemaining = Math.max(0, Math.round((alert.slaDeadline - Date.now()) / 60000));
               const isExpanded = expandedAlert === alert.id;
