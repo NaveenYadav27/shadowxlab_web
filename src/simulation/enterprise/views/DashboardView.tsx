@@ -1,8 +1,10 @@
-// SHADOWXLAB - Enterprise Dashboard View (placeholder for future full dashboard)
+// SHADOWXLAB - Enterprise Dashboard View with tiered explanations
 
 import React from 'react';
 import { useEnterprise } from '../EnterpriseContext';
 import { EnterpriseOpsHub } from '../panels/EnterpriseOpsHub';
+import { TieredTooltip } from '@/components/ui/TieredTooltip';
+import { TIERED_METRIC_EXPLANATIONS } from '@/data/tieredExplanations';
 import { cn } from '@/lib/utils';
 import {
   Shield, Activity, TrendingUp, DollarSign, Scale,
@@ -49,15 +51,16 @@ export const DashboardView: React.FC = () => {
         </p>
       </div>
 
-      {/* Metric cards */}
+      {/* Metric cards with tiered tooltips */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {metricCards.map((m, i) => {
           const Icon = m.icon;
-          return (
+          const tieredExplanation = TIERED_METRIC_EXPLANATIONS[m.label];
+
+          const card = (
             <div
-              key={i}
               className={cn(
-                'p-4 rounded-xl border',
+                'p-4 rounded-xl border cursor-default',
                 m.bad ? 'border-destructive/30 bg-destructive/5' : 'border-border/50 bg-card/50'
               )}
             >
@@ -70,6 +73,16 @@ export const DashboardView: React.FC = () => {
               </div>
             </div>
           );
+
+          if (tieredExplanation) {
+            return (
+              <TieredTooltip key={i} explanations={tieredExplanation}>
+                {card}
+              </TieredTooltip>
+            );
+          }
+
+          return <React.Fragment key={i}>{card}</React.Fragment>;
         })}
       </div>
 
