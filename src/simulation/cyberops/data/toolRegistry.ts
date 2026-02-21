@@ -21,6 +21,9 @@ export const cyberopsTools: CyberOPSTool[] = [
   // Vulnerability & Risk Management
   { id: 'vuln-scanner', name: 'Vuln Management', category: 'vuln_risk', description: 'Vulnerability scanner results, CVE/CVSS analysis, asset risk scoring, remediation tracking, and compliance posture', icon: 'Bug', status: 'active', courseLinks: ['soc', 'ccna'] },
 
+  // Analyst Workstation
+  { id: 'analyst-terminal', name: 'Analyst Terminal', category: 'security_ops', description: 'Interactive Linux terminal — file system navigation, log analysis, grep, ps, netstat, and incident investigation commands', icon: 'Terminal', status: 'active', courseLinks: ['soc', 'linux'] },
+
   // Governance, Risk & Operational Resilience
   { id: 'governance-resilience', name: 'Governance & Resilience', category: 'governance_resilience', description: 'Unified incident-to-control mapping, SLA enforcement, compliance coverage, risk register, operational maturity scoring, and executive reporting', icon: 'Shield', status: 'active', courseLinks: ['soc', 'itsm'] },
 ];
