@@ -25,12 +25,12 @@ export const ANALYST_TIER_OPTIONS: { value: AnalystTier; label: string }[] = [
 
 // Defines which tools/consoles each tier can see
 export const TIER_VISIBLE_TOOLS: Record<AnalystTier, string[]> = {
-  soc_l1: ['siem', 'edr', 'ticketing'],
-  soc_l2: ['siem', 'edr', 'firewall', 'ids', 'ticketing', 'soar', 'network-analyzer'],
-  soc_l3: ['siem', 'edr', 'firewall', 'ids', 'soar', 'network-analyzer', 'ticketing', 'cloud-console', 'idam', 'pam', 'vm-manager'],
-  grc_analyst: ['grc-dashboard', 'idam', 'ticketing', 'siem'],
-  threat_hunter: ['siem', 'edr', 'network-analyzer', 'ids', 'firewall', 'cloud-console'],
-  incident_commander: ['siem', 'edr', 'firewall', 'ids', 'soar', 'network-analyzer', 'ticketing', 'cloud-console', 'idam', 'pam', 'vm-manager', 'grc-dashboard', 'cicd'],
+  soc_l1: ['siem', 'edr', 'ticketing', 'analyst-terminal'],
+  soc_l2: ['siem', 'edr', 'firewall', 'ids', 'ticketing', 'soar', 'network-analyzer', 'analyst-terminal', 'vuln-scanner'],
+  soc_l3: ['siem', 'edr', 'firewall', 'ids', 'soar', 'network-analyzer', 'ticketing', 'cloud-console', 'idam', 'pam', 'vm-manager', 'analyst-terminal', 'vuln-scanner', 'identity-cloud'],
+  grc_analyst: ['grc-dashboard', 'idam', 'ticketing', 'siem', 'governance-resilience', 'vuln-scanner'],
+  threat_hunter: ['siem', 'edr', 'network-analyzer', 'ids', 'firewall', 'cloud-console', 'analyst-terminal', 'vuln-scanner'],
+  incident_commander: ['siem', 'edr', 'firewall', 'ids', 'soar', 'network-analyzer', 'ticketing', 'cloud-console', 'idam', 'pam', 'vm-manager', 'grc-dashboard', 'cicd', 'analyst-terminal', 'vuln-scanner', 'identity-cloud', 'governance-resilience', 'ids-ips'],
 };
 
 // Defines which alert categories each tier sees
