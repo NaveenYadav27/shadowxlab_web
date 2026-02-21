@@ -10,6 +10,7 @@ import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const publicNavItems = [
+  { label: "Platform", path: "/platform-overview" },
   { label: "Enterprise", path: "/enterprise" },
   { label: "Academic", path: "/academic" },
   { label: "Bootcamp", path: "/bootcamp" },

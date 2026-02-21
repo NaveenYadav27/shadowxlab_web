@@ -26,6 +26,7 @@ import WhyShadowXLab from "./pages/WhyShadowXLab";
 import Enterprise from "./pages/Enterprise";
 import Academic from "./pages/Academic";
 import Contact from "./pages/Contact";
+import PlatformOverview from "./pages/PlatformOverview";
 
 // Auth pages
 import SignIn from "./pages/SignIn";
@@ -97,6 +98,7 @@ const App = () => (
               <Route path="/live-labs" element={<LiveLabs />} />
               <Route path="/enterprise" element={<Enterprise />} />
               <Route path="/academic" element={<Academic />} />
+              <Route path="/platform-overview" element={<PlatformOverview />} />
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
               <Route path="/login" element={<SignIn />} />
