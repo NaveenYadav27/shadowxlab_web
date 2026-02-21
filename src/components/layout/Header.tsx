@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { LogOut, Menu, ShieldCheck, ChevronDown } from "lucide-react";
+import { LogOut, Menu, ShieldCheck, ChevronDown, Shield } from "lucide-react";
 import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 
@@ -43,6 +44,7 @@ export const Header = () => {
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const { user, isAdmin } = useAuth();
+  const { tier, tierLabel, loading: roleLoading } = useAnalystRole();
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -146,6 +148,20 @@ export const Header = () => {
               )}
               {user ? (
                 <div className="flex items-center gap-2">
+                  {!roleLoading && tier && (
+                    <span className={cn(
+                      "flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border",
+                      tier === 'soc_l1' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+                      tier === 'soc_l2' && "bg-amber-500/10 text-amber-400 border-amber-500/30",
+                      tier === 'soc_l3' && "bg-orange-500/10 text-orange-400 border-orange-500/30",
+                      tier === 'grc_analyst' && "bg-violet-500/10 text-violet-400 border-violet-500/30",
+                      tier === 'threat_hunter' && "bg-rose-500/10 text-rose-400 border-rose-500/30",
+                      tier === 'incident_commander' && "bg-red-500/10 text-red-400 border-red-500/30",
+                    )}>
+                      <Shield className="w-3 h-3" />
+                      {tierLabel.split('—')[0].trim()}
+                    </span>
+                  )}
                   <Link to="/profile">
                     <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
                       Profile
