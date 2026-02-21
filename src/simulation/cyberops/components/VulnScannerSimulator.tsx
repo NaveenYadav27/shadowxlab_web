@@ -11,7 +11,21 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert5W1HPanel, type AlertContext } from './Alert5W1HPanel';
 import { vulnFindings, scanProfiles, assetRiskProfiles, getCvssSeverityColor, getCvssSeverityBg, type VulnScanResult } from '../data/vulnScanData';
+
+// Map a VulnScanResult to AlertContext for 5W1H investigation
+const vulnToAlertContext = (vuln: VulnScanResult): AlertContext => ({
+  severity: vuln.severity,
+  source: 'Vulnerability Scanner',
+  description: `${vuln.title} — ${vuln.description}`,
+  affectedAssets: [vuln.affectedAsset],
+  mitreTactic: vuln.mitreTactic,
+  mitreId: vuln.mitreTechnique,
+  timestamp: vuln.discoveredAt,
+  hostname: vuln.affectedAsset,
+  sourceIP: vuln.service ? `${vuln.affectedAsset}:${vuln.port || 'N/A'}` : undefined,
+});
 
 const sevBadge: Record<string, string> = {
   critical: 'bg-destructive/20 text-destructive border-destructive/40',
@@ -380,6 +394,15 @@ const VulnDetailPanel: React.FC<{ vuln: VulnScanResult }> = ({ vuln }) => (
     {/* Role Tier */}
     <div className="text-[10px] text-muted-foreground/60 pt-2 border-t border-border/20">
       Assigned Role Tier: <span className="font-semibold text-primary">{vuln.roleTier}</span> — Discovered: {vuln.discoveredAt}
+    </div>
+
+    {/* 5W1H Investigation Framework */}
+    <div className="pt-2 border-t border-border/20">
+      <Alert5W1HPanel
+        alert={vulnToAlertContext(vuln)}
+        alertId={`vuln-5w1h-${vuln.id}`}
+        className="border-primary/15"
+      />
     </div>
   </div>
 );
