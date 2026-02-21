@@ -1,13 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { LogOut, Menu, ShieldCheck } from "lucide-react";
+import { LogOut, Menu, ShieldCheck, ChevronDown } from "lucide-react";
 import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 const publicNavItems = [
   { label: "Platform", path: "/platform-overview" },
@@ -15,32 +14,50 @@ const publicNavItems = [
   { label: "Academic", path: "/academic" },
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Free Intro", path: "/free-intro" },
-  { label: "Mentor", path: "/mentor" },
-  { label: "Reviews", path: "/reviews" },
-  { label: "About", path: "/about" },
 ];
 
-const authenticatedNavItems = [
+const primaryAuthNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "Labs", path: "/labs" },
   { label: "CyberOPS", path: "/cyberops" },
+  { label: "Assessment", path: "/assessment" },
+  { label: "Support", path: "/support" },
+];
+
+const secondaryAuthNavItems = [
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Tool Explorer", path: "/tool-explorer" },
   { label: "Tool Modules", path: "/tool-modules" },
   { label: "SOC Tools", path: "/soc-tools" },
-  { label: "Assessment", path: "/assessment" },
   { label: "Enterprise Sim", path: "/enterprise-sim" },
   { label: "Mentor Guide", path: "/mentor-guide" },
   { label: "Mentor", path: "/mentor" },
-  { label: "Support", path: "/support" },
+  { label: "Live Labs", path: "/live-labs" },
 ];
 
 export const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const { user, isAdmin } = useAuth();
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const isSecondaryActive = secondaryAuthNavItems.some(
+    (item) => location.pathname === item.path
+  );
 
   return (
     <>
@@ -58,7 +75,7 @@ export const Header = () => {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {(user ? authenticatedNavItems : publicNavItems).map((item) => (
+              {(user ? primaryAuthNavItems : publicNavItems).map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
@@ -72,6 +89,44 @@ export const Header = () => {
                   {item.label}
                 </Link>
               ))}
+
+              {/* More dropdown for authenticated users */}
+              {user && (
+                <div ref={moreRef} className="relative">
+                  <button
+                    onClick={() => setMoreOpen((v) => !v)}
+                    className={cn(
+                      "flex items-center gap-1 px-3 xl:px-4 py-2 rounded-md text-xs font-medium transition-all duration-200",
+                      isSecondaryActive
+                        ? "text-primary bg-primary/10"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    More
+                    <ChevronDown className={cn("w-3 h-3 transition-transform", moreOpen && "rotate-180")} />
+                  </button>
+
+                  {moreOpen && (
+                    <div className="absolute top-full right-0 mt-1 w-48 rounded-lg border border-border bg-background shadow-xl z-50 py-1">
+                      {secondaryAuthNavItems.map((item) => (
+                        <Link
+                          key={item.path}
+                          to={item.path}
+                          onClick={() => setMoreOpen(false)}
+                          className={cn(
+                            "block px-4 py-2.5 text-xs font-medium transition-colors",
+                            location.pathname === item.path
+                              ? "text-primary bg-primary/10"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </nav>
 
             {/* Right side */}
@@ -129,23 +184,27 @@ export const Header = () => {
 
             {/* Mobile Actions */}
             <div className="flex lg:hidden items-center gap-2">
-              <Link to="/signin">
-                <Button 
-                  variant="outline"
-                  size="sm" 
-                  className="border-border/50 text-muted-foreground h-9 px-3 text-xs"
-                >
-                  Sign In
-                </Button>
-              </Link>
-              <Link to="/contact">
-                <Button 
-                  size="sm" 
-                  className="bg-primary text-primary-foreground h-9 px-3 text-xs"
-                >
-                  Apply Now
-                </Button>
-              </Link>
+              {!user && (
+                <>
+                  <Link to="/signin">
+                    <Button 
+                      variant="outline"
+                      size="sm" 
+                      className="border-border/50 text-muted-foreground h-9 px-3 text-xs"
+                    >
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/contact">
+                    <Button 
+                      size="sm" 
+                      className="bg-primary text-primary-foreground h-9 px-3 text-xs"
+                    >
+                      Apply Now
+                    </Button>
+                  </Link>
+                </>
+              )}
               <button
                 className="p-2 text-muted-foreground hover:text-foreground touch-manipulation"
                 onClick={() => setMobileMenuOpen(true)}

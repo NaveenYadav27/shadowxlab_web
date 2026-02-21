@@ -1,10 +1,10 @@
-// Mobile Navigation Drawer - Full-screen touch-friendly navigation
-import React from "react";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   X, Shield, Home, BookOpen, FlaskConical, Wrench, 
-  Target, BarChart3, Info, User, LogOut, ShieldCheck
+  Target, BarChart3, Info, User, LogOut, ShieldCheck, ChevronDown,
+  Briefcase, GraduationCap, Monitor, Headphones
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,38 +16,44 @@ interface MobileNavDrawerProps {
 }
 
 const publicNavItems = [
-  { label: "Home", path: "/", icon: Home },
+  { label: "Platform", path: "/platform-overview", icon: Monitor },
+  { label: "Enterprise", path: "/enterprise", icon: Briefcase },
+  { label: "Academic", path: "/academic", icon: GraduationCap },
   { label: "Bootcamp", path: "/bootcamp", icon: BookOpen },
   { label: "Free Intro", path: "/free-intro", icon: Info },
-  { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
-  { label: "Mentor", path: "/mentor", icon: User },
-  { label: "Reviews", path: "/reviews", icon: BarChart3 },
-  { label: "About", path: "/about", icon: Info },
 ];
 
-const authenticatedNavItems = [
+const primaryAuthNavItems = [
   { label: "Dashboard", path: "/dashboard", icon: Home },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
   { label: "Labs", path: "/labs", icon: FlaskConical },
+  { label: "CyberOPS", path: "/cyberops", icon: Shield },
+  { label: "Assessment", path: "/assessment", icon: BarChart3 },
+  { label: "Support", path: "/support", icon: Headphones },
+];
+
+const secondaryAuthNavItems = [
   { label: "Cyber Range", path: "/cyber-range", icon: Target },
   { label: "Tool Explorer", path: "/tool-explorer", icon: Wrench },
+  { label: "Tool Modules", path: "/tool-modules", icon: Wrench },
   { label: "SOC Tools", path: "/soc-tools", icon: Shield },
-  { label: "Assessment", path: "/assessment", icon: BarChart3 },
   { label: "Enterprise Sim", path: "/enterprise-sim", icon: Target },
+  { label: "Mentor Guide", path: "/mentor-guide", icon: User },
   { label: "Mentor", path: "/mentor", icon: User },
-  { label: "Support", path: "/support", icon: Info },
   { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
-  { label: "About", path: "/about", icon: Info },
 ];
 
 export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
   const location = useLocation();
   const { user, isAdmin, signOut } = useAuth();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const handleSignOut = async () => {
     await signOut();
     onClose();
   };
+
+  const navItems = user ? primaryAuthNavItems : publicNavItems;
 
   return (
     <AnimatePresence>
@@ -68,7 +74,7 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-background border-l border-border shadow-2xl"
+            className="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-background border-l border-border shadow-2xl flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-border/50">
@@ -89,7 +95,7 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto py-4 px-2">
               <div className="space-y-1">
-                {(user ? authenticatedNavItems : publicNavItems).map((item) => {
+                {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = location.pathname === item.path;
                   
@@ -112,6 +118,53 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                   );
                 })}
               </div>
+
+              {/* More section for authenticated users */}
+              {user && (
+                <div className="mt-4 pt-4 border-t border-border/50">
+                  <button
+                    onClick={() => setMoreOpen((v) => !v)}
+                    className="flex items-center justify-between w-full px-4 py-3 text-muted-foreground hover:text-foreground transition-colors touch-manipulation"
+                  >
+                    <span className="font-medium text-sm uppercase tracking-wider">More</span>
+                    <ChevronDown className={cn("w-4 h-4 transition-transform", moreOpen && "rotate-180")} />
+                  </button>
+
+                  <AnimatePresence>
+                    {moreOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="overflow-hidden space-y-1"
+                      >
+                        {secondaryAuthNavItems.map((item) => {
+                          const Icon = item.icon;
+                          const isActive = location.pathname === item.path;
+
+                          return (
+                            <Link
+                              key={item.path}
+                              to={item.path}
+                              onClick={onClose}
+                              className={cn(
+                                "flex items-center gap-4 px-4 py-3 rounded-xl transition-all touch-manipulation",
+                                "active:scale-[0.98]",
+                                isActive
+                                  ? "bg-primary/10 text-primary border border-primary/30"
+                                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                              )}
+                            >
+                              <Icon className={cn("w-4 h-4", isActive && "text-primary")} />
+                              <span className="font-medium text-sm">{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              )}
 
               {/* Admin Link */}
               {user && isAdmin && (
@@ -138,16 +191,10 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             <div className="p-4 border-t border-border/50 space-y-3 pb-safe">
               {user ? (
                 <>
-                  <Link to="/dashboard" onClick={onClose} className="block">
-                    <Button variant="outline" className="w-full h-12 text-base border-primary/30 touch-manipulation">
-                      <User className="w-5 h-5 mr-2" />
-                      Dashboard
-                    </Button>
-                  </Link>
                   <Link to="/profile" onClick={onClose} className="block">
                     <Button variant="outline" className="w-full h-12 text-base border-border/50 touch-manipulation">
                       <BarChart3 className="w-5 h-5 mr-2" />
-                      My Performance
+                      My Profile
                     </Button>
                   </Link>
                   <Button 
@@ -160,11 +207,18 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                   </Button>
                 </>
               ) : (
-                <Link to="/login" onClick={onClose} className="block">
-                  <Button className="w-full h-12 text-base bg-primary text-primary-foreground touch-manipulation">
-                    Sign In
-                  </Button>
-                </Link>
+                <>
+                  <Link to="/signin" onClick={onClose} className="block">
+                    <Button variant="outline" className="w-full h-12 text-base border-border/50 touch-manipulation">
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/contact" onClick={onClose} className="block">
+                    <Button className="w-full h-12 text-base bg-primary text-primary-foreground touch-manipulation">
+                      Apply Now
+                    </Button>
+                  </Link>
+                </>
               )}
             </div>
           </motion.div>
