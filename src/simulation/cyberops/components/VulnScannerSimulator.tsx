@@ -158,16 +158,31 @@ export const VulnScannerSimulator: React.FC = () => {
             </div>
 
             <div className="flex gap-3 overflow-hidden" style={{ height: 'calc(100% - 48px)' }}>
-              {/* Vuln List */}
-              <div className="flex-1 overflow-auto space-y-1.5 pr-1">
+              {/* Mobile: show detail panel when selected, list otherwise */}
+              {selectedVuln && (
+                <div className="lg:hidden flex-1 overflow-auto">
+                  <button
+                    onClick={() => setSelectedVuln(null)}
+                    className="flex items-center gap-1 text-xs text-primary mb-2 hover:underline"
+                  >
+                    <ChevronDown className="w-3 h-3 rotate-90" /> Back to findings
+                  </button>
+                  <div className="border border-border/40 rounded-lg bg-card/30">
+                    <VulnDetailPanel vuln={selectedVuln} />
+                  </div>
+                </div>
+              )}
+
+              {/* Vuln List — always visible on lg+, hidden on small when detail is open */}
+              <div className={cn("flex-1 overflow-auto space-y-1.5 pr-1", selectedVuln ? "hidden lg:block" : "block")}>
                 {filteredVulns.map(vuln => (
                   <button
                     key={vuln.id}
                     onClick={() => setSelectedVuln(vuln)}
                     className={cn(
-                      'w-full text-left rounded-lg border p-3 transition-all',
+                      'w-full text-left rounded-lg border p-3 transition-all cursor-pointer',
                       selectedVuln?.id === vuln.id
-                        ? 'border-primary/50 bg-primary/5'
+                        ? 'border-primary/50 bg-primary/5 ring-1 ring-primary/30'
                         : 'border-border/30 hover:border-primary/30 hover:bg-card/60'
                     )}
                   >
@@ -195,7 +210,7 @@ export const VulnScannerSimulator: React.FC = () => {
                 )}
               </div>
 
-              {/* Detail Panel */}
+              {/* Detail Panel — large screens */}
               <div className="w-[420px] border border-border/40 rounded-lg overflow-auto bg-card/30 hidden lg:block">
                 {selectedVuln ? (
                   <VulnDetailPanel vuln={selectedVuln} />
@@ -203,7 +218,7 @@ export const VulnScannerSimulator: React.FC = () => {
                   <div className="h-full flex items-center justify-center text-muted-foreground text-xs">
                     <div className="text-center">
                       <Eye className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                      <p>Select a vulnerability to investigate</p>
+                      <p>Click any vulnerability to investigate</p>
                     </div>
                   </div>
                 )}
