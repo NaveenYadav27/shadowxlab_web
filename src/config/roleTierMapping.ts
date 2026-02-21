@@ -91,10 +91,13 @@ export function getRequiredTierForModule(moduleId: number): RoleTierConfig | und
 export function canTierAccessModule(userTier: AnalystTier | null, moduleId: number): boolean {
   if (!userTier) return false;
   
+  // L3 and above = full portal access, no restrictions
+  const userLevel = TIER_HIERARCHY.indexOf(userTier);
+  if (userLevel >= TIER_HIERARCHY.indexOf('soc_l3')) return true;
+  
   const required = getRequiredTierForModule(moduleId);
   if (!required) return true; // Unknown module = allow
   
-  const userLevel = TIER_HIERARCHY.indexOf(userTier);
   const requiredLevel = TIER_HIERARCHY.indexOf(required.tier);
   
   if (userLevel === -1 || requiredLevel === -1) return false;

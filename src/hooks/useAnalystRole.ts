@@ -93,16 +93,23 @@ export const useAnalystRole = (): UseAnalystRoleReturn => {
 
   const canSeeTool = useCallback((toolId: string) => {
     if (!tier) return true; // No assignment = show all (backward compatible)
+    // L3 and above = full access, no restrictions
+    const fullAccessTiers: AnalystTier[] = ['soc_l3', 'threat_hunter', 'incident_commander'];
+    if (fullAccessTiers.includes(tier)) return true;
     return TIER_VISIBLE_TOOLS[tier]?.includes(toolId) ?? false;
   }, [tier]);
 
   const canSeeAlertCategory = useCallback((category: string) => {
     if (!tier) return true;
+    const fullAccessTiers: AnalystTier[] = ['soc_l3', 'threat_hunter', 'incident_commander'];
+    if (fullAccessTiers.includes(tier)) return true;
     return TIER_ALERT_CATEGORIES[tier]?.includes(category) ?? false;
   }, [tier]);
 
   const isActionRestricted = useCallback((action: string) => {
     if (!tier) return false;
+    const fullAccessTiers: AnalystTier[] = ['soc_l3', 'threat_hunter', 'incident_commander'];
+    if (fullAccessTiers.includes(tier)) return false;
     return TIER_RESTRICTED_ACTIONS[tier]?.includes(action) ?? false;
   }, [tier]);
 

@@ -74,8 +74,10 @@ export function getToolTierConfig(toolId: string): ToolTierConfig {
 
 export function canTierAccessTool(userTier: AnalystTier | null, toolId: string): boolean {
   if (!userTier) return false;
-  const required = TOOL_TIER_MAP[toolId] || 'soc_l1';
+  // L3 and above = full portal access, no restrictions
   const userLevel = TIER_HIERARCHY.indexOf(userTier);
+  if (userLevel >= TIER_HIERARCHY.indexOf('soc_l3')) return true;
+  const required = TOOL_TIER_MAP[toolId] || 'soc_l1';
   const requiredLevel = TIER_HIERARCHY.indexOf(required);
   if (userLevel === -1 || requiredLevel === -1) return false;
   return userLevel >= requiredLevel;
