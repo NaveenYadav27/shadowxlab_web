@@ -59,6 +59,7 @@ import Support from "./pages/Support";
 import CyberOPS from "./pages/CyberOPS";
 import WallMode from "./pages/WallMode";
 import MentorGuide from "./pages/MentorGuide";
+import ToolModules from "./pages/ToolModules";
 
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
@@ -187,6 +188,11 @@ const App = () => (
               {/* Mentor's Incident Teaching Guide */}
               <Route path="/mentor-guide" element={
                 <ProtectedRoute><ErrorBoundary><MentorGuide /></ErrorBoundary></ProtectedRoute>
+              } />
+
+              {/* Tool Modules — deep 5W1H + LDPIE per tool */}
+              <Route path="/tool-modules" element={
+                <ProtectedRoute><ErrorBoundary><ToolModules /></ErrorBoundary></ProtectedRoute>
               } />
 
               {/* Wall Mode — SOC command center display */}

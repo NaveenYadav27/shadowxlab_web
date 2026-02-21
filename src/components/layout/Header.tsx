@@ -26,6 +26,7 @@ const authenticatedNavItems = [
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Tool Explorer", path: "/tool-explorer" },
+  { label: "Tool Modules", path: "/tool-modules" },
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Assessment", path: "/assessment" },
   { label: "Enterprise Sim", path: "/enterprise-sim" },

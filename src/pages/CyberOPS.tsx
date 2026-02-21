@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { canTierAccessTool, getToolTierConfig } from "@/config/toolTierMapping";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { 
@@ -225,8 +226,8 @@ const CyberOPSInner = ({
             <TabsContent value="consoles">
               <div className="space-y-6">
                 {categories.map(([catKey, catMeta]) => {
-                  const tools = cyberopsTools.filter(t => t.category === catKey && canSeeTool(t.id));
-                  if (tools.length === 0) return null;
+                  const catTools = cyberopsTools.filter(t => t.category === catKey);
+                  if (catTools.length === 0) return null;
                   return (
                     <div key={catKey}>
                       <div className="flex items-center gap-2 mb-2">
@@ -234,25 +235,49 @@ const CyberOPSInner = ({
                         <span className="text-[10px] text-muted-foreground">— {catMeta.description}</span>
                       </div>
                       <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-2">
-                        {tools.map(tool => {
+                        {catTools.map(tool => {
                           const Icon = iconMap[tool.icon] || Shield;
+                          const hasAccess = isAdminUser || canSeeTool(tool.id);
+                          const tierCfg = getToolTierConfig(tool.id);
                           return (
                             <button
                               key={tool.id}
-                              onClick={() => setActiveTool(tool.id)}
-                              className="text-left rounded-lg border border-border/40 p-3 transition-all group hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
+                              onClick={() => hasAccess ? setActiveTool(tool.id) : null}
+                              disabled={!hasAccess}
+                              className={cn(
+                                "text-left rounded-lg border p-3 transition-all group relative",
+                                hasAccess
+                                  ? "border-border/40 hover:border-primary/50 hover:bg-primary/5 cursor-pointer"
+                                  : "border-border/20 cursor-not-allowed"
+                              )}
                             >
+                              {!hasAccess && (
+                                <div className="absolute inset-0 rounded-lg bg-background/50 backdrop-blur-[1px] flex items-center justify-center z-10">
+                                  <div className="text-center">
+                                    <Lock className="w-5 h-5 text-muted-foreground mx-auto mb-1" />
+                                    <span className={cn("text-[10px] font-semibold", tierCfg.tierColor)}>
+                                      Requires {tierCfg.tierShort}
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
                               <div className="flex items-start justify-between mb-1.5">
-                                <div className="w-8 h-8 rounded-md flex items-center justify-center bg-primary/10 text-primary">
+                                <div className={cn("w-8 h-8 rounded-md flex items-center justify-center", hasAccess ? "bg-primary/10 text-primary" : "bg-muted/30 text-muted-foreground")}>
                                   <Icon className="w-4 h-4" />
                                 </div>
-                                <Badge variant="outline" className="text-[9px] border-emerald-500/30 text-emerald-400">ONLINE</Badge>
+                                {hasAccess ? (
+                                  <Badge variant="outline" className="text-[9px] border-emerald-500/30 text-emerald-400">ONLINE</Badge>
+                                ) : (
+                                  <Badge variant="outline" className={cn("text-[9px]", tierCfg.tierColor, tierCfg.tierBg)}>{tierCfg.tierShort}</Badge>
+                                )}
                               </div>
                               <div className="font-display font-semibold text-xs mb-0.5">{tool.name}</div>
                               <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">{tool.description}</p>
-                              <div className="flex items-center gap-1 mt-2 text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
-                                Open Console <ChevronRight className="w-3 h-3" />
-                              </div>
+                              {hasAccess && (
+                                <div className="flex items-center gap-1 mt-2 text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                                  Open Console <ChevronRight className="w-3 h-3" />
+                                </div>
+                              )}
                             </button>
                           );
                         })}
