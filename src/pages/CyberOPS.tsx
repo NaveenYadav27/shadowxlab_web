@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { 
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock, 
   Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow,
-  ChevronRight, Crosshair, Loader2, ShieldOff, Bug
+  ChevronRight, Crosshair, Loader2, ShieldOff, Bug, Terminal
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
@@ -21,6 +21,7 @@ import { VMManagerSimulator } from "@/simulation/cyberops/components/VMManagerSi
 import { CICDSimulator } from "@/simulation/cyberops/components/CICDSimulator";
 import { GovernanceResilienceConsole } from "@/simulation/cyberops/components/GovernanceResilienceConsole";
 import { VulnScannerSimulator } from "@/simulation/cyberops/components/VulnScannerSimulator";
+import { InteractiveTerminal } from "@/components/ui/InteractiveTerminal";
 import { EnterpriseCommandCenter } from "@/simulation/cyberops/EnterpriseCommandCenter";
 import { CampaignTracker } from "@/simulation/cyberops/components/CampaignTracker";
 import { LiveAlertPipeline } from "@/simulation/cyberops/components/LiveAlertPipeline";
@@ -41,7 +42,7 @@ import { SimulationControlPanel } from "@/simulation/cyberops/components/Simulat
 
 const iconMap: Record<string, typeof Shield> = {
   Search, Shield, Flame, AlertTriangle, Network, Users, Lock,
-  Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow, Crosshair, Bug,
+  Server, Cloud, GitBranch, Ticket, FileCheck, Activity, Workflow, Crosshair, Bug, Terminal,
 };
 
 const simulatorMap: Record<string, React.ComponentType> = {
@@ -56,6 +57,7 @@ const simulatorMap: Record<string, React.ComponentType> = {
   cicd: CICDSimulator,
   'governance-resilience': GovernanceResilienceConsole,
   'vuln-scanner': VulnScannerSimulator,
+  'analyst-terminal': InteractiveTerminal,
 };
 
 const CyberOPS = () => {
