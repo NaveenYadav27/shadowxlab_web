@@ -61,6 +61,7 @@ import CyberOPS from "./pages/CyberOPS";
 import WallMode from "./pages/WallMode";
 import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
+import KBAlignmentTool from "./pages/KBAlignmentTool";
 
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
@@ -205,6 +206,11 @@ const App = () => (
               {/* Admin Only Routes */}
               <Route path="/admin" element={
                 <ProtectedRoute requireAdmin><ErrorBoundary><AdminPanel /></ErrorBoundary></ProtectedRoute>
+              } />
+
+              {/* KB Alignment Tool — Admin only, zero-AI */}
+              <Route path="/kb-alignment" element={
+                <ProtectedRoute requireAdmin><ErrorBoundary><KBAlignmentTool /></ErrorBoundary></ProtectedRoute>
               } />
               
               {/* Catch-all */}
