@@ -4035,5 +4035,16 @@ Object.assign(conceptDefinitions, itsmConceptDefinitions);
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
   if (!moduleConcepts) return undefined;
-  return moduleConcepts.find(c => c.topic === topic);
+  // Try exact match first
+  const exact = moduleConcepts.find(c => c.topic === topic);
+  if (exact) return exact;
+  // Fall back: no exact match — return undefined (use getConceptByIndex instead)
+  return undefined;
+};
+
+// Index-based lookup: returns the concept at position `index` for a given module
+export const getConceptByIndex = (moduleId: number, index: number): ConceptDefinition | undefined => {
+  const moduleConcepts = conceptDefinitions[moduleId];
+  if (!moduleConcepts || index < 0 || index >= moduleConcepts.length) return undefined;
+  return moduleConcepts[index];
 };
