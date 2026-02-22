@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WallModeLauncher } from "@/components/ui/WallModeLauncher";
+import { TieredTooltip } from "@/components/ui/TieredTooltip";
+import { TIERED_TERM_EXPLANATIONS } from "@/data/tieredExplanations";
 
 interface CyberOPSHeaderProps {
   activeTool?: string;
@@ -83,10 +85,12 @@ export const CyberOPSHeader = ({ activeTool, onBack }: CyberOPSHeaderProps) => (
       </div>
       <div className="flex items-center gap-4 text-[11px] font-mono text-muted-foreground">
         <WallModeLauncher />
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>All Systems Operational</span>
-        </div>
+        <TieredTooltip explanations={TIERED_TERM_EXPLANATIONS['Stability Score']}>
+          <div className="flex items-center gap-1.5 cursor-default">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>All Systems Operational</span>
+          </div>
+        </TieredTooltip>
         <Link to="/dashboard" className="hover:text-foreground transition-colors text-xs">
           Exit
         </Link>
