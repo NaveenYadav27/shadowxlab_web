@@ -26,603 +26,620 @@ export interface Module {
 
 export const stageInfo: Record<Stage, { name: string; color: string; icon: string; description: string }> = {
   foundation: {
-    name: 'Foundational Safety',
+    name: 'Visibility & Awareness',
     color: 'stage-foundation',
     icon: '🟢',
-    description: 'Fully visual simulations, zero stress, conceptual learning'
+    description: 'Asset identification, threat baseline, evidence recognition'
   },
   controlled: {
-    name: 'Controlled Realism',
+    name: 'Detection & Triage',
     color: 'stage-controlled',
     icon: '🟡',
-    description: 'Alert noise, conflicting signals, identity awareness'
+    description: 'Log investigation, alert validation, normal vs suspicious judgment'
   },
   operational: {
-    name: 'Operational Pressure',
+    name: 'Response & Governance',
     color: 'stage-operational',
     icon: '🟠',
-    description: 'SLAs, escalation timers, multi-incident handling'
+    description: 'Containment decisions, escalation workflows, compliance evidence'
   },
   readiness: {
-    name: 'Full SOC Readiness',
+    name: 'Operational Validation',
     color: 'stage-readiness',
     icon: '🔴',
-    description: 'Production workflows, stress testing, real attack replay'
+    description: 'Shift execution, multi-incident handling, readiness benchmarking'
   }
 };
 
 export const modules: Module[] = [
   {
     id: 1,
-    title: "Companies, Data & SOC",
-    subtitle: "Understanding the Digital Enterprise",
-    description: "Begin your journey by understanding why organizations need security. Learn what data means to a business, why it's valuable, and how a Security Operations Center (SOC) protects it.",
+    title: "Enterprise Context & SOC Mission",
+    subtitle: "Why This Organization Needs You",
+    description: "Understand what you are protecting. Map business-critical assets, quantify incident impact, and locate your position within the SOC hierarchy — before you touch a single alert.",
     stage: 'foundation',
     duration: "6 hours",
     labs: 5,
     topics: [
-      "What is a company's IT infrastructure?",
-      "Types of business data and their value",
-      "Business impact of cyber incidents",
-      "Introduction to the SOC concept",
-      "SOC team roles and responsibilities (L1, L2, L3, IR, Manager)",
-      "SOC vs IT Support vs NOC",
-      "Basic governance and compliance awareness"
+      "Enterprise asset landscape and data classification",
+      "Business impact of cyber incidents (revenue, reputation, legal)",
+      "SOC structure: L1, L2, L3, IR, Manager responsibilities",
+      "SOC vs NOC vs IT Support — jurisdiction boundaries",
+      "Governance awareness: why compliance drives SOC priorities",
+      "Shift-based accountability model",
+      "Alert routing: who owns what"
     ],
-    tools: ["Virtual Company Tour", "Business Impact Simulator", "Data Classification Simulator", "SOC Control Room", "SOC Role Explorer"],
+    tools: ["Enterprise Asset Inventory", "Business Impact Console", "SOC Role Simulator", "Data Classification Engine", "Organizational Chart Viewer"],
     outcomes: [
-      "Explain why organizations need security operations",
-      "Identify different types of business-critical data",
-      "Quantify business impact of cyber incidents",
-      "Describe the purpose and structure of a SOC",
-      "Distinguish between SOC, IT Support, and NOC",
-      "Understand L1, L2, L3, IR, and SOC Manager responsibilities"
+      "Identify business-critical assets and their risk owners",
+      "Quantify how a cyber incident affects revenue and operations",
+      "Explain SOC tier responsibilities and escalation boundaries",
+      "Distinguish SOC, NOC, and IT Support jurisdictions",
+      "Understand why governance shapes alert priority"
     ],
     labFlow: [
-      { step: "Visual Walkthrough", description: "Tour a virtual company and its data assets" },
-      { step: "Business Impact Simulation", description: "Experience how cyber incidents affect revenue, operations, and reputation" },
-      { step: "Classification Exercise", description: "Categorize sample business data by sensitivity" },
-      { step: "SOC Control Room", description: "Enter a simulated SOC and route alerts to the right teams" },
-      { step: "Role Play", description: "Experience L1, L2, L3, IR, and Manager roles during an incident" }
+      { step: "Asset Discovery", description: "Map enterprise assets and their business criticality" },
+      { step: "Impact Quantification", description: "Calculate business impact for different incident types" },
+      { step: "Role Boundary Exercise", description: "Route alerts to correct SOC tier based on severity" },
+      { step: "Jurisdiction Challenge", description: "Distinguish SOC vs NOC vs IT Support responsibilities" },
+      { step: "Accountability Drill", description: "Complete shift handover with asset ownership context" }
     ],
     integrations: { soc: true, grc: true, iam: false, dataSecurity: true, ai: false }
   },
   {
     id: 2,
-    title: "Computers, Servers & OS",
-    subtitle: "The Foundation of Digital Systems",
-    description: "Understand the building blocks of IT systems. Learn about hardware, software, operating systems, and how computers process information that analysts must protect.",
+    title: "Infrastructure & Asset Identification",
+    subtitle: "Know What You're Defending",
+    description: "Identify endpoints, servers, and operating systems across the enterprise. An analyst who cannot identify the asset cannot validate the alert.",
     stage: 'foundation',
     duration: "5 hours",
     labs: 4,
     topics: [
-      "Computer hardware fundamentals",
-      "What is an operating system?",
-      "Windows vs Linux basics",
-      "Processes, services, and applications",
-      "Understanding assets in security context"
+      "Endpoint types: workstations, servers, mobile devices",
+      "Operating systems in enterprise context (Windows, Linux)",
+      "Processes, services, and applications — what runs on what",
+      "Asset inventory and CMDB relevance to alert validation",
+      "Normal baseline: what should be running"
     ],
-    tools: ["Hardware Visualizer", "OS Comparison Lab", "Process Explorer Simulator"],
+    tools: ["Asset Inventory Console", "OS Comparison Lab", "Process Baseline Viewer"],
     outcomes: [
-      "Identify key computer components and their functions",
-      "Navigate basic Windows and Linux interfaces",
-      "Understand what processes and services mean for security"
+      "Identify asset type from alert metadata",
+      "Distinguish normal processes from suspicious executables",
+      "Use asset context to validate alert legitimacy",
+      "Recognize which OS and services are expected on critical servers"
     ],
     labFlow: [
-      { step: "Component Identification", description: "Interactive hardware breakdown exercise" },
-      { step: "OS Navigation", description: "Guided tours of Windows and Linux interfaces" },
-      { step: "Process Monitoring", description: "Observe and identify running processes" },
-      { step: "Asset Inventory", description: "Create a sample asset inventory" }
+      { step: "Asset Identification", description: "Identify asset types from alert data" },
+      { step: "OS Baseline Review", description: "Establish normal process baselines per OS" },
+      { step: "Process Validation", description: "Determine if a running process is expected" },
+      { step: "Alert-to-Asset Mapping", description: "Link incoming alerts to asset inventory records" }
     ],
     integrations: { soc: true, grc: false, iam: false, dataSecurity: false, ai: false }
   },
   {
     id: 3,
-    title: "Networking (SOC View)",
-    subtitle: "How Data Travels",
-    description: "Learn how computers communicate. Understand IP addresses, protocols, and network traffic from a security analyst's perspective.",
+    title: "Network Monitoring Foundations",
+    subtitle: "How Traffic Tells the Story",
+    description: "Read network traffic from a SOC analyst's perspective. Identify normal communication patterns, spot anomalies, and understand why network context determines alert validity.",
     stage: 'foundation',
     duration: "6 hours",
     labs: 5,
     topics: [
-      "What is a network?",
-      "IP addresses as digital identity",
-      "Common protocols (TCP, UDP, HTTP, DNS)",
+      "IP addresses as asset identifiers in alerts",
+      "Protocols that matter for SOC: TCP, UDP, HTTP, DNS, ICMP",
       "Normal vs abnormal traffic patterns",
-      "Network segmentation basics"
+      "Network segmentation and why internal-to-external matters",
+      "Port-based alert validation"
     ],
-    tools: ["Network Topology Visualizer", "Packet Flow Simulator", "Traffic Pattern Analyzer"],
+    tools: ["Network Topology Console", "Traffic Pattern Analyzer", "Protocol Baseline Viewer"],
     outcomes: [
-      "Explain how devices communicate on a network",
-      "Identify IP addresses and understand their significance",
-      "Recognize normal vs suspicious traffic patterns"
+      "Interpret source/destination IPs in alert context",
+      "Recognize normal vs suspicious traffic patterns",
+      "Use network segmentation knowledge to validate lateral movement alerts",
+      "Identify protocol anomalies relevant to triage"
     ],
     labFlow: [
-      { step: "Network Mapping", description: "Build a visual network topology" },
-      { step: "Protocol Demo", description: "See how different protocols work" },
-      { step: "Traffic Analysis", description: "Identify traffic types visually" },
-      { step: "Pattern Recognition", description: "Spot abnormal communication patterns" },
-      { step: "Scenario Challenge", description: "Apply learning to detect issues" }
+      { step: "IP Context Analysis", description: "Determine if source/destination IPs are internal or external" },
+      { step: "Protocol Recognition", description: "Identify expected vs unexpected protocol usage" },
+      { step: "Traffic Pattern Review", description: "Spot abnormal communication patterns" },
+      { step: "Segmentation Validation", description: "Check if traffic crosses expected network boundaries" },
+      { step: "Alert Correlation", description: "Use network context to assess alert validity" }
     ],
     integrations: { soc: true, grc: false, iam: true, dataSecurity: false, ai: false }
   },
   {
     id: 4,
-    title: "Core Security Fundamentals",
-    subtitle: "The Language of Security",
-    description: "Master the essential concepts every security professional must know: threats, risks, vulnerabilities, and the foundational CIA triad.",
+    title: "Control & Threat Baseline",
+    subtitle: "What You're Protecting Against",
+    description: "Establish the security baseline every analyst needs. Understand threats, vulnerabilities, risks, and controls — not as theory, but as the framework behind every alert you will triage.",
     stage: 'foundation',
     duration: "5 hours",
     labs: 4,
     topics: [
-      "Threat, vulnerability, and risk defined",
-      "The CIA Triad explained",
-      "Attack surfaces and vectors",
-      "Security controls overview",
-      "Introduction to Zero Trust"
+      "Threats, vulnerabilities, and risks in operational context",
+      "CIA Triad as alert classification framework",
+      "Attack surfaces: where incidents originate",
+      "Security controls: preventive, detective, corrective",
+      "Zero Trust model and its impact on alert interpretation"
     ],
-    tools: ["Risk Calculator", "CIA Triad Simulator", "Attack Surface Mapper"],
+    tools: ["Risk Assessment Console", "CIA Impact Analyzer", "Attack Surface Mapper"],
     outcomes: [
-      "Define and differentiate threats, vulnerabilities, and risks",
-      "Apply CIA triad concepts to security scenarios",
-      "Identify attack surfaces in a given environment"
+      "Classify alerts using the CIA Triad framework",
+      "Identify which control failed when reviewing an incident",
+      "Map alert origin to attack surface category",
+      "Explain how Zero Trust changes alert validation logic"
     ],
     labFlow: [
-      { step: "Concept Visualization", description: "Interactive threat landscape explorer" },
-      { step: "CIA Analysis", description: "Assess systems using CIA framework" },
-      { step: "Attack Surface Mapping", description: "Identify potential attack vectors" },
-      { step: "Control Selection", description: "Choose appropriate security controls" }
+      { step: "CIA Classification", description: "Classify sample alerts by confidentiality, integrity, or availability impact" },
+      { step: "Control Gap Analysis", description: "Identify which control failed for a given incident" },
+      { step: "Attack Surface Mapping", description: "Map alert origins to enterprise attack surfaces" },
+      { step: "Risk Prioritization", description: "Rank alerts by business risk using threat-vulnerability pairing" }
     ],
     integrations: { soc: true, grc: true, iam: true, dataSecurity: true, ai: false }
   },
   {
     id: 5,
-    title: "Threat Landscape",
-    subtitle: "Know Your Enemy",
-    description: "Explore the world of cyber threats. Understand malware, phishing, credential attacks, and insider threats through safe visual demonstrations.",
+    title: "Adversary Modeling",
+    subtitle: "Know Your Enemy's Playbook",
+    description: "Understand how attackers operate. Recognize malware behaviors, phishing indicators, credential abuse patterns, and insider threat signals — the adversary knowledge behind every alert decision.",
     stage: 'foundation',
     duration: "6 hours",
     labs: 5,
     topics: [
-      "Malware types and behaviors",
-      "Phishing and social engineering",
-      "Credential theft and abuse",
-      "Insider threats",
-      "Attack motivations and actors"
+      "Malware behaviors analysts must recognize in logs",
+      "Phishing indicators in email and URL analysis",
+      "Credential theft patterns: brute force, spray, stuffing",
+      "Insider threat behavioral indicators",
+      "Attack motivations and actor attribution basics"
     ],
-    tools: ["Malware Behavior Visualizer", "Phishing Simulator", "Attack Chain Animator"],
+    tools: ["Malware Behavior Sandbox", "Phishing Analysis Console", "Credential Attack Visualizer"],
     outcomes: [
-      "Identify different types of malware by behavior",
-      "Recognize phishing indicators",
-      "Understand how credential attacks work"
+      "Recognize malware behavior patterns in endpoint alerts",
+      "Identify phishing indicators in email artifacts",
+      "Distinguish credential attack types from authentication logs",
+      "Recognize insider threat behavioral signals"
     ],
     labFlow: [
-      { step: "Malware Gallery", description: "Observe malware behaviors in sandbox" },
-      { step: "Phishing Detection", description: "Analyze email samples for threats" },
-      { step: "Credential Flow", description: "Trace credential theft scenarios" },
-      { step: "Insider Scenarios", description: "Identify insider threat indicators" },
-      { step: "Attribution Exercise", description: "Match attacks to actor types" }
+      { step: "Malware Behavior Analysis", description: "Identify malware type from observed system behaviors" },
+      { step: "Phishing Indicator Review", description: "Analyze email samples for threat indicators" },
+      { step: "Credential Attack Patterns", description: "Distinguish brute force from password spray in auth logs" },
+      { step: "Insider Threat Signals", description: "Identify behavioral anomalies indicating insider risk" },
+      { step: "Attribution Exercise", description: "Match attack patterns to adversary profiles" }
     ],
     integrations: { soc: true, grc: false, iam: true, dataSecurity: true, ai: false }
   },
   {
     id: 6,
-    title: "Logs & Evidence",
+    title: "Log Literacy & Evidence Recognition",
     subtitle: "The SOC's Raw Material",
-    description: "Understand what logs are and why they matter. Learn the difference between events, alerts, and incidents - the foundation of all SOC work.",
+    description: "Every SOC decision starts with a log. Understand log structure, differentiate events from alerts from incidents, and recognize when a log becomes evidence.",
     stage: 'foundation',
     duration: "5 hours",
     labs: 4,
     topics: [
-      "What is a log?",
-      "Types of logs (system, application, security)",
-      "Events vs alerts vs incidents",
-      "Log as evidence",
-      "Log retention and compliance"
+      "Log anatomy: timestamps, sources, fields, severity",
+      "Event vs alert vs incident — the escalation chain",
+      "Log types: system, application, security, network",
+      "When a log becomes evidence: preservation requirements",
+      "Log retention and compliance obligations"
     ],
-    tools: ["Log Structure Visualizer", "Event Classifier", "Evidence Chain Builder"],
+    tools: ["Log Structure Analyzer", "Event Classification Engine", "Evidence Chain Builder"],
     outcomes: [
-      "Explain what logs are and their security importance",
-      "Differentiate between events, alerts, and incidents",
-      "Understand log retention requirements"
+      "Parse log entries and extract investigation-relevant fields",
+      "Classify events into alerts and incidents accurately",
+      "Identify when evidence preservation procedures apply",
+      "Understand log retention requirements for compliance"
     ],
     labFlow: [
-      { step: "Log Anatomy", description: "Break down log structure visually" },
-      { step: "Classification Exercise", description: "Sort events into categories" },
-      { step: "Alert Generation", description: "See how events become alerts" },
-      { step: "Evidence Handling", description: "Practice log preservation basics" }
+      { step: "Log Parsing", description: "Extract key fields from raw log entries" },
+      { step: "Event Classification", description: "Sort events into alert-worthy vs noise categories" },
+      { step: "Alert-to-Incident Trigger", description: "Identify when an alert becomes an incident" },
+      { step: "Evidence Handling", description: "Apply preservation procedures to critical logs" }
     ],
     integrations: { soc: true, grc: true, iam: false, dataSecurity: true, ai: false }
   },
   {
     id: 7,
-    title: "OS Log Analysis",
-    subtitle: "Reading System Stories",
-    description: "Dive into Windows and Linux authentication logs. Learn to identify login failures, privilege escalation attempts, and suspicious system activity.",
+    title: "Endpoint Log Investigation",
+    subtitle: "Reading System Telemetry",
+    description: "Investigate Windows and Linux authentication logs. Identify login anomalies, privilege escalation attempts, and suspicious process execution — the core of endpoint-based alert validation.",
     stage: 'controlled',
     duration: "7 hours",
     labs: 6,
     topics: [
-      "Windows Event Log structure",
-      "Linux authentication logs",
-      "Login success and failure patterns",
-      "Privilege misuse detection",
-      "Suspicious activity indicators"
+      "Windows Event Log: critical event IDs for SOC",
+      "Linux authentication logs: syslog and auth.log",
+      "Login success/failure pattern analysis",
+      "Privilege escalation detection in OS logs",
+      "Process execution anomalies"
     ],
-    tools: ["Windows Event Viewer Sim", "Linux Log Parser", "Auth Pattern Analyzer"],
+    tools: ["Windows Event Viewer Console", "Linux Log Parser", "Auth Pattern Analyzer"],
     outcomes: [
-      "Analyze Windows security event logs",
-      "Interpret Linux auth logs",
-      "Identify authentication anomalies"
+      "Identify critical Windows event IDs in investigation context",
+      "Parse Linux auth logs for anomalous access patterns",
+      "Detect privilege escalation attempts from log evidence",
+      "Distinguish false positive auth alerts from real threats"
     ],
     labFlow: [
-      { step: "Event ID Mastery", description: "Learn critical Windows event IDs" },
-      { step: "Linux Log Navigation", description: "Parse syslog and auth.log" },
-      { step: "Pattern Analysis", description: "Identify login patterns" },
-      { step: "Privilege Tracking", description: "Detect privilege escalation" },
-      { step: "Noise Filtering", description: "Handle log noise and false positives" },
-      { step: "Investigation Scenario", description: "Complete an auth investigation" }
+      { step: "Event ID Investigation", description: "Investigate alerts using critical Windows event IDs" },
+      { step: "Linux Auth Analysis", description: "Parse auth.log for suspicious access patterns" },
+      { step: "Login Pattern Review", description: "Identify abnormal authentication sequences" },
+      { step: "Privilege Escalation Hunt", description: "Detect privilege abuse from log evidence" },
+      { step: "Noise Filtering", description: "Separate false positives from genuine threats" },
+      { step: "Investigation Scenario", description: "Complete an endpoint auth investigation end-to-end" }
     ],
     integrations: { soc: true, grc: false, iam: true, dataSecurity: false, ai: false }
   },
   {
     id: 8,
-    title: "Network Logs & Traffic",
-    subtitle: "Watching the Wires",
-    description: "Analyze firewall, DNS, and proxy logs. Learn to spot lateral movement, command & control traffic, and data exfiltration attempts.",
+    title: "Network-Based Detection",
+    subtitle: "Watching the Wire",
+    description: "Analyze firewall, DNS, and proxy logs to detect lateral movement, C2 communication, and data exfiltration. Network logs provide the context endpoint alerts alone cannot.",
     stage: 'controlled',
     duration: "7 hours",
     labs: 6,
     topics: [
-      "Firewall log analysis",
-      "DNS query logs",
-      "Proxy and web logs",
-      "Lateral movement detection",
-      "Data exfiltration indicators"
+      "Firewall log analysis: allow/deny patterns and anomalies",
+      "DNS query analysis for C2 and tunneling detection",
+      "Proxy and web log investigation",
+      "Lateral movement indicators in network traffic",
+      "Data exfiltration detection patterns"
     ],
-    tools: ["Firewall Log Viewer", "DNS Query Analyzer", "Traffic Flow Mapper"],
+    tools: ["Firewall Log Console", "DNS Query Analyzer", "Traffic Flow Investigator"],
     outcomes: [
-      "Analyze firewall logs for suspicious activity",
-      "Detect DNS-based threats",
-      "Identify data exfiltration patterns"
+      "Detect suspicious firewall patterns indicating reconnaissance or breach",
+      "Identify DNS-based threats including tunneling and DGA",
+      "Recognize data exfiltration indicators in network logs",
+      "Correlate network evidence with endpoint alerts"
     ],
     labFlow: [
-      { step: "Firewall Basics", description: "Understand allow/deny patterns" },
-      { step: "DNS Analysis", description: "Spot suspicious DNS queries" },
-      { step: "Proxy Investigation", description: "Analyze web traffic logs" },
-      { step: "Lateral Movement", description: "Trace internal attack paths" },
-      { step: "Exfiltration Detection", description: "Identify data leaving the network" },
-      { step: "Multi-Log Correlation", description: "Connect evidence across log sources" }
+      { step: "Firewall Investigation", description: "Analyze allow/deny patterns for threat indicators" },
+      { step: "DNS Threat Detection", description: "Spot C2 beaconing and DNS tunneling" },
+      { step: "Proxy Log Review", description: "Investigate suspicious web traffic patterns" },
+      { step: "Lateral Movement Detection", description: "Trace internal attack progression" },
+      { step: "Exfiltration Analysis", description: "Identify data leaving the network" },
+      { step: "Multi-Source Correlation", description: "Connect evidence across network log sources" }
     ],
     integrations: { soc: true, grc: false, iam: false, dataSecurity: true, ai: false }
   },
   {
     id: 9,
-    title: "SIEM Fundamentals",
-    subtitle: "Your SOC Command Center",
-    description: "Master the Security Information and Event Management (SIEM) system. Learn log ingestion, correlation rules, and alert lifecycle management.",
+    title: "Central Detection Engine (SIEM)",
+    subtitle: "Your Primary Workspace",
+    description: "Master the SIEM — the SOC analyst's primary operational console. Understand log ingestion, correlation rules, alert lifecycle, and queue management as daily workflow.",
     stage: 'controlled',
     duration: "8 hours",
     labs: 6,
     topics: [
-      "What is a SIEM?",
-      "Log ingestion and normalization",
-      "Correlation rules explained",
-      "Alert lifecycle management",
-      "Handling alert noise"
+      "SIEM architecture: ingestion, normalization, correlation",
+      "Correlation rules and how alerts are generated",
+      "Alert lifecycle: from detection to closure",
+      "Queue management and prioritization",
+      "False positive tuning and noise reduction"
     ],
-    tools: ["SIEM Dashboard Simulator", "Correlation Rule Builder", "Alert Queue Manager"],
+    tools: ["SIEM Dashboard Console", "Correlation Rule Viewer", "Alert Queue Manager"],
     outcomes: [
-      "Navigate a SIEM interface effectively",
-      "Understand how alerts are generated",
-      "Manage and prioritize alert queues"
+      "Navigate SIEM interface for daily triage operations",
+      "Understand how correlation rules generate alerts",
+      "Manage and prioritize alert queues under workload",
+      "Identify tuning opportunities to reduce false positives"
     ],
     labFlow: [
-      { step: "SIEM Tour", description: "Navigate the SIEM interface" },
-      { step: "Ingestion Demo", description: "See how logs flow into SIEM" },
-      { step: "Rule Analysis", description: "Understand correlation logic" },
-      { step: "Alert Review", description: "Work through alert queue" },
-      { step: "Noise Management", description: "Tune out false positives" },
-      { step: "Dashboard Creation", description: "Build custom views" }
+      { step: "SIEM Navigation", description: "Navigate the SIEM for daily operational use" },
+      { step: "Ingestion Pipeline", description: "Trace how logs flow into the detection engine" },
+      { step: "Rule Analysis", description: "Understand correlation logic behind active alerts" },
+      { step: "Queue Triage", description: "Work through an alert queue under time pressure" },
+      { step: "Noise Management", description: "Identify and document false positive patterns" },
+      { step: "Dashboard Operations", description: "Build operational views for shift monitoring" }
     ],
     integrations: { soc: true, grc: false, iam: false, dataSecurity: false, ai: true }
   },
   {
     id: 10,
-    title: "SOC Operations",
-    subtitle: "The 24/7 Security Mission",
-    description: "Experience real SOC operations. Learn about shift work, SLAs, handovers, and the governance structures that guide SOC activities.",
+    title: "SOC Governance & Workflow",
+    subtitle: "The 24/7 Operational Discipline",
+    description: "Operate within SOC governance structures. Master shift handovers, SLA management, KPI tracking, and the operational discipline that separates functioning SOCs from failing ones.",
     stage: 'controlled',
     duration: "6 hours",
     labs: 5,
     topics: [
-      "24/7 SOC operations model",
-      "Shift schedules and handovers",
-      "Service Level Agreements (SLAs)",
-      "SOC metrics and KPIs",
-      "Governance and reporting"
+      "24/7 SOC operations model and shift structure",
+      "Shift handover procedures and documentation",
+      "SLA management by severity tier",
+      "SOC KPIs: MTTD, MTTR, false positive rate",
+      "Governance reporting and escalation protocols"
     ],
-    tools: ["Shift Simulator", "SLA Tracker", "Handover Template Builder"],
+    tools: ["Shift Operations Console", "SLA Tracker", "Handover Documentation System"],
     outcomes: [
-      "Understand SOC operational rhythms",
-      "Perform effective shift handovers",
-      "Track and meet SLA requirements"
+      "Execute structured shift handovers with zero context loss",
+      "Track and meet SLA requirements by severity",
+      "Monitor SOC KPIs and understand their operational meaning",
+      "Follow governance protocols for reporting and escalation"
     ],
     labFlow: [
-      { step: "Day in SOC", description: "Experience a simulated SOC shift" },
-      { step: "SLA Challenge", description: "Manage time-sensitive alerts" },
-      { step: "Handover Practice", description: "Complete shift handover documentation" },
-      { step: "Metrics Review", description: "Analyze SOC performance metrics" },
-      { step: "Governance Scenario", description: "Handle compliance reporting request" }
+      { step: "Shift Operations", description: "Execute a simulated SOC shift with handover" },
+      { step: "SLA Management", description: "Manage time-sensitive alerts against SLA deadlines" },
+      { step: "Handover Documentation", description: "Complete shift handover with zero information loss" },
+      { step: "KPI Review", description: "Analyze SOC performance metrics and identify gaps" },
+      { step: "Governance Compliance", description: "Handle a compliance reporting request during shift" }
     ],
     integrations: { soc: true, grc: true, iam: false, dataSecurity: false, ai: false }
   },
   {
     id: 11,
-    title: "Alert Triage (SOC L1)",
-    subtitle: "First Line of Defense",
-    description: "Master the core L1 skill: alert triage. Learn systematic approaches to validate, classify, and escalate security alerts.",
+    title: "Alert Triage & Classification",
+    subtitle: "The Core L1 Decision",
+    description: "The defining SOC L1 skill. Systematically validate alerts, classify true positives from false positives, assign severity, and make the escalate-or-close decision with documented reasoning.",
     stage: 'controlled',
     duration: "8 hours",
     labs: 7,
     topics: [
-      "Triage methodology",
-      "True positive vs false positive",
-      "Alert classification frameworks",
-      "Escalation criteria and procedures",
-      "Documentation best practices"
+      "Triage methodology: OODA loop for alert validation",
+      "True positive vs false positive determination",
+      "Alert classification by severity and category",
+      "Escalation criteria and documentation requirements",
+      "Multi-alert queue management under pressure"
     ],
-    tools: ["Triage Workbench", "Classification Matrix", "Escalation Flow Builder"],
+    tools: ["Triage Workbench", "Classification Matrix", "Escalation Flow Console"],
     outcomes: [
-      "Apply systematic triage methodology",
-      "Accurately classify alerts",
-      "Know when and how to escalate"
+      "Apply systematic triage methodology to every alert",
+      "Accurately classify alerts with documented reasoning",
+      "Make escalation decisions based on defined criteria",
+      "Manage concurrent alerts without quality degradation"
     ],
     labFlow: [
-      { step: "Triage Framework", description: "Learn the OODA loop for triage" },
-      { step: "Classification Practice", description: "Categorize various alert types" },
-      { step: "False Positive ID", description: "Identify and document FPs" },
-      { step: "True Positive Response", description: "Handle confirmed threats" },
-      { step: "Escalation Decisions", description: "Practice escalation judgment" },
-      { step: "Documentation Drill", description: "Create complete triage records" },
-      { step: "Queue Management", description: "Handle multiple alerts efficiently" }
+      { step: "Triage Framework", description: "Apply the OODA loop to validate incoming alerts" },
+      { step: "Classification Drill", description: "Categorize alerts by severity and type" },
+      { step: "False Positive Identification", description: "Document and justify FP determinations" },
+      { step: "True Positive Response", description: "Handle confirmed threats with appropriate actions" },
+      { step: "Escalation Decisions", description: "Practice escalation judgment with justification" },
+      { step: "Documentation Standards", description: "Create complete triage records per SOC standards" },
+      { step: "Queue Under Pressure", description: "Handle multiple alerts with SLA constraints" }
     ],
     integrations: { soc: true, grc: false, iam: true, dataSecurity: false, ai: true }
   },
   {
     id: 12,
-    title: "Endpoint Security & EDR",
-    subtitle: "Protecting Every Device",
-    description: "Understand endpoint detection and response. Learn to analyze process trees, identify persistence mechanisms, and detect endpoint compromises.",
+    title: "Endpoint Containment & EDR",
+    subtitle: "Stopping the Spread",
+    description: "Investigate endpoint compromises using EDR. Analyze process trees, reconstruct timelines, identify persistence mechanisms, and execute containment decisions with business impact awareness.",
     stage: 'controlled',
     duration: "7 hours",
     labs: 6,
     topics: [
-      "What is EDR?",
-      "Process tree analysis",
-      "Timeline reconstruction",
-      "Persistence mechanisms",
-      "Endpoint identity and access"
+      "EDR console as investigation workspace",
+      "Process tree analysis for threat validation",
+      "Timeline reconstruction for incident scoping",
+      "Persistence mechanism identification",
+      "Containment decisions: isolate, quarantine, or monitor"
     ],
-    tools: ["EDR Console Simulator", "Process Tree Viewer", "Timeline Builder"],
+    tools: ["EDR Investigation Console", "Process Tree Analyzer", "Timeline Reconstruction Engine"],
     outcomes: [
-      "Navigate EDR interfaces effectively",
-      "Analyze process relationships",
-      "Identify common persistence techniques"
+      "Navigate EDR interfaces for endpoint investigation",
+      "Analyze process relationships to confirm compromise",
+      "Reconstruct incident timelines from endpoint telemetry",
+      "Make containment decisions with documented justification"
     ],
     labFlow: [
-      { step: "EDR Overview", description: "Tour the EDR console" },
-      { step: "Process Analysis", description: "Read and interpret process trees" },
-      { step: "Timeline Building", description: "Reconstruct incident timelines" },
-      { step: "Persistence Hunt", description: "Find persistence mechanisms" },
-      { step: "Identity Correlation", description: "Link endpoint activity to users" },
-      { step: "Investigation Lab", description: "Complete endpoint investigation" }
+      { step: "EDR Investigation", description: "Navigate the EDR console for active investigation" },
+      { step: "Process Tree Analysis", description: "Read and interpret process parent-child relationships" },
+      { step: "Timeline Building", description: "Reconstruct incident timeline from endpoint data" },
+      { step: "Persistence Detection", description: "Identify persistence mechanisms on compromised hosts" },
+      { step: "Identity Correlation", description: "Link endpoint activity to user accounts" },
+      { step: "Containment Decision", description: "Execute containment with business impact justification" }
     ],
     integrations: { soc: true, grc: false, iam: true, dataSecurity: false, ai: false }
   },
   {
     id: 13,
     title: "Threat Intelligence & MITRE",
-    subtitle: "Intelligence-Driven Defense",
-    description: "Learn to use threat intelligence effectively. Master the MITRE ATT&CK framework and apply intelligence to improve detection.",
+    subtitle: "Intelligence-Driven Decisions",
+    description: "Use threat intelligence to enrich investigations. Map alerts to MITRE ATT&CK techniques, correlate IOCs, and apply intelligence to improve detection and response quality.",
     stage: 'operational',
     duration: "7 hours",
     labs: 5,
     topics: [
-      "IOC vs IOA explained",
-      "Threat intelligence sources",
-      "MITRE ATT&CK framework",
-      "Mapping attacks to ATT&CK",
-      "Intelligence-driven decisions"
+      "IOC vs IOA: actionable intelligence types",
+      "Threat intelligence sources and confidence scoring",
+      "MITRE ATT&CK: mapping alerts to techniques",
+      "Intelligence-driven detection gap analysis",
+      "Threat actor profiling for investigation context"
     ],
-    tools: ["ATT&CK Navigator", "IOC Feed Manager", "Intelligence Platform Sim"],
+    tools: ["ATT&CK Navigator Console", "IOC Correlation Engine", "Threat Intel Platform"],
     outcomes: [
-      "Differentiate IOCs from IOAs",
-      "Navigate the MITRE ATT&CK framework",
-      "Apply threat intel to investigations"
+      "Enrich alert investigations with relevant threat intelligence",
+      "Map observed behaviors to MITRE ATT&CK techniques",
+      "Assess IOC confidence and apply to detection rules",
+      "Identify detection coverage gaps using ATT&CK mapping"
     ],
     labFlow: [
-      { step: "Intel Types", description: "Understand different intel formats" },
-      { step: "ATT&CK Deep Dive", description: "Navigate the ATT&CK matrix" },
-      { step: "Mapping Exercise", description: "Map real attacks to techniques" },
-      { step: "IOC Integration", description: "Use IOCs in investigations" },
-      { step: "Intel-Driven Hunt", description: "Apply intel to find threats" }
+      { step: "Intel Integration", description: "Enrich an active alert with threat intelligence" },
+      { step: "ATT&CK Mapping", description: "Map observed techniques to the ATT&CK framework" },
+      { step: "IOC Correlation", description: "Cross-reference alert artifacts against IOC feeds" },
+      { step: "Coverage Analysis", description: "Identify detection gaps using ATT&CK coverage matrix" },
+      { step: "Intel-Driven Response", description: "Apply intelligence to improve response decisions" }
     ],
     integrations: { soc: true, grc: false, iam: false, dataSecurity: false, ai: true }
   },
   {
     id: 14,
-    title: "Incident Response (L1)",
-    subtitle: "When Seconds Count",
-    description: "Learn the incident response lifecycle. Master containment basics, evidence preservation, and communication protocols.",
+    title: "Incident Response Lifecycle",
+    subtitle: "When Alerts Become Incidents",
+    description: "Execute the incident response lifecycle. Master containment strategies, evidence preservation, stakeholder communication, and post-incident activities — with consequences for every decision.",
     stage: 'operational',
     duration: "8 hours",
     labs: 6,
     topics: [
-      "NIST IR lifecycle",
-      "Containment strategies",
-      "Evidence preservation",
-      "Communication protocols",
-      "Post-incident activities"
+      "NIST IR lifecycle: Preparation through Recovery",
+      "Containment strategy selection and execution",
+      "Evidence preservation and chain of custody",
+      "Stakeholder communication protocols",
+      "Post-incident review and lessons learned"
     ],
-    tools: ["IR Playbook Runner", "Evidence Collector", "Communication Hub"],
+    tools: ["IR Playbook Console", "Evidence Collection System", "Stakeholder Communication Hub"],
     outcomes: [
-      "Follow NIST IR lifecycle steps",
-      "Execute basic containment actions",
-      "Preserve evidence properly"
+      "Execute each NIST IR lifecycle phase with documentation",
+      "Select and justify containment strategies based on incident type",
+      "Preserve evidence with proper chain of custody procedures",
+      "Communicate incident status to appropriate stakeholders"
     ],
     labFlow: [
-      { step: "Lifecycle Overview", description: "Learn the IR phases" },
-      { step: "Detection Drill", description: "Identify incident indicators" },
-      { step: "Containment Actions", description: "Execute containment steps" },
-      { step: "Evidence Handling", description: "Preserve digital evidence" },
-      { step: "Communication Exercise", description: "Draft incident notifications" },
-      { step: "Full IR Scenario", description: "Handle complete incident flow" }
+      { step: "Incident Declaration", description: "Determine when an alert escalates to an incident" },
+      { step: "Containment Execution", description: "Select and execute containment strategy" },
+      { step: "Evidence Preservation", description: "Collect and preserve digital evidence" },
+      { step: "Stakeholder Notification", description: "Draft incident communications" },
+      { step: "Recovery Coordination", description: "Coordinate system recovery steps" },
+      { step: "Post-Incident Review", description: "Complete lessons learned and improvement actions" }
     ],
     integrations: { soc: true, grc: true, iam: false, dataSecurity: true, ai: false }
   },
   {
     id: 15,
-    title: "Automation & SOAR",
-    subtitle: "Force Multipliers",
-    description: "Understand security automation. Learn about playbooks, human-in-loop workflows, and the risks and benefits of automation.",
+    title: "Response Automation & SOAR",
+    subtitle: "Scaling Through Discipline",
+    description: "Operate within automated response workflows. Understand SOAR playbooks, human-in-the-loop decision points, and when automation accelerates response vs when it creates risk.",
     stage: 'operational',
     duration: "6 hours",
     labs: 5,
     topics: [
-      "What is SOAR?",
-      "Playbook design principles",
-      "Human-in-the-loop automation",
-      "Automation risks",
-      "Measuring automation value"
+      "SOAR platform operations and playbook execution",
+      "Playbook design: triggers, actions, decision gates",
+      "Human-in-the-loop intervention points",
+      "Automation risk: when auto-response causes harm",
+      "Measuring automation effectiveness"
     ],
-    tools: ["Playbook Designer", "SOAR Simulator", "Automation Impact Analyzer"],
+    tools: ["SOAR Operations Console", "Playbook Execution Engine", "Automation Impact Analyzer"],
     outcomes: [
-      "Understand SOAR capabilities and limits",
-      "Follow automated playbook workflows",
-      "Know when human judgment is required"
+      "Execute SOAR playbooks during active incidents",
+      "Identify human intervention points in automated workflows",
+      "Assess when automation creates operational risk",
+      "Measure automation impact on MTTR and analyst workload"
     ],
     labFlow: [
-      { step: "SOAR Overview", description: "Explore SOAR platform capabilities" },
-      { step: "Playbook Walkthrough", description: "Follow existing playbooks" },
-      { step: "Human Decision Points", description: "Practice intervention judgment" },
-      { step: "Risk Analysis", description: "Identify automation failure modes" },
-      { step: "Optimization Exercise", description: "Suggest playbook improvements" }
+      { step: "SOAR Operations", description: "Navigate the SOAR platform for playbook execution" },
+      { step: "Playbook Execution", description: "Execute a response playbook for phishing alert" },
+      { step: "Human Decision Gates", description: "Practice intervention at critical automation checkpoints" },
+      { step: "Automation Failure Analysis", description: "Identify scenarios where automation causes harm" },
+      { step: "Effectiveness Review", description: "Measure playbook impact on response metrics" }
     ],
     integrations: { soc: true, grc: false, iam: false, dataSecurity: false, ai: true }
   },
   {
     id: 16,
-    title: "GRC & Compliance",
-    subtitle: "Security Meets Governance",
-    description: "Understand Indian cyber laws, global frameworks, and SOC's role in compliance. Learn to generate compliance evidence.",
+    title: "GRC & Compliance Alignment",
+    subtitle: "Security Meets Accountability",
+    description: "Understand the compliance obligations that shape SOC priorities. Generate audit evidence, meet CERT-In reporting timelines, and align SOC activities to regulatory frameworks.",
     stage: 'operational',
     duration: "7 hours",
     labs: 5,
     topics: [
-      "IT Act 2000 & IT Rules 2011",
-      "CERT-In 2022 requirements",
-      "DPDP Act 2023",
-      "ISO 27001 & NIST frameworks",
-      "SOC evidence for compliance"
+      "IT Act 2000 & IT Rules 2011 — SOC implications",
+      "CERT-In 2022: 6-hour mandatory reporting",
+      "DPDP Act 2023: breach notification obligations",
+      "ISO 27001 & NIST CSF: control mapping from SOC data",
+      "Generating compliance evidence from operational logs"
     ],
-    tools: ["Compliance Dashboard", "Legal Timer Simulator", "Audit Evidence Generator"],
+    tools: ["Compliance Dashboard", "Regulatory Timer Console", "Audit Evidence Generator"],
     outcomes: [
-      "Explain key Indian cyber laws",
-      "Understand CERT-In reporting requirements",
-      "Generate compliance evidence from SOC data"
+      "Meet CERT-In 6-hour incident reporting deadlines",
+      "Handle DPDP Act breach notification procedures",
+      "Map SOC activities to ISO 27001 and NIST CSF controls",
+      "Generate audit-ready evidence from SOC operational data"
     ],
     labFlow: [
-      { step: "Legal Framework", description: "Overview of Indian cyber laws" },
-      { step: "CERT-In Drill", description: "Practice incident reporting" },
-      { step: "DPDP Scenario", description: "Handle data breach notification" },
-      { step: "Framework Mapping", description: "Map SOC activities to controls" },
-      { step: "Evidence Generation", description: "Create audit-ready reports" }
+      { step: "Regulatory Awareness", description: "Identify compliance obligations triggered by incidents" },
+      { step: "CERT-In Reporting", description: "Complete mandatory incident report within deadline" },
+      { step: "DPDP Breach Notification", description: "Execute data breach notification workflow" },
+      { step: "Framework Mapping", description: "Map SOC activities to compliance framework controls" },
+      { step: "Evidence Generation", description: "Create audit-ready reports from operational data" }
     ],
     integrations: { soc: true, grc: true, iam: true, dataSecurity: true, ai: false }
   },
   {
     id: 17,
-    title: "Real-World SOC Use Cases",
-    subtitle: "Scenarios That Matter",
-    description: "Apply all your skills to realistic scenarios: phishing campaigns, ransomware incidents, insider threats, and legal triggers.",
+    title: "Multi-Incident Stress Handling",
+    subtitle: "When Everything Happens at Once",
+    description: "Handle realistic multi-incident scenarios: concurrent phishing campaigns, ransomware indicators, insider threats, and legal triggers — with competing SLAs and stakeholder demands.",
     stage: 'operational',
     duration: "8 hours",
     labs: 6,
     topics: [
-      "Phishing campaign response",
-      "Ransomware detection and response",
-      "Insider threat investigation",
-      "Legal and compliance triggers",
-      "Multi-stage attack handling"
+      "Phishing campaign response under SLA pressure",
+      "Ransomware detection and containment decisions",
+      "Insider threat investigation with evidence constraints",
+      "Legal and compliance triggers during active incidents",
+      "Multi-stage attack coordination across teams"
     ],
-    tools: ["Scenario Engine", "Multi-Tool Investigation Platform", "Impact Calculator"],
+    tools: ["Multi-Incident Console", "Cross-Tool Investigation Platform", "Business Impact Calculator"],
     outcomes: [
-      "Handle realistic phishing incidents",
-      "Respond to ransomware indicators",
-      "Investigate insider threat scenarios"
+      "Manage concurrent incidents without quality degradation",
+      "Prioritize competing SLAs based on business impact",
+      "Coordinate cross-team response during complex attacks",
+      "Communicate incident impact to leadership accurately"
     ],
     labFlow: [
-      { step: "Phishing Response", description: "Complete phishing incident response" },
-      { step: "Ransomware Drill", description: "Detect and respond to ransomware" },
-      { step: "Insider Investigation", description: "Handle insider threat case" },
-      { step: "Legal Trigger", description: "Respond to legal notice scenario" },
-      { step: "Complex Attack", description: "Handle multi-stage attack" },
-      { step: "Business Impact", description: "Calculate and communicate impact" }
+      { step: "Phishing Response", description: "Complete phishing incident response under time pressure" },
+      { step: "Ransomware Containment", description: "Detect and contain ransomware indicators" },
+      { step: "Insider Investigation", description: "Handle insider threat with limited evidence" },
+      { step: "Legal Trigger", description: "Respond to compliance obligation during active incident" },
+      { step: "Multi-Stage Attack", description: "Coordinate response across multiple attack vectors" },
+      { step: "Impact Communication", description: "Brief leadership on business impact and decisions" }
     ],
     integrations: { soc: true, grc: true, iam: true, dataSecurity: true, ai: true }
   },
   {
     id: 18,
-    title: "SOC L1 Shift Simulation",
-    subtitle: "The Final Test",
-    description: "Experience a complete SOC shift with realistic pressure. Handle multiple alerts, escalations, and communications under time constraints.",
+    title: "Full SOC Shift Execution",
+    subtitle: "Prove You Can Operate",
+    description: "Execute a complete SOC shift with production-level pressure. Handle alerts, escalations, handovers, stakeholder communications, and manager demands — with consequences for every decision.",
     stage: 'readiness',
     duration: "8 hours",
     labs: 1,
     topics: [
-      "Full shift simulation",
-      "Multi-alert handling",
-      "Time pressure management",
-      "Team communication",
-      "Professional conduct"
+      "Full shift simulation with realistic alert volume",
+      "Multi-alert triage under time constraints",
+      "Shift handover with zero context loss",
+      "Stakeholder communication during pressure",
+      "Professional conduct and operational discipline"
     ],
-    tools: ["Live SOC Simulator", "Pressure Timer", "Communication Center"],
+    tools: ["Live SOC Simulator", "Workload Pressure Engine", "Communication Center"],
     outcomes: [
-      "Complete a full SOC shift simulation",
-      "Handle multiple concurrent alerts",
-      "Maintain quality under pressure"
+      "Complete a full SOC shift maintaining quality standards",
+      "Handle concurrent alerts without SLA breaches",
+      "Execute shift handover meeting production standards",
+      "Maintain professional conduct under operational pressure"
     ],
     labFlow: [
-      { step: "Full 8-Hour Shift", description: "Complete SOC shift with all realistic elements: alerts, communications, escalations, managers, and time pressure" }
+      { step: "Full Shift Execution", description: "Complete 8-hour SOC shift with alerts, escalations, communications, manager demands, and shift handover" }
     ],
     integrations: { soc: true, grc: true, iam: true, dataSecurity: true, ai: true }
   },
   {
     id: 19,
-    title: "Assessment & Interview Prep",
-    subtitle: "Launch Your Career",
-    description: "Prove your skills through scenario assessments. Prepare for SOC L1 interviews and plan your first 90 days on the job.",
+    title: "Analyst Readiness Benchmarking",
+    subtitle: "Operational Validation",
+    description: "Validate SOC readiness through scenario-based assessment. Demonstrate triage accuracy, response quality, escalation judgment, and communication effectiveness against enterprise benchmarks.",
     stage: 'readiness',
     duration: "6 hours",
     labs: 3,
     topics: [
-      "Skills assessment",
-      "Interview preparation",
-      "Communication practice",
-      "First 90 days planning",
-      "Career development"
+      "Scenario-based skills assessment",
+      "Triage accuracy and response quality benchmarking",
+      "Escalation judgment validation",
+      "Communication effectiveness evaluation",
+      "Readiness score and gap analysis"
     ],
-    tools: ["Assessment Platform", "Interview Simulator", "Career Planner"],
+    tools: ["Assessment Operations Platform", "Benchmark Console", "Readiness Scorecard"],
     outcomes: [
-      "Pass SOC L1 skills assessment",
-      "Answer common interview questions",
-      "Create a 90-day onboarding plan"
+      "Achieve SOC L1 readiness benchmark scores",
+      "Demonstrate accurate triage under assessment conditions",
+      "Validate escalation judgment against enterprise criteria",
+      "Receive actionable gap analysis for continued development"
     ],
     labFlow: [
-      { step: "Skills Assessment", description: "Comprehensive practical exam" },
-      { step: "Mock Interviews", description: "Practice with realistic scenarios" },
-      { step: "Career Planning", description: "Build your development roadmap" }
+      { step: "Skills Assessment", description: "Scenario-based practical assessment across all SOC L1 competencies" },
+      { step: "Benchmark Validation", description: "Performance measured against enterprise SOC standards" },
+      { step: "Gap Analysis & Development Plan", description: "Receive readiness score with specific improvement actions" }
     ],
     integrations: { soc: true, grc: true, iam: true, dataSecurity: true, ai: true }
   }
