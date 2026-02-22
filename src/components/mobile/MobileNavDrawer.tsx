@@ -9,6 +9,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
+import { useAnalystRole } from "@/hooks/useAnalystRole";
+
+const TIER_COLORS: Record<string, string> = {
+  soc_l1: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
+  soc_l2: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+  soc_l3: "bg-orange-500/10 text-orange-400 border-orange-500/30",
+  grc_analyst: "bg-violet-500/10 text-violet-400 border-violet-500/30",
+  threat_hunter: "bg-rose-500/10 text-rose-400 border-rose-500/30",
+  incident_commander: "bg-red-500/10 text-red-400 border-red-500/30",
+};
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -46,6 +56,7 @@ const secondaryAuthNavItems = [
 export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
   const location = useLocation();
   const { user, isAdmin, signOut } = useAuth();
+  const { tier, tierLabel, loading: roleLoading } = useAnalystRole();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -79,11 +90,20 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-border/50">
               <div className="flex items-center gap-3">
-                <Shield className="w-6 h-6 text-primary" />
+              <Shield className="w-6 h-6 text-primary" />
                 <span className="font-display font-bold text-lg">
                   SHADOW<span className="text-primary">X</span>LAB
                 </span>
               </div>
+              {user && !roleLoading && tier && (
+                <span className={cn(
+                  "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border",
+                  TIER_COLORS[tier] || ""
+                )}>
+                  <Shield className="w-3 h-3" />
+                  {tierLabel.split('—')[0].trim()}
+                </span>
+              )}
               <button
                 onClick={onClose}
                 className="p-2 rounded-full hover:bg-muted/50 transition-colors touch-manipulation"
