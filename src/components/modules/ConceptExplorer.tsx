@@ -7,7 +7,7 @@ import {
   Users, Brain, FileText, AlertTriangle, Clock, ArrowUpRight, HelpCircle,
   MapPin, Wrench, Rocket, Trophy, ChevronDown, Eye, Zap
 } from "lucide-react";
-import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
+import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import { PractiseExercises } from "@/components/modules/PractiseExercises";
 import { ImplementExercises } from "@/components/modules/ImplementExercises";
@@ -341,7 +341,14 @@ export function ConceptExplorer({ module }: { module: Module }) {
   const [activeTopic, setActiveTopic] = useState(module.topics[0] ?? "");
   const [activeTab, setActiveTab] = useState<KBTab>('5w1h');
 
-  const concept = useMemo(() => getConceptDefinition(module.id, activeTopic), [activeTopic, module.id]);
+  const concept = useMemo(() => {
+    // Try exact topic match first, then fall back to index-based lookup
+    const exact = getConceptDefinition(module.id, activeTopic);
+    if (exact) return exact;
+    const topicIndex = module.topics.indexOf(activeTopic);
+    if (topicIndex >= 0) return getConceptByIndex(module.id, topicIndex);
+    return undefined;
+  }, [activeTopic, module.id, module.topics]);
   const liveContext = useMemo(() => buildLiveContext(state), [state]);
 
   const tabs: { key: KBTab; label: string; icon: React.ElementType }[] = [

@@ -11,7 +11,7 @@ import {
   Shield, Database, Users, Brain, FileText, AlertTriangle,
   ArrowUpRight, HelpCircle,
 } from "lucide-react";
-import { getConceptDefinition, type ConceptDefinition } from "@/data/conceptDefinitions";
+import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import type { CourseCode } from "@/data/courses";
 
@@ -208,8 +208,12 @@ export function CourseConceptExplorer({
   const [activeTopic, setActiveTopic] = useState(topics[0] ?? "");
 
   const concept = useMemo(() => {
-    return getConceptDefinition(moduleId, activeTopic);
-  }, [activeTopic, moduleId]);
+    const exact = getConceptDefinition(moduleId, activeTopic);
+    if (exact) return exact;
+    const topicIndex = topics.indexOf(activeTopic);
+    if (topicIndex >= 0) return getConceptByIndex(moduleId, topicIndex);
+    return undefined;
+  }, [activeTopic, moduleId, topics]);
 
   return (
     <div className={cn("p-6 rounded-xl border", theme.accentBorder, theme.accentBg)}>
