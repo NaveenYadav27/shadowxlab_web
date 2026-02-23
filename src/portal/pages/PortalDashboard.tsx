@@ -248,13 +248,47 @@ const L1Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l1 }) => {
   );
 };
 
-// ─── L2 Dashboard ───
+// ─── L2 Evidence Data ───
+const L2_EVIDENCE_ITEMS: Record<string, { label: string; collected: boolean }[]> = {
+  'INC-042': [
+    { label: 'SIEM correlation — failed auth → lateral movement', collected: false },
+    { label: 'EDR timeline — WKSTN-FIN-042 process tree', collected: false },
+    { label: 'Firewall logs — outbound to 185.234.72.x', collected: false },
+    { label: 'AD audit — j.smith privilege changes', collected: false },
+    { label: 'Email gateway — phishing vector confirmation', collected: false },
+  ],
+  'INC-043': [
+    { label: 'EDR alert chain — SRV-DEV-05 ransomware precursor', collected: true },
+    { label: 'Network capture — C2 beacon pattern', collected: true },
+    { label: 'File hash analysis — dropper binary', collected: true },
+    { label: 'Lateral scan — dev subnet exposure', collected: false },
+  ],
+};
+
+// ─── L2 Dashboard — Enhanced with investigation tracker, evidence collection ───
 const L2Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l2 }) => {
-  const [cases, setCases] = useState(L2_CASES);
   const [selectedCase, setSelectedCase] = useState(L2_CASES[0].id);
   const [containmentLog, setContainmentLog] = useState<string[]>([]);
+  const [investigationActive, setInvestigationActive] = useState(false);
+  const [investigationSeconds, setInvestigationSeconds] = useState(0);
+  const [evidence, setEvidence] = useState(L2_EVIDENCE_ITEMS);
 
-  const activeCase = cases.find(c => c.id === selectedCase);
+  const activeCase = L2_CASES.find(c => c.id === selectedCase)!;
+  const caseEvidence = evidence[selectedCase] || [];
+  const collectedCount = caseEvidence.filter(e => e.collected).length;
+
+  // Investigation timer
+  useEffect(() => {
+    if (!investigationActive) return;
+    const interval = setInterval(() => setInvestigationSeconds(s => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, [investigationActive]);
+
+  const formatTime = (s: number) => {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
 
   const containmentActions = selectedCase === 'INC-042'
     ? [
@@ -272,15 +306,63 @@ const L2Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l2 }) => {
 
   const handleExecute = (idx: number) => {
     setActions(prev => prev.map((a, i) => i === idx ? { ...a, executed: true } : a));
-    setContainmentLog(prev => [`[${new Date().toLocaleTimeString()}] Executed: ${actions[idx].action}`, ...prev.slice(0, 9)]);
+    setContainmentLog(prev => [`[${new Date().toLocaleTimeString()}] Executed: ${actions[idx].action}`, ...prev.slice(0, 14)]);
+  };
+
+  const handleCollectEvidence = (idx: number) => {
+    setEvidence(prev => {
+      const next = { ...prev };
+      next[selectedCase] = next[selectedCase].map((e, i) => i === idx ? { ...e, collected: true } : e);
+      return next;
+    });
+    setContainmentLog(prev => [`[${new Date().toLocaleTimeString()}] Evidence: ${caseEvidence[idx].label}`, ...prev.slice(0, 14)]);
+  };
+
+  const handleSwitchCase = (id: string) => {
+    setSelectedCase(id);
+    setActions(id === 'INC-042'
+      ? [{ action: 'Disable j.smith account', executed: false }, { action: 'Isolate WKSTN-FIN-042', executed: false }, { action: 'Block 185.234.72.x', executed: false }]
+      : [{ action: 'Isolate SRV-DEV-05', executed: true }, { action: 'Block C2 IP', executed: true }, { action: 'Scan dev endpoints', executed: false }]);
   };
 
   return (
     <div className="space-y-4">
+      {/* Investigation Tracker */}
+      <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button size="sm" variant={investigationActive ? 'destructive' : 'default'}
+              className="text-[10px] h-8 gap-1.5"
+              onClick={() => { setInvestigationActive(!investigationActive); if (!investigationActive) { setInvestigationSeconds(0); setContainmentLog([]); } }}>
+              {investigationActive ? <PauseCircle className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
+              {investigationActive ? 'End Investigation' : 'Start Investigation'}
+            </Button>
+            {investigationActive && (
+              <span className="text-sm font-mono text-foreground font-bold flex items-center gap-1.5">
+                <Timer className="w-3.5 h-3.5 text-primary animate-pulse" />
+                {formatTime(investigationSeconds)}
+              </span>
+            )}
+          </div>
+          {investigationActive && (
+            <div className="flex items-center gap-4">
+              <div className="text-center">
+                <p className="text-lg font-bold font-mono text-foreground">{collectedCount}/{caseEvidence.length}</p>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground">Evidence</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold font-mono text-orange-400">{actions.filter(a => a.executed).length}/{actions.length}</p>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground">Contained</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Case Cards */}
       <div className="grid grid-cols-2 gap-3">
-        {cases.map(c => (
-          <button key={c.id} onClick={() => { setSelectedCase(c.id); setActions(c.id === 'INC-042' ? [{ action: 'Disable j.smith account', executed: false }, { action: 'Isolate WKSTN-FIN-042', executed: false }, { action: 'Block 185.234.72.x', executed: false }] : [{ action: 'Isolate SRV-DEV-05', executed: true }, { action: 'Block C2 IP', executed: true }, { action: 'Scan dev endpoints', executed: false }]); }}
+        {L2_CASES.map(c => (
+          <button key={c.id} onClick={() => handleSwitchCase(c.id)}
             className={cn('rounded-lg border p-4 text-left transition-all', selectedCase === c.id ? 'border-border/60 bg-card/60' : 'border-border/20 bg-card/20 hover:border-border/40')}>
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-mono font-bold text-foreground">{c.id}</span>
@@ -295,35 +377,85 @@ const L2Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l2 }) => {
         ))}
       </div>
 
-      {/* Containment Panel */}
-      <div className="rounded-lg border border-border/30 bg-card/30 p-4">
-        <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-          <Shield className="w-3.5 h-3.5 text-orange-400/70" /> Containment Actions — {selectedCase}
-        </h3>
-        <div className="space-y-2">
-          {actions.map((action, i) => (
-            <div key={i} className="flex items-center justify-between px-3 py-2.5 rounded-md bg-muted/5 border border-border/10">
-              <span className="text-xs text-foreground">{action.action}</span>
-              {action.executed ? (
-                <span className="text-[9px] font-mono text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> DONE</span>
-              ) : (
-                <Button size="sm" variant="outline" className="text-[10px] h-7 gap-1 text-orange-400 border-orange-500/20 hover:bg-orange-500/10" onClick={() => handleExecute(i)}>
-                  <Zap className="w-3 h-3" /> Execute
-                </Button>
-              )}
+      {/* Evidence Collection & Containment — side by side */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {/* Evidence Collection */}
+        <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+          <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+            <Eye className="w-3.5 h-3.5 text-blue-400/70" /> Evidence — {selectedCase}
+          </h3>
+          <div className="space-y-1.5">
+            {caseEvidence.map((item, i) => (
+              <div key={i} className={cn('flex items-center justify-between px-3 py-2 rounded-md border transition-all',
+                item.collected ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-border/10 bg-muted/5')}>
+                <span className={cn('text-[11px] flex-1', item.collected ? 'text-emerald-300/70 line-through' : 'text-foreground/80')}>{item.label}</span>
+                {item.collected ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 ml-2" />
+                ) : (
+                  <Button size="sm" variant="outline" className="text-[9px] h-6 gap-1 text-blue-400 border-blue-500/20 hover:bg-blue-500/10 ml-2 flex-shrink-0" onClick={() => handleCollectEvidence(i)}>
+                    <Eye className="w-3 h-3" /> Collect
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+          {collectedCount === caseEvidence.length && (
+            <div className="mt-2 px-3 py-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-center">
+              <p className="text-[10px] font-mono text-emerald-400">✓ ALL EVIDENCE COLLECTED</p>
             </div>
-          ))}
+          )}
+        </div>
+
+        {/* Containment Panel */}
+        <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+          <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+            <Shield className="w-3.5 h-3.5 text-orange-400/70" /> Containment — {selectedCase}
+          </h3>
+          <div className="space-y-1.5">
+            {actions.map((action, i) => (
+              <div key={i} className={cn('flex items-center justify-between px-3 py-2 rounded-md border transition-all',
+                action.executed ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-border/10 bg-muted/5')}>
+                <span className={cn('text-[11px]', action.executed ? 'text-emerald-300/70 line-through' : 'text-foreground/80')}>{action.action}</span>
+                {action.executed ? (
+                  <span className="text-[9px] font-mono text-emerald-400 flex items-center gap-1 flex-shrink-0 ml-2"><CheckCircle2 className="w-3 h-3" /> DONE</span>
+                ) : (
+                  <Button size="sm" variant="outline" className="text-[9px] h-6 gap-1 text-orange-400 border-orange-500/20 hover:bg-orange-500/10 ml-2 flex-shrink-0" onClick={() => handleExecute(i)}>
+                    <Zap className="w-3 h-3" /> Execute
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
+          {actions.every(a => a.executed) && (
+            <div className="mt-2 px-3 py-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-center">
+              <p className="text-[10px] font-mono text-emerald-400">✓ THREAT CONTAINED</p>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Quick Nav */}
-      <div className="grid grid-cols-2 gap-2">
-        <Link to={`${config.basePath}/cases`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+      {/* Quick Nav — 4 cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <Link to={`${config.basePath}/kb`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
           <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
-            <FileText className="w-3.5 h-3.5 text-blue-400/70" /> Full Case Manager
+            <BookOpen className="w-3.5 h-3.5 text-primary/70" /> Playbooks
             <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
           </h4>
-          <p className="text-[10px] text-muted-foreground mt-1">Timeline, evidence, attack chain</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Correlation checklists</p>
+        </Link>
+        <Link to={`${config.basePath}/modules`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+          <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+            <GraduationCap className="w-3.5 h-3.5 text-blue-400/70" /> Modules
+            <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
+          </h4>
+          <p className="text-[10px] text-muted-foreground mt-1">Deep-dive investigation topics</p>
+        </Link>
+        <Link to={`${config.basePath}/cases`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+          <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+            <FileText className="w-3.5 h-3.5 text-orange-400/70" /> Case Manager
+            <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
+          </h4>
+          <p className="text-[10px] text-muted-foreground mt-1">Timeline & attack chain</p>
         </Link>
         <Link to={`${config.basePath}/labs`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
           <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
@@ -334,10 +466,11 @@ const L2Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l2 }) => {
         </Link>
       </div>
 
+      {/* Investigation Log */}
       {containmentLog.length > 0 && (
         <div className="rounded-lg border border-border/20 bg-card/20 p-3">
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1.5">Containment Log</p>
-          <div className="space-y-0.5 max-h-28 overflow-y-auto">
+          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1.5">Investigation Log</p>
+          <div className="space-y-0.5 max-h-32 overflow-y-auto">
             {containmentLog.map((log, i) => (
               <p key={i} className="text-[10px] text-muted-foreground font-mono">{log}</p>
             ))}
