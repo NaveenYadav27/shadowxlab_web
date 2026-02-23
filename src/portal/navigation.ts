@@ -12,7 +12,7 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Tickets', path: '/portal/l1/tickets', description: 'Interactive ticket queue and triage actions' },
     { label: 'Escalation', path: '/portal/l1/escalation', description: 'Practice escalation decisions' },
     { label: 'Labs', path: '/portal/l1/labs', description: 'Execute alerts, document, escalate' },
-    { label: 'Operations', path: '/portal/l1/ops', description: 'Alert queue and ticket console' },
+    { label: 'Alert Ops', path: '/portal/l1/ops', description: 'Alert queue and ticket console' },
   ],
   soc_l2: [
     { label: 'Dashboard', path: '/portal/l2', description: 'Role overview and navigation' },
@@ -20,7 +20,7 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Modules', path: '/portal/l2/modules', description: 'Role-filtered module content and topics' },
     { label: 'Cases', path: '/portal/l2/cases', description: 'Investigation case management and containment' },
     { label: 'Labs', path: '/portal/l2/labs', description: 'Analyze incidents, correlate data' },
-    { label: 'Operations', path: '/portal/l2/ops', description: 'Investigation console and timeline' },
+    { label: 'Investigation Ops', path: '/portal/l2/ops', description: 'Investigation console and timeline' },
   ],
   soc_l3: [
     { label: 'Dashboard', path: '/portal/l3', description: 'SOC effectiveness overview' },
@@ -29,6 +29,6 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Reviews', path: '/portal/l3/reviews', description: 'Post-incident analysis and improvement tracking' },
     { label: 'Governance', path: '/portal/l3/governance', description: 'Compliance frameworks and regulatory tracking' },
     { label: 'Labs', path: '/portal/l3/labs', description: 'Review outcomes, identify gaps' },
-    { label: 'Operations', path: '/portal/l3/ops', description: 'SOC health dashboards and SLA trends' },
+    { label: 'Command Center', path: '/portal/l3/ops', description: 'SOC health dashboards and SLA trends' },
   ],
 };
