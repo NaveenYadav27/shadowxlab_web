@@ -9,53 +9,48 @@ export interface PortalConfig {
   label: string;
   shortLabel: string;
   basePath: string;
-  color: string;
-  bgColor: string;
-  borderColor: string;
-  icon: string;
+  accentHue: string;        // HSL accent for the role
+  accentForeground: string;  // Text on accent
   description: string;
+  tier: string;              // Tier designation e.g. "TIER 1"
 }
 
 export const PORTAL_CONFIGS: Record<SOCRole, PortalConfig> = {
   soc_l1: {
     role: 'soc_l1',
-    label: 'SOC L1 — Triage Operator',
-    shortLabel: 'L1 Operator',
+    label: 'Triage Operator',
+    shortLabel: 'T1',
     basePath: '/portal/l1',
-    color: 'text-emerald-400',
-    bgColor: 'bg-emerald-500/10',
-    borderColor: 'border-emerald-500/30',
-    icon: '🟢',
-    description: 'Alert triage, ticket documentation, escalation execution',
+    accentHue: '142 70% 45%',
+    accentForeground: '142 70% 85%',
+    description: 'Alert triage · Ticket documentation · Escalation execution',
+    tier: 'TIER 1',
   },
   soc_l2: {
     role: 'soc_l2',
-    label: 'SOC L2 — Investigation Analyst',
-    shortLabel: 'L2 Analyst',
+    label: 'Investigation Analyst',
+    shortLabel: 'T2',
     basePath: '/portal/l2',
-    color: 'text-amber-400',
-    bgColor: 'bg-amber-500/10',
-    borderColor: 'border-amber-500/30',
-    icon: '🟡',
-    description: 'Incident analysis, correlation, severity decisions',
+    accentHue: '45 90% 50%',
+    accentForeground: '45 90% 80%',
+    description: 'Incident analysis · Data correlation · Severity decisions',
+    tier: 'TIER 2',
   },
   soc_l3: {
     role: 'soc_l3',
-    label: 'SOC L3 — SOC Leadership',
-    shortLabel: 'L3 Leader',
+    label: 'SOC Leadership',
+    shortLabel: 'T3',
     basePath: '/portal/l3',
-    color: 'text-orange-400',
-    bgColor: 'bg-orange-500/10',
-    borderColor: 'border-orange-500/30',
-    icon: '🟠',
-    description: 'SOC effectiveness, risk visibility, improvement levers',
+    accentHue: '25 90% 55%',
+    accentForeground: '25 90% 80%',
+    description: 'SOC effectiveness · Risk visibility · Improvement levers',
+    tier: 'TIER 3',
   },
 };
 
 export interface PortalNavItem {
   label: string;
   path: string;
-  icon: string;
   description: string;
 }
 

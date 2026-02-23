@@ -1,4 +1,4 @@
-// Portal KB — Role-specific Knowledge Base viewer
+// Portal KB — Elite role-specific Knowledge Base
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { modules } from '@/data/modules';
@@ -16,12 +16,12 @@ function getContentForRole(role: SOCRole): RoleModuleContent[] {
 }
 
 const TABS = [
-  { key: 'what', label: 'WHAT', icon: '📌' },
-  { key: 'why', label: 'WHY', icon: '💡' },
-  { key: 'who', label: 'WHO', icon: '👤' },
-  { key: 'when', label: 'WHEN', icon: '⏰' },
-  { key: 'where', label: 'WHERE', icon: '📍' },
-  { key: 'how', label: 'HOW', icon: '🔧' },
+  { key: 'what', label: 'WHAT' },
+  { key: 'why', label: 'WHY' },
+  { key: 'who', label: 'WHO' },
+  { key: 'when', label: 'WHEN' },
+  { key: 'where', label: 'WHERE' },
+  { key: 'how', label: 'HOW' },
 ] as const;
 
 interface Props { role: SOCRole; }
@@ -39,16 +39,16 @@ export const PortalKB = ({ role }: Props) => {
   return (
     <div className="container mx-auto px-4 py-6">
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Left: Module & Topic Selection */}
-        <div className="w-full lg:w-80 shrink-0 space-y-4">
-          <div className={cn('rounded-xl border p-4', config.borderColor, config.bgColor)}>
-            <h2 className={cn('text-sm font-bold mb-3', config.color)}>
-              {config.icon} {config.shortLabel} Knowledge Base
+        {/* Sidebar */}
+        <div className="w-full lg:w-72 shrink-0 space-y-4">
+          <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+            <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">
+              {config.tier} — Knowledge Base
             </h2>
             <select
               value={selectedModuleId}
               onChange={(e) => { setSelectedModuleId(Number(e.target.value)); setSelectedTopicIdx(0); }}
-              className="w-full rounded-lg bg-background border border-border/50 px-3 py-2 text-xs text-foreground"
+              className="w-full rounded-md bg-background border border-border/40 px-3 py-2 text-xs text-foreground focus:border-primary/40 focus:outline-none transition-colors"
             >
               {modules.map(m => (
                 <option key={m.id} value={m.id}>M{m.id}: {m.title}</option>
@@ -57,16 +57,18 @@ export const PortalKB = ({ role }: Props) => {
           </div>
 
           {moduleContent && (
-            <div className="rounded-xl border border-border/50 bg-card p-3 space-y-1">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2">Topics</p>
+            <div className="rounded-lg border border-border/30 bg-card/30 p-3 space-y-0.5">
+              <p className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-2 px-2">Topics</p>
               {moduleContent.topics.map((t, idx) => (
                 <button key={idx} onClick={() => setSelectedTopicIdx(idx)}
                   className={cn(
-                    'w-full text-left px-3 py-2 rounded-lg text-xs transition-colors',
+                    'w-full text-left px-3 py-2 rounded-md text-xs transition-all duration-150',
                     idx === selectedTopicIdx
-                      ? cn(config.bgColor, config.color, 'font-medium')
-                      : 'text-muted-foreground hover:bg-muted/50'
-                  )}>
+                      ? 'text-foreground bg-muted/50 font-medium'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+                  )}
+                  style={idx === selectedTopicIdx ? { borderLeft: `2px solid hsl(${config.accentHue})` } : { borderLeft: '2px solid transparent' }}
+                >
                   {t.topic}
                 </button>
               ))}
@@ -74,86 +76,88 @@ export const PortalKB = ({ role }: Props) => {
           )}
 
           {moduleContent && (
-            <div className="rounded-xl border border-border/30 bg-card/50 p-3">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1">Role Focus</p>
-              <p className="text-xs text-foreground">{moduleContent.roleFocus}</p>
+            <div className="rounded-lg border border-border/20 bg-card/20 p-3">
+              <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Role Focus</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{moduleContent.roleFocus}</p>
             </div>
           )}
         </div>
 
-        {/* Right: Content */}
+        {/* Main Content */}
         <div className="flex-1 space-y-4">
           {topic ? (
             <>
-              <div className="rounded-xl border border-border/50 bg-card p-5">
-                <h2 className="text-lg font-bold text-foreground mb-2">{topic.topic}</h2>
+              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
+                <h2 className="text-base font-bold text-foreground tracking-tight mb-2">{topic.topic}</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">{topic.guidance}</p>
               </div>
 
               {/* Tabs */}
-              <div className="flex gap-1 flex-wrap">
+              <div className="flex gap-0.5 border-b border-border/20 pb-px">
                 {TABS.map(tab => (
                   <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                     className={cn(
-                      'px-3 py-1.5 rounded-full text-xs font-medium transition-colors',
+                      'px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all duration-150',
                       activeTab === tab.key
-                        ? cn(config.bgColor, config.color)
-                        : 'bg-muted/30 text-muted-foreground hover:bg-muted/50'
-                    )}>
-                    {tab.icon} {tab.label}
+                        ? 'text-foreground'
+                        : 'text-muted-foreground/50 hover:text-muted-foreground'
+                    )}
+                    style={activeTab === tab.key ? { borderBottom: `2px solid hsl(${config.accentHue})` } : undefined}
+                  >
+                    {tab.label}
                   </button>
                 ))}
               </div>
 
               {/* Tab Content */}
-              <div className="rounded-xl border border-border/50 bg-card p-5">
+              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
                 <p className="text-sm text-foreground leading-relaxed">
                   {topic[activeTab as keyof typeof topic] as string}
                 </p>
               </div>
 
               {/* Key Actions */}
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5">
-                <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-3">✅ Key Actions</h3>
+              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
+                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400/80 mb-3">Key Actions</h3>
                 <ul className="space-y-1.5">
                   {topic.keyActions.map((a, i) => (
-                    <li key={i} className="text-xs text-foreground flex items-start gap-2">
-                      <span className="text-emerald-400 mt-0.5">→</span> {a}
+                    <li key={i} className="text-xs text-foreground/90 flex items-start gap-2.5">
+                      <span className="text-emerald-500/60 mt-0.5 font-mono text-[10px]">▸</span> {a}
                     </li>
                   ))}
                 </ul>
               </div>
 
               {/* Boundaries */}
-              <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-5">
-                <h3 className="text-xs font-bold text-red-400 uppercase tracking-wider mb-3">🚫 Boundaries</h3>
+              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
+                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-destructive/70 mb-3">Boundaries</h3>
                 <ul className="space-y-1.5">
                   {topic.boundaries.map((b, i) => (
-                    <li key={i} className="text-xs text-foreground flex items-start gap-2">
-                      <span className="text-red-400 mt-0.5">✗</span> {b}
+                    <li key={i} className="text-xs text-foreground/90 flex items-start gap-2.5">
+                      <span className="text-destructive/50 mt-0.5 font-mono text-[10px]">✕</span> {b}
                     </li>
                   ))}
                 </ul>
               </div>
 
               {/* Escalation */}
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
-                <h3 className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">⬆️ Escalation</h3>
-                <p className="text-xs text-foreground">{topic.escalation}</p>
+              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
+                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/70 mb-2">Escalation</h3>
+                <p className="text-xs text-foreground/90 leading-relaxed">{topic.escalation}</p>
               </div>
 
               {/* Tools */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {topic.tools.map((t, i) => (
-                  <span key={i} className="px-2.5 py-1 rounded-full bg-muted/30 text-[10px] text-muted-foreground border border-border/30">
-                    🖥️ {t}
+                  <span key={i} className="px-2.5 py-1 rounded-md bg-muted/20 text-[10px] text-muted-foreground/70 border border-border/20 font-mono">
+                    {t}
                   </span>
                 ))}
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-border/50 bg-card p-8 text-center">
-              <p className="text-muted-foreground">Select a module and topic to view content.</p>
+            <div className="rounded-lg border border-border/30 bg-card/30 p-8 text-center">
+              <p className="text-sm text-muted-foreground">Select a module and topic to view content.</p>
             </div>
           )}
         </div>
