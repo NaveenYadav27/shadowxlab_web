@@ -1,11 +1,12 @@
 // Portal Modules — Role-Filtered Module Explorer (Grid Layout)
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { PORTAL_CONFIGS, type SOCRole, type RoleModuleContent } from '../types';
 import { ALL_L1_CONTENT } from '../content/l1Content';
 import { ALL_L2_CONTENT } from '../content/l2Content';
 import { ALL_L3_CONTENT } from '../content/l3Content';
-import { ChevronDown, ChevronRight, Shield, AlertTriangle, X } from 'lucide-react';
+import { getTopicLabsForModule } from '../labs/topicLabs';
+import { ChevronDown, ChevronRight, Shield, AlertTriangle, X, ArrowLeft, ArrowRight, LayoutGrid, Terminal, Clock, Beaker } from 'lucide-react';
 
 interface Props { role: SOCRole; }
 
@@ -73,15 +74,51 @@ export const PortalModules = ({ role }: Props) => {
       {/* Expanded Module View */}
       {openModule && (
         <div className="space-y-3">
-          {/* Module Header with Back */}
-          <div className="rounded-lg border border-border/30 bg-card/30 p-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-foreground">M{openModule.moduleId} — {openModule.moduleTitle}</h2>
-              <p className="text-[11px] text-muted-foreground mt-0.5">{openModule.roleFocus}</p>
+          {/* Module Header with Navigation */}
+          <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-sm font-bold text-foreground">M{openModule.moduleId} — {openModule.moduleTitle}</h2>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{openModule.roleFocus}</p>
+              </div>
+              <button onClick={() => setOpenModuleId(null)} className="p-1.5 rounded-md hover:bg-muted/20 transition-colors text-muted-foreground hover:text-foreground">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <button onClick={() => setOpenModuleId(null)} className="p-1.5 rounded-md hover:bg-muted/20 transition-colors text-muted-foreground hover:text-foreground">
-              <X className="w-4 h-4" />
-            </button>
+            {/* Navigation Bar: Back / Dashboard / Next */}
+            {(() => {
+              const currentIndex = content.findIndex(m => m.moduleId === openModule.moduleId);
+              const prevModule = currentIndex > 0 ? content[currentIndex - 1] : null;
+              const nextModule = currentIndex < content.length - 1 ? content[currentIndex + 1] : null;
+              return (
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => prevModule && handleOpenModule(prevModule.moduleId)}
+                    disabled={!prevModule}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-medium border border-border/20 hover:border-border/40 hover:bg-muted/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ArrowLeft className="w-3 h-3" />
+                    <span className="hidden sm:inline">{prevModule ? `M${prevModule.moduleId}` : 'Prev'}</span>
+                  </button>
+                  <button
+                    onClick={() => setOpenModuleId(null)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-medium border border-border/20 hover:border-border/40 hover:bg-muted/10 transition-colors"
+                    style={{ borderColor: `hsl(${config.accentHue} / 0.2)`, color: `hsl(${config.accentForeground})` }}
+                  >
+                    <LayoutGrid className="w-3 h-3" />
+                    Module Dashboard
+                  </button>
+                  <button
+                    onClick={() => nextModule && handleOpenModule(nextModule.moduleId)}
+                    disabled={!nextModule}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-medium border border-border/20 hover:border-border/40 hover:bg-muted/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <span className="hidden sm:inline">{nextModule ? `M${nextModule.moduleId}` : 'Next'}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              );
+            })()}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -145,6 +182,51 @@ export const PortalModules = ({ role }: Props) => {
                       <p className="text-[10px] text-orange-300/70">{currentTopic.escalation}</p>
                     </div>
                   </div>
+
+                  {/* Topic Lab */}
+                  {(() => {
+                    const topicLabs = getTopicLabsForModule(openModule.moduleId, role);
+                    const lab = topicLabs[selectedTopic];
+                    if (!lab) return null;
+                    const diffColors: Record<string, string> = {
+                      beginner: 'text-emerald-400 border-emerald-500/20 bg-emerald-500/5',
+                      intermediate: 'text-amber-400 border-amber-500/20 bg-amber-500/5',
+                      advanced: 'text-red-400 border-red-500/20 bg-red-500/5',
+                    };
+                    return (
+                      <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Beaker className="w-3.5 h-3.5 text-primary" />
+                            <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">Topic Lab</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={cn('px-1.5 py-0.5 rounded text-[8px] font-mono font-bold uppercase border', diffColors[lab.difficulty])}>{lab.difficulty}</span>
+                            <span className="text-[9px] text-muted-foreground flex items-center gap-1"><Clock className="w-2.5 h-2.5" />{lab.duration}m</span>
+                          </div>
+                        </div>
+                        <p className="text-xs font-semibold text-foreground">{lab.title}</p>
+                        <p className="text-[10px] text-muted-foreground leading-relaxed">{lab.scenario}</p>
+                        <div className="flex flex-wrap gap-1">
+                          {lab.tools.map(t => (
+                            <span key={t} className="px-1.5 py-0.5 rounded text-[8px] font-mono font-bold uppercase border border-border/20 bg-muted/10 text-muted-foreground">{t}</span>
+                          ))}
+                        </div>
+                        <div className="space-y-0.5">
+                          {lab.steps.map((step, i) => (
+                            <div key={i} className="flex items-start gap-1.5 text-[10px] text-foreground/70">
+                              <span className="text-primary font-mono mt-0.5">{i + 1}.</span>
+                              <span>{step}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="pt-1 border-t border-primary/10">
+                          <p className="text-[9px] font-mono text-primary/60 uppercase tracking-wider">Expected Outcome</p>
+                          <p className="text-[10px] text-foreground/70">{lab.expectedOutcome}</p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground/50">Select a topic</p>
