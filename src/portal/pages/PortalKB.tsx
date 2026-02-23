@@ -1,12 +1,15 @@
-// Portal KB — Interactive Knowledge Base with clickable tools, search, and bookmarks
+// Portal KB — Operational Runbooks (checklists, quick-reference procedures)
+// DISTINCT from Modules (which is the topic explorer with 5W1H deep-dives)
 import { useState, useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { modules } from '@/data/modules';
 import { PORTAL_CONFIGS, type SOCRole, type RoleModuleContent } from '../types';
 import { ALL_L1_CONTENT } from '../content/l1Content';
 import { ALL_L2_CONTENT } from '../content/l2Content';
 import { ALL_L3_CONTENT } from '../content/l3Content';
-import { Search, Bookmark, BookmarkCheck, ChevronDown, ChevronRight, Shield, AlertTriangle, Wrench, ArrowUpRight } from 'lucide-react';
+import {
+  Search, CheckSquare, Square, ChevronRight, Shield, AlertTriangle,
+  ArrowUpRight, Wrench, Clock, BookOpen, Filter, RotateCcw
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 function getContentForRole(role: SOCRole): RoleModuleContent[] {
@@ -17,244 +20,279 @@ function getContentForRole(role: SOCRole): RoleModuleContent[] {
   }
 }
 
-const TABS = [
-  { key: 'what', label: 'WHAT' },
-  { key: 'why', label: 'WHY' },
-  { key: 'who', label: 'WHO' },
-  { key: 'when', label: 'WHEN' },
-  { key: 'where', label: 'WHERE' },
-  { key: 'how', label: 'HOW' },
-] as const;
-
-const TOOL_DESCRIPTIONS: Record<string, string> = {
-  'SIEM': 'Security Information & Event Management — centralized log aggregation and correlation engine. Used for detecting threats via rule-based and behavioral analytics.',
-  'Sentinel': 'Microsoft Sentinel — cloud-native SIEM with AI-driven analytics, KQL query language, and built-in SOAR capabilities.',
-  'EDR': 'Endpoint Detection & Response — monitors endpoint activity, detects malicious behavior, and provides response capabilities like isolation.',
-  'CrowdStrike': 'CrowdStrike Falcon — leading EDR platform providing real-time endpoint visibility, threat detection, and automated response.',
-  'Firewall': 'Network security device controlling traffic flow based on rules. Provides logging, NAT, VPN, and intrusion prevention.',
-  'Palo Alto': 'Palo Alto Networks — next-gen firewall with application-level visibility, threat prevention, and URL filtering.',
-  'SOAR': 'Security Orchestration, Automation & Response — automates playbook execution, enrichment, and incident response workflows.',
-  'NDR': 'Network Detection & Response — analyzes network traffic patterns to detect threats that bypass endpoint and perimeter controls.',
-  'Darktrace': 'Darktrace — AI-powered NDR using unsupervised machine learning to detect anomalies in network behavior.',
-  'IDS/IPS': 'Intrusion Detection/Prevention System — inspects network traffic for known attack signatures and anomalies.',
-  'Snort': 'Snort — open-source IDS/IPS with community-maintained signature rules for network intrusion detection.',
-  'Suricata': 'Suricata — high-performance IDS/IPS/NSM engine with multi-threading and protocol detection.',
-  'Wireshark': 'Wireshark — network protocol analyzer for deep packet inspection and traffic analysis.',
-  'Splunk': 'Splunk — data analytics platform for SIEM, log management, and security operations.',
-  'QRadar': 'IBM QRadar — enterprise SIEM with offense management, network flow analysis, and risk scoring.',
-  'Defender': 'Microsoft Defender — integrated endpoint protection with antivirus, EDR, and attack surface reduction.',
-  'PAM': 'Privileged Access Management — controls and monitors access to critical systems by privileged users.',
-  'Entra ID': 'Microsoft Entra ID — identity and access management platform (formerly Azure AD).',
-  'Ticketing': 'ITSM ticketing system for tracking incidents, requests, and changes through their lifecycle.',
-  'ServiceNow': 'ServiceNow — enterprise ITSM platform for incident, problem, change, and asset management.',
-  'Nessus': 'Nessus — vulnerability scanner for identifying security weaknesses in networks and systems.',
-  'Qualys': 'Qualys — cloud-based vulnerability management and compliance scanning platform.',
-  'OSINT': 'Open Source Intelligence — publicly available information used for threat research and investigation.',
-  'VirusTotal': 'VirusTotal — file and URL analysis service aggregating multiple antivirus engines and intelligence feeds.',
-};
-
 interface Props { role: SOCRole; }
+
+type RunbookFilter = 'all' | 'incomplete' | 'complete';
 
 export const PortalKB = ({ role }: Props) => {
   const config = PORTAL_CONFIGS[role];
   const content = getContentForRole(role);
   const [selectedModuleId, setSelectedModuleId] = useState(content[0]?.moduleId ?? 1);
   const [selectedTopicIdx, setSelectedTopicIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<string>('what');
   const [searchQuery, setSearchQuery] = useState('');
-  const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
-  const [expandedTool, setExpandedTool] = useState<string | null>(null);
-  const [showBookmarksOnly, setShowBookmarksOnly] = useState(false);
+  const [checkedActions, setCheckedActions] = useState<Record<string, Set<number>>>({});
+  const [filter, setFilter] = useState<RunbookFilter>('all');
+  const [actionLog, setActionLog] = useState<string[]>([]);
 
   const moduleContent = content.find(c => c.moduleId === selectedModuleId);
   const topic = moduleContent?.topics[selectedTopicIdx];
+  const topicKey = `${selectedModuleId}-${selectedTopicIdx}`;
 
-  const toggleBookmark = (key: string) => {
-    setBookmarks(prev => {
-      const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
+  const toggleAction = (actionIdx: number) => {
+    setCheckedActions(prev => {
+      const next = { ...prev };
+      const set = new Set(next[topicKey] || []);
+      if (set.has(actionIdx)) {
+        set.delete(actionIdx);
+      } else {
+        set.add(actionIdx);
+        const action = topic?.keyActions[actionIdx];
+        if (action) {
+          setActionLog(prev => [`[${new Date().toLocaleTimeString()}] ✓ ${action}`, ...prev.slice(0, 19)]);
+        }
+      }
+      next[topicKey] = set;
       return next;
     });
   };
 
-  const filteredModules = useMemo(() => {
-    if (!searchQuery.trim()) return modules;
-    const q = searchQuery.toLowerCase();
-    return modules.filter(m => {
-      const mc = content.find(c => c.moduleId === m.id);
-      return m.title.toLowerCase().includes(q) ||
-             mc?.topics.some(t => t.topic.toLowerCase().includes(q) || t.what.toLowerCase().includes(q));
+  const resetChecklist = () => {
+    setCheckedActions(prev => {
+      const next = { ...prev };
+      delete next[topicKey];
+      return next;
     });
-  }, [searchQuery, content]);
+  };
 
-  const topicKey = `${selectedModuleId}-${selectedTopicIdx}`;
-  const isBookmarked = bookmarks.has(topicKey);
+  const checkedSet = checkedActions[topicKey] || new Set();
+  const totalActions = topic?.keyActions.length ?? 0;
+  const completedActions = checkedSet.size;
+  const progress = totalActions > 0 ? (completedActions / totalActions) * 100 : 0;
+
+  const filteredModules = useMemo(() => {
+    const allModules = content;
+    if (!searchQuery.trim() && filter === 'all') return allModules;
+    const q = searchQuery.toLowerCase();
+    return allModules.filter(m => {
+      const matchesSearch = !q || m.moduleTitle.toLowerCase().includes(q) ||
+        m.topics.some(t => t.topic.toLowerCase().includes(q));
+      if (!matchesSearch) return false;
+      if (filter === 'all') return true;
+      const hasProgress = m.topics.some((_, tIdx) => {
+        const key = `${m.moduleId}-${tIdx}`;
+        return (checkedActions[key]?.size ?? 0) > 0;
+      });
+      const allComplete = m.topics.every((t, tIdx) => {
+        const key = `${m.moduleId}-${tIdx}`;
+        return (checkedActions[key]?.size ?? 0) >= t.keyActions.length;
+      });
+      return filter === 'complete' ? allComplete : !allComplete && hasProgress;
+    });
+  }, [searchQuery, content, filter, checkedActions]);
 
   return (
     <div className="container mx-auto px-4 py-6">
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Sidebar */}
-        <div className="w-full lg:w-72 shrink-0 space-y-4">
-          <div className="rounded-lg border border-border/30 bg-card/30 p-4">
-            <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-3">
-              {config.tier} — Knowledge Base
-            </h2>
-            {/* Search */}
-            <div className="relative mb-3">
+      {/* Header */}
+      <div className="rounded-lg border border-border/30 bg-card/30 p-4 mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center border font-mono text-[10px] font-bold"
+            style={{ borderColor: `hsl(${config.accentHue} / 0.3)`, backgroundColor: `hsl(${config.accentHue} / 0.08)`, color: `hsl(${config.accentForeground})` }}>
+            <BookOpen className="w-4 h-4" />
+          </div>
+          <div>
+            <h1 className="text-base font-bold text-foreground tracking-tight">
+              {role === 'soc_l1' ? 'Runbooks' : role === 'soc_l2' ? 'Correlation Playbooks' : 'Risk Analysis Procedures'}
+            </h1>
+            <p className="text-[11px] text-muted-foreground">Step-by-step operational checklists. Track your progress through each procedure.</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col lg:flex-row gap-4">
+        {/* Sidebar — Procedure List */}
+        <div className="w-full lg:w-72 shrink-0 space-y-3">
+          {/* Search & Filter */}
+          <div className="rounded-lg border border-border/30 bg-card/30 p-3 space-y-2">
+            <div className="relative">
               <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-muted-foreground/40" />
-              <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search modules & topics..." className="w-full pl-8 pr-3 py-2 rounded-md bg-background border border-border/30 text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-border/60" />
+              <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Search procedures..."
+                className="w-full pl-8 pr-3 py-2 rounded-md bg-background border border-border/30 text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-border/60" />
             </div>
-            {/* Bookmark Filter */}
-            <button onClick={() => setShowBookmarksOnly(!showBookmarksOnly)} className={cn('w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-[10px] font-mono transition-colors mb-2', showBookmarksOnly ? 'bg-primary/10 text-primary border border-primary/20' : 'text-muted-foreground hover:text-foreground')}>
-              <BookmarkCheck className="w-3 h-3" /> Bookmarked ({bookmarks.size})
-            </button>
-            <select
-              value={selectedModuleId}
-              onChange={(e) => { setSelectedModuleId(Number(e.target.value)); setSelectedTopicIdx(0); setActiveTab('what'); }}
-              className="w-full rounded-md bg-background border border-border/40 px-3 py-2 text-xs text-foreground focus:border-primary/40 focus:outline-none transition-colors"
-            >
-              {filteredModules.map(m => (
-                <option key={m.id} value={m.id}>M{m.id}: {m.title}</option>
+            <div className="flex gap-1">
+              {(['all', 'incomplete', 'complete'] as const).map(f => (
+                <button key={f} onClick={() => setFilter(f)}
+                  className={cn('flex-1 px-2 py-1 rounded text-[9px] font-mono uppercase tracking-wider transition-colors',
+                    filter === f ? 'bg-muted/40 text-foreground' : 'text-muted-foreground/50 hover:text-muted-foreground')}>
+                  {f}
+                </button>
               ))}
-            </select>
+            </div>
           </div>
 
+          {/* Module Selector */}
+          <div className="rounded-lg border border-border/30 bg-card/30 p-3">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2 px-1">Procedure Groups</p>
+            <div className="space-y-1 max-h-[30vh] overflow-y-auto">
+              {filteredModules.map(mod => {
+                const modComplete = mod.topics.every((t, tIdx) => {
+                  const key = `${mod.moduleId}-${tIdx}`;
+                  return (checkedActions[key]?.size ?? 0) >= t.keyActions.length;
+                });
+                const modStarted = mod.topics.some((_, tIdx) => {
+                  const key = `${mod.moduleId}-${tIdx}`;
+                  return (checkedActions[key]?.size ?? 0) > 0;
+                });
+                return (
+                  <button key={mod.moduleId} onClick={() => { setSelectedModuleId(mod.moduleId); setSelectedTopicIdx(0); }}
+                    className={cn('w-full text-left px-3 py-2 rounded-md text-xs transition-all flex items-center gap-2',
+                      selectedModuleId === mod.moduleId ? 'bg-muted/30 text-foreground font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-muted/10')}>
+                    {modComplete ? <CheckSquare className="w-3 h-3 text-emerald-400 flex-shrink-0" /> :
+                      modStarted ? <Square className="w-3 h-3 text-amber-400 flex-shrink-0" /> :
+                        <Square className="w-3 h-3 text-muted-foreground/30 flex-shrink-0" />}
+                    <span className="flex-1 truncate">{mod.moduleTitle}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Procedure Steps (Topics) */}
           {moduleContent && (
-            <div className="rounded-lg border border-border/30 bg-card/30 p-3 space-y-0.5">
-              <p className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-2 px-2">Topics ({moduleContent.topics.length})</p>
+            <div className="rounded-lg border border-border/30 bg-card/30 p-3 space-y-1">
+              <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2 px-1">
+                Procedures ({moduleContent.topics.length})
+              </p>
               {moduleContent.topics.map((t, idx) => {
                 const tKey = `${selectedModuleId}-${idx}`;
-                if (showBookmarksOnly && !bookmarks.has(tKey)) return null;
+                const tChecked = checkedActions[tKey]?.size ?? 0;
+                const tTotal = t.keyActions.length;
+                const tDone = tChecked >= tTotal;
                 return (
-                  <button key={idx} onClick={() => { setSelectedTopicIdx(idx); setActiveTab('what'); setExpandedTool(null); }}
-                    className={cn(
-                      'w-full text-left px-3 py-2 rounded-md text-xs transition-all duration-150 flex items-center gap-2',
-                      idx === selectedTopicIdx
-                        ? 'text-foreground bg-muted/50 font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/20'
+                  <button key={idx} onClick={() => setSelectedTopicIdx(idx)}
+                    className={cn('w-full text-left px-3 py-2 rounded-md text-xs transition-all flex items-center gap-2',
+                      idx === selectedTopicIdx ? 'bg-muted/30 text-foreground font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-muted/10')}
+                    style={idx === selectedTopicIdx ? { borderLeft: `2px solid hsl(${config.accentHue})` } : { borderLeft: '2px solid transparent' }}>
+                    {tDone ? <CheckSquare className="w-3 h-3 text-emerald-400 flex-shrink-0" /> :
+                      tChecked > 0 ? <Square className="w-3 h-3 text-amber-400 flex-shrink-0" /> :
+                        <Square className="w-3 h-3 text-muted-foreground/30 flex-shrink-0" />}
+                    <span className="flex-1 truncate">{t.topic}</span>
+                    {tChecked > 0 && !tDone && (
+                      <span className="text-[9px] font-mono text-amber-400/60">{tChecked}/{tTotal}</span>
                     )}
-                    style={idx === selectedTopicIdx ? { borderLeft: `2px solid hsl(${config.accentHue})` } : { borderLeft: '2px solid transparent' }}
-                  >
-                    <span className="flex-1">{t.topic}</span>
-                    {bookmarks.has(tKey) && <BookmarkCheck className="w-3 h-3 text-primary/60 flex-shrink-0" />}
                   </button>
                 );
               })}
             </div>
           )}
-
-          {moduleContent && (
-            <div className="rounded-lg border border-border/20 bg-card/20 p-3">
-              <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Role Focus</p>
-              <p className="text-xs text-muted-foreground leading-relaxed">{moduleContent.roleFocus}</p>
-            </div>
-          )}
         </div>
 
-        {/* Main Content */}
-        <div className="flex-1 space-y-4">
+        {/* Main — Runbook Checklist */}
+        <div className="flex-1 space-y-3">
           {topic ? (
             <>
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
-                <div className="flex items-start justify-between">
+              {/* Procedure Header */}
+              <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+                <div className="flex items-start justify-between mb-2">
                   <div>
-                    <h2 className="text-base font-bold text-foreground tracking-tight mb-2">{topic.topic}</h2>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{topic.guidance}</p>
+                    <h2 className="text-sm font-bold text-foreground tracking-tight">{topic.topic}</h2>
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{topic.guidance}</p>
                   </div>
-                  <button onClick={() => toggleBookmark(topicKey)} className="p-1.5 rounded-md hover:bg-muted/20 transition-colors">
-                    {isBookmarked ? <BookmarkCheck className="w-4 h-4 text-primary" /> : <Bookmark className="w-4 h-4 text-muted-foreground/40" />}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="ghost" className="text-[10px] h-7 gap-1 text-muted-foreground" onClick={resetChecklist}>
+                      <RotateCcw className="w-3 h-3" /> Reset
+                    </Button>
+                  </div>
+                </div>
+                {/* Progress Bar */}
+                <div className="mt-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Progress</span>
+                    <span className="text-[10px] font-mono text-foreground">{completedActions}/{totalActions}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted/20 overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${progress}%`, backgroundColor: progress === 100 ? 'hsl(142 70% 45%)' : `hsl(${config.accentHue})` }} />
+                  </div>
                 </div>
               </div>
 
-              {/* Tabs */}
-              <div className="flex gap-0.5 border-b border-border/20 pb-px">
-                {TABS.map(tab => (
-                  <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                    className={cn(
-                      'px-3 py-1.5 text-[10px] font-mono font-bold uppercase tracking-wider transition-all duration-150',
-                      activeTab === tab.key
-                        ? 'text-foreground'
-                        : 'text-muted-foreground/50 hover:text-muted-foreground'
-                    )}
-                    style={activeTab === tab.key ? { borderBottom: `2px solid hsl(${config.accentHue})` } : undefined}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Tab Content */}
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
-                <p className="text-sm text-foreground leading-relaxed">
-                  {topic[activeTab as keyof typeof topic] as string}
-                </p>
-              </div>
-
-              {/* Key Actions — Interactive checklist */}
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
+              {/* Interactive Action Checklist */}
+              <div className="rounded-lg border border-border/30 bg-card/30 p-4">
                 <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400/80 mb-3 flex items-center gap-2">
-                  <Shield className="w-3 h-3" /> Key Actions
+                  <Shield className="w-3 h-3" /> Action Checklist
                 </h3>
-                <ul className="space-y-1.5">
-                  {topic.keyActions.map((a, i) => (
-                    <li key={i} className="text-xs text-foreground/90 flex items-start gap-2.5 px-2 py-1.5 rounded-md hover:bg-emerald-500/5 transition-colors cursor-default">
-                      <span className="text-emerald-500/60 mt-0.5 font-mono text-[10px]">▸</span> {a}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Boundaries */}
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
-                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-destructive/70 mb-3 flex items-center gap-2">
-                  <AlertTriangle className="w-3 h-3" /> Boundaries
-                </h3>
-                <ul className="space-y-1.5">
-                  {topic.boundaries.map((b, i) => (
-                    <li key={i} className="text-xs text-foreground/90 flex items-start gap-2.5 px-2 py-1.5 rounded-md hover:bg-destructive/5 transition-colors cursor-default">
-                      <span className="text-destructive/50 mt-0.5 font-mono text-[10px]">✕</span> {b}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Escalation */}
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
-                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/70 mb-2 flex items-center gap-2">
-                  <ArrowUpRight className="w-3 h-3" /> Escalation
-                </h3>
-                <p className="text-xs text-foreground/90 leading-relaxed">{topic.escalation}</p>
-              </div>
-
-              {/* Tools — Interactive with descriptions */}
-              <div className="rounded-lg border border-border/30 bg-card/30 p-5">
-                <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground/70 mb-3 flex items-center gap-2">
-                  <Wrench className="w-3 h-3" /> Tools Used in This Topic
-                </h3>
-                <div className="space-y-1.5">
-                  {topic.tools.map((t, i) => {
-                    const desc = TOOL_DESCRIPTIONS[t] || TOOL_DESCRIPTIONS[t.split(' ')[0]] || null;
+                <div className="space-y-1">
+                  {topic.keyActions.map((action, i) => {
+                    const checked = checkedSet.has(i);
                     return (
-                      <div key={i} className="rounded-md border border-border/10">
-                        <button onClick={() => setExpandedTool(expandedTool === t ? null : t)} className={cn('w-full text-left flex items-center justify-between px-3 py-2 rounded-md transition-colors', expandedTool === t ? 'bg-muted/20' : 'hover:bg-muted/10')}>
-                          <span className="text-[11px] text-foreground/80 font-mono">{t}</span>
-                          {desc && (expandedTool === t ? <ChevronDown className="w-3 h-3 text-muted-foreground/40" /> : <ChevronRight className="w-3 h-3 text-muted-foreground/40" />)}
-                        </button>
-                        {expandedTool === t && desc && (
-                          <div className="px-3 pb-2.5 border-t border-border/10 pt-2">
-                            <p className="text-[11px] text-muted-foreground/70 leading-relaxed">{desc}</p>
-                          </div>
-                        )}
-                      </div>
+                      <button key={i} onClick={() => toggleAction(i)}
+                        className={cn('w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-md border transition-all',
+                          checked ? 'border-emerald-500/20 bg-emerald-500/5' : 'border-border/10 bg-muted/5 hover:border-border/30 hover:bg-muted/10')}>
+                        {checked ?
+                          <CheckSquare className="w-4 h-4 text-emerald-400 flex-shrink-0" /> :
+                          <Square className="w-4 h-4 text-muted-foreground/30 flex-shrink-0" />}
+                        <span className={cn('text-xs', checked ? 'text-emerald-300/80 line-through' : 'text-foreground/90')}>{action}</span>
+                      </button>
                     );
                   })}
+                </div>
+                {progress === 100 && (
+                  <div className="mt-3 px-3 py-2 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-center">
+                    <p className="text-[10px] font-mono text-emerald-400">✓ PROCEDURE COMPLETE</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Boundaries & Escalation — side by side */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="rounded-lg border border-destructive/10 bg-card/30 p-4">
+                  <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-destructive/70 mb-2 flex items-center gap-2">
+                    <AlertTriangle className="w-3 h-3" /> Don't Do
+                  </h3>
+                  <ul className="space-y-1">
+                    {topic.boundaries.map((b, i) => (
+                      <li key={i} className="text-[11px] text-foreground/70 flex items-start gap-2 px-1 py-1">
+                        <span className="text-destructive/50 mt-0.5 font-mono text-[10px]">✕</span> {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-amber-500/10 bg-card/30 p-4">
+                  <h3 className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400/70 mb-2 flex items-center gap-2">
+                    <ArrowUpRight className="w-3 h-3" /> Escalation Trigger
+                  </h3>
+                  <p className="text-[11px] text-foreground/70 leading-relaxed">{topic.escalation}</p>
+                </div>
+              </div>
+
+              {/* Tools Quick Ref */}
+              <div className="rounded-lg border border-border/20 bg-card/20 p-3">
+                <h3 className="text-[9px] font-mono font-bold uppercase tracking-widest text-muted-foreground/50 mb-2 flex items-center gap-1">
+                  <Wrench className="w-3 h-3" /> Tools
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {topic.tools.map((t, i) => (
+                    <span key={i} className="px-2 py-0.5 rounded bg-muted/15 text-[10px] text-foreground/60 border border-border/10 font-mono">{t}</span>
+                  ))}
                 </div>
               </div>
             </>
           ) : (
             <div className="rounded-lg border border-border/30 bg-card/30 p-8 text-center">
-              <p className="text-sm text-muted-foreground">Select a module and topic to view content.</p>
+              <p className="text-sm text-muted-foreground">Select a procedure to begin.</p>
+            </div>
+          )}
+
+          {/* Session Activity Log */}
+          {actionLog.length > 0 && (
+            <div className="rounded-lg border border-border/20 bg-card/20 p-3">
+              <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1.5">Session Log</p>
+              <div className="space-y-0.5 max-h-28 overflow-y-auto">
+                {actionLog.map((log, i) => (
+                  <p key={i} className="text-[10px] text-muted-foreground font-mono">{log}</p>
+                ))}
+              </div>
             </div>
           )}
         </div>
