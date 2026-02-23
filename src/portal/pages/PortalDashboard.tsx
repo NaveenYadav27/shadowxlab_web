@@ -1,13 +1,12 @@
 // Portal Dashboard — Interactive operational hub (NOT a link page)
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { PORTAL_CONFIGS, type SOCRole } from '../types';
 import { Link } from 'react-router-dom';
-import { modules } from '@/data/modules';
-import { getLabsForRole } from '../labs/roleLabs';
 import {
   AlertTriangle, CheckCircle2, Clock, Shield, ArrowUp, TrendingDown, TrendingUp,
-  Activity, Target, ChevronRight, Zap, Eye, FileText, BarChart3, XCircle
+  Activity, Target, ChevronRight, Zap, Eye, FileText, BarChart3, XCircle,
+  BookOpen, GraduationCap, Timer, Radio, PlayCircle, PauseCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -55,19 +54,39 @@ const L3_COMPLIANCE = [
   { framework: 'ISO 27001', coverage: 84 },
 ];
 
-// ─── L1 Dashboard ───
+// ─── L1 Dashboard — Enhanced with shift tracker, runbook quick-access, module progress ───
 const L1Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l1 }) => {
   const [alerts, setAlerts] = useState(L1_ALERTS);
   const [triaged, setTriaged] = useState<Record<string, 'tp' | 'fp'>>({});
   const [actionLog, setActionLog] = useState<string[]>([]);
+  const [shiftActive, setShiftActive] = useState(false);
+  const [shiftSeconds, setShiftSeconds] = useState(0);
+  const [alertsTriaged, setAlertsTriaged] = useState(0);
+  const [alertsEscalated, setAlertsEscalated] = useState(0);
+
+  // Shift timer
+  useEffect(() => {
+    if (!shiftActive) return;
+    const interval = setInterval(() => setShiftSeconds(s => s + 1), 1000);
+    return () => clearInterval(interval);
+  }, [shiftActive]);
+
+  const formatTime = (s: number) => {
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+  };
 
   const handleTriage = (id: string, classification: 'tp' | 'fp') => {
     setTriaged(prev => ({ ...prev, [id]: classification }));
+    setAlertsTriaged(prev => prev + 1);
     setActionLog(prev => [`[${new Date().toLocaleTimeString()}] ${id} → ${classification === 'tp' ? 'TRUE POSITIVE' : 'FALSE POSITIVE'}`, ...prev.slice(0, 9)]);
   };
 
   const handleEscalate = (id: string) => {
     setAlerts(prev => prev.filter(a => a.id !== id));
+    setAlertsEscalated(prev => prev + 1);
     setActionLog(prev => [`[${new Date().toLocaleTimeString()}] ${id} → ESCALATED TO L2`, ...prev.slice(0, 9)]);
   };
 
@@ -80,6 +99,42 @@ const L1Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l1 }) => {
 
   return (
     <div className="space-y-4">
+      {/* Shift Tracker */}
+      <div className="rounded-lg border border-border/30 bg-card/30 p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Button size="sm" variant={shiftActive ? 'destructive' : 'default'}
+              className="text-[10px] h-8 gap-1.5"
+              onClick={() => { setShiftActive(!shiftActive); if (!shiftActive) { setShiftSeconds(0); setAlertsTriaged(0); setAlertsEscalated(0); setActionLog([]); } }}>
+              {shiftActive ? <PauseCircle className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
+              {shiftActive ? 'End Shift' : 'Start Shift'}
+            </Button>
+            {shiftActive && (
+              <span className="text-sm font-mono text-foreground font-bold flex items-center gap-1.5">
+                <Timer className="w-3.5 h-3.5 text-primary animate-pulse" />
+                {formatTime(shiftSeconds)}
+              </span>
+            )}
+          </div>
+          {shiftActive && (
+            <div className="flex items-center gap-4">
+              <div className="text-center">
+                <p className="text-lg font-bold font-mono text-foreground">{alertsTriaged}</p>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground">Triaged</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold font-mono text-orange-400">{alertsEscalated}</p>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground">Escalated</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold font-mono text-emerald-400">{alerts.length}</p>
+                <p className="text-[9px] uppercase tracking-widest text-muted-foreground">Remaining</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Live Severity Counts */}
       <div className="grid grid-cols-4 gap-2">
         {(['critical', 'high', 'medium', 'low'] as const).map(sev => (
@@ -137,17 +192,37 @@ const L1Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l1 }) => {
               )}
             </div>
           ))}
+          {alerts.length === 0 && (
+            <div className="text-center py-6">
+              <CheckCircle2 className="w-8 h-8 text-emerald-400/40 mx-auto mb-2" />
+              <p className="text-xs text-emerald-400/60 font-mono">Queue Clear — All alerts processed</p>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Quick Nav */}
-      <div className="grid grid-cols-2 gap-2">
-        <Link to={`${config.basePath}/escalation`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+      {/* Quick Nav — 4 cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <Link to={`${config.basePath}/kb`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
           <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
-            <Target className="w-3.5 h-3.5 text-orange-400/70" /> Escalation Training
+            <BookOpen className="w-3.5 h-3.5 text-primary/70" /> Runbooks
             <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
           </h4>
-          <p className="text-[10px] text-muted-foreground mt-1">Practice decision-making scenarios</p>
+          <p className="text-[10px] text-muted-foreground mt-1">Step-by-step checklists</p>
+        </Link>
+        <Link to={`${config.basePath}/modules`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+          <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+            <GraduationCap className="w-3.5 h-3.5 text-blue-400/70" /> Modules
+            <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
+          </h4>
+          <p className="text-[10px] text-muted-foreground mt-1">Deep-dive training topics</p>
+        </Link>
+        <Link to={`${config.basePath}/escalation`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
+          <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
+            <Target className="w-3.5 h-3.5 text-orange-400/70" /> Escalation
+            <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-auto group-hover:text-foreground/60" />
+          </h4>
+          <p className="text-[10px] text-muted-foreground mt-1">Decision-making practice</p>
         </Link>
         <Link to={`${config.basePath}/labs`} className="rounded-lg border border-border/30 bg-card/30 p-3 hover:border-border/60 transition-colors group">
           <h4 className="text-xs font-bold text-foreground flex items-center gap-2">
@@ -279,7 +354,7 @@ const L3Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l3 }) => {
 
   return (
     <div className="space-y-4">
-      {/* SOC Health Metrics — Clickable */}
+      {/* SOC Health Metrics */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
         {L3_METRICS.map(m => (
           <button key={m.label} onClick={() => setSelectedMetric(selectedMetric === m.label ? null : m.label)}
@@ -322,7 +397,6 @@ const L3Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l3 }) => {
 
       {/* PIR & Compliance Side by Side */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {/* PIR Summary */}
         <div className="rounded-lg border border-border/30 bg-card/30 p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Post-Incident Reviews</h3>
@@ -346,7 +420,6 @@ const L3Dashboard = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l3 }) => {
           ))}
         </div>
 
-        {/* Compliance */}
         <div className="rounded-lg border border-border/30 bg-card/30 p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">Compliance Posture</h3>
