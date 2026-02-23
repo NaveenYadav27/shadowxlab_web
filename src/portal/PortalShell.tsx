@@ -77,6 +77,8 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
         <Route path="tools" element={<PortalToolArchitecture role={requiredRole} />} />
         <Route path="ops" element={<PortalCyberOPS role={requiredRole} />} />
         <Route path="modules" element={<PortalModules role={requiredRole} />} />
+        <Route path="reviews" element={<PortalReviews role={requiredRole} />} />
+        <Route path="governance" element={<PortalGovernance role={requiredRole} />} />
         {/* L1 Routes */}
         {requiredRole === 'soc_l1' && (
           <>
@@ -87,13 +89,6 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
         {/* L2 Routes */}
         {requiredRole === 'soc_l2' && (
           <Route path="cases" element={<PortalCases role={requiredRole} />} />
-        )}
-        {/* L3 Routes */}
-        {requiredRole === 'soc_l3' && (
-          <>
-            <Route path="reviews" element={<PortalReviews role={requiredRole} />} />
-            <Route path="governance" element={<PortalGovernance role={requiredRole} />} />
-          </>
         )}
       </Route>
     </Routes>
