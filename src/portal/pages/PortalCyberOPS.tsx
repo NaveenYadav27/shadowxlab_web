@@ -388,125 +388,211 @@ const L2Ops = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l2 }) => {
   );
 };
 
-// ─── L3 Ops ───
+// ─── L3 SOC Command Center ───
 const L3Ops = ({ config }: { config: typeof PORTAL_CONFIGS.soc_l3 }) => {
-  const [activePanel, setActivePanel] = useState<'coverage' | 'team' | 'rules'>('coverage');
   const [expandedGap, setExpandedGap] = useState<string | null>(null);
-  const [rules, setRules] = useState(L3_RULE_PERFORMANCE);
   const [tuned, setTuned] = useState<Set<number>>(new Set());
+  const handleTuneRule = (idx: number) => setTuned(prev => new Set(prev).add(idx));
 
-  const handleTuneRule = (idx: number) => {
-    setTuned(prev => new Set(prev).add(idx));
-  };
+  const totalAlerts = 28;
+  const criticalActive = 3;
+  const highActive = 5;
+  const activeIncidents = 2;
+  const analystOnline = 3;
+  const analystTotal = 5;
 
   return (
-    <div className="space-y-4">
-      {/* SOC Health Metrics */}
-      <div className="grid grid-cols-4 gap-3">
-        {[{ label: 'MTTD', value: '4.2m', trend: 'down', good: true }, { label: 'MTTR', value: '18m', trend: 'down', good: true }, { label: 'FP Rate', value: '23%', trend: 'down', good: true }, { label: 'SLA', value: '98.2%', trend: 'up', good: true }].map(m => (
-          <div key={m.label} className="rounded-lg border border-border/30 bg-card/30 p-3 text-center">
-            <p className="text-xl font-bold font-mono text-foreground">{m.value}</p>
-            <div className="flex items-center justify-center gap-1 mt-0.5">
-              {m.trend === 'down' ? <TrendingDown className="w-3 h-3 text-emerald-400" /> : <TrendingUp className="w-3 h-3 text-emerald-400" />}
-              <span className="text-[9px] uppercase tracking-widest text-muted-foreground">{m.label}</span>
-            </div>
+    <div className="space-y-3">
+      {/* ── Top Status Bar ── */}
+      <div className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border/40 bg-card/50">
+        <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-400">SOC OPERATIONAL</span>
+        <span className="text-[10px] text-muted-foreground/40 mx-2">|</span>
+        <span className="text-[10px] font-mono text-muted-foreground">Shift: <span className="text-foreground">DAY (06:00–18:00)</span></span>
+        <span className="text-[10px] text-muted-foreground/40 mx-2">|</span>
+        <span className="text-[10px] font-mono text-muted-foreground">Analysts: <span className="text-foreground">{analystOnline}/{analystTotal}</span></span>
+        <span className="text-[10px] text-muted-foreground/40 mx-2">|</span>
+        <span className="text-[10px] font-mono text-muted-foreground">Active Incidents: <span className="text-orange-400 font-bold">{activeIncidents}</span></span>
+        <div className="flex-1" />
+        <span className="text-[10px] font-mono text-muted-foreground/40">{new Date().toLocaleTimeString()}</span>
+      </div>
+
+      {/* ── KPI Row ── */}
+      <div className="grid grid-cols-6 gap-2">
+        {[
+          { label: 'MTTD', value: '4.2m', sub: '↓ 12% vs last week', color: 'text-emerald-400' },
+          { label: 'MTTR', value: '18m', sub: '↓ 8% improvement', color: 'text-emerald-400' },
+          { label: 'FP Rate', value: '23%', sub: 'Target: <20%', color: 'text-amber-400' },
+          { label: 'SLA Compliance', value: '98.2%', sub: '1 breach today', color: 'text-emerald-400' },
+          { label: 'Stability', value: '91%', sub: 'Apex Global Holdings', color: 'text-emerald-400' },
+          { label: 'Risk Score', value: '34', sub: 'MODERATE', color: 'text-amber-400' },
+        ].map(m => (
+          <div key={m.label} className="rounded-lg border border-border/30 bg-card/40 p-3 text-center">
+            <p className={cn('text-lg font-bold font-mono', m.color)}>{m.value}</p>
+            <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mt-0.5">{m.label}</p>
+            <p className="text-[9px] text-muted-foreground/40 mt-0.5">{m.sub}</p>
           </div>
         ))}
       </div>
 
-      {/* Panel Tabs */}
-      <div className="flex gap-1">
-        {([['coverage', 'Detection Gaps', L3_COVERAGE_GAPS.length], ['team', 'Team Performance', L3_TEAM_PERFORMANCE.length], ['rules', 'Rule ROI', rules.length]] as const).map(([key, label, count]) => (
-          <button key={key} onClick={() => setActivePanel(key as any)} className={cn('px-3 py-2 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider transition-colors', activePanel === key ? 'bg-muted/40 text-foreground' : 'text-muted-foreground hover:text-foreground')}>
-            {label} ({count})
-          </button>
-        ))}
-      </div>
-
-      {activePanel === 'coverage' && (
-        <div className="rounded-lg border border-border/30 bg-card/30 p-4 space-y-2">
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">ATT&CK Coverage Gaps — {L3_COVERAGE_GAPS.length} techniques</p>
-          {L3_COVERAGE_GAPS.map(g => (
-            <div key={g.technique} className="rounded-md border border-border/10">
-              <button className="w-full text-left px-3 py-2.5 flex items-center justify-between" onClick={() => setExpandedGap(expandedGap === g.technique ? null : g.technique)}>
-                <div className="flex items-center gap-2">
-                  <span className={cn('px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase border', g.priority === 'critical' ? 'text-red-400 bg-red-500/10 border-red-500/20' : g.priority === 'high' ? 'text-orange-400 bg-orange-500/10 border-orange-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20')}>{g.priority}</span>
-                  <span className="text-xs font-mono text-foreground">{g.technique}</span>
-                  <span className="text-xs text-foreground font-semibold">{g.name}</span>
-                </div>
-                {expandedGap === g.technique ? <ChevronDown className="w-3 h-3 text-muted-foreground/40" /> : <ChevronRight className="w-3 h-3 text-muted-foreground/40" />}
-              </button>
-              {expandedGap === g.technique && (
-                <div className="px-3 pb-3 space-y-2 border-t border-border/10 pt-2">
-                  <div className="p-2 rounded bg-muted/5 border border-border/10">
-                    <p className="text-[9px] font-mono text-muted-foreground/50 uppercase mb-0.5">Gap Description</p>
-                    <p className="text-[11px] text-foreground/80">{g.gap}</p>
+      {/* ── Main Grid: 3-column SOC layout ── */}
+      <div className="grid grid-cols-3 gap-3" style={{ minHeight: '55vh' }}>
+        {/* LEFT: Alert Severity Distribution + Active Incidents */}
+        <div className="space-y-3">
+          {/* Alert Distribution */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Alert Distribution</p>
+            <div className="space-y-2">
+              {[
+                { sev: 'CRITICAL', count: criticalActive, total: totalAlerts, color: 'bg-red-500', text: 'text-red-400' },
+                { sev: 'HIGH', count: highActive, total: totalAlerts, color: 'bg-orange-500', text: 'text-orange-400' },
+                { sev: 'MEDIUM', count: 8, total: totalAlerts, color: 'bg-amber-500', text: 'text-amber-400' },
+                { sev: 'LOW', count: 12, total: totalAlerts, color: 'bg-emerald-500', text: 'text-emerald-400' },
+              ].map(s => (
+                <div key={s.sev}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className={cn('text-[10px] font-mono font-bold', s.text)}>{s.sev}</span>
+                    <span className="text-[10px] font-mono text-foreground">{s.count}</span>
                   </div>
-                  <div className="p-2 rounded bg-emerald-500/5 border border-emerald-500/10">
-                    <p className="text-[9px] font-mono text-emerald-400/60 uppercase mb-0.5">Recommended Rule</p>
-                    <p className="text-[11px] text-emerald-300/80">{g.ruleNeeded}</p>
+                  <div className="h-1.5 bg-muted/20 rounded-full overflow-hidden">
+                    <div className={cn('h-full rounded-full', s.color)} style={{ width: `${(s.count / totalAlerts) * 100}%`, opacity: 0.7 }} />
                   </div>
                 </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
-      )}
+          </div>
 
-      {activePanel === 'team' && (
-        <div className="rounded-lg border border-border/30 bg-card/30 p-4">
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Analyst Performance — Today</p>
-          <div className="space-y-1.5">
-            {L3_TEAM_PERFORMANCE.map((a, i) => (
-              <div key={i} className="flex items-center justify-between px-3 py-2.5 rounded-md bg-muted/5 border border-border/10">
-                <div className="flex items-center gap-3">
-                  <div className={cn('w-2 h-2 rounded-full', a.status === 'active' ? 'bg-emerald-400' : a.status === 'investigating' ? 'bg-blue-400' : 'bg-muted-foreground/30')} />
-                  <div>
-                    <span className="text-xs font-semibold text-foreground">{a.analyst}</span>
-                    <span className="text-[10px] text-muted-foreground/50 ml-2 font-mono">{a.role}</span>
-                  </div>
+          {/* Active Incidents */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Active Incidents</p>
+            {L2_INVESTIGATIONS.map(inv => (
+              <div key={inv.id} className="px-3 py-2.5 rounded-md border border-border/10 bg-muted/5 mb-1.5">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] font-mono font-bold text-foreground">{inv.id}</span>
+                  <span className={cn('px-1.5 py-0.5 rounded text-[8px] font-mono font-bold uppercase border',
+                    inv.status === 'active' ? 'text-blue-400 bg-blue-500/10 border-blue-500/20' : 'text-orange-400 bg-orange-500/10 border-orange-500/20'
+                  )}>{inv.status}</span>
                 </div>
-                <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/60">
-                  {a.triaged > 0 && (
-                    <>
-                      <span>Triaged: <span className="text-foreground">{a.triaged}</span></span>
-                      <span>Accuracy: <span className={cn(a.accuracy >= 85 ? 'text-emerald-400' : 'text-amber-400')}>{a.accuracy}%</span></span>
-                      <span>Avg: <span className="text-foreground">{a.avgTime}</span></span>
-                      <span className={cn(a.slaBreaches > 0 ? 'text-red-400' : 'text-emerald-400')}>SLA: {a.slaBreaches > 0 ? `${a.slaBreaches} breach` : '✓'}</span>
-                    </>
-                  )}
-                  <span className={cn('text-[9px] uppercase', a.status === 'active' ? 'text-emerald-400' : a.status === 'investigating' ? 'text-blue-400' : 'text-muted-foreground/40')}>{a.status}</span>
+                <p className="text-[10px] text-foreground/80">{inv.title}</p>
+                <div className="flex items-center gap-2 mt-1 text-[9px] font-mono text-muted-foreground/40">
+                  <span>{inv.severity}</span>
+                  <span>·</span>
+                  <span>MTTD: {inv.mttd}</span>
+                  <span>·</span>
+                  <span>Confidence: {inv.confidence}%</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
-      )}
 
-      {activePanel === 'rules' && (
-        <div className="rounded-lg border border-border/30 bg-card/30 p-4 space-y-2">
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">Detection Rule Performance</p>
-          {rules.map((r, i) => (
-            <div key={i} className="px-3 py-2.5 rounded-md bg-muted/5 border border-border/10">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-semibold text-foreground">{r.rule}</span>
-                {tuned.has(i) ? (
-                  <span className="text-[9px] font-mono text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> TUNED</span>
-                ) : r.ratio < 50 ? (
-                  <Button size="sm" variant="outline" className="text-[10px] h-6 px-2 text-amber-400 border-amber-500/20" onClick={() => handleTuneRule(i)}>Apply Tune</Button>
-                ) : null}
-              </div>
-              <div className="flex items-center gap-4 text-[10px] font-mono text-muted-foreground/50">
-                <span>Hits: <span className="text-foreground">{r.hits}</span></span>
-                <span>TP: <span className="text-emerald-400">{r.tp}</span></span>
-                <span>FP: <span className="text-red-400">{r.fp}</span></span>
-                <span className={cn('font-bold', r.ratio >= 80 ? 'text-emerald-400' : r.ratio >= 50 ? 'text-amber-400' : 'text-red-400')}>Ratio: {r.ratio}%</span>
-              </div>
-              <p className="text-[10px] text-muted-foreground/40 mt-1">{r.action}</p>
+        {/* CENTER: Team Deployment + Shift Log */}
+        <div className="space-y-3">
+          {/* Team Deployment Board */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Analyst Deployment</p>
+            <div className="space-y-1.5">
+              {L3_TEAM_PERFORMANCE.map((a, i) => (
+                <div key={i} className="flex items-center gap-3 px-3 py-2 rounded-md bg-muted/5 border border-border/10">
+                  <div className={cn('w-2 h-2 rounded-full flex-shrink-0', a.status === 'active' ? 'bg-emerald-400' : a.status === 'investigating' ? 'bg-blue-400 animate-pulse' : 'bg-muted-foreground/20')} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-foreground">{a.analyst}</span>
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/20 text-muted-foreground">{a.role}</span>
+                    </div>
+                    {a.triaged > 0 && (
+                      <div className="flex items-center gap-2 mt-0.5 text-[9px] font-mono text-muted-foreground/50">
+                        <span>{a.triaged} triaged</span>
+                        <span className={cn(a.accuracy >= 85 ? 'text-emerald-400' : 'text-amber-400')}>{a.accuracy}% acc</span>
+                        <span>{a.avgTime} avg</span>
+                        {a.slaBreaches > 0 && <span className="text-red-400">{a.slaBreaches} breach</span>}
+                      </div>
+                    )}
+                  </div>
+                  <span className={cn('text-[8px] font-mono uppercase tracking-wider', a.status === 'active' ? 'text-emerald-400' : a.status === 'investigating' ? 'text-blue-400' : 'text-muted-foreground/30')}>{a.status}</span>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+
+          {/* SLA Timers */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">SLA Compliance</p>
+            <div className="grid grid-cols-2 gap-2">
+              {L1_SLA_TIMERS.map(s => (
+                <div key={s.severity} className="rounded-md border border-border/10 bg-muted/5 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-muted-foreground">{s.severity}</span>
+                    <span className={cn('text-[10px] font-mono font-bold', s.breached > 0 ? 'text-red-400' : 'text-emerald-400')}>{s.compliance}%</span>
+                  </div>
+                  <div className="h-1 bg-muted/20 rounded-full mt-1.5 overflow-hidden">
+                    <div className="h-full rounded-full" style={{ width: `${s.compliance}%`, backgroundColor: s.compliance >= 95 ? 'hsl(142 70% 45%)' : s.compliance >= 80 ? 'hsl(45 90% 50%)' : 'hsl(0 70% 50%)' }} />
+                  </div>
+                  <div className="flex items-center justify-between mt-1 text-[9px] text-muted-foreground/40 font-mono">
+                    <span>{s.active} active</span>
+                    <span>{s.sla} SLA</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* RIGHT: Detection Gaps + Rule Tuning */}
+        <div className="space-y-3">
+          {/* Detection Coverage Gaps */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">ATT&CK Coverage Gaps</p>
+            <div className="space-y-1">
+              {L3_COVERAGE_GAPS.map(g => (
+                <div key={g.technique} className="rounded-md border border-border/10">
+                  <button className="w-full text-left px-3 py-2 flex items-center justify-between" onClick={() => setExpandedGap(expandedGap === g.technique ? null : g.technique)}>
+                    <div className="flex items-center gap-2">
+                      <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', g.priority === 'critical' ? 'bg-red-400' : g.priority === 'high' ? 'bg-orange-400' : 'bg-amber-400')} />
+                      <span className="text-[10px] font-mono text-muted-foreground/60">{g.technique}</span>
+                      <span className="text-[10px] text-foreground">{g.name}</span>
+                    </div>
+                    {expandedGap === g.technique ? <ChevronDown className="w-3 h-3 text-muted-foreground/30" /> : <ChevronRight className="w-3 h-3 text-muted-foreground/30" />}
+                  </button>
+                  {expandedGap === g.technique && (
+                    <div className="px-3 pb-2.5 space-y-1.5 border-t border-border/10 pt-2">
+                      <p className="text-[10px] text-foreground/70">{g.gap}</p>
+                      <div className="p-2 rounded bg-emerald-500/5 border border-emerald-500/10">
+                        <p className="text-[9px] font-mono text-emerald-400/60 uppercase mb-0.5">Fix</p>
+                        <p className="text-[10px] text-emerald-300/80">{g.ruleNeeded}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Rule Tuning */}
+          <div className="rounded-lg border border-border/30 bg-card/40 p-4">
+            <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Detection Rule ROI</p>
+            <div className="space-y-1.5">
+              {L3_RULE_PERFORMANCE.map((r, i) => (
+                <div key={i} className="px-3 py-2 rounded-md bg-muted/5 border border-border/10">
+                  <div className="flex items-center justify-between mb-0.5">
+                    <span className="text-[10px] font-semibold text-foreground truncate mr-2">{r.rule}</span>
+                    {tuned.has(i) ? (
+                      <span className="text-[8px] font-mono text-emerald-400 flex items-center gap-0.5 flex-shrink-0"><CheckCircle2 className="w-2.5 h-2.5" /> TUNED</span>
+                    ) : r.ratio < 50 ? (
+                      <Button size="sm" variant="outline" className="text-[9px] h-5 px-1.5 text-amber-400 border-amber-500/20" onClick={() => handleTuneRule(i)}>Tune</Button>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground/40">
+                    <span>TP: <span className="text-emerald-400">{r.tp}</span></span>
+                    <span>FP: <span className="text-red-400">{r.fp}</span></span>
+                    <span className={cn('font-bold', r.ratio >= 80 ? 'text-emerald-400' : r.ratio >= 50 ? 'text-amber-400' : 'text-red-400')}>{r.ratio}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
