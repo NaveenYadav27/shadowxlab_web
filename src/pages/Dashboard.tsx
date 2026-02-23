@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { usePortalRedirect } from "@/portal/usePortalRedirect";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -33,6 +34,9 @@ const FREE_PREVIEW_LAB_IDS = [
 ];
 
 const Dashboard = () => {
+  // Portal redirect: if user has a portal role, redirect to their portal
+  usePortalRedirect();
+  
   const { progress, loading: progressLoading } = useUserProgress();
   const { profile, loading: profileLoading } = useUserProfile();
   const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
