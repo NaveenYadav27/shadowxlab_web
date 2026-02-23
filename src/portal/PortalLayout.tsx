@@ -4,12 +4,13 @@
 
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { LogOut, ChevronRight } from 'lucide-react';
+import { LogOut, Home, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { PORTAL_CONFIGS, type SOCRole } from './types';
 import { PORTAL_NAV } from './navigation';
+import portalLogo from '@/assets/shadowxlab-logo-x.png';
 
 interface PortalLayoutProps {
   role: SOCRole;
@@ -24,27 +25,19 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header — branded dual-tone gradient from logo */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/30 backdrop-blur-xl"
+      {/* Header */}
+      <header
+        className="fixed top-0 left-0 right-0 z-50 border-b border-border/30 backdrop-blur-xl"
         style={{
           background: `linear-gradient(90deg, hsl(var(--portal-blue) / 0.06) 0%, hsl(var(--background)) 40%, hsl(var(--background)) 60%, hsl(var(--portal-red) / 0.06) 100%)`,
         }}
       >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14">
-            {/* Left — Brand + Tier */}
+            {/* Left — Logo + Tier */}
             <div className="flex items-center gap-3">
-              <Link to={config.basePath} className="flex items-center gap-2.5 group">
-                {/* Logo mark — dual-tone X inspired badge */}
-                <div className="w-8 h-8 rounded-md flex items-center justify-center border border-border/40 overflow-hidden relative"
-                  style={{
-                    background: `linear-gradient(135deg, hsl(var(--portal-blue) / 0.15) 0%, hsl(var(--portal-red) / 0.15) 100%)`,
-                  }}
-                >
-                  <span className="text-[10px] font-bold font-mono tracking-tight bg-gradient-to-r from-[hsl(200,90%,65%)] to-[hsl(5,85%,65%)] bg-clip-text text-transparent">
-                    SX
-                  </span>
-                </div>
+              <Link to={config.basePath} className="flex items-center gap-2 group">
+                <img src={portalLogo} alt="ShadowXLab" className="w-8 h-8 rounded-md object-cover" />
                 <span className="hidden sm:block text-xs font-semibold tracking-wide uppercase">
                   <span className="text-[hsl(200,90%,70%)]">Shadow</span>
                   <span className="text-[hsl(5,85%,65%)]">X</span>
@@ -93,11 +86,18 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
             </nav>
 
             {/* Right side */}
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="flex items-center gap-2">
+              {/* Home */}
+              <Link to="/">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground h-7 w-7 p-0">
+                  <Home className="w-3.5 h-3.5" />
+                </Button>
+              </Link>
+
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors"
+                  className="hidden lg:inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors"
                   style={{
                     color: `hsl(var(--portal-gold) / 0.85)`,
                     borderColor: `hsl(var(--portal-gold) / 0.25)`,
@@ -107,35 +107,33 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
                   Admin
                 </Link>
               )}
-              <Link to="/profile">
-                <Button variant="ghost" size="sm" className="text-[11px] text-muted-foreground hover:text-foreground h-7 px-2">
-                  Profile
-                </Button>
-              </Link>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-muted-foreground hover:text-destructive h-7 w-7 p-0"
-                onClick={async () => {
-                  await supabase.auth.signOut();
-                  navigate('/');
-                }}
-              >
-                <LogOut className="w-3.5 h-3.5" />
-              </Button>
-            </div>
 
-            {/* Mobile Tier Badge */}
-            <div className="flex lg:hidden items-center gap-2">
-              <span
-                className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest"
-                style={{
-                  backgroundColor: `hsl(${config.accentHue} / 0.1)`,
-                  color: `hsl(${config.accentForeground})`,
-                }}
-              >
-                {config.tier}
-              </span>
+              {user ? (
+                <>
+                  <Link to="/profile" className="hidden lg:inline-flex">
+                    <Button variant="ghost" size="sm" className="text-[11px] text-muted-foreground hover:text-foreground h-7 px-2">
+                      Profile
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-muted-foreground hover:text-destructive h-7 w-7 p-0"
+                    onClick={async () => {
+                      await supabase.auth.signOut();
+                      navigate('/');
+                    }}
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </Button>
+                </>
+              ) : (
+                <Link to="/signin">
+                  <Button variant="outline" size="sm" className="text-[11px] h-7 px-3">
+                    Sign In
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -170,8 +168,9 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
         <Outlet />
       </main>
 
-      {/* Footer — branded bottom bar */}
-      <footer className="border-t border-border/20 py-3"
+      {/* Footer */}
+      <footer
+        className="border-t border-border/20 py-3"
         style={{
           background: `linear-gradient(90deg, hsl(var(--portal-blue) / 0.03) 0%, transparent 30%, transparent 70%, hsl(var(--portal-red) / 0.03) 100%)`,
         }}
