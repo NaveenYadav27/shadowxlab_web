@@ -93,7 +93,7 @@ const Demo = () => {
       setHasStarted(true);
       toast({
         title: "Demo Started!",
-        description: "You have 30 minutes to explore. Timer has started.",
+        description: "You have 60 minutes to explore. Timer has started.",
       });
     } else {
       toast({
@@ -130,7 +130,7 @@ const Demo = () => {
 
   const isActive = hasStarted || verificationState.demoStarted;
   const progressPercent = isActive 
-    ? ((1800 - demoTimer.remainingSeconds) / 1800) * 100 
+    ? ((3600 - demoTimer.remainingSeconds) / 3600) * 100 
     : 0;
 
   return (
@@ -159,7 +159,7 @@ const Demo = () => {
                   <p className="text-muted-foreground text-sm">
                     {isActive 
                       ? "Explore available labs before time runs out" 
-                      : "Start your 30-minute demo session"}
+                      : "Start your 60-minute demo session"}
                   </p>
                 </div>
               </div>

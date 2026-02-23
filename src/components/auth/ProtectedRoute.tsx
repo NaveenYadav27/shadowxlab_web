@@ -104,9 +104,14 @@ export const ProtectedRoute = ({
   }
 
   // ============================================================
-  // ACCESS GATE: Admin must assign access before user can proceed
-  // Registered + verified ≠ full access. Admin controls everything.
+  // DEMO GATE: If user is a demo user (has demo access, no enrollment),
+  // only allow access to demo-specific routes.
   // ============================================================
+  
+  // Allow demo-flagged routes through for verified users
+  if (allowDemo) {
+    return <>{children}</>;
+  }
 
   // Wait for enrollment data to load
   if (enrollmentLoading) {
@@ -123,9 +128,10 @@ export const ProtectedRoute = ({
   // Check if user has any active enrollment (admin-assigned)
   const hasActiveEnrollment = enrollments.some(e => e.isActive);
 
-  // If no enrollment and not on the pending page, redirect to pending
+  // If no enrollment and not on the pending page, redirect to demo lab
   if (!hasActiveEnrollment && location.pathname !== "/pending-approval") {
-    return <Navigate to="/pending-approval" replace />;
+    // Redirect non-enrolled users to demo lab instead of pending approval
+    return <Navigate to="/demo-lab" replace />;
   }
 
   return <>{children}</>;
