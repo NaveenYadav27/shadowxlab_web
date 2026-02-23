@@ -5,6 +5,7 @@
 import {
   LayoutDashboard, BookOpen, GraduationCap, Ticket, ArrowUpRight,
   FlaskConical, Radio, Shield, Search, FileText, Scale, Terminal,
+  Layers,
   type LucideIcon,
 } from 'lucide-react';
 import type { SOCRole } from './types';
@@ -24,6 +25,7 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Tickets', path: '/portal/l1/tickets', description: 'Ticket queue & triage', icon: Ticket },
     { label: 'Escalation', path: '/portal/l1/escalation', description: 'Escalation decisions', icon: ArrowUpRight },
     { label: 'Labs', path: '/portal/l1/labs', description: 'Hands-on exercises', icon: FlaskConical },
+    { label: 'Tools', path: '/portal/l1/tools', description: 'Tool architecture', icon: Layers },
     { label: 'Alert Ops', path: '/portal/l1/ops', description: 'Alert queue console', icon: Radio },
     { label: 'CyberOPS', path: '/cyberops', description: 'Command Center', icon: Shield },
   ],
@@ -33,6 +35,7 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Modules', path: '/portal/l2/modules', description: 'Training content', icon: GraduationCap },
     { label: 'Cases', path: '/portal/l2/cases', description: 'Case management', icon: FileText },
     { label: 'Labs', path: '/portal/l2/labs', description: 'Hands-on exercises', icon: FlaskConical },
+    { label: 'Tools', path: '/portal/l2/tools', description: 'Tool architecture', icon: Layers },
     { label: 'Investigation', path: '/portal/l2/ops', description: 'Investigation console', icon: Terminal },
     { label: 'CyberOPS', path: '/cyberops', description: 'Command Center', icon: Shield },
   ],
@@ -43,6 +46,7 @@ export const PORTAL_NAV: Record<SOCRole, PortalNavItem[]> = {
     { label: 'Reviews', path: '/portal/l3/reviews', description: 'Post-incident analysis', icon: FileText },
     { label: 'Governance', path: '/portal/l3/governance', description: 'Compliance tracking', icon: Scale },
     { label: 'Labs', path: '/portal/l3/labs', description: 'Hands-on exercises', icon: FlaskConical },
+    { label: 'GRC Tools', path: '/portal/l3/tools', description: 'GRC architecture', icon: Layers },
     { label: 'Command', path: '/portal/l3/ops', description: 'SOC health & SLAs', icon: Radio },
     { label: 'CyberOPS', path: '/cyberops', description: 'Command Center', icon: Shield },
   ],
