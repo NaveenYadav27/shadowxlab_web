@@ -7,15 +7,15 @@
 
 @layer base {
   :root {
-    /* Core Dark Theme */
-    --background: 222 47% 6%;
-    --foreground: 210 40% 96%;
+    /* Core Dark Theme — eye-comfortable */
+    --background: 220 20% 11%;
+    --foreground: 214 32% 91%;
 
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 96%;
+    --card: 220 20% 13%;
+    --card-foreground: 214 32% 91%;
 
-    --popover: 222 47% 7%;
-    --popover-foreground: 210 40% 96%;
+    --popover: 220 20% 12%;
+    --popover-foreground: 214 32% 91%;
 
     /* Primary - Cyan/Teal Accent */
     --primary: 187 85% 53%;
@@ -26,8 +26,8 @@
     --secondary-foreground: 210 40% 96%;
 
     /* Muted - Slate tones */
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 220 16% 18%;
+    --muted-foreground: 218 15% 58%;
 
     /* Accent - Electric cyan glow */
     --accent: 187 100% 42%;
@@ -47,8 +47,8 @@
     --info: 199 89% 48%;
 
     /* UI Elements */
-    --border: 217 33% 20%;
-    --input: 217 33% 17%;
+    --border: 220 16% 22%;
+    --input: 220 16% 18%;
     --ring: 187 85% 53%;
 
     --radius: 0.5rem;
@@ -64,19 +64,19 @@
     --portal-gold: 38 80% 55%;
 
     /* Sidebar */
-    --sidebar-background: 222 47% 7%;
-    --sidebar-foreground: 210 40% 90%;
+    --sidebar-background: 220 20% 10%;
+    --sidebar-foreground: 214 25% 85%;
     --sidebar-primary: 187 85% 53%;
-    --sidebar-primary-foreground: 222 47% 6%;
-    --sidebar-accent: 217 33% 15%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 217 33% 18%;
+    --sidebar-primary-foreground: 220 20% 11%;
+    --sidebar-accent: 220 16% 16%;
+    --sidebar-accent-foreground: 214 32% 91%;
+    --sidebar-border: 220 16% 20%;
     --sidebar-ring: 187 85% 53%;
   }
 
   .dark {
-    --background: 222 47% 4%;
-    --foreground: 210 40% 98%;
+    --background: 220 20% 9%;
+    --foreground: 214 32% 93%;
   }
 }
 
