@@ -11,6 +11,7 @@ import { PortalLayout } from './PortalLayout';
 import { PortalDashboard } from './pages/PortalDashboard';
 import { PortalKB } from './pages/PortalKB';
 import { PortalLabs } from './pages/PortalLabs';
+import { PortalToolArchitecture } from './pages/PortalToolArchitecture';
 import { PortalCyberOPS } from './pages/PortalCyberOPS';
 import { PortalTickets } from './pages/PortalTickets';
 import { PortalEscalation } from './pages/PortalEscalation';
@@ -73,6 +74,7 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
         <Route index element={<PortalDashboard role={requiredRole} />} />
         <Route path="kb" element={<PortalKB role={requiredRole} />} />
         <Route path="labs" element={<PortalLabs role={requiredRole} />} />
+        <Route path="tools" element={<PortalToolArchitecture role={requiredRole} />} />
         <Route path="ops" element={<PortalCyberOPS role={requiredRole} />} />
         <Route path="modules" element={<PortalModules role={requiredRole} />} />
         {/* L1 Routes */}
