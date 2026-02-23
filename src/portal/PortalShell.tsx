@@ -12,6 +12,12 @@ import { PortalDashboard } from './pages/PortalDashboard';
 import { PortalKB } from './pages/PortalKB';
 import { PortalLabs } from './pages/PortalLabs';
 import { PortalCyberOPS } from './pages/PortalCyberOPS';
+import { PortalTickets } from './pages/PortalTickets';
+import { PortalEscalation } from './pages/PortalEscalation';
+import { PortalCases } from './pages/PortalCases';
+import { PortalReviews } from './pages/PortalReviews';
+import { PortalGovernance } from './pages/PortalGovernance';
+import { PortalModules } from './pages/PortalModules';
 
 interface PortalShellProps {
   requiredRole: SOCRole;
@@ -21,7 +27,6 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
   const { user, loading: authLoading, isAdmin, roleFetched, roleLoading } = useAuth();
   const { tier, loading: analystLoading } = useAnalystRole();
 
-  // Wait for ALL loading to complete: auth session + role + analyst tier
   const stillLoading = authLoading || roleLoading || !roleFetched || analystLoading;
 
   if (stillLoading) {
@@ -39,7 +44,6 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
     return <Navigate to="/signin" replace />;
   }
 
-  // Admins can access any portal
   if (!isAdmin) {
     const userRole = tierToSOCRole(tier);
 
@@ -57,7 +61,6 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
       );
     }
 
-    // Wrong portal — redirect to correct one
     if (userRole !== requiredRole) {
       const correctConfig = PORTAL_CONFIGS[userRole];
       return <Navigate to={correctConfig.basePath} replace />;
@@ -71,20 +74,23 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
         <Route path="kb" element={<PortalKB role={requiredRole} />} />
         <Route path="labs" element={<PortalLabs role={requiredRole} />} />
         <Route path="ops" element={<PortalCyberOPS role={requiredRole} />} />
-        {/* Role-specific extra routes */}
+        <Route path="modules" element={<PortalModules role={requiredRole} />} />
+        {/* L1 Routes */}
         {requiredRole === 'soc_l1' && (
           <>
-            <Route path="tickets" element={<PortalDashboard role={requiredRole} />} />
-            <Route path="escalation" element={<PortalDashboard role={requiredRole} />} />
+            <Route path="tickets" element={<PortalTickets role={requiredRole} />} />
+            <Route path="escalation" element={<PortalEscalation role={requiredRole} />} />
           </>
         )}
+        {/* L2 Routes */}
         {requiredRole === 'soc_l2' && (
-          <Route path="cases" element={<PortalDashboard role={requiredRole} />} />
+          <Route path="cases" element={<PortalCases role={requiredRole} />} />
         )}
+        {/* L3 Routes */}
         {requiredRole === 'soc_l3' && (
           <>
-            <Route path="reviews" element={<PortalDashboard role={requiredRole} />} />
-            <Route path="governance" element={<PortalDashboard role={requiredRole} />} />
+            <Route path="reviews" element={<PortalReviews role={requiredRole} />} />
+            <Route path="governance" element={<PortalGovernance role={requiredRole} />} />
           </>
         )}
       </Route>
