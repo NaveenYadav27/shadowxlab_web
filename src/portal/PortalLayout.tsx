@@ -1,14 +1,13 @@
 // ============================================================================
-// PORTAL LAYOUT — Role-isolated shell with role-specific navigation
+// PORTAL LAYOUT — Elite command-center shell with role-specific navigation
 // ============================================================================
 
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { LogOut, Shield } from 'lucide-react';
+import { LogOut, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import shadowxlabLogo from '@/assets/shadowxlab-logo-full.jpg';
 import { PORTAL_CONFIGS, type SOCRole } from './types';
 import { PORTAL_NAV } from './navigation';
 
@@ -25,116 +24,148 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header — Role-branded */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur-xl">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-14 md:h-16">
-            {/* Logo + Role Badge */}
+          <div className="flex items-center justify-between h-14">
+            {/* Left — Brand + Tier */}
             <div className="flex items-center gap-3">
-              <Link to={config.basePath} className="flex items-center gap-2 group">
-                <img
-                  src={shadowxlabLogo}
-                  alt="SHADOWXLAB"
-                  className="h-10 md:h-12 w-auto object-contain"
-                />
+              <Link to={config.basePath} className="flex items-center gap-2.5 group">
+                <div className="w-8 h-8 rounded-md flex items-center justify-center border border-border/60 bg-muted/30 group-hover:border-primary/40 transition-colors">
+                  <span className="text-[10px] font-bold font-mono tracking-tight" style={{ color: `hsl(${config.accentForeground})` }}>
+                    SX
+                  </span>
+                </div>
+                <span className="hidden sm:block text-xs font-semibold text-foreground/80 tracking-wide uppercase">
+                  ShadowXLab
+                </span>
               </Link>
-              <span className={cn(
-                'flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border',
-                config.bgColor, config.color, config.borderColor
-              )}>
-                <Shield className="w-3.5 h-3.5" />
-                {config.shortLabel}
-              </span>
+
+              <ChevronRight className="w-3 h-3 text-muted-foreground/40" />
+
+              <div
+                className="flex items-center gap-2 px-2.5 py-1 rounded-md border text-[10px] font-bold font-mono uppercase tracking-widest"
+                style={{
+                  borderColor: `hsl(${config.accentHue} / 0.3)`,
+                  backgroundColor: `hsl(${config.accentHue} / 0.08)`,
+                  color: `hsl(${config.accentForeground})`,
+                }}
+              >
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: `hsl(${config.accentHue})` }}
+                />
+                {config.tier}
+              </div>
             </div>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1">
-              {navItems.map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={cn(
-                    'px-3 xl:px-4 py-2 rounded-md text-xs font-medium transition-all duration-200',
-                    location.pathname === item.path
-                      ? cn('bg-primary/10', config.color)
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                  )}
-                >
-                  <span className="mr-1">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
+            <nav className="hidden lg:flex items-center gap-0.5">
+              {navItems.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    className={cn(
+                      'px-3 py-1.5 rounded-md text-[11px] font-medium tracking-wide transition-all duration-150',
+                      isActive
+                        ? 'text-foreground bg-muted/60'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    )}
+                    style={isActive ? { borderBottom: `2px solid hsl(${config.accentHue})` } : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             {/* Right side */}
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-2">
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/30"
+                  className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400/80 border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors"
                 >
                   Admin
                 </Link>
               )}
               <Link to="/profile">
-                <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground">
+                <Button variant="ghost" size="sm" className="text-[11px] text-muted-foreground hover:text-foreground h-7 px-2">
                   Profile
                 </Button>
               </Link>
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground hover:text-destructive h-7 w-7 p-0"
                 onClick={async () => {
                   await supabase.auth.signOut();
                   navigate('/');
                 }}
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-3.5 h-3.5" />
               </Button>
             </div>
 
-            {/* Mobile Nav */}
+            {/* Mobile Tier Badge */}
             <div className="flex lg:hidden items-center gap-2">
-              <span className={cn('px-2 py-0.5 rounded text-[10px] font-bold', config.bgColor, config.color)}>
-                {config.shortLabel}
+              <span
+                className="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest"
+                style={{
+                  backgroundColor: `hsl(${config.accentHue} / 0.1)`,
+                  color: `hsl(${config.accentForeground})`,
+                }}
+              >
+                {config.tier}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Mobile Nav Bar */}
-        <div className="lg:hidden border-t border-border/30 overflow-x-auto">
-          <div className="flex items-center gap-1 px-2 py-1.5 min-w-max">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={cn(
-                  'px-3 py-1.5 rounded text-[11px] font-medium whitespace-nowrap transition-colors',
-                  location.pathname === item.path
-                    ? cn('bg-primary/10', config.color)
-                    : 'text-muted-foreground'
-                )}
-              >
-                {item.icon} {item.label}
-              </Link>
-            ))}
+        {/* Mobile Nav */}
+        <div className="lg:hidden border-t border-border/20 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center gap-0.5 px-3 py-1.5 min-w-max">
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.path;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={cn(
+                    'px-3 py-1.5 rounded text-[10px] font-medium whitespace-nowrap transition-colors',
+                    isActive
+                      ? 'text-foreground bg-muted/50'
+                      : 'text-muted-foreground'
+                  )}
+                  style={isActive ? { borderBottom: `1.5px solid hsl(${config.accentHue})` } : undefined}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
         </div>
       </header>
 
       {/* Content */}
-      <main className="flex-1 pt-[7rem] lg:pt-16 pb-8">
+      <main className="flex-1 pt-[6.5rem] lg:pt-14 pb-8">
         <Outlet />
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border/30 py-4">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-xs text-muted-foreground">
-            ShadowXLab — {config.label} Portal
+      <footer className="border-t border-border/20 py-3">
+        <div className="container mx-auto px-4 flex items-center justify-between">
+          <p className="text-[10px] text-muted-foreground/60 font-mono tracking-wider">
+            SHADOWXLAB · {config.label}
           </p>
+          <span
+            className="text-[9px] font-mono font-bold tracking-widest"
+            style={{ color: `hsl(${config.accentHue} / 0.5)` }}
+          >
+            {config.tier}
+          </span>
         </div>
       </footer>
     </div>
