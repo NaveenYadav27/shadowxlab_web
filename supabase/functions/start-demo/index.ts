@@ -8,7 +8,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const DEMO_DURATION_SECONDS = 30 * 60;
+const DEMO_DURATION_SECONDS = 60 * 60;
 
 serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {

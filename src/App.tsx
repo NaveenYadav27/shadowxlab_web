@@ -37,6 +37,8 @@ import VerifyEmail from "./pages/VerifyEmail";
 import VisitorFeedback from "./pages/VisitorFeedback";
 import InvitePending from "./pages/InvitePending";
 import Demo from "./pages/Demo";
+import DemoRegister from "./pages/DemoRegister";
+import DemoLab from "./pages/DemoLab";
 import SOCTools from "./pages/SOCTools";
 
 // Protected pages (full access)
@@ -107,6 +109,7 @@ const App = () => (
               <Route path="/signin" element={<SignIn />} />
               <Route path="/login" element={<SignIn />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/demo-register" element={<DemoRegister />} />
               <Route path="/set-password" element={<SetPassword />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               
@@ -118,9 +121,12 @@ const App = () => (
                 <ProtectedRoute><VisitorFeedback /></ProtectedRoute>
               } />
               
-              {/* Demo Route (verified users, no full access yet) */}
+              {/* Demo Routes (verified users, no full access needed) */}
               <Route path="/demo" element={
                 <ProtectedRoute allowDemo><Demo /></ProtectedRoute>
+              } />
+              <Route path="/demo-lab" element={
+                <ProtectedRoute allowDemo><DemoLab /></ProtectedRoute>
               } />
 
               {/* SOC Tools (always-on simulator workspace) */}
