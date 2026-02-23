@@ -18,10 +18,13 @@ interface PortalShellProps {
 }
 
 export const PortalShell = ({ requiredRole }: PortalShellProps) => {
-  const { user, loading: authLoading, isAdmin } = useAuth();
-  const { tier, loading: roleLoading } = useAnalystRole();
+  const { user, loading: authLoading, isAdmin, roleFetched, roleLoading } = useAuth();
+  const { tier, loading: analystLoading } = useAnalystRole();
 
-  if (authLoading || roleLoading) {
+  // Wait for ALL loading to complete: auth session + role + analyst tier
+  const stillLoading = authLoading || roleLoading || !roleFetched || analystLoading;
+
+  if (stillLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-3">
