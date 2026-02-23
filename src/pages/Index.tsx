@@ -63,7 +63,7 @@ const Index = () => {
       {/* Hero */}
       <section className="pt-32 pb-16 md:pt-44 md:pb-24 relative min-h-[70vh] flex items-center">
         <div className="absolute inset-0">
-          <img src={heroBg} alt="" className="w-full h-full object-cover" />
+          <img src={heroBg} alt="Cybersecurity operations command center" className="w-full h-full object-cover" loading="eager" />
           <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px]" />
           <div className="absolute inset-0 bg-gradient-to-b from-background via-background/60 to-background" />
         </div>

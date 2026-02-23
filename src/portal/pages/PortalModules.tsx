@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { PORTAL_CONFIGS, type SOCRole, type RoleModuleContent } from '../types';
-import { L1_CONTENT } from '../content/l1Content';
+import { ALL_L1_CONTENT } from '../content/l1Content';
 import { ALL_L2_CONTENT } from '../content/l2Content';
 import { ALL_L3_CONTENT } from '../content/l3Content';
 import { ChevronDown, ChevronRight, Shield, AlertTriangle, X } from 'lucide-react';
@@ -10,7 +10,7 @@ import { ChevronDown, ChevronRight, Shield, AlertTriangle, X } from 'lucide-reac
 interface Props { role: SOCRole; }
 
 const CONTENT_MAP: Record<SOCRole, RoleModuleContent[]> = {
-  soc_l1: L1_CONTENT,
+  soc_l1: ALL_L1_CONTENT,
   soc_l2: ALL_L2_CONTENT,
   soc_l3: ALL_L3_CONTENT,
 };
