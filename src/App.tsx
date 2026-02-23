@@ -66,6 +66,9 @@ import KBAlignmentTool from "./pages/KBAlignmentTool";
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
 
+// Portal (role-isolated)
+import { PortalShell } from "./portal/PortalShell";
+
 // Error pages
 import NotFound from "./pages/NotFound";
 
@@ -213,6 +216,11 @@ const App = () => (
                 <ProtectedRoute requireAdmin><ErrorBoundary><KBAlignmentTool /></ErrorBoundary></ProtectedRoute>
               } />
               
+              {/* Role-Isolated Portals */}
+              <Route path="/portal/l1/*" element={<PortalShell requiredRole="soc_l1" />} />
+              <Route path="/portal/l2/*" element={<PortalShell requiredRole="soc_l2" />} />
+              <Route path="/portal/l3/*" element={<PortalShell requiredRole="soc_l3" />} />
+
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
