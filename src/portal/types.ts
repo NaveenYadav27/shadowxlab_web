@@ -48,11 +48,7 @@ export const PORTAL_CONFIGS: Record<SOCRole, PortalConfig> = {
   },
 };
 
-export interface PortalNavItem {
-  label: string;
-  path: string;
-  description: string;
-}
+// PortalNavItem is now defined in navigation.ts with icon support
 
 export interface RoleTopicContent {
   topic: string;
