@@ -1,5 +1,5 @@
 // ============================================================================
-// PORTAL LAYOUT — Elite command-center shell with role-specific navigation
+// PORTAL LAYOUT — Elite command-center shell branded to ShadowXLab identity
 // ============================================================================
 
 import { Link, useLocation, useNavigate, Outlet } from 'react-router-dom';
@@ -24,35 +24,46 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/90 backdrop-blur-xl">
+      {/* Header — branded dual-tone gradient from logo */}
+      <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/30 backdrop-blur-xl"
+        style={{
+          background: `linear-gradient(90deg, hsl(var(--portal-blue) / 0.06) 0%, hsl(var(--background)) 40%, hsl(var(--background)) 60%, hsl(var(--portal-red) / 0.06) 100%)`,
+        }}
+      >
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14">
             {/* Left — Brand + Tier */}
             <div className="flex items-center gap-3">
               <Link to={config.basePath} className="flex items-center gap-2.5 group">
-                <div className="w-8 h-8 rounded-md flex items-center justify-center border border-border/60 bg-muted/30 group-hover:border-primary/40 transition-colors">
-                  <span className="text-[10px] font-bold font-mono tracking-tight" style={{ color: `hsl(${config.accentForeground})` }}>
+                {/* Logo mark — dual-tone X inspired badge */}
+                <div className="w-8 h-8 rounded-md flex items-center justify-center border border-border/40 overflow-hidden relative"
+                  style={{
+                    background: `linear-gradient(135deg, hsl(var(--portal-blue) / 0.15) 0%, hsl(var(--portal-red) / 0.15) 100%)`,
+                  }}
+                >
+                  <span className="text-[10px] font-bold font-mono tracking-tight bg-gradient-to-r from-[hsl(200,90%,65%)] to-[hsl(5,85%,65%)] bg-clip-text text-transparent">
                     SX
                   </span>
                 </div>
-                <span className="hidden sm:block text-xs font-semibold text-foreground/80 tracking-wide uppercase">
-                  ShadowXLab
+                <span className="hidden sm:block text-xs font-semibold tracking-wide uppercase">
+                  <span className="text-[hsl(200,90%,70%)]">Shadow</span>
+                  <span className="text-[hsl(5,85%,65%)]">X</span>
+                  <span className="text-foreground/70"> Lab</span>
                 </span>
               </Link>
 
-              <ChevronRight className="w-3 h-3 text-muted-foreground/40" />
+              <ChevronRight className="w-3 h-3 text-muted-foreground/30" />
 
               <div
                 className="flex items-center gap-2 px-2.5 py-1 rounded-md border text-[10px] font-bold font-mono uppercase tracking-widest"
                 style={{
-                  borderColor: `hsl(${config.accentHue} / 0.3)`,
+                  borderColor: `hsl(${config.accentHue} / 0.35)`,
                   backgroundColor: `hsl(${config.accentHue} / 0.08)`,
                   color: `hsl(${config.accentForeground})`,
                 }}
               >
                 <span
-                  className="w-1.5 h-1.5 rounded-full"
+                  className="w-1.5 h-1.5 rounded-full animate-pulse"
                   style={{ backgroundColor: `hsl(${config.accentHue})` }}
                 />
                 {config.tier}
@@ -86,7 +97,12 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
               {isAdmin && (
                 <Link
                   to="/admin"
-                  className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider text-amber-400/80 border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors"
+                  className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border transition-colors"
+                  style={{
+                    color: `hsl(var(--portal-gold) / 0.85)`,
+                    borderColor: `hsl(var(--portal-gold) / 0.25)`,
+                    backgroundColor: `hsl(var(--portal-gold) / 0.06)`,
+                  }}
                 >
                   Admin
                 </Link>
@@ -154,11 +170,19 @@ export const PortalLayout = ({ role }: PortalLayoutProps) => {
         <Outlet />
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border/20 py-3">
+      {/* Footer — branded bottom bar */}
+      <footer className="border-t border-border/20 py-3"
+        style={{
+          background: `linear-gradient(90deg, hsl(var(--portal-blue) / 0.03) 0%, transparent 30%, transparent 70%, hsl(var(--portal-red) / 0.03) 100%)`,
+        }}
+      >
         <div className="container mx-auto px-4 flex items-center justify-between">
           <p className="text-[10px] text-muted-foreground/60 font-mono tracking-wider">
-            SHADOWXLAB · {config.label}
+            <span className="text-[hsl(200,90%,60%)]">SHADOW</span>
+            <span className="text-[hsl(5,85%,55%)]">X</span>
+            <span className="text-muted-foreground/60">LAB</span>
+            <span className="text-muted-foreground/30 mx-1.5">·</span>
+            <span style={{ color: `hsl(${config.accentHue} / 0.7)` }}>{config.label}</span>
           </p>
           <span
             className="text-[9px] font-mono font-bold tracking-widest"

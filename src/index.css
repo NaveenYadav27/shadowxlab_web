@@ -58,6 +58,11 @@
     --glow-primary: 187 100% 50%;
     --glow-secondary: 199 89% 48%;
 
+    /* Portal Brand — derived from logo */
+    --portal-blue: 200 90% 50%;
+    --portal-red: 5 85% 55%;
+    --portal-gold: 38 80% 55%;
+
     /* Sidebar */
     --sidebar-background: 222 47% 7%;
     --sidebar-foreground: 210 40% 90%;

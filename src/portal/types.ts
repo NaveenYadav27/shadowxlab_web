@@ -21,8 +21,8 @@ export const PORTAL_CONFIGS: Record<SOCRole, PortalConfig> = {
     label: 'Triage Operator',
     shortLabel: 'T1',
     basePath: '/portal/l1',
-    accentHue: '142 70% 45%',
-    accentForeground: '142 70% 85%',
+    accentHue: '200 90% 50%',       // Cyan-blue from logo's left blade
+    accentForeground: '200 90% 82%',
     description: 'Alert triage · Ticket documentation · Escalation execution',
     tier: 'TIER 1',
   },
@@ -31,8 +31,8 @@ export const PORTAL_CONFIGS: Record<SOCRole, PortalConfig> = {
     label: 'Investigation Analyst',
     shortLabel: 'T2',
     basePath: '/portal/l2',
-    accentHue: '45 90% 50%',
-    accentForeground: '45 90% 80%',
+    accentHue: '5 85% 55%',         // Crimson-red from logo's right blade
+    accentForeground: '5 85% 78%',
     description: 'Incident analysis · Data correlation · Severity decisions',
     tier: 'TIER 2',
   },
@@ -41,8 +41,8 @@ export const PORTAL_CONFIGS: Record<SOCRole, PortalConfig> = {
     label: 'SOC Leadership',
     shortLabel: 'T3',
     basePath: '/portal/l3',
-    accentHue: '25 90% 55%',
-    accentForeground: '25 90% 80%',
+    accentHue: '38 80% 55%',        // Gold from logo's tagline
+    accentForeground: '38 80% 78%',
     description: 'SOC effectiveness · Risk visibility · Improvement levers',
     tier: 'TIER 3',
   },
