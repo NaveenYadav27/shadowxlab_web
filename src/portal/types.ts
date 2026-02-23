@@ -85,4 +85,10 @@ export interface RoleLabDefinition {
   expectedOutcome: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   duration: number;
+  /** CyberOPS tools used in this lab */
+  tools: string[];
+  /** Environment context e.g. "Apex Global Holdings — SIEM Console" */
+  environment: string;
+  /** Scenario context describing the live situation */
+  scenario: string;
 }

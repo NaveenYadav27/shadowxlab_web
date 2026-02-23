@@ -1,51 +1,171 @@
 // ============================================================================
-// ROLE-SPECIFIC LAB DEFINITIONS
-// L1: Execute, identify alerts, document, escalate
-// L2: Analyze, correlate, decide severity
-// L3: Review outcomes, identify gaps, improve controls
+// ROLE-SPECIFIC LAB DEFINITIONS — TOOL-BASED, LIVE ENVIRONMENT
+// L1: Triage using SIEM, EDR, Ticketing
+// L2: Investigate using SIEM, EDR, Firewall, SOAR, Network Analyzer
+// L3: Command using full CyberOPS suite
 // ============================================================================
 
 import type { RoleLabDefinition, SOCRole } from '../types';
 
 export const L1_LABS: RoleLabDefinition[] = [
-  { id: 'l1-lab-01', title: 'Alert Triage: Suspicious PowerShell Execution', moduleId: 1, objective: 'Identify the alert, check asset context, classify TP/FP, document and escalate.', steps: ['Read alert details', 'Look up asset in inventory', 'Check process tree', 'Classify as TP or FP', 'Document findings in ticket', 'Escalate or close with justification'], expectedOutcome: 'Complete triage documentation with correct classification.', difficulty: 'beginner', duration: 20 },
-  { id: 'l1-lab-02', title: 'Alert Triage: Failed Authentication Spike', moduleId: 2, objective: 'Identify the authentication pattern, determine attack type, document and escalate.', steps: ['Read auth alert', 'Count failed attempts', 'Check if any succeeded', 'Determine pattern (brute/spray/stuffing)', 'Document in ticket', 'Escalate with pattern analysis'], expectedOutcome: 'Correct pattern identification with escalation documentation.', difficulty: 'beginner', duration: 15 },
-  { id: 'l1-lab-03', title: 'Network Alert: Unusual Outbound Traffic', moduleId: 3, objective: 'Validate network alert by checking source, destination, protocol, and volume.', steps: ['Check source/destination IPs', 'Map to assets', 'Check protocol and port', 'Compare to baseline', 'Document findings', 'Escalate if anomalous'], expectedOutcome: 'Correct network alert validation with documented context.', difficulty: 'beginner', duration: 20 },
-  { id: 'l1-lab-04', title: 'CIA Classification Drill', moduleId: 4, objective: 'Classify 5 alerts by their CIA impact and assign correct severity.', steps: ['Read each alert', 'Determine CIA dimension affected', 'Classify severity', 'Document reasoning', 'Compare against answer key'], expectedOutcome: '80%+ correct CIA classification with documented reasoning.', difficulty: 'beginner', duration: 15 },
-  { id: 'l1-lab-05', title: 'Phishing Email Analysis', moduleId: 5, objective: 'Identify phishing indicators in email samples without clicking links.', steps: ['Check sender address', 'Analyze URL (hover only)', 'Check attachment type', 'Identify urgency tactics', 'Document all indicators', 'Escalate confirmed phishing'], expectedOutcome: 'Correct phishing identification with complete indicator documentation.', difficulty: 'beginner', duration: 20 },
-  { id: 'l1-lab-06', title: 'Log Parsing and Evidence Flagging', moduleId: 6, objective: 'Parse raw logs, extract key fields, identify when logs become evidence.', steps: ['Open raw log entries', 'Extract timestamps and sources', 'Identify key fields', 'Classify event type', 'Flag potential evidence', 'Document evidence locations'], expectedOutcome: 'Accurate log parsing with correct evidence flagging.', difficulty: 'beginner', duration: 20 },
-  { id: 'l1-lab-07', title: 'Windows Event ID Investigation', moduleId: 7, objective: 'Identify and interpret critical Windows Event IDs in alert context.', steps: ['Read the alert event ID', 'Look up event meaning', 'Check surrounding events', 'Build mini-timeline', 'Document findings', 'Determine if suspicious'], expectedOutcome: 'Correct event ID interpretation with context-aware assessment.', difficulty: 'intermediate', duration: 25 },
-  { id: 'l1-lab-08', title: 'Firewall Log Validation', moduleId: 8, objective: 'Analyze firewall log entries to validate network alerts.', steps: ['Check allow/deny actions', 'Identify source/destination', 'Validate port and protocol', 'Compare to expected traffic', 'Document anomalies', 'Escalate if suspicious'], expectedOutcome: 'Correct firewall log interpretation with anomaly documentation.', difficulty: 'intermediate', duration: 20 },
-  { id: 'l1-lab-09', title: 'SIEM Alert Queue Management', moduleId: 9, objective: 'Work through a queue of 10 alerts, prioritize by SLA, triage each correctly.', steps: ['Sort queue by severity', 'Check SLA timers', 'Triage critical alerts first', 'Process high-priority alerts', 'Handle medium/low alerts', 'Complete shift documentation'], expectedOutcome: 'Zero SLA breaches with 80%+ classification accuracy.', difficulty: 'intermediate', duration: 30 },
-  { id: 'l1-lab-10', title: 'Shift Handover Execution', moduleId: 10, objective: 'Complete a shift handover with zero information loss.', steps: ['List all open alerts', 'Document pending escalations', 'Note unusual observations', 'Complete handover template', 'Brief incoming analyst', 'Get acknowledgment'], expectedOutcome: 'Complete handover template with all context transferred.', difficulty: 'intermediate', duration: 20 },
-  { id: 'l1-lab-11', title: 'Multi-Alert Triage Under Pressure', moduleId: 11, objective: 'Handle 5 simultaneous alerts with competing SLAs.', steps: ['Assess all alerts', 'Prioritize by severity and SLA', 'Triage highest priority first', 'Document each decision', 'Escalate as needed', 'Maintain quality throughout'], expectedOutcome: 'All alerts triaged within SLA with documented decisions.', difficulty: 'advanced', duration: 35 },
-  { id: 'l1-lab-12', title: 'EDR Alert Validation', moduleId: 12, objective: 'Use EDR to validate an endpoint alert by checking process tree and timeline.', steps: ['Open endpoint in EDR', 'Check the process tree', 'Review parent-child chain', 'Check network connections', 'Document findings', 'Recommend containment or close'], expectedOutcome: 'Correct EDR interpretation with containment recommendation.', difficulty: 'intermediate', duration: 25 },
-  { id: 'l1-lab-13', title: 'IOC Lookup and Enrichment', moduleId: 13, objective: 'Extract IOCs from an alert and check against threat intelligence feeds.', steps: ['Extract IPs, hashes, domains', 'Search threat intel feeds', 'Check confidence scores', 'Note matching campaigns', 'Document enrichment results', 'Adjust triage based on intel'], expectedOutcome: 'Correct IOC identification with enrichment documentation.', difficulty: 'intermediate', duration: 20 },
-  { id: 'l1-lab-14', title: 'Evidence Preservation During Incident', moduleId: 14, objective: 'Identify and preserve evidence during an active incident.', steps: ['Identify evidence logs', 'Document locations and timestamps', 'Flag for preservation', 'Follow chain of custody', 'Support IR team requests', 'Complete evidence documentation'], expectedOutcome: 'All evidence identified and properly flagged for preservation.', difficulty: 'intermediate', duration: 20 },
-  { id: 'l1-lab-15', title: 'SOAR Playbook Monitoring', moduleId: 15, objective: 'Monitor a SOAR playbook execution and verify results.', steps: ['Note playbook trigger', 'Review automated actions', 'Verify action outcomes', 'Identify decision gates', 'Document automation results', 'Report any failures'], expectedOutcome: 'Correct monitoring and verification of automated response.', difficulty: 'intermediate', duration: 20 },
-  { id: 'l1-lab-16', title: 'Compliance Flag and Timeline', moduleId: 16, objective: 'Identify compliance triggers and set correct flags with accurate timestamps.', steps: ['Identify incident type', 'Check data involved', 'Determine compliance obligations', 'Set compliance flags', 'Verify timestamp accuracy', 'Escalate with compliance context'], expectedOutcome: 'Correct compliance identification with accurate flagging.', difficulty: 'intermediate', duration: 15 },
-  { id: 'l1-lab-17', title: 'Concurrent Critical Alert Handling', moduleId: 17, objective: 'Handle 3 critical alerts simultaneously without SLA breach.', steps: ['Assess all three alerts', 'Prioritize by asset criticality', 'Notify shift lead', 'Work highest priority', 'Document and escalate', 'Request help if needed'], expectedOutcome: 'All critical alerts addressed within SLA.', difficulty: 'advanced', duration: 30 },
-  { id: 'l1-lab-18', title: 'Full Shift Simulation', moduleId: 18, objective: 'Complete a simulated 2-hour SOC shift with realistic alert volume.', steps: ['Receive shift handover', 'Process incoming alerts', 'Handle escalations', 'Manage SLA timers', 'Complete shift handover', 'Self-assess performance'], expectedOutcome: 'Complete shift execution with quality documentation.', difficulty: 'advanced', duration: 120 },
-  { id: 'l1-lab-19', title: 'Readiness Assessment', moduleId: 19, objective: 'Complete a scenario-based assessment covering all L1 skills.', steps: ['Complete triage scenarios', 'Demonstrate documentation quality', 'Show escalation judgment', 'Achieve SLA compliance', 'Self-assess readiness'], expectedOutcome: '85%+ readiness score across all assessment areas.', difficulty: 'advanced', duration: 60 },
+  {
+    id: 'l1-lab-01', title: 'SIEM Alert Triage: Suspicious PowerShell', moduleId: 1,
+    tools: ['siem', 'ticketing'], environment: 'Apex Global Holdings — SIEM Console',
+    scenario: 'A SIEM correlation rule fired: PowerShell.exe spawned from outlook.exe on WKSTN-042. The alert is severity HIGH with 3 correlated events in the last 5 minutes.',
+    objective: 'Use the SIEM console to investigate the alert, validate using log correlation, and create a ticket with your findings.',
+    steps: ['Open SIEM → Navigate to alert queue → Locate alert ID SIEM-2847', 'Drill into correlated events → Check source IP, user, and process chain', 'Query raw logs: filter by hostname=WKSTN-042 AND process=powershell.exe', 'Classify alert as TP/FP based on evidence', 'Open Ticketing → Create incident ticket with evidence attachment', 'Set severity and escalate to L2 if TP'],
+    expectedOutcome: 'Correct TP/FP classification with SIEM evidence linked in ticket.', difficulty: 'beginner', duration: 20,
+  },
+  {
+    id: 'l1-lab-02', title: 'SIEM: Brute Force Detection & Ticket', moduleId: 2,
+    tools: ['siem', 'ticketing'], environment: 'Apex Global Holdings — SIEM + Ticketing',
+    scenario: '47 failed login attempts from IP 185.220.101.42 targeting 12 different accounts in 3 minutes. One account (j.chen) succeeded after 9 failures.',
+    objective: 'Analyze the authentication pattern in SIEM, determine attack type, and document in a ticket with IOCs.',
+    steps: ['Open SIEM → Filter alerts by source IP 185.220.101.42', 'Count unique target accounts and failure/success ratio', 'Query auth logs: filter by EventID=4625 AND src_ip=185.220.101.42', 'Determine attack pattern: brute force vs password spray vs credential stuffing', 'Open Ticketing → Document IOCs (IP, timestamps, affected accounts)', 'Escalate with recommended containment: block source IP at firewall'],
+    expectedOutcome: 'Correct attack pattern identification with complete IOC documentation.', difficulty: 'beginner', duration: 20,
+  },
+  {
+    id: 'l1-lab-03', title: 'EDR: Endpoint Process Investigation', moduleId: 3,
+    tools: ['edr', 'siem'], environment: 'Apex Global Holdings — EDR Console',
+    scenario: 'EDR flagged suspicious process chain on SRV-DB-01: cmd.exe → certutil.exe -urlcache -split -f downloading from external IP. Host risk score jumped to 85.',
+    objective: 'Use EDR to investigate the process tree, validate the alert, and determine if containment is needed.',
+    steps: ['Open EDR → Search endpoint SRV-DB-01 → View process tree', 'Examine parent-child chain: who launched cmd.exe?', 'Check certutil.exe command line for download URL and destination', 'Review network connections from the endpoint in last 30 minutes', 'Cross-reference source IP in SIEM threat intel feed', 'Document findings and recommend: isolate or escalate'],
+    expectedOutcome: 'Complete process chain analysis with containment recommendation.', difficulty: 'beginner', duration: 25,
+  },
+  {
+    id: 'l1-lab-04', title: 'SIEM: Alert Queue Under SLA Pressure', moduleId: 4,
+    tools: ['siem', 'ticketing'], environment: 'Apex Global Holdings — SOC Floor',
+    scenario: 'Shift start: 8 unacknowledged alerts in queue. 2 critical (SLA: 15 min), 3 high (SLA: 1 hr), 3 medium. Clock is ticking.',
+    objective: 'Triage the alert queue by SLA priority, correctly classify each alert, and maintain zero SLA breaches.',
+    steps: ['Open SIEM → Sort alert queue by severity and SLA timer', 'Acknowledge critical alerts first → Begin triage on CRIT-001', 'Validate each critical alert: check logs, process tree, network', 'Document and escalate or close each with justification', 'Process high-priority alerts within SLA window', 'Complete queue with shift documentation'],
+    expectedOutcome: 'Zero SLA breaches, 80%+ correct classification across all 8 alerts.', difficulty: 'intermediate', duration: 30,
+  },
+  {
+    id: 'l1-lab-05', title: 'EDR + SIEM: Phishing Payload Investigation', moduleId: 5,
+    tools: ['edr', 'siem', 'ticketing'], environment: 'Apex Global Holdings — EDR + SIEM',
+    scenario: 'User r.patel reported a suspicious email. 3 minutes later, EDR detected macro execution from Word document on WKSTN-078. SIEM shows outbound connection to C2 IP.',
+    objective: 'Correlate SIEM alerts with EDR telemetry to map the phishing kill chain and document all IOCs.',
+    steps: ['Open SIEM → Filter by hostname=WKSTN-078, last 10 minutes', 'Identify the email delivery event and attachment hash', 'Switch to EDR → View process tree: WINWORD.EXE → child processes', 'Check for persistence mechanisms (registry, scheduled tasks)', 'Map outbound C2 connection: destination IP, port, protocol', 'Create ticket with full IOC list: hash, IP, domain, user affected'],
+    expectedOutcome: 'Complete kill chain mapped with all IOCs documented in ticket.', difficulty: 'intermediate', duration: 25,
+  },
+  {
+    id: 'l1-lab-06', title: 'SIEM Log Parsing: Evidence Extraction', moduleId: 6,
+    tools: ['siem'], environment: 'Apex Global Holdings — SIEM Log Explorer',
+    scenario: 'L2 analyst requested raw log evidence for incident INC-2024-0892. You need to extract specific Windows Event IDs (4624, 4625, 4688, 4720) for the affected timeframe.',
+    objective: 'Use SIEM log search to extract, filter, and export evidence logs for an active investigation.',
+    steps: ['Open SIEM → Log Search → Set time range to incident window', 'Query: EventID IN (4624, 4625, 4688, 4720) AND hostname=affected_hosts', 'Parse results: extract timestamps, source IPs, user accounts', 'Identify the sequence of events: login → process creation → account creation', 'Flag log entries that constitute evidence (chain of custody)', 'Export filtered results and attach to incident ticket'],
+    expectedOutcome: 'Correct evidence logs extracted with proper chain-of-custody documentation.', difficulty: 'intermediate', duration: 20,
+  },
+  {
+    id: 'l1-lab-07', title: 'EDR: Ransomware Indicator Detection', moduleId: 7,
+    tools: ['edr', 'siem', 'ticketing'], environment: 'Apex Global Holdings — EDR + SIEM',
+    scenario: 'Multiple EDR alerts on FILE-SRV-03: vssadmin.exe deleting shadow copies, bcdedit.exe disabling recovery, and rapid file rename operations detected.',
+    objective: 'Identify ransomware indicators using EDR process analysis and escalate with business impact assessment.',
+    steps: ['Open EDR → Endpoint FILE-SRV-03 → Review alert timeline', 'Check process tree: vssadmin.exe, bcdedit.exe parent processes', 'Identify file encryption pattern: check rapid file operations', 'Assess blast radius: which shares/drives are accessible?', 'Open Ticketing → Create CRITICAL incident with business impact', 'Immediate escalate to L2 with containment recommendation: ISOLATE'],
+    expectedOutcome: 'Ransomware indicators correctly identified with immediate escalation.', difficulty: 'intermediate', duration: 25,
+  },
+  {
+    id: 'l1-lab-08', title: 'SIEM + Ticketing: Full Shift Simulation', moduleId: 8,
+    tools: ['siem', 'edr', 'ticketing'], environment: 'Apex Global Holdings — SOC Floor',
+    scenario: 'You are taking over the morning shift. Incoming handover has 3 open tickets and 5 new alerts. Shift lead expects zero SLA breaches and complete documentation.',
+    objective: 'Execute a complete SOC shift: receive handover, process alerts, manage tickets, hand over to next analyst.',
+    steps: ['Review shift handover notes → Acknowledge open tickets', 'Sort incoming SIEM alerts by severity and SLA', 'Triage each alert using SIEM and EDR as needed', 'Update existing tickets with new findings', 'Escalate any confirmed incidents to L2', 'Complete shift handover template with all context transferred'],
+    expectedOutcome: 'Complete shift executed with zero SLA breaches and quality documentation.', difficulty: 'advanced', duration: 45,
+  },
 ];
 
 export const L2_LABS: RoleLabDefinition[] = [
-  { id: 'l2-lab-01', title: 'Multi-Source Correlation Investigation', moduleId: 1, objective: 'Correlate evidence from SIEM, EDR, and network tools to determine root cause.', steps: ['Receive L1 escalation', 'Validate initial findings', 'Query additional data sources', 'Correlate temporal evidence', 'Build attack timeline', 'Determine root cause', 'Document investigation methodology'], expectedOutcome: 'Correct root cause identification with multi-source evidence.', difficulty: 'intermediate', duration: 40 },
-  { id: 'l2-lab-02', title: 'Lateral Movement Investigation', moduleId: 3, objective: 'Trace attacker movement through the network using multi-source log correlation.', steps: ['Map initial compromise point', 'Check for credential reuse', 'Trace network connections', 'Identify accessed systems', 'Determine current extent', 'Recommend containment scope'], expectedOutcome: 'Complete lateral movement map with containment recommendation.', difficulty: 'intermediate', duration: 45 },
-  { id: 'l2-lab-03', title: 'False Positive Root Cause Analysis', moduleId: 9, objective: 'Analyze a high-volume FP pattern, determine root cause, and recommend tuning.', steps: ['Identify FP pattern', 'Gather sample alerts', 'Analyze rule logic', 'Determine root cause', 'Design tuning recommendation', 'Document analysis'], expectedOutcome: 'Root cause identified with actionable tuning recommendation.', difficulty: 'intermediate', duration: 30 },
-  { id: 'l2-lab-04', title: 'Containment Decision Exercise', moduleId: 12, objective: 'Make a containment decision with business impact analysis and execute.', steps: ['Review incident evidence', 'Assess business impact of containment', 'Evaluate alternatives', 'Document decision rationale', 'Execute containment', 'Verify containment effectiveness'], expectedOutcome: 'Justified containment decision with verified effectiveness.', difficulty: 'advanced', duration: 35 },
-  { id: 'l2-lab-05', title: 'ATT&CK Technique Chain Analysis', moduleId: 13, objective: 'Map an observed attack to ATT&CK techniques and assess detection coverage.', steps: ['Review investigation evidence', 'Map each observed behavior to ATT&CK', 'Build technique chain', 'Assess detection coverage for each technique', 'Identify detection gaps', 'Recommend improvements'], expectedOutcome: 'Complete ATT&CK mapping with coverage gap analysis.', difficulty: 'advanced', duration: 40 },
-  { id: 'l2-lab-06', title: 'Incident Response Coordination', moduleId: 14, objective: 'Lead the investigation and containment phases of an incident response.', steps: ['Declare investigation scope', 'Assign evidence collection tasks', 'Coordinate multi-analyst investigation', 'Make containment decision', 'Verify containment', 'Prepare handover to recovery'], expectedOutcome: 'Effective IR coordination with complete documentation.', difficulty: 'advanced', duration: 60 },
-  { id: 'l2-lab-07', title: 'SOAR Playbook Design Exercise', moduleId: 15, objective: 'Design an investigation playbook with appropriate decision gates and automation.', steps: ['Define trigger conditions', 'Map investigation steps', 'Identify automation candidates', 'Place human decision gates', 'Define success criteria', 'Document playbook'], expectedOutcome: 'Complete playbook design with justified decision gates.', difficulty: 'advanced', duration: 35 },
-  { id: 'l2-lab-08', title: 'Concurrent Investigation Management', moduleId: 17, objective: 'Manage 3 concurrent investigations with competing priorities.', steps: ['Assess all three cases', 'Prioritize by severity and scope', 'Allocate resources', 'Make progress on each', 'Communicate status', 'Document all decisions'], expectedOutcome: 'All investigations progressed with justified prioritization.', difficulty: 'advanced', duration: 45 },
+  {
+    id: 'l2-lab-01', title: 'SIEM + EDR: Multi-Source Correlation', moduleId: 1,
+    tools: ['siem', 'edr', 'network-analyzer'], environment: 'Apex Global Holdings — Investigation Console',
+    scenario: 'L1 escalated: possible lateral movement from WKSTN-042 to SRV-DB-01. SIEM shows correlated auth events. EDR flagged PsExec execution on the database server.',
+    objective: 'Correlate evidence across SIEM, EDR, and network tools to confirm lateral movement and determine blast radius.',
+    steps: ['Open SIEM → Query auth logs for WKSTN-042 → SRV-DB-01 connections', 'Check for credential reuse: same account on multiple hosts', 'Switch to EDR → SRV-DB-01 → Examine PsExec process tree', 'Open Network Analyzer → Check for SMB/RPC traffic between hosts', 'Build attack timeline: initial access → lateral movement → current position', 'Determine blast radius: which additional systems were accessed?', 'Document root cause and containment recommendation'],
+    expectedOutcome: 'Confirmed lateral movement path with complete blast radius assessment.', difficulty: 'intermediate', duration: 45,
+  },
+  {
+    id: 'l2-lab-02', title: 'Firewall + IDS: Network-Based Investigation', moduleId: 3,
+    tools: ['firewall', 'ids-ips', 'siem', 'network-analyzer'], environment: 'Apex Global Holdings — Network Security Console',
+    scenario: 'IDS triggered: Possible C2 beacon pattern detected — periodic HTTPS connections to external IP every 300 seconds from internal host 10.0.1.50 (db-primary).',
+    objective: 'Use Firewall logs and IDS alerts to investigate C2 communication pattern and recommend network containment.',
+    steps: ['Open IDS/IPS → Review triggered rule and match pattern', 'Open Firewall → Query logs for 10.0.1.50 outbound traffic last 24h', 'Identify beaconing pattern: interval, packet size, destination', 'Open Network Analyzer → Analyze traffic flow and protocol anomalies', 'Cross-reference destination IP in SIEM threat intelligence', 'Recommend containment: firewall block rule with business impact assessment'],
+    expectedOutcome: 'C2 pattern confirmed with firewall containment rule recommended.', difficulty: 'intermediate', duration: 40,
+  },
+  {
+    id: 'l2-lab-03', title: 'SIEM: Detection Rule Tuning', moduleId: 9,
+    tools: ['siem', 'soar'], environment: 'Apex Global Holdings — SIEM Rule Engine',
+    scenario: 'Rule "Suspicious PowerShell" generated 340 alerts in 7 days. L1 classified 312 as false positives. FP rate is 91.7%. SOC lead requested tuning.',
+    objective: 'Analyze the SIEM correlation rule, identify root cause of false positives, and implement tuning with validation.',
+    steps: ['Open SIEM → Navigate to correlation rules → Find "Suspicious PowerShell"', 'Review rule logic: what conditions trigger the alert?', 'Sample 20 FP alerts → Identify common pattern causing FPs', 'Determine root cause: legitimate admin scripts vs malicious PowerShell', 'Modify rule: add exclusion for verified admin accounts/scripts', 'Validate: test modified rule against historical data → Verify TP retention'],
+    expectedOutcome: 'FP rate reduced below 20% while maintaining detection of real threats.', difficulty: 'intermediate', duration: 35,
+  },
+  {
+    id: 'l2-lab-04', title: 'EDR: Containment Decision & Execution', moduleId: 12,
+    tools: ['edr', 'siem', 'ticketing'], environment: 'Apex Global Holdings — EDR Console',
+    scenario: 'Confirmed malware on WKSTN-078 (Finance dept). Cobalt Strike beacon detected. User is processing month-end financial reports. CFO requesting no downtime.',
+    objective: 'Make a containment decision balancing security risk against business impact, execute, and verify.',
+    steps: ['Open EDR → Review full threat assessment for WKSTN-078', 'Assess business impact: what processes run on this endpoint?', 'Evaluate containment options: full isolate vs network restrict vs process kill', 'Document decision rationale with business impact justification', 'Execute chosen containment action in EDR console', 'Verify containment: confirm no C2 communication post-action'],
+    expectedOutcome: 'Justified containment decision executed and verified effective.', difficulty: 'advanced', duration: 35,
+  },
+  {
+    id: 'l2-lab-05', title: 'SOAR: Playbook Execution & Validation', moduleId: 15,
+    tools: ['soar', 'siem', 'edr'], environment: 'Apex Global Holdings — SOAR Console',
+    scenario: 'SOAR playbook "Phishing Response" auto-triggered. It enriched IOCs and blocked sender domain, but paused at human decision gate: "Isolate affected endpoints?"',
+    objective: 'Review SOAR playbook execution, validate automated actions, make the human decision, and verify outcomes.',
+    steps: ['Open SOAR → Navigate to active playbook execution', 'Review automated actions taken: IOC enrichment results, domain block', 'Validate each action: were the right IOCs enriched? Is domain block correct?', 'Review the decision gate context: which endpoints are affected?', 'Make decision: approve/deny endpoint isolation with justification', 'Verify playbook completion: check all actions succeeded'],
+    expectedOutcome: 'Correct human decision at gate with validated automation outcomes.', difficulty: 'advanced', duration: 40,
+  },
+  {
+    id: 'l2-lab-06', title: 'Full Investigation: Supply Chain Compromise', moduleId: 14,
+    tools: ['siem', 'edr', 'firewall', 'network-analyzer', 'vuln-scanner', 'ticketing'], environment: 'Apex Global Holdings — Full Investigation Suite',
+    scenario: 'Vuln scanner detected outdated library on web-app-prod. SIEM shows unusual API calls. EDR flagged memory injection on the web server. Possible supply chain attack via compromised dependency.',
+    objective: 'Lead a multi-tool investigation of a supply chain compromise from initial detection through containment.',
+    steps: ['Open Vuln Scanner → Review vulnerability details on web-app-prod', 'Switch to SIEM → Correlate unusual API activity with vuln timeline', 'Open EDR → Investigate memory injection: process, payload, persistence', 'Open Network Analyzer → Map all outbound connections from web-app-prod', 'Open Firewall → Identify and block malicious external IPs', 'Coordinate containment: isolate, patch, validate across all tools', 'Document full investigation timeline with evidence from each tool'],
+    expectedOutcome: 'Complete multi-tool investigation with coordinated containment.', difficulty: 'advanced', duration: 60,
+  },
 ];
 
 export const L3_LABS: RoleLabDefinition[] = [
-  { id: 'l3-lab-01', title: 'SOC Effectiveness Assessment', moduleId: 1, objective: 'Assess SOC effectiveness using metrics, identify improvement areas, and build recommendation report.', steps: ['Review SOC KPIs (MTTD, MTTR, FP rate)', 'Benchmark against industry standards', 'Identify top 3 improvement areas', 'Quantify risk impact of gaps', 'Build recommendation report', 'Present to leadership'], expectedOutcome: 'Data-driven effectiveness report with prioritized recommendations.', difficulty: 'advanced', duration: 60 },
-  { id: 'l3-lab-02', title: 'Detection Coverage Gap Analysis', moduleId: 5, objective: 'Map ATT&CK coverage against threat landscape and identify strategic gaps.', steps: ['Map current detection rules to ATT&CK', 'Assess threat landscape for your industry', 'Identify coverage gaps', 'Prioritize by risk', 'Build remediation roadmap', 'Estimate resource requirements'], expectedOutcome: 'Complete coverage assessment with prioritized remediation plan.', difficulty: 'advanced', duration: 50 },
-  { id: 'l3-lab-03', title: 'Incident Post-Mortem and Improvement', moduleId: 14, objective: 'Conduct a post-incident review and produce actionable improvement plan.', steps: ['Review incident timeline', 'Assess response effectiveness', 'Identify process failures', 'Determine root causes', 'Develop improvement actions', 'Assign owners and deadlines'], expectedOutcome: 'Complete PIR with measurable improvement plan.', difficulty: 'advanced', duration: 45 },
-  { id: 'l3-lab-04', title: 'SOC Investment Business Case', moduleId: 10, objective: 'Build a business case for SOC investment using risk quantification and industry benchmarks.', steps: ['Quantify current risk posture', 'Calculate cost of improvement', 'Project risk reduction', 'Compare to industry benchmarks', 'Build ROI model', 'Present business case'], expectedOutcome: 'Compelling business case with financial justification.', difficulty: 'advanced', duration: 50 },
-  { id: 'l3-lab-05', title: 'Workforce Readiness Assessment', moduleId: 19, objective: 'Assess SOC workforce readiness, identify skill gaps, and develop training plan.', steps: ['Review team performance metrics', 'Identify skill gap patterns', 'Benchmark against role requirements', 'Design targeted training', 'Set improvement timeline', 'Define success criteria'], expectedOutcome: 'Workforce assessment with actionable training plan.', difficulty: 'advanced', duration: 40 },
+  {
+    id: 'l3-lab-01', title: 'SOC KPI Dashboard: Effectiveness Assessment', moduleId: 1,
+    tools: ['siem', 'soar', 'ticketing', 'grc-dashboard'], environment: 'Apex Global Holdings — SOC Command Center',
+    scenario: 'Quarterly SOC review due. MTTD is 18 min (target: 10), MTTR is 4.2 hr (target: 2), FP rate is 34%. Board wants improvement plan with ROI.',
+    objective: 'Use live SOC metrics across all tools to build a data-driven effectiveness assessment with prioritized improvements.',
+    steps: ['Open SIEM → Pull detection metrics: MTTD trends, alert volume, top rules', 'Open SOAR → Review automation coverage: which playbooks run? Success rate?', 'Open Ticketing → Analyze ticket lifecycle: response times, SLA compliance', 'Open GRC Dashboard → Map metrics to compliance framework requirements', 'Identify top 3 improvement areas with quantified risk impact', 'Build recommendation report with ROI projections for leadership'],
+    expectedOutcome: 'Data-driven report with specific improvement actions and ROI.', difficulty: 'advanced', duration: 60,
+  },
+  {
+    id: 'l3-lab-02', title: 'Detection Engineering: Coverage Gap Analysis', moduleId: 5,
+    tools: ['siem', 'edr', 'ids-ips', 'vuln-scanner'], environment: 'Apex Global Holdings — Detection Engineering Lab',
+    scenario: 'Threat intel reports increased APT activity targeting financial services. Current detection rules cover 47% of relevant MITRE ATT&CK techniques. Gap analysis required.',
+    objective: 'Map current detection coverage across SIEM, EDR, and IDS against the threat landscape and build a remediation roadmap.',
+    steps: ['Open SIEM → Export all active correlation rules → Map to ATT&CK techniques', 'Open EDR → Review behavioral detection rules → Map to ATT&CK', 'Open IDS/IPS → Review network signatures → Map to ATT&CK', 'Overlay threat intel: which ATT&CK techniques target our industry?', 'Identify critical coverage gaps: techniques with no detection', 'Prioritize by risk and build detection rule development roadmap'],
+    expectedOutcome: 'Complete ATT&CK coverage map with prioritized detection roadmap.', difficulty: 'advanced', duration: 50,
+  },
+  {
+    id: 'l3-lab-03', title: 'Post-Incident Review: Multi-Tool Forensics', moduleId: 14,
+    tools: ['siem', 'edr', 'firewall', 'soar', 'ticketing', 'grc-dashboard'], environment: 'Apex Global Holdings — PIR Console',
+    scenario: 'Ransomware incident resolved 48 hours ago. MTTD was 45 minutes (breach to detection). MTTR was 6 hours. 3 servers encrypted before containment. Board demands full PIR.',
+    objective: 'Conduct post-incident review using evidence from all tools to identify process failures and build improvement plan.',
+    steps: ['Open SIEM → Reconstruct detection timeline: when did first alert fire?', 'Open EDR → Review containment actions: what worked, what was slow?', 'Open Firewall → Assess network segmentation: did it limit blast radius?', 'Open SOAR → Review playbook execution: where did automation fail?', 'Open Ticketing → Analyze communication timeline and escalation delays', 'Identify root cause of each delay → Build corrective action plan'],
+    expectedOutcome: 'Complete PIR with measurable corrective actions and owners.', difficulty: 'advanced', duration: 50,
+  },
+  {
+    id: 'l3-lab-04', title: 'GRC + SIEM: Compliance Posture Review', moduleId: 16,
+    tools: ['grc-dashboard', 'governance-resilience', 'siem'], environment: 'Apex Global Holdings — GRC Console',
+    scenario: 'DPDP Act audit in 30 days. Current compliance score: 72%. 3 critical controls failing. CERT-In 6-hour reporting SLA has been breached twice this quarter.',
+    objective: 'Use GRC and SIEM tools to assess compliance posture, identify failing controls, and build audit remediation plan.',
+    steps: ['Open GRC Dashboard → Review compliance scores by framework (DPDP, ISO 27001)', 'Drill into failing controls → Identify root cause for each', 'Open SIEM → Verify logging meets regulatory retention requirements', 'Open Governance Console → Check incident reporting timelines vs mandates', 'Build remediation plan: assign control owners, set deadlines', 'Prepare audit evidence package with tool-generated documentation'],
+    expectedOutcome: 'Compliance gaps documented with remediation plan for audit readiness.', difficulty: 'advanced', duration: 45,
+  },
+  {
+    id: 'l3-lab-05', title: 'Full Command Center: Live Incident Management', moduleId: 19,
+    tools: ['siem', 'edr', 'firewall', 'soar', 'network-analyzer', 'ticketing', 'grc-dashboard'], environment: 'Apex Global Holdings — Full CyberOPS Suite',
+    scenario: 'Active incident: data exfiltration detected from customer database. CEO briefed. Legal team activated. CERT-In 6-hour clock started. You are Incident Commander.',
+    objective: 'Command the full SOC response using all CyberOPS tools: contain, investigate, communicate, and ensure regulatory compliance.',
+    steps: ['Open SIEM → Assess scope: what data, how much, how long?', 'Open EDR → Identify and contain compromised endpoints', 'Open Firewall → Block exfiltration channels immediately', 'Open SOAR → Trigger incident response playbook', 'Open Network Analyzer → Verify no ongoing exfiltration', 'Open GRC → Initiate CERT-In notification within 6-hour window', 'Coordinate L1/L2 analysts via Ticketing → Assign investigation tasks'],
+    expectedOutcome: 'Incident contained, exfiltration stopped, regulatory notification filed.', difficulty: 'advanced', duration: 75,
+  },
 ];
 
 export function getLabsForRole(role: SOCRole): RoleLabDefinition[] {
