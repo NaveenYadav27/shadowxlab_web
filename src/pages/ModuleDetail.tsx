@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { usePortalRedirect } from "@/portal/usePortalRedirect";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -33,6 +34,9 @@ import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTier
 import { ShieldCheck } from "lucide-react";
 
 const ModuleDetail = () => {
+  // Portal redirect: if user has a portal role, redirect to their portal KB
+  usePortalRedirect();
+  
   const { id } = useParams();
   const navigate = useNavigate();
   const moduleId = parseInt(id || "1");
