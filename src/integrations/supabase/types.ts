@@ -493,6 +493,57 @@ export type Database = {
         }
         Relationships: []
       }
+      soc_curriculum_modules: {
+        Row: {
+          created_at: string
+          id: string
+          ip_status: string
+          key_tools: string[]
+          lab_file_name: string
+          lab_name: string
+          lab_tools: string[]
+          last_updated: string
+          module_id: number
+          module_name: string
+          ppt_file_name: string
+          soc_domain: string
+          target_roles: string[]
+          version: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_status?: string
+          key_tools?: string[]
+          lab_file_name: string
+          lab_name: string
+          lab_tools?: string[]
+          last_updated?: string
+          module_id: number
+          module_name: string
+          ppt_file_name: string
+          soc_domain: string
+          target_roles?: string[]
+          version?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_status?: string
+          key_tools?: string[]
+          lab_file_name?: string
+          lab_name?: string
+          lab_tools?: string[]
+          last_updated?: string
+          module_id?: number
+          module_name?: string
+          ppt_file_name?: string
+          soc_domain?: string
+          target_roles?: string[]
+          version?: string
+        }
+        Relationships: []
+      }
       students: {
         Row: {
           created_at: string
