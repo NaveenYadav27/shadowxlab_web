@@ -1,13 +1,15 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { SOC_CURRICULUM, IP_NOTICE, type ModuleCurriculum, type SlideContent } from '@/data/socCurriculumContent';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { InteractiveLabView } from '@/components/curriculum/InteractiveLabView';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/useAuth';
 import {
   ChevronLeft, ChevronRight, BookOpen, FlaskConical, Shield, Monitor, Database,
   FileText, ArrowLeft, Layers, Target, AlertTriangle, Lightbulb, CheckCircle2,
-  ArrowRight as ArrowRightIcon, Layout, Users, Zap, Eye, Settings
+  ArrowRight as ArrowRightIcon, Layout, Users, Zap, Eye, Settings, Home
 } from 'lucide-react';
 
 const SLIDE_TYPE_ICONS: Record<string, React.ReactNode> = {
@@ -91,7 +93,7 @@ const SlideView = ({ slide, moduleTitle }: { slide: SlideContent; moduleTitle: s
 
     {/* Footer */}
     <div className="pt-4 mt-auto border-t border-border/10 flex items-center justify-between">
-      <p className="text-[8px] font-mono text-muted-foreground/30 uppercase tracking-widest">ShadowXLab® — Proprietary SOC Training Material</p>
+      <p className="text-[8px] font-mono text-muted-foreground/30 uppercase tracking-widest">ShadowXLab® — SOC Training</p>
       <img src="/images/shadowxlab-logo-full.png" alt="SXL" className="w-6 h-6 object-contain opacity-40" />
     </div>
   </div>
@@ -168,6 +170,8 @@ export default function SOCCurriculumViewer() {
   const [selectedModule, setSelectedModule] = useState<ModuleCurriculum | null>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeTab, setActiveTab] = useState<'ppt' | 'lab'>('ppt');
+  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   if (!selectedModule) {
     return (
@@ -176,6 +180,10 @@ export default function SOCCurriculumViewer() {
         <div className="border-b border-border/20 bg-card/30">
           <div className="container mx-auto px-4 py-6">
             <div className="flex items-center gap-4">
+              <Button variant="ghost" size="sm" className="text-xs gap-1" onClick={() => navigate('/')}>
+                <Home className="w-3.5 h-3.5" /> Home
+              </Button>
+              <div className="h-5 w-px bg-border/20" />
               <img src="/images/shadowxlab-logo-full.png" alt="ShadowXLab" className="w-12 h-12 object-contain" />
               <div>
                 <h1 className="text-xl font-bold text-foreground tracking-tight">SOC Curriculum — Enterprise Training Library</h1>
@@ -227,39 +235,41 @@ export default function SOCCurriculumViewer() {
             );
           })}
 
-          {/* Database Info */}
-          <div className="mt-8 p-4 rounded-lg border border-border/20 bg-card/20">
-            <div className="flex items-center gap-2 mb-3">
-              <Database className="w-4 h-4 text-muted-foreground/50" />
-              <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Curriculum Database — Module Registry</p>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-[10px] font-mono">
-                <thead>
-                  <tr className="border-b border-border/15">
-                    {['ID', 'Module', 'Domain', 'Roles', 'PPT', 'LAB', 'Version', 'IP Status'].map(h => (
-                      <th key={h} className="text-left py-2 px-2 text-muted-foreground/50 uppercase tracking-wider">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {SOC_CURRICULUM.slice(0, 5).map(m => (
-                    <tr key={m.moduleId} className="border-b border-border/5">
-                      <td className="py-1.5 px-2 text-foreground/70">{m.moduleId}</td>
-                      <td className="py-1.5 px-2 text-foreground/80 max-w-[200px] truncate">{m.moduleTitle}</td>
-                      <td className="py-1.5 px-2 text-foreground/60">{m.socDomain}</td>
-                      <td className="py-1.5 px-2 text-foreground/60">{m.targetRoles.join(', ')}</td>
-                      <td className="py-1.5 px-2 text-cyan-400/70 truncate max-w-[150px]">{m.pptFileName}</td>
-                      <td className="py-1.5 px-2 text-emerald-400/70 truncate max-w-[150px]">{m.labFileName}</td>
-                      <td className="py-1.5 px-2 text-foreground/50">1.0</td>
-                      <td className="py-1.5 px-2 text-amber-400/60">Proprietary</td>
+          {/* Database Info — Admin Only */}
+          {isAdmin && (
+            <div className="mt-8 p-4 rounded-lg border border-border/20 bg-card/20">
+              <div className="flex items-center gap-2 mb-3">
+                <Database className="w-4 h-4 text-muted-foreground/50" />
+                <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Curriculum Database — Module Registry</p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[10px] font-mono">
+                  <thead>
+                    <tr className="border-b border-border/15">
+                      {['ID', 'Module', 'Domain', 'Roles', 'PPT', 'LAB', 'Version', 'IP Status'].map(h => (
+                        <th key={h} className="text-left py-2 px-2 text-muted-foreground/50 uppercase tracking-wider">{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                  <tr><td colSpan={8} className="py-1.5 px-2 text-muted-foreground/30 text-center">... {SOC_CURRICULUM.length - 5} more modules</td></tr>
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {SOC_CURRICULUM.slice(0, 5).map(m => (
+                      <tr key={m.moduleId} className="border-b border-border/5">
+                        <td className="py-1.5 px-2 text-foreground/70">{m.moduleId}</td>
+                        <td className="py-1.5 px-2 text-foreground/80 max-w-[200px] truncate">{m.moduleTitle}</td>
+                        <td className="py-1.5 px-2 text-foreground/60">{m.socDomain}</td>
+                        <td className="py-1.5 px-2 text-foreground/60">{m.targetRoles.join(', ')}</td>
+                        <td className="py-1.5 px-2 text-cyan-400/70 truncate max-w-[150px]">{m.pptFileName}</td>
+                        <td className="py-1.5 px-2 text-emerald-400/70 truncate max-w-[150px]">{m.labFileName}</td>
+                        <td className="py-1.5 px-2 text-foreground/50">1.0</td>
+                        <td className="py-1.5 px-2 text-amber-400/60">Proprietary</td>
+                      </tr>
+                    ))}
+                    <tr><td colSpan={8} className="py-1.5 px-2 text-muted-foreground/30 text-center">... {SOC_CURRICULUM.length - 5} more modules</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="text-[8px] font-mono text-muted-foreground/25 text-center mt-6">{IP_NOTICE}</p>
         </div>
