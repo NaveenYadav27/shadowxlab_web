@@ -64,6 +64,7 @@ import WallMode from "./pages/WallMode";
 import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
 import KBAlignmentTool from "./pages/KBAlignmentTool";
+import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
 
 // Pending approval
 import PendingApproval from "./pages/PendingApproval";
@@ -105,6 +106,7 @@ const App = () => (
               <Route path="/enterprise" element={<Enterprise />} />
               <Route path="/academic" element={<Academic />} />
               <Route path="/platform-overview" element={<PlatformOverview />} />
+              <Route path="/soc-curriculum" element={<SOCCurriculumViewer />} />
               {/* Public Auth Routes */}
               <Route path="/signin" element={<SignIn />} />
               <Route path="/login" element={<SignIn />} />
