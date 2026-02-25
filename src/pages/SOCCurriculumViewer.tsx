@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { SOC_CURRICULUM, IP_NOTICE, type ModuleCurriculum, type SlideContent } from '@/data/socCurriculumContent';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { InteractiveLabView } from '@/components/curriculum/InteractiveLabView';
 import { cn } from '@/lib/utils';
 import {
   ChevronLeft, ChevronRight, BookOpen, FlaskConical, Shield, Monitor, Database,
@@ -347,7 +348,7 @@ export default function SOCCurriculumViewer() {
           </TabsContent>
 
           <TabsContent value="lab">
-            <LabView lab={selectedModule.lab} />
+            <InteractiveLabView lab={selectedModule.lab} moduleTitle={selectedModule.moduleTitle} />
           </TabsContent>
         </Tabs>
       </div>
