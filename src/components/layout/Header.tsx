@@ -19,7 +19,7 @@ const publicNavItems = [
 
 const primaryAuthNavItems = [
   { label: "Dashboard", path: "/dashboard" },
-  { label: "Curriculum", path: "/curriculum" },
+  { label: "SOC Curriculum", path: "/soc-curriculum" },
   { label: "Labs", path: "/labs" },
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Assessment", path: "/assessment" },
