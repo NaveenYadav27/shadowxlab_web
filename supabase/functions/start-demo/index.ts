@@ -37,10 +37,10 @@ serve(async (req: Request): Promise<Response> => {
 
     const { data: profile } = await supabase
       .from("user_profiles")
-      .select("email_verified, mobile_verified, is_blocked")
+      .select("email_verified, is_blocked")
       .eq("user_id", user.id).maybeSingle();
 
-    if (!profile || !profile.email_verified || !profile.mobile_verified) {
+    if (!profile || !profile.email_verified) {
       return new Response(JSON.stringify({ error: "Verification required" }), 
         { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
