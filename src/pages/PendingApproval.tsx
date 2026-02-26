@@ -1,6 +1,9 @@
 // Pending Approval Page - RangeForce-style "request under review"
+import { useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile, getDisplayName } from "@/hooks/useUserProfile";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -13,6 +16,26 @@ const PendingApproval = () => {
   const { user, signOut } = useAuth();
   const { profile } = useUserProfile();
   const displayName = getDisplayName(profile);
+  const navigate = useNavigate();
+  const { enrollments, loading: enrollmentLoading, refetch } = useCourseEnrollment();
+
+  // Auto-redirect if user becomes approved (enrollment appears)
+  const checkApproval = useCallback(() => {
+    if (refetch) refetch();
+  }, [refetch]);
+
+  useEffect(() => {
+    if (!enrollmentLoading && enrollments.some(e => e.isActive)) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [enrollments, enrollmentLoading, navigate]);
+
+  // Re-check on window focus
+  useEffect(() => {
+    const onFocus = () => checkApproval();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [checkApproval]);
 
   return (
     <div className="min-h-screen bg-background">
