@@ -5,7 +5,6 @@ import type { User } from "@supabase/supabase-js";
 
 export interface VerificationState {
   emailVerified: boolean;
-  mobileVerified: boolean;
   feedbackSubmitted: boolean;
   demoEligible: boolean;
   demoStarted: boolean;
@@ -23,7 +22,6 @@ export interface VerificationState {
 export const useVerificationState = (user: User | null): VerificationState => {
   const [state, setState] = useState<Omit<VerificationState, "refetch">>({
     emailVerified: false,
-    mobileVerified: false,
     feedbackSubmitted: false,
     demoEligible: false,
     demoStarted: false,
@@ -94,7 +92,6 @@ export const useVerificationState = (user: User | null): VerificationState => {
 
       // Check email verification — treat any truthy email_confirmed_at as verified
       const emailVerified = !!userEmailConfirmed || (profile?.email_verified ?? false);
-      const mobileVerified = true;
       const isBlocked = profile?.is_blocked ?? false;
       const feedbackSubmitted = !!feedback;
 
@@ -114,14 +111,12 @@ export const useVerificationState = (user: User | null): VerificationState => {
 
       const demoEligible = 
         emailVerified && 
-        mobileVerified && 
         feedbackSubmitted && 
         !hasFullAccess && 
         !demoExpired;
 
       setState({
         emailVerified,
-        mobileVerified,
         feedbackSubmitted,
         demoEligible,
         demoStarted,

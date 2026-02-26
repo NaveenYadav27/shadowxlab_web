@@ -1,4 +1,4 @@
-// Start Demo - Initialize demo access with 30-minute timer
+// Start Demo - Initialize demo access with 60-minute timer
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -50,13 +50,7 @@ serve(async (req: Request): Promise<Response> => {
         { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } });
     }
 
-    const { data: feedback } = await supabase
-      .from("visitor_feedback").select("id").eq("user_id", user.id).maybeSingle();
-
-    if (!feedback) {
-      return new Response(JSON.stringify({ error: "Feedback required" }), 
-        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } });
-    }
+    // Feedback check removed — demo should be accessible after email verification only
 
     const { data: invitation } = await supabase
       .from("admin_invitations").select("status")
