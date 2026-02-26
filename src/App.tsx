@@ -74,6 +74,7 @@ import { PortalShell } from "./portal/PortalShell";
 
 // Error pages
 import NotFound from "./pages/NotFound";
+import AuthError from "./pages/AuthError";
 
 const queryClient = new QueryClient();
 
@@ -113,7 +114,9 @@ const App = () => (
               <Route path="/register" element={<Register />} />
               <Route path="/demo-register" element={<DemoRegister />} />
               <Route path="/set-password" element={<SetPassword />} />
+              <Route path="/reset-password" element={<SetPassword />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/auth-error" element={<AuthError />} />
               
               {/* Verification Flow Routes (require auth but not full verification) */}
               <Route path="/verify-email" element={
