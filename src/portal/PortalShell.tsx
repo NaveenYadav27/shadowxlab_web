@@ -4,6 +4,7 @@
 
 import { Navigate, Routes, Route } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { useAnalystRole } from '@/hooks/useAnalystRole';
 import { tierToSOCRole } from './usePortalRedirect';
 import { PORTAL_CONFIGS, type SOCRole } from './types';
@@ -27,6 +28,7 @@ interface PortalShellProps {
 export const PortalShell = ({ requiredRole }: PortalShellProps) => {
   const { user, loading: authLoading, isAdmin, roleFetched, roleLoading } = useAuth();
   const { tier, loading: analystLoading } = useAnalystRole();
+  const isRoot = isRootSuperAdmin(user?.email);
 
   const stillLoading = authLoading || roleLoading || !roleFetched || analystLoading;
 
@@ -45,7 +47,8 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
     return <Navigate to="/signin" replace />;
   }
 
-  if (!isAdmin) {
+  // Root super-admins and admins bypass role checks entirely
+  if (!isRoot && !isAdmin) {
     const userRole = tierToSOCRole(tier);
 
     if (!userRole) {

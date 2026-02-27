@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isRootSuperAdmin } from "@/lib/rootAccess";
 import type { User, Session } from "@supabase/supabase-js";
 
 export type UserRole = "admin" | "student" | "demo_user" | "bootcamp_student" | null;
@@ -137,7 +138,8 @@ export const useAuth = () => {
     return { error };
   };
 
-  const isAdmin = role === "admin";
+  const isRoot = isRootSuperAdmin(user?.email);
+  const isAdmin = role === "admin" || isRoot;
   const isStudent = role === "student" || role === "demo_user" || role === "bootcamp_student";
 
   return {
@@ -154,6 +156,7 @@ export const useAuth = () => {
     signOut,
 
     isAdmin,
+    isRoot,
     isStudent,
     isAuthenticated: !!user,
   };
