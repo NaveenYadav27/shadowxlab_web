@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 export type AnalystTier = 'soc_l1' | 'soc_l2' | 'soc_l3' | 'grc_analyst' | 'threat_hunter' | 'incident_commander';
 
@@ -71,8 +72,8 @@ export const useAnalystRole = (): UseAnalystRoleReturn => {
   const fetchRole = useCallback(async () => {
     if (!user?.id) { setLoading(false); return; }
 
-    // Admins get full access (incident_commander equivalent)
-    if (isAdmin) {
+    // Root super-admins and admins get full access (incident_commander equivalent)
+    if (isAdmin || isRootSuperAdmin(user.email)) {
       setTier('incident_commander');
       setLoading(false);
       return;

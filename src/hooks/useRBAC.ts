@@ -8,6 +8,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { useCourseEnrollment, getCourseFromModuleId, getCourseFromLabId } from '@/hooks/useCourseEnrollment';
 
 export type AppRole = 'admin' | 'demo_user' | 'bootcamp_student' | null;
@@ -83,7 +84,7 @@ export const useRBAC = (): UseRBACReturn => {
 
   // Map auth role to RBAC role
   const role: AppRole = useMemo(() => {
-    if (authIsAdmin) return 'admin';
+    if (authIsAdmin || isRootSuperAdmin(user?.email)) return 'admin';
     if (authRole === 'demo_user') return 'demo_user';
     if (authRole === 'bootcamp_student') return 'bootcamp_student';
     if (authRole === 'student') return 'demo_user';
