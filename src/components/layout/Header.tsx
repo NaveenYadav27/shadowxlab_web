@@ -37,13 +37,38 @@ const secondaryAuthNavItems = [
   { label: "Live Labs", path: "/live-labs" },
 ];
 
+// Extra pages visible ONLY to root super-admins / admins
+const adminExtraNavItems = [
+  { label: "── Portals ──", path: "", divider: true },
+  { label: "Portal L1", path: "/portal/l1" },
+  { label: "Portal L2", path: "/portal/l2" },
+  { label: "Portal L3", path: "/portal/l3" },
+  { label: "── Courses ──", path: "", divider: true },
+  { label: "Curriculum", path: "/curriculum" },
+  { label: "SOC Curriculum", path: "/soc-curriculum" },
+  { label: "── Tools ──", path: "", divider: true },
+  { label: "CyberOPS", path: "/cyberops" },
+  { label: "Wall Mode", path: "/wall" },
+  { label: "KB Alignment", path: "/kb-alignment" },
+  { label: "── Pages ──", path: "", divider: true },
+  { label: "Dashboard", path: "/dashboard" },
+  { label: "Profile", path: "/profile" },
+  { label: "Assessment", path: "/assessment" },
+  { label: "Demo Lab", path: "/demo-lab" },
+  { label: "Platform Overview", path: "/platform-overview" },
+  { label: "Free Intro", path: "/free-intro" },
+  { label: "Bootcamp", path: "/bootcamp" },
+  { label: "Enterprise", path: "/enterprise" },
+  { label: "Academic", path: "/academic" },
+];
+
 export const Header = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isRoot } = useAuth();
   const { tier, tierLabel, loading: roleLoading } = useAnalystRole();
 
   // Close dropdown on outside click
@@ -109,7 +134,7 @@ export const Header = () => {
                   </button>
 
                   {moreOpen && (
-                    <div className="absolute top-full right-0 mt-1 w-48 rounded-lg border border-border bg-background shadow-xl z-50 py-1">
+                    <div className="absolute top-full right-0 mt-1 w-48 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-background shadow-xl z-50 py-1">
                       {secondaryAuthNavItems.map((item) => (
                         <Link
                           key={item.path}
@@ -125,6 +150,34 @@ export const Header = () => {
                           {item.label}
                         </Link>
                       ))}
+
+                      {/* Admin/Root-only: all platform pages */}
+                      {(isRoot || isAdmin) && (
+                        <>
+                          <div className="my-1 border-t border-border/50" />
+                          {adminExtraNavItems.map((item, i) =>
+                            item.divider ? (
+                              <div key={i} className="px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                                {item.label.replace(/─/g, '').trim()}
+                              </div>
+                            ) : (
+                              <Link
+                                key={item.path}
+                                to={item.path}
+                                onClick={() => setMoreOpen(false)}
+                                className={cn(
+                                  "block px-4 py-2 text-xs font-medium transition-colors",
+                                  location.pathname.startsWith(item.path)
+                                    ? "text-primary bg-primary/10"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                                )}
+                              >
+                                {item.label}
+                              </Link>
+                            )
+                          )}
+                        </>
+                      )}
                     </div>
                   )}
                 </div>
