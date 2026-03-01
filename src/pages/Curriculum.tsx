@@ -38,6 +38,7 @@ import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
 import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
+import { useUserProfile } from "@/hooks/useUserProfile";
 import { useAuth } from "@/hooks/useAuth";
 import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { getAllRoleTiers, canTierAccessModule } from "@/config/roleTierMapping";
@@ -80,6 +81,10 @@ const Curriculum = () => {
     if (allowed.includes(courseParam as CourseCode)) return courseParam as CourseCode;
     const last = localStorage.getItem("sx_last_course");
     if (allowed.includes(last as CourseCode)) return last as CourseCode;
+    // Check user's admin-assigned default course
+    if (profile?.defaultCourse && allowed.includes(profile.defaultCourse as CourseCode)) {
+      return profile.defaultCourse as CourseCode;
+    }
     return "soc";
   };
 
@@ -94,6 +99,7 @@ const Curriculum = () => {
 
   const { user, isAdmin } = useAuth();
   const { isEnrolledIn } = useCourseEnrollment();
+  const { profile } = useUserProfile();
   const { tier: analystTier } = useAnalystRole();
   const roleTiers = getAllRoleTiers();
 
