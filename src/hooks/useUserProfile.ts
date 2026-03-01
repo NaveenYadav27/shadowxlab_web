@@ -8,6 +8,7 @@ export interface UserProfile {
   email: string | null;
   emailVerified: boolean;
   mobileVerified: boolean;
+  defaultCourse: string | null;
 }
 
 interface UseUserProfileReturn {
@@ -41,7 +42,7 @@ export const useUserProfile = (): UseUserProfileReturn => {
 
       const { data, error: fetchError } = await supabase
         .from("user_profiles")
-        .select("display_name, email_verified")
+        .select("display_name, email_verified, default_course")
         .eq("user_id", userId)
         .maybeSingle();
 
@@ -53,6 +54,7 @@ export const useUserProfile = (): UseUserProfileReturn => {
           email: userEmail ?? null,
           emailVerified: !!userEmailConfirmed,
           mobileVerified: false,
+          defaultCourse: null,
         });
         return;
       }
@@ -62,6 +64,7 @@ export const useUserProfile = (): UseUserProfileReturn => {
         email: userEmail ?? null,
         emailVerified: data?.email_verified ?? !!userEmailConfirmed,
         mobileVerified: false,
+        defaultCourse: (data as any)?.default_course ?? null,
       });
     } catch (err) {
       console.error("[useUserProfile] Unexpected error:", err);

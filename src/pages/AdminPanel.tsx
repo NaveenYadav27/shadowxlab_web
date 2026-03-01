@@ -167,6 +167,9 @@ const AdminPanel = () => {
   // Analyst tier assignments
   const [analystTierMap, setAnalystTierMap] = useState<Record<string, AnalystTier | null>>({});
 
+  // Default course map per user
+  const [defaultCourseMap, setDefaultCourseMap] = useState<Record<string, string | null>>({});
+
   useEffect(() => {
     if (!loading && roleFetched && !isAdmin) {
       navigate("/");
@@ -182,7 +185,7 @@ const AdminPanel = () => {
 
   const fetchAllData = async () => {
     setIsLoading(true);
-    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers()]);
+    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers(), fetchDefaultCourses()]);
     setIsLoading(false);
   };
 
@@ -195,6 +198,30 @@ const AdminPanel = () => {
       if (d.is_active) map[d.user_id] = d.analyst_tier as AnalystTier;
     });
     setAnalystTierMap(map);
+  };
+
+  const fetchDefaultCourses = async () => {
+    const { data } = await supabase
+      .from('user_profiles')
+      .select('user_id, default_course');
+    const map: Record<string, string | null> = {};
+    (data || []).forEach((d: any) => {
+      if (d.default_course) map[d.user_id] = d.default_course;
+    });
+    setDefaultCourseMap(map);
+  };
+
+  const handleSetDefaultCourse = async (userId: string, courseCode: string | null) => {
+    const { error } = await supabase
+      .from('user_profiles')
+      .update({ default_course: courseCode } as any)
+      .eq('user_id', userId);
+    if (error) {
+      toast({ title: "Error", description: "Failed to set default course", variant: "destructive" });
+      return;
+    }
+    setDefaultCourseMap(prev => ({ ...prev, [userId]: courseCode }));
+    toast({ title: "Default Course Updated", description: courseCode ? `Set to ${courseCode.toUpperCase()}` : "Cleared" });
   };
 
   const handleAssignAnalystTier = async (userId: string, tier: AnalystTier | 'remove') => {
@@ -663,6 +690,37 @@ const AdminPanel = () => {
                     {analystTierMap[u.user_id] && (
                       <Badge variant="secondary" className="text-xs">
                         Active: {ANALYST_TIER_OPTIONS.find(o => o.value === analystTierMap[u.user_id])?.label}
+                      </Badge>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  {/* Default Course (Home Page) */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold flex items-center gap-1.5">
+                      <BookOpen className="w-4 h-4 text-primary" /> Default Course (Home Page)
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Set which course this student sees by default when visiting the Curriculum page.
+                    </p>
+                    <Select
+                      value={defaultCourseMap[u.user_id] || 'none'}
+                      onValueChange={(val) => handleSetDefaultCourse(u.user_id, val === 'none' ? null : val)}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select default course..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">— No Default (SOC) —</SelectItem>
+                        {activeCourses.map(c => (
+                          <SelectItem key={c.code} value={c.code}>{c.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {defaultCourseMap[u.user_id] && (
+                      <Badge variant="secondary" className="text-xs">
+                        Default: {activeCourses.find(c => c.code === defaultCourseMap[u.user_id])?.name || defaultCourseMap[u.user_id]}
                       </Badge>
                     )}
                   </div>

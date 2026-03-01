@@ -746,6 +746,7 @@ export type Database = {
           blocked_at: string | null
           blocked_reason: string | null
           created_at: string
+          default_course: string | null
           deleted_at: string | null
           deleted_by: string | null
           display_name: string | null
@@ -760,6 +761,7 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          default_course?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           display_name?: string | null
@@ -774,6 +776,7 @@ export type Database = {
           blocked_at?: string | null
           blocked_reason?: string | null
           created_at?: string
+          default_course?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
           display_name?: string | null
