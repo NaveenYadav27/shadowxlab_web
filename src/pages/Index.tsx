@@ -9,6 +9,7 @@ import {
   CheckCircle, ArrowRight
 } from "lucide-react";
 import heroBg from "@/assets/hero-cybersecurity.jpg";
+import { CurriculumPreview } from "@/components/sections/CurriculumPreview";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -212,6 +213,9 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Curriculum Preview — visible to all */}
+      <CurriculumPreview />
 
       {/* CTA */}
       <section className="py-16 md:py-20 bg-card/30">
