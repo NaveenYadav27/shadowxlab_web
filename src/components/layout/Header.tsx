@@ -11,6 +11,7 @@ import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 
 const publicNavItems = [
   { label: "Platform", path: "/platform-overview" },
+  { label: "Curriculum", path: "/curriculum" },
   { label: "Enterprise", path: "/enterprise" },
   { label: "Academic", path: "/academic" },
   { label: "Bootcamp", path: "/bootcamp" },
@@ -19,6 +20,7 @@ const publicNavItems = [
 
 const primaryAuthNavItems = [
   { label: "Dashboard", path: "/dashboard" },
+  { label: "Curriculum", path: "/curriculum" },
   { label: "SOC Curriculum", path: "/soc-curriculum" },
   { label: "Labs", path: "/labs" },
   { label: "CyberOPS", path: "/cyberops" },
