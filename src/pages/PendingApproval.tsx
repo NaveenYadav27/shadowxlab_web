@@ -26,7 +26,7 @@ const PendingApproval = () => {
 
   useEffect(() => {
     if (!enrollmentLoading && enrollments.some(e => e.isActive)) {
-      navigate("/dashboard", { replace: true });
+      navigate("/curriculum", { replace: true });
     }
   }, [enrollments, enrollmentLoading, navigate]);
 

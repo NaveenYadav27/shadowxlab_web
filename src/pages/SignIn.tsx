@@ -23,7 +23,7 @@ const SignIn = () => {
   // Redirect if already authenticated
   useEffect(() => {
     if (!loading && user) {
-      const from = location.state?.from?.pathname || "/dashboard";
+      const from = location.state?.from?.pathname || "/curriculum";
       navigate(from, { replace: true });
     }
   }, [user, loading, navigate, location]);

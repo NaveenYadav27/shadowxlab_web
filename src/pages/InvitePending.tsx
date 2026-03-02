@@ -42,7 +42,7 @@ const InvitePending = () => {
       
       if (data.status === "accepted") {
         // User already has full access
-        navigate("/dashboard");
+        navigate("/curriculum");
       }
     } else {
       setInvitationStatus("none");
@@ -67,7 +67,7 @@ const InvitePending = () => {
           title: "Welcome!",
           description: "You now have full access to the platform.",
         });
-        navigate("/dashboard");
+        navigate("/curriculum");
       }
     } catch (error) {
       toast({

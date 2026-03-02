@@ -17,8 +17,8 @@ const VerifyEmail = () => {
   const [isResending, setIsResending] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
 
-  // Determine redirect target: where the user was trying to go, or /dashboard
-  const redirectTarget = (location.state as any)?.from?.pathname || "/dashboard";
+  // Determine redirect target: where the user was trying to go, or /curriculum
+  const redirectTarget = (location.state as any)?.from?.pathname || "/curriculum";
 
   useEffect(() => {
     if (!loading && !user) {
