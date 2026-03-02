@@ -77,7 +77,7 @@ const Demo = () => {
         return;
       }
       if (verificationState.hasFullAccess) {
-        navigate("/dashboard");
+        navigate("/curriculum");
         return;
       }
       if (verificationState.demoExpired || demoTimer.isExpired) {

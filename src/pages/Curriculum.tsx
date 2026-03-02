@@ -69,38 +69,45 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
 };
 
 const Curriculum = () => {
-  const activeCourses = getActiveCourses();
   const [searchParams, setSearchParams] = useSearchParams();
-
   const courseParam = searchParams.get("course");
 
-  // URL param is the single source of truth for course selection
-  const allowed: CourseCode[] = ["soc", "ccna", "itsm", "cissp", "ceh", "linux"];
+  const { user, isAdmin } = useAuth();
+  const { enrollments, isEnrolledIn, loading: enrollmentLoading } = useCourseEnrollment();
+  const { profile } = useUserProfile();
+  const { tier: analystTier } = useAnalystRole();
+
+  const activeCourses = getActiveCourses();
+  const enrolledCourseCodes = useMemo(
+    () => new Set(enrollments.filter((e) => e.isActive).map((e) => e.courseCode)),
+    [enrollments]
+  );
+
+  const visibleCourses = useMemo(() => {
+    if (!user || isAdmin) return activeCourses;
+    return activeCourses.filter((course) => enrolledCourseCodes.has(course.code));
+  }, [activeCourses, user, isAdmin, enrolledCourseCodes]);
+
+  const allowedCourseCodes = useMemo(
+    () => visibleCourses.map((course) => course.code),
+    [visibleCourses]
+  );
 
   const getInitialCourse = (): CourseCode => {
-    if (allowed.includes(courseParam as CourseCode)) return courseParam as CourseCode;
-    const last = localStorage.getItem("sx_last_course");
-    if (allowed.includes(last as CourseCode)) return last as CourseCode;
-    // Check user's admin-assigned default course
-    if (profile?.defaultCourse && allowed.includes(profile.defaultCourse as CourseCode)) {
+    if (courseParam && allowedCourseCodes.includes(courseParam as CourseCode)) {
+      return courseParam as CourseCode;
+    }
+    if (profile?.defaultCourse && allowedCourseCodes.includes(profile.defaultCourse as CourseCode)) {
       return profile.defaultCourse as CourseCode;
     }
-    return "soc";
+    const last = localStorage.getItem("sx_last_course");
+    if (last && allowedCourseCodes.includes(last as CourseCode)) {
+      return last as CourseCode;
+    }
+    return (allowedCourseCodes[0] ?? "soc") as CourseCode;
   };
 
   const [selectedCourse, setSelectedCourse] = useState<CourseCode>(getInitialCourse);
-
-  // Always sync state when URL param changes (covers SPA navigation)
-  useEffect(() => {
-    if (courseParam && allowed.includes(courseParam as CourseCode)) {
-      setSelectedCourse(courseParam as CourseCode);
-    }
-  }, [courseParam]);
-
-  const { user, isAdmin } = useAuth();
-  const { isEnrolledIn } = useCourseEnrollment();
-  const { profile } = useUserProfile();
-  const { tier: analystTier } = useAnalystRole();
   const roleTiers = getAllRoleTiers();
 
   // Sort & Filter state for SOC
@@ -217,112 +224,122 @@ const Curriculum = () => {
               </p>
 
               {/* Course Selector - Mobile Optimized */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-3 mb-8">
-                {activeCourses.map((course) => {
-                  const colors = getCourseColorClasses(course.code);
-                  const isSelected = selectedCourse === course.code;
-                  const enrolled = isAdmin || isEnrolledIn(course.code);
-                  return (
-                    <button
-                      key={course.code}
-                      onClick={() => {
-                        setSelectedCourse(course.code);
-                        setSearchParams({ course: course.code });
-                      }}
-                      className={cn(
-                        "flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg border transition-all relative text-center sm:text-left",
-                        isSelected
-                          ? `${colors.bg} ${colors.text} ${colors.border} ring-2 ring-offset-2 ring-offset-background`
-                          : "bg-card/50 border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
-                      )}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        {courseIcons[course.code]}
-                        <span className="font-medium text-sm sm:text-base">{course.shortName}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-[10px] sm:text-xs opacity-70">({course.moduleCount})</span>
-                        {user && (
-                          enrolled ? (
-                            <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success" />
-                          ) : (
-                            <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground/50" />
-                          )
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+              {user && !isAdmin && !enrollmentLoading && visibleCourses.length === 0 ? (
+                <div className="mb-8 p-4 rounded-lg border border-border bg-card/40">
+                  <p className="text-sm text-muted-foreground">
+                    No courses are assigned yet. Please contact admin to enroll you in a course.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 sm:gap-3 mb-8">
+                    {visibleCourses.map((course) => {
+                      const colors = getCourseColorClasses(course.code);
+                      const isSelected = selectedCourse === course.code;
+                      const enrolled = isAdmin || isEnrolledIn(course.code);
+                      return (
+                        <button
+                          key={course.code}
+                          onClick={() => {
+                            setSelectedCourse(course.code);
+                            setSearchParams({ course: course.code });
+                          }}
+                          className={cn(
+                            "flex flex-col sm:flex-row items-center gap-1 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-2 rounded-lg border transition-all relative text-center sm:text-left",
+                            isSelected
+                              ? `${colors.bg} ${colors.text} ${colors.border} ring-2 ring-offset-2 ring-offset-background`
+                              : "bg-card/50 border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                          )}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            {courseIcons[course.code]}
+                            <span className="font-medium text-sm sm:text-base">{course.shortName}</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <span className="text-[10px] sm:text-xs opacity-70">({course.moduleCount})</span>
+                            {user && (
+                              enrolled ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success" />
+                              ) : (
+                                <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-muted-foreground/50" />
+                              )
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-              {/* Course Description - Mobile Optimized */}
-              <div className="mb-6 sm:mb-8">
-                {activeCourses.map((course) => {
-                  if (course.code !== selectedCourse) return null;
-                  const colors = getCourseColorClasses(course.code);
-                  const enrolled = isAdmin || isEnrolledIn(course.code);
-                  return (
-                    <div key={course.code} className={cn("p-3 sm:p-4 rounded-lg", colors.bg, colors.border, "border")}>
-                      <h2 className={cn("font-display text-lg sm:text-xl font-semibold mb-2", colors.text)}>
-                        {course.name}
-                      </h2>
-                      <p className="text-muted-foreground text-xs sm:text-sm">{course.description}</p>
-                      {course.certificationAlignment.length > 0 && (
-                        <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:gap-2">
-                          {course.certificationAlignment.map((cert) => (
-                            <span key={cert} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-background/50 text-foreground/80">
-                              {cert}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Enrollment Status */}
-                      {user && (
-                        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
-                          {enrolled ? (
-                            <div className="flex items-center justify-center gap-2 text-success text-xs sm:text-sm">
-                              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                              <span>{isAdmin ? "Admin access" : "Enrolled"}</span>
+                  {/* Course Description - Mobile Optimized */}
+                  <div className="mb-6 sm:mb-8">
+                    {visibleCourses.map((course) => {
+                      if (course.code !== selectedCourse) return null;
+                      const colors = getCourseColorClasses(course.code);
+                      const enrolled = isAdmin || isEnrolledIn(course.code);
+                      return (
+                        <div key={course.code} className={cn("p-3 sm:p-4 rounded-lg", colors.bg, colors.border, "border")}>
+                          <h2 className={cn("font-display text-lg sm:text-xl font-semibold mb-2", colors.text)}>
+                            {course.name}
+                          </h2>
+                          <p className="text-muted-foreground text-xs sm:text-sm">{course.description}</p>
+                          {course.certificationAlignment.length > 0 && (
+                            <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:gap-2">
+                              {course.certificationAlignment.map((cert) => (
+                                <span key={cert} className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-background/50 text-foreground/80">
+                                  {cert}
+                                </span>
+                              ))}
                             </div>
-                          ) : (
-                            <div className="flex flex-col items-center gap-1.5 sm:gap-2">
-                              <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
-                                <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                                <span>Enrollment required</span>
+                          )}
+
+                          {/* Enrollment Status */}
+                          {user && (
+                            <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
+                              {enrolled ? (
+                                <div className="flex items-center justify-center gap-2 text-success text-xs sm:text-sm">
+                                  <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                  <span>{isAdmin ? "Admin access" : "Enrolled"}</span>
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-center gap-1.5 sm:gap-2">
+                                  <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
+                                    <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                    <span>Enrollment required</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {!user && (
+                            <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
+                              <div className="flex flex-col items-center gap-2">
+                                <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
+                                  <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                  <span>Sign in to access</span>
+                                </div>
+                                <Link to="/login">
+                                  <Button size="sm" variant="outline" className={cn(colors.border, colors.text, "text-xs h-8")}>
+                                    Sign In
+                                  </Button>
+                                </Link>
                               </div>
                             </div>
                           )}
                         </div>
-                      )}
+                      );
+                    })}
+                  </div>
 
-                      {!user && (
-                        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-border/30">
-                          <div className="flex flex-col items-center gap-2">
-                            <div className="flex items-center gap-2 text-muted-foreground text-xs sm:text-sm">
-                              <Lock className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                              <span>Sign in to access</span>
-                            </div>
-                            <Link to="/login">
-                              <Button size="sm" variant="outline" className={cn(colors.border, colors.text, "text-xs h-8")}>
-                                Sign In
-                              </Button>
-                            </Link>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Stats - Mobile Optimized */}
-              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl mx-auto">
-                <StatCard icon={GraduationCap} value={String(courseTotals.modules)} label="Modules" />
-                <StatCard icon={Clock} value={`${courseTotals.hours}+`} label="Hours" />
-                <StatCard icon={FlaskConical} value={String(courseTotals.labs)} label="Labs" />
-                <StatCard icon={Target} value={String(courseTotals.stages)} label="Stages" />
-              </div>
+                  {/* Stats - Mobile Optimized */}
+                  <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-2xl mx-auto">
+                    <StatCard icon={GraduationCap} value={String(courseTotals.modules)} label="Modules" />
+                    <StatCard icon={Clock} value={`${courseTotals.hours}+`} label="Hours" />
+                    <StatCard icon={FlaskConical} value={String(courseTotals.labs)} label="Labs" />
+                    <StatCard icon={Target} value={String(courseTotals.stages)} label="Stages" />
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>
