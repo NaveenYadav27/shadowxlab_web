@@ -1,27 +1,29 @@
-// Protected Route Component — Stabilized auth flow
-// Root super-admins and admins bypass ALL gates.
-// Normal users: single-pass auth check with no stacked middleware.
+// Simplified ProtectedRoute — 3-check model
+// 1. Not authenticated → /signin
+// 2. Profile missing → "Account initialization pending"
+// 3. requireApproved → If not approved, show "Awaiting Approval"
+// Root/admin bypass all gates.
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
-import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
-import { Loader2 } from "lucide-react";
+import { useAccess } from "@/hooks/useAccess";
+import { Loader2, Clock, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requireAdmin?: boolean;
-  allowDemo?: boolean;
+  requireApproved?: boolean;
 }
 
-export const ProtectedRoute = ({ 
-  children, 
+export const ProtectedRoute = ({
+  children,
   requireAdmin = false,
-  allowDemo = false,
+  requireApproved = false,
 }: ProtectedRouteProps) => {
-  const { user, loading, isAdmin, isRoot, roleLoading, roleFetched } = useAuth();
+  const { user, loading, profile, profileLoading, isAdmin, isRoot, isApproved } = useAccess();
   const location = useLocation();
-  const { enrollments, loading: enrollmentLoading } = useCourseEnrollment();
 
-  // ── Phase 1: Auth bootstrap ──
+  // Phase 1: Auth bootstrap
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -38,56 +40,73 @@ export const ProtectedRoute = ({
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  // ── Phase 2: Root super-admin — instant bypass, no further checks ──
-  if (isRoot) {
-    return <>{children}</>;
-  }
+  // Root bypass everything
+  if (isRoot) return <>{children}</>;
 
-  // ── Phase 3: Admin check (wait for role fetch for admin-only routes) ──
+  // Admin check
   if (requireAdmin) {
-    if (roleLoading || !roleFetched) {
+    if (profileLoading) {
       return (
         <div className="min-h-screen flex items-center justify-center bg-background">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            <p className="text-muted-foreground">Checking permissions...</p>
-          </div>
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </div>
       );
     }
-    if (!isAdmin) {
-      return <Navigate to="/dashboard" replace />;
-    }
+    if (!isAdmin) return <Navigate to="/dashboard" replace />;
     return <>{children}</>;
   }
 
-  // ── Phase 4: Admin (non-requireAdmin route) — bypass all gates ──
-  if (isAdmin) {
-    return <>{children}</>;
-  }
+  // Admin bypass
+  if (isAdmin) return <>{children}</>;
 
-  // ── Phase 5: Demo routes bypass enrollment check ──
-  if (allowDemo) {
-    return <>{children}</>;
-  }
-
-  // ── Phase 6: Enrollment gate for normal users ──
-  if (enrollmentLoading) {
+  // Profile loading
+  if (profileLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Checking access...</p>
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Profile missing
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="max-w-md text-center p-8 rounded-xl border border-border bg-card">
+          <Shield className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+          <h2 className="font-display text-xl font-bold mb-2">Account Initialization Pending</h2>
+          <p className="text-muted-foreground text-sm mb-4">
+            Your account is being set up. Please contact support if this persists.
+          </p>
+          <Link to="/contact">
+            <Button variant="outline">Contact Support</Button>
+          </Link>
         </div>
       </div>
     );
   }
 
-  const hasActiveEnrollment = enrollments.some(e => e.isActive);
-
-  // No enrollment → redirect to demo lab (keeps session alive, no logout)
-  if (!hasActiveEnrollment && location.pathname !== "/pending-approval") {
-    return <Navigate to="/demo-lab" replace />;
+  // Approved check
+  if (requireApproved && !isApproved) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="max-w-md text-center p-8 rounded-xl border border-border bg-card">
+          <Clock className="w-12 h-12 mx-auto mb-4 text-primary" />
+          <h2 className="font-display text-xl font-bold mb-2">Awaiting Approval</h2>
+          <p className="text-muted-foreground text-sm mb-4">
+            Your account is pending admin approval. You'll receive access once approved.
+          </p>
+          <div className="flex gap-3 justify-center">
+            <Link to="/dashboard">
+              <Button variant="outline">Go to Dashboard</Button>
+            </Link>
+            <Link to="/contact">
+              <Button variant="outline">Contact Admin</Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return <>{children}</>;

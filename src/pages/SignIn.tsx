@@ -4,7 +4,7 @@ import { useNavigate, Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useToast } from "@/hooks/use-toast";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { LogIn, UserPlus } from "lucide-react";
@@ -15,7 +15,7 @@ const SignIn = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { signIn, user, loading } = useAuth();
+  const { signIn, user, loading } = useAccess();
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();

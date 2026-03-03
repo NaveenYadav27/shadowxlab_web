@@ -1,24 +1,14 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  X, Shield, Home, BookOpen, FlaskConical, Wrench, 
+import {
+  X, Shield, Home, BookOpen, FlaskConical, Wrench,
   Target, BarChart3, Info, User, LogOut, ShieldCheck, ChevronDown,
-  Briefcase, GraduationCap, Monitor, Headphones
+  Monitor, Play
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/hooks/useAuth";
-import { useAnalystRole } from "@/hooks/useAnalystRole";
-
-const TIER_COLORS: Record<string, string> = {
-  soc_l1: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-  soc_l2: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-  soc_l3: "bg-orange-500/10 text-orange-400 border-orange-500/30",
-  grc_analyst: "bg-violet-500/10 text-violet-400 border-violet-500/30",
-  threat_hunter: "bg-rose-500/10 text-rose-400 border-rose-500/30",
-  incident_commander: "bg-red-500/10 text-red-400 border-red-500/30",
-};
+import { useAccess } from "@/hooks/useAccess";
 
 interface MobileNavDrawerProps {
   isOpen: boolean;
@@ -26,37 +16,39 @@ interface MobileNavDrawerProps {
 }
 
 const publicNavItems = [
-  { label: "Platform", path: "/platform-overview", icon: Monitor },
-  { label: "Enterprise", path: "/enterprise", icon: Briefcase },
-  { label: "Academic", path: "/academic", icon: GraduationCap },
+  { label: "Home", path: "/", icon: Home },
+  { label: "About", path: "/about", icon: Info },
   { label: "Bootcamp", path: "/bootcamp", icon: BookOpen },
-  { label: "Free Intro", path: "/free-intro", icon: Info },
+  { label: "Demo", path: "/demo", icon: Play },
 ];
 
-const primaryAuthNavItems = [
+const pendingNavItems = [
   { label: "Dashboard", path: "/dashboard", icon: Home },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
-  { label: "Labs", path: "/labs", icon: FlaskConical },
-  { label: "CyberOPS", path: "/cyberops", icon: Shield },
-  { label: "Assessment", path: "/assessment", icon: BarChart3 },
-  { label: "Support", path: "/support", icon: Headphones },
 ];
 
-const secondaryAuthNavItems = [
+const approvedNavItems = [
+  { label: "Dashboard", path: "/dashboard", icon: Home },
+  { label: "Curriculum", path: "/curriculum", icon: BookOpen },
+  { label: "CyberOPS", path: "/cyberops", icon: Shield },
+  { label: "Labs", path: "/labs", icon: FlaskConical },
+  { label: "Assessment", path: "/assessment", icon: BarChart3 },
+];
+
+const adminMoreItems = [
   { label: "Cyber Range", path: "/cyber-range", icon: Target },
   { label: "Tool Explorer", path: "/tool-explorer", icon: Wrench },
   { label: "Tool Modules", path: "/tool-modules", icon: Wrench },
   { label: "SOC Tools", path: "/soc-tools", icon: Shield },
   { label: "Enterprise Sim", path: "/enterprise-sim", icon: Target },
+  { label: "Support", path: "/support", icon: Monitor },
   { label: "Mentor Guide", path: "/mentor-guide", icon: User },
-  { label: "Mentor", path: "/mentor", icon: User },
   { label: "Live Labs", path: "/live-labs", icon: FlaskConical },
 ];
 
 export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
   const location = useLocation();
-  const { user, isAdmin, signOut } = useAuth();
-  const { tier, tierLabel, loading: roleLoading } = useAnalystRole();
+  const { user, isAdmin, isRoot, isApproved, signOut } = useAccess();
   const [moreOpen, setMoreOpen] = useState(false);
 
   const handleSignOut = async () => {
@@ -64,13 +56,16 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
     onClose();
   };
 
-  const navItems = user ? primaryAuthNavItems : publicNavItems;
+  const navItems = !user
+    ? publicNavItems
+    : isApproved
+      ? approvedNavItems
+      : pendingNavItems;
 
   return (
     <AnimatePresence>
       {isOpen && (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -78,8 +73,6 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
             onClick={onClose}
           />
-
-          {/* Drawer */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -90,20 +83,11 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-border/50">
               <div className="flex items-center gap-3">
-              <Shield className="w-6 h-6 text-primary" />
+                <Shield className="w-6 h-6 text-primary" />
                 <span className="font-display font-bold text-lg">
                   SHADOW<span className="text-primary">X</span>LAB
                 </span>
               </div>
-              {user && !roleLoading && tier && (
-                <span className={cn(
-                  "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium border",
-                  TIER_COLORS[tier] || ""
-                )}>
-                  <Shield className="w-3 h-3" />
-                  {tierLabel.split('—')[0].trim()}
-                </span>
-              )}
               <button
                 onClick={onClose}
                 className="p-2 rounded-full hover:bg-muted/50 transition-colors touch-manipulation"
@@ -118,7 +102,6 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = location.pathname === item.path;
-                  
                   return (
                     <Link
                       key={item.path}
@@ -139,8 +122,8 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                 })}
               </div>
 
-              {/* More section for authenticated users */}
-              {user && (
+              {/* More section — admin only */}
+              {user && (isRoot || isAdmin) && (
                 <div className="mt-4 pt-4 border-t border-border/50">
                   <button
                     onClick={() => setMoreOpen((v) => !v)}
@@ -149,7 +132,6 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                     <span className="font-medium text-sm uppercase tracking-wider">More</span>
                     <ChevronDown className={cn("w-4 h-4 transition-transform", moreOpen && "rotate-180")} />
                   </button>
-
                   <AnimatePresence>
                     {moreOpen && (
                       <motion.div
@@ -158,10 +140,9 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden space-y-1"
                       >
-                        {secondaryAuthNavItems.map((item) => {
+                        {adminMoreItems.map((item) => {
                           const Icon = item.icon;
                           const isActive = location.pathname === item.path;
-
                           return (
                             <Link
                               key={item.path}
@@ -217,9 +198,9 @@ export const MobileNavDrawer = ({ isOpen, onClose }: MobileNavDrawerProps) => {
                       My Profile
                     </Button>
                   </Link>
-                  <Button 
-                    onClick={handleSignOut} 
-                    variant="ghost" 
+                  <Button
+                    onClick={handleSignOut}
+                    variant="ghost"
                     className="w-full h-12 text-base text-muted-foreground touch-manipulation"
                   >
                     <LogOut className="w-5 h-5 mr-2" />
