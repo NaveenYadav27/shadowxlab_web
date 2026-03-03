@@ -754,6 +754,7 @@ export type Database = {
           id: string
           is_blocked: boolean
           registration_country: string | null
+          status: string
           updated_at: string
           user_id: string
         }
@@ -769,6 +770,7 @@ export type Database = {
           id?: string
           is_blocked?: boolean
           registration_country?: string | null
+          status?: string
           updated_at?: string
           user_id: string
         }
@@ -784,6 +786,7 @@ export type Database = {
           id?: string
           is_blocked?: boolean
           registration_country?: string | null
+          status?: string
           updated_at?: string
           user_id?: string
         }
