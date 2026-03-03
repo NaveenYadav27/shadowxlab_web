@@ -428,6 +428,22 @@ const AdminPanel = () => {
     }
   };
 
+  const handleResetPassword = async (targetUserId: string) => {
+    const newPassword = prompt("Enter new password for user (min 8 characters):");
+    if (!newPassword || newPassword.length < 8) {
+      toast({ title: "Invalid Password", description: "Password must be at least 8 characters.", variant: "destructive" });
+      return;
+    }
+    const response = await supabase.functions.invoke("admin-reset-password", {
+      body: { target_user_id: targetUserId, new_password: newPassword },
+    });
+    if (response.error || response.data?.error) {
+      toast({ title: "Error", description: response.data?.error || response.error?.message || "Failed to reset password", variant: "destructive" });
+    } else {
+      toast({ title: "Password Reset", description: "User password has been updated successfully." });
+    }
+  };
+
   const handleSubmitMentorFeedback = async () => {
     if (!detailUser || !mentorRecommendation) return;
     const response = await supabase.functions.invoke("submit-mentor-feedback", {
