@@ -1,117 +1,163 @@
 
 
-# SOC L1 Knowledge Base Alignment Tool
+# ShadowXLab Architecture Restructure Plan
+
+## Critical Security Warning
+
+Disabling RLS entirely means **any authenticated user can read/write all rows in all tables**, including other users' profiles, courses, and progress data. This is a significant security risk. I recommend keeping lightweight RLS (simple `auth.uid() = user_id` policies) rather than removing them entirely. However, the plan below follows your request and can be adjusted.
 
 ## Overview
 
-A new standalone page (`/kb-alignment`) providing a rule-based, zero-AI, zero-credit alignment assistant. It reads existing KB content from `conceptDefinitions.ts` and `modules.ts`, displays it side-by-side with SOC L1 alignment checklists, and calculates a deterministic readiness score based on manual checklist completion.
+Replace the current multi-layered access system (RLS + enrollment checks + analyst tiers + demo gates + verification flows + portal routing) with a flat 3-tier model: **Public → Authenticated → Approved**.
 
-No AI calls. No content generation. No credit consumption. Pure rule-based discipline enforcement.
+---
 
-## Architecture
+## Phase 1: Database Migration
 
-### New Files
+### New tables (keep existing tables intact for data preservation, add new simplified ones)
 
-1. **`src/pages/KBAlignmentTool.tsx`** -- Main page component with side-by-side layout
-2. **`src/data/socAlignmentRules.ts`** -- Static checklist definitions per tab (WHAT, WHY, WHO, WHEN, WHERE, HOW, Learn-to-Excel)
-3. **`src/hooks/useAlignmentState.ts`** -- localStorage-backed state for checklist progress per module/topic
+**Option A (recommended):** Reuse existing `user_profiles` table, add `status` column and simplify. Reuse `course_enrollments` as `user_courses` equivalent.
 
-### Modified Files
+**Option B (your spec):** Create fresh `profiles` and `user_courses` tables.
 
-4. **`src/App.tsx`** -- Add route `/kb-alignment` (admin-protected)
+I recommend **Option A** since migrating users to new tables risks data loss. The existing `user_profiles` already has `user_id`, and `course_enrollments` already has `user_id` + `course_code`. We just need to:
 
-## Detailed Design
+1. Add `status` column (`pending` | `approved`) to `user_profiles` (default: `pending`)
+2. Use existing `user_roles` table for `admin`/`student`/`superadmin` roles
+3. Continue using `course_enrollments` as the user-course mapping
+4. Add indexes on `user_profiles.status`, `course_enrollments.user_id`, `course_enrollments.course_code`
+5. Update the `handle_new_user` trigger to set `status = 'pending'` on profile creation
+6. Optionally disable RLS on key tables (with security caveat above)
 
-### 1. Alignment Rules (`socAlignmentRules.ts`)
+### Trigger update
+Modify `handle_new_user()` to also set `status = 'pending'` in `user_profiles`.
 
-Static, deterministic checklist definitions -- no AI involved:
+---
 
-```typescript
-export const SOC_ALIGNMENT_RULES = {
-  what: [
-    { id: 'what_1', label: 'Mentions alerts, logs, or tickets', hint: 'Rewrite to explain what an L1 sees in an alert related to this concept.' },
-    { id: 'what_2', label: 'Explains how this concept appears in a SOC', hint: 'Add context: where does this show up during a shift?' },
-    { id: 'what_3', label: 'Avoids textbook-only definitions', hint: 'Replace academic language with operational phrasing.' },
-  ],
-  why: [
-    { id: 'why_1', label: 'Explains security relevance (not business theory)', hint: 'Focus on what goes wrong if this is missed during triage.' },
-    { id: 'why_2', label: 'Explains why an alert related to this matters', hint: 'Connect to alert severity, SLA, or escalation impact.' },
-    { id: 'why_3', label: 'Avoids compliance or framework language', hint: 'Remove framework references; use SOC analyst language.' },
-  ],
-  who: [
-    { id: 'who_1', label: 'Clearly states what SOC L1 must do', hint: 'Add explicit L1 action: triage, document, escalate, or close.' },
-    { id: 'who_2', label: 'Clearly states what SOC L1 must NOT do', hint: 'Add boundary: what requires L2/L3 and should not be attempted.' },
-    { id: 'who_3', label: 'Avoids role confusion', hint: 'Remove references to admin, manager, or engineering actions.' },
-  ],
-  when: [
-    { id: 'when_1', label: 'Trigger-based (alert appears)', hint: 'Reframe: "When you see [specific alert/log pattern]..."' },
-    { id: 'when_2', label: 'Not time-based or theoretical', hint: 'Remove "during planning" or "quarterly" -- use shift-based triggers.' },
-  ],
-  where: [
-    { id: 'where_1', label: 'Mentions SOC tools (SIEM, EDR, Email, Firewall, IAM)', hint: 'Specify which console or dashboard shows this data.' },
-    { id: 'where_2', label: 'Frameworks optional but secondary', hint: 'Framework refs should support, not lead. SOC tool context first.' },
-  ],
-  how: [
-    { id: 'how_1', label: 'Numbered steps', hint: 'Convert prose to numbered action sequence.' },
-    { id: 'how_2', label: 'Executable by fresher', hint: 'Remove assumptions about prior knowledge. Add "look for..." phrasing.' },
-    { id: 'how_3', label: 'No fixing, no admin actions', hint: 'L1 observes, documents, escalates. Remove remediation steps.' },
-  ],
-  progression: [
-    { id: 'prog_1', label: 'Learn = fresher confidence', hint: 'Learn tasks should answer: "What am I looking at?"' },
-    { id: 'prog_2', label: 'Excel = mid & senior improvement', hint: 'Excel tasks should involve multi-vector or mentoring scenarios.' },
-    { id: 'prog_3', label: 'No new learning paths added', hint: 'Progression must use existing content, not introduce new tracks.' },
-  ],
-};
+## Phase 2: Simplified Access Hook
+
+### Replace `useAuth` + `useCourseEnrollment` + `useUserProfile` complexity
+
+Create a single `useAccess` hook that returns:
+```text
+{
+  user, loading, profile (with status), 
+  role, isAdmin, isApproved,
+  enrolledCourses: string[],
+  signIn, signOut
+}
 ```
 
-### 2. Alignment State Hook (`useAlignmentState.ts`)
+This hook fetches profile + enrollments in one pass after auth resolves, eliminating multi-phase loading.
 
-- Persists checklist state to `localStorage` keyed by `kb-align-{moduleId}-{topicIndex}`
-- Returns: `{ checks, toggleCheck, getScore, resetTopic }`
-- Score = `(checkedItems / totalItems) * 100` -- purely deterministic
+---
 
-### 3. Main Page (`KBAlignmentTool.tsx`)
+## Phase 3: Simplified ProtectedRoute
 
-**Layout: Side-by-side, two-panel**
+Replace current 6-phase ProtectedRoute with 3 checks:
+1. Not authenticated → `/signin`
+2. Profile missing → Show "Account initialization pending" message
+3. `requireApproved` flag → If not approved, show "Awaiting Approval" banner
 
-LEFT PANEL (40% width):
-- Module selector dropdown (all 19 modules)
-- Topic list for selected module (from `modules[].topics`)
-- Per-topic readiness badge (score color: red/yellow/green)
-- Overall module readiness score
+No enrollment gates, no demo gates, no verification flow redirects.
 
-RIGHT PANEL (60% width):
-- Topic title
-- Tab selector matching KB tabs: WHAT, WHY, WHO, WHEN, WHERE, HOW, Learn-to-Excel
-- Current content displayed read-only (pulled from `conceptDefinitions`)
-- Below content: alignment checklist for that tab
-- Unchecked items show amber warning + hint text
-- SOC L1 Readiness Score bar at bottom
+---
 
-**Score Display:**
-- 0-40%: Red badge -- "Not SOC Ready"
-- 41-70%: Amber badge -- "Partially Aligned"  
-- 71-100%: Green badge -- "SOC L1 Ready"
+## Phase 4: Route Restructure (`App.tsx`)
 
-**Final Validation Rule (displayed at top):**
-> A topic is aligned ONLY IF a SOC L1 fresher can answer: "What do I do when I see an alert related to this topic?" without needing extra explanation.
+### Public routes (no auth checks, no profile fetches):
+- `/` — Landing
+- `/about` — About
+- `/bootcamp` — Bootcamp info
+- `/demo` — Static SOC mock (new component, no auth)
+- `/curriculum` — Public curriculum preview (read-only)
+- `/contact` — Contact
+- `/signin`, `/register`, `/forgot-password`, `/set-password`
 
-### 4. Route Addition
+### Authenticated routes (login required):
+- `/dashboard` — User dashboard
+- `/profile` — User profile
 
-Add to `App.tsx`:
-```
-<Route path="/kb-alignment" element={
-  <ProtectedRoute requireAdmin><KBAlignmentTool /></ProtectedRoute>
-} />
-```
+### Approved routes (login + `status === 'approved'`):
+- `/curriculum` — Shows only enrolled courses (dual-purpose: public preview when logged out, filtered view when logged in)
+- `/course/:slug` — Course detail (check enrollment)
+- `/cyberops` — CyberOPS command center
+- `/labs`, `/cyber-range`, `/assessment`
+- Module detail pages (`/modules/:id`, `/ccna/modules/:id`, etc.)
 
-## Technical Notes
+### Admin routes:
+- `/admin` — Admin panel (role check)
 
-- Zero external API calls -- all data from existing `conceptDefinitions.ts` and `modules.ts`
-- Zero AI/LLM usage -- all checklists are static rule definitions
-- Zero credits consumed -- pure client-side localStorage state
-- Checklist hints are static strings, not generated text
-- Score is arithmetic: checked / total items
-- Index-based concept lookup (already implemented via `getConceptByIndex`) handles topic name mismatches
-- Admin-only route prevents student confusion
+---
+
+## Phase 5: Navigation Cleanup
+
+### Public navbar:
+`Home | About | Bootcamp | Demo | Login`
+
+### Authenticated (pending) navbar:
+`Dashboard | Curriculum | Profile | Logout`
+
+### Authenticated (approved) navbar:
+`Dashboard | Curriculum | CyberOPS | Profile | Logout`
+
+### Admin additions:
+`+ Admin badge/link`
+
+Remove: More dropdown, analyst tier badges, portal links, secondary nav items (for non-admin users).
+
+---
+
+## Phase 6: Demo Page Rewrite
+
+Replace current `Demo.tsx` (which requires auth + verification + timer) with a static showcase page:
+- SOC simulation UI mockup using static/mock data
+- No auth required
+- CTA buttons: "Register Now" and "Enroll in 8-Week SOC Bootcamp"
+- Does not reuse protected LMS components
+
+---
+
+## Phase 7: Admin Panel — Password Reset
+
+Add a "Reset Password" button per user in AdminPanel that calls a new edge function `admin-reset-password` which uses the Supabase Admin API to generate a password reset link or directly set a new password.
+
+---
+
+## Files to Modify
+
+| File | Change |
+|------|--------|
+| `supabase/migrations/` | Add `status` to `user_profiles`, update trigger, add indexes |
+| `src/hooks/useAccess.ts` | New simplified access hook |
+| `src/components/auth/ProtectedRoute.tsx` | Rewrite to 3-check model |
+| `src/App.tsx` | Restructure routes per spec |
+| `src/components/layout/Header.tsx` | Simplified nav per user state |
+| `src/pages/Demo.tsx` | Rewrite as static showcase |
+| `src/pages/Curriculum.tsx` | Dual-mode: public preview vs approved-user filtered view |
+| `src/pages/Dashboard.tsx` | Simplify, remove enrollment complexity |
+| `src/pages/AdminPanel.tsx` | Add password reset, use `status` for approval |
+| `supabase/functions/admin-reset-password/index.ts` | New edge function |
+| `src/components/mobile/MobileNavDrawer.tsx` | Mirror simplified nav |
+
+## What Gets Preserved
+
+- All existing course data, module data, simulation components
+- Existing user accounts and profiles
+- Admin panel core functionality
+- All simulation/lab engines (untouched)
+
+## What Gets Removed/Simplified
+
+- Demo timer system, verification state flow
+- Portal shell / analyst tier routing
+- Multi-phase ProtectedRoute logic
+- RLS policies (per your request, with security caveat)
+- Enrollment gate redirects to demo-lab
+
+---
+
+## Estimated Scope
+
+~12 files modified/created. Core auth flow, routing, navigation, and one new edge function. Simulation engines and course content remain untouched.
 
