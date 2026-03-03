@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { Header } from "@/components/layout/Header";
@@ -32,7 +32,7 @@ import {
   CheckCircle2, XCircle,
   FileText, BookOpen, GraduationCap, Search,
   Trash2, UserX, UserCheck, BarChart3, Activity,
-  Eye, ChevronDown, ChevronUp, ShieldAlert
+  Eye, ChevronDown, ChevronUp, ShieldAlert, KeyRound
 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -126,7 +126,8 @@ const courseModuleMap: Record<string, { id: number; title: string }[]> = {
 };
 
 const AdminPanel = () => {
-  const { user, isAdmin, loading, roleFetched } = useAuth();
+  const { user, isAdmin, loading, profileLoading } = useAccess();
+  const roleFetched = !profileLoading;
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -639,6 +640,9 @@ const AdminPanel = () => {
                           <UserX className="w-3 h-3 mr-1" /> Suspend
                         </Button>
                       )}
+                      <Button size="sm" variant="outline" onClick={() => handleResetPassword(u.user_id)}>
+                        <KeyRound className="w-3 h-3 mr-1" /> Reset Password
+                      </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button size="sm" variant="destructive">
