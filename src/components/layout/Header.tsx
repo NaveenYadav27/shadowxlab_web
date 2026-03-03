@@ -4,63 +4,53 @@ import { LogOut, Menu, ShieldCheck, ChevronDown, Shield } from "lucide-react";
 import shadowxlabLogo from "@/assets/shadowxlab-logo-full.jpg";
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/useAuth";
-import { useAnalystRole } from "@/hooks/useAnalystRole";
+import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 
+// Public nav: Home | About | Bootcamp | Demo | Login
 const publicNavItems = [
-  { label: "Platform", path: "/platform-overview" },
-  { label: "Curriculum", path: "/curriculum" },
-  { label: "Enterprise", path: "/enterprise" },
-  { label: "Academic", path: "/academic" },
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
   { label: "Bootcamp", path: "/bootcamp" },
-  { label: "Free Intro", path: "/free-intro" },
+  { label: "Demo", path: "/demo" },
 ];
 
-const primaryAuthNavItems = [
+// Authenticated pending: Dashboard | Curriculum | Profile | Logout
+const pendingNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
-  { label: "Labs", path: "/labs" },
-  { label: "CyberOPS", path: "/cyberops" },
-  { label: "Assessment", path: "/assessment" },
-  { label: "Support", path: "/support" },
 ];
 
-const secondaryAuthNavItems = [
+// Authenticated approved: Dashboard | Curriculum | CyberOPS | Profile | Logout
+const approvedNavItems = [
+  { label: "Dashboard", path: "/dashboard" },
+  { label: "Curriculum", path: "/curriculum" },
+  { label: "CyberOPS", path: "/cyberops" },
+  { label: "Labs", path: "/labs" },
+  { label: "Assessment", path: "/assessment" },
+];
+
+// Admin-only extra pages in More dropdown
+const adminExtraNavItems = [
+  { label: "── Tools ──", path: "", divider: true },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Tool Explorer", path: "/tool-explorer" },
   { label: "Tool Modules", path: "/tool-modules" },
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Enterprise Sim", path: "/enterprise-sim" },
+  { label: "Wall Mode", path: "/wall" },
+  { label: "── Pages ──", path: "", divider: true },
   { label: "Mentor Guide", path: "/mentor-guide" },
-  { label: "Mentor", path: "/mentor" },
-  { label: "Live Labs", path: "/live-labs" },
-];
-
-// Extra pages visible ONLY to root super-admins / admins
-const adminExtraNavItems = [
-  { label: "── Portals ──", path: "", divider: true },
+  { label: "Support", path: "/support" },
+  { label: "KB Alignment", path: "/kb-alignment" },
+  { label: "SOC Curriculum", path: "/soc-curriculum" },
   { label: "Portal L1", path: "/portal/l1" },
   { label: "Portal L2", path: "/portal/l2" },
   { label: "Portal L3", path: "/portal/l3" },
-  { label: "── Courses ──", path: "", divider: true },
-  { label: "Curriculum", path: "/curriculum" },
-  { label: "SOC Curriculum", path: "/soc-curriculum" },
-  { label: "── Tools ──", path: "", divider: true },
-  { label: "CyberOPS", path: "/cyberops" },
-  { label: "Wall Mode", path: "/wall" },
-  { label: "KB Alignment", path: "/kb-alignment" },
-  { label: "── Pages ──", path: "", divider: true },
-  { label: "Dashboard", path: "/dashboard" },
-  { label: "Profile", path: "/profile" },
-  { label: "Assessment", path: "/assessment" },
-  { label: "Demo Lab", path: "/demo-lab" },
   { label: "Platform Overview", path: "/platform-overview" },
+  { label: "Live Labs", path: "/live-labs" },
   { label: "Free Intro", path: "/free-intro" },
-  { label: "Bootcamp", path: "/bootcamp" },
-  { label: "Enterprise", path: "/enterprise" },
-  { label: "Academic", path: "/academic" },
 ];
 
 export const Header = () => {
@@ -69,10 +59,8 @@ export const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-  const { user, isAdmin, isRoot } = useAuth();
-  const { tier, tierLabel, loading: roleLoading } = useAnalystRole();
+  const { user, isAdmin, isRoot, isApproved } = useAccess();
 
-  // Close dropdown on outside click
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
@@ -83,9 +71,11 @@ export const Header = () => {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const isSecondaryActive = secondaryAuthNavItems.some(
-    (item) => location.pathname === item.path
-  );
+  const navItems = !user
+    ? publicNavItems
+    : isApproved
+      ? approvedNavItems
+      : pendingNavItems;
 
   return (
     <>
@@ -94,16 +84,16 @@ export const Header = () => {
           <div className="flex items-center justify-between h-14 md:h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 md:gap-3 group">
-              <img 
-                src={shadowxlabLogo} 
-                alt="SHADOWXLAB" 
+              <img
+                src={shadowxlabLogo}
+                alt="SHADOWXLAB"
                 className="h-10 md:h-12 w-auto object-contain transition-all duration-300 group-hover:brightness-110"
               />
             </Link>
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1">
-              {(user ? primaryAuthNavItems : publicNavItems).map((item) => (
+              {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
@@ -118,16 +108,14 @@ export const Header = () => {
                 </Link>
               ))}
 
-              {/* More dropdown for authenticated users */}
-              {user && (
+              {/* More dropdown — admin/root only */}
+              {user && (isRoot || isAdmin) && (
                 <div ref={moreRef} className="relative">
                   <button
                     onClick={() => setMoreOpen((v) => !v)}
                     className={cn(
                       "flex items-center gap-1 px-3 xl:px-4 py-2 rounded-md text-xs font-medium transition-all duration-200",
-                      isSecondaryActive
-                        ? "text-primary bg-primary/10"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                     )}
                   >
                     More
@@ -136,48 +124,26 @@ export const Header = () => {
 
                   {moreOpen && (
                     <div className="absolute top-full right-0 mt-1 w-48 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-background shadow-xl z-50 py-1">
-                      {secondaryAuthNavItems.map((item) => (
-                        <Link
-                          key={item.path}
-                          to={item.path}
-                          onClick={() => setMoreOpen(false)}
-                          className={cn(
-                            "block px-4 py-2.5 text-xs font-medium transition-colors",
-                            location.pathname === item.path
-                              ? "text-primary bg-primary/10"
-                              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                          )}
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-
-                      {/* Admin/Root-only: all platform pages */}
-                      {(isRoot || isAdmin) && (
-                        <>
-                          <div className="my-1 border-t border-border/50" />
-                          {adminExtraNavItems.map((item, i) =>
-                            item.divider ? (
-                              <div key={i} className="px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
-                                {item.label.replace(/─/g, '').trim()}
-                              </div>
-                            ) : (
-                              <Link
-                                key={item.path}
-                                to={item.path}
-                                onClick={() => setMoreOpen(false)}
-                                className={cn(
-                                  "block px-4 py-2 text-xs font-medium transition-colors",
-                                  location.pathname.startsWith(item.path)
-                                    ? "text-primary bg-primary/10"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                                )}
-                              >
-                                {item.label}
-                              </Link>
-                            )
-                          )}
-                        </>
+                      {adminExtraNavItems.map((item, i) =>
+                        item.divider ? (
+                          <div key={i} className="px-4 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+                            {item.label.replace(/─/g, "").trim()}
+                          </div>
+                        ) : (
+                          <Link
+                            key={item.path}
+                            to={item.path}
+                            onClick={() => setMoreOpen(false)}
+                            className={cn(
+                              "block px-4 py-2 text-xs font-medium transition-colors",
+                              location.pathname === item.path
+                                ? "text-primary bg-primary/10"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        )
                       )}
                     </div>
                   )}
@@ -202,32 +168,18 @@ export const Header = () => {
               )}
               {user ? (
                 <div className="flex items-center gap-2">
-                  {!roleLoading && tier && (
-                    <span className={cn(
-                      "flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border",
-                      tier === 'soc_l1' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-                      tier === 'soc_l2' && "bg-amber-500/10 text-amber-400 border-amber-500/30",
-                      tier === 'soc_l3' && "bg-orange-500/10 text-orange-400 border-orange-500/30",
-                      tier === 'grc_analyst' && "bg-violet-500/10 text-violet-400 border-violet-500/30",
-                      tier === 'threat_hunter' && "bg-rose-500/10 text-rose-400 border-rose-500/30",
-                      tier === 'incident_commander' && "bg-red-500/10 text-red-400 border-red-500/30",
-                    )}>
-                      <Shield className="w-3 h-3" />
-                      {tierLabel.split('—')[0].trim()}
-                    </span>
-                  )}
                   <Link to="/profile">
                     <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground hover:text-foreground hover:bg-muted/50">
                       Profile
                     </Button>
                   </Link>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
+                  <Button
+                    variant="ghost"
+                    size="sm"
                     className="text-muted-foreground hover:text-destructive"
                     onClick={async () => {
                       await supabase.auth.signOut();
-                      navigate('/');
+                      navigate("/");
                     }}
                   >
                     <LogOut className="w-4 h-4" />
@@ -241,10 +193,7 @@ export const Header = () => {
                     </Button>
                   </Link>
                   <Link to="/contact">
-                    <Button 
-                      size="sm" 
-                      className="bg-primary text-primary-foreground hover:bg-primary/90"
-                    >
+                    <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                       Apply Now
                     </Button>
                   </Link>
@@ -257,19 +206,12 @@ export const Header = () => {
               {!user && (
                 <>
                   <Link to="/signin">
-                    <Button 
-                      variant="outline"
-                      size="sm" 
-                      className="border-border/50 text-muted-foreground h-9 px-3 text-xs"
-                    >
+                    <Button variant="outline" size="sm" className="border-border/50 text-muted-foreground h-9 px-3 text-xs">
                       Sign In
                     </Button>
                   </Link>
                   <Link to="/contact">
-                    <Button 
-                      size="sm" 
-                      className="bg-primary text-primary-foreground h-9 px-3 text-xs"
-                    >
+                    <Button size="sm" className="bg-primary text-primary-foreground h-9 px-3 text-xs">
                       Apply Now
                     </Button>
                   </Link>
@@ -286,9 +228,9 @@ export const Header = () => {
         </div>
       </header>
 
-      <MobileNavDrawer 
-        isOpen={mobileMenuOpen} 
-        onClose={() => setMobileMenuOpen(false)} 
+      <MobileNavDrawer
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
       />
     </>
   );
