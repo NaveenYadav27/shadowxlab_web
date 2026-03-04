@@ -5,13 +5,14 @@ import { useSimulation } from "@/simulation/state/SimulationContext";
 import {
   BookOpen, Sparkles, Lightbulb, CheckCircle2, Globe, Target, Shield, Database,
   Users, Brain, FileText, AlertTriangle, Clock, ArrowUpRight, HelpCircle,
-  MapPin, Wrench, Rocket, Trophy, ChevronDown, Eye, Zap
+  MapPin, Wrench, Rocket, Trophy, ChevronDown, Eye, Zap, Search
 } from "lucide-react";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import { PractiseExercises } from "@/components/modules/PractiseExercises";
 import { ImplementExercises } from "@/components/modules/ImplementExercises";
 import { ExcelExercises } from "@/components/modules/ExcelExercises";
+import { getInvestigationContent } from "@/data/socInvestigationContent";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -341,8 +342,9 @@ export function ConceptExplorer({ module }: { module: Module }) {
   const [activeTopic, setActiveTopic] = useState(module.topics[0] ?? "");
   const [activeTab, setActiveTab] = useState<KBTab>('5w1h');
 
+  const investigation = useMemo(() => getInvestigationContent(module.id), [module.id]);
+
   const concept = useMemo(() => {
-    // Try exact topic match first, then fall back to index-based lookup
     const exact = getConceptDefinition(module.id, activeTopic);
     if (exact) return exact;
     const topicIndex = module.topics.indexOf(activeTopic);
@@ -444,6 +446,46 @@ export function ConceptExplorer({ module }: { module: Module }) {
                 concept.visualExample
                   ? <ConceptVisualization visual={concept.visualExample} />
                   : <div className="text-center py-8 text-muted-foreground text-sm">No visual for this topic yet</div>
+              )}
+
+              {/* Investigation Prompt */}
+              {investigation && (
+                <div className="mt-4 p-3 rounded-lg bg-accent/30 border border-accent/50">
+                  <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+                    <Search className="w-4 h-4 text-primary" />
+                    Investigation Prompt
+                  </h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed">
+                    {investigation.investigationPrompt}
+                  </p>
+                  {investigation.scenario && (
+                    <div className="mt-2 p-2 rounded bg-muted/50 border border-border/30">
+                      <p className="text-xs text-muted-foreground italic">
+                        <span className="font-semibold not-italic">Scenario:</span> {investigation.scenario}
+                      </p>
+                    </div>
+                  )}
+                  {investigation.activity && (
+                    <div className="mt-2 p-2 rounded bg-muted/50 border border-border/30">
+                      <p className="text-xs text-muted-foreground italic">
+                        <span className="font-semibold not-italic">Activity:</span> {investigation.activity}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Curiosity Question */}
+              {investigation && (
+                <div className="mt-3 p-3 rounded-lg bg-secondary/40 border border-secondary">
+                  <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4 text-warning" />
+                    Think About This
+                  </h4>
+                  <p className="text-sm text-foreground/80 leading-relaxed italic">
+                    {investigation.curiosityQuestion}
+                  </p>
+                </div>
               )}
             </div>
           ) : (
