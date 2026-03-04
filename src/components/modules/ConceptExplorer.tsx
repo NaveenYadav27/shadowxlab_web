@@ -5,13 +5,14 @@ import { useSimulation } from "@/simulation/state/SimulationContext";
 import {
   BookOpen, Sparkles, Lightbulb, CheckCircle2, Globe, Target, Shield, Database,
   Users, Brain, FileText, AlertTriangle, Clock, ArrowUpRight, HelpCircle,
-  MapPin, Wrench, Rocket, Trophy, ChevronDown, Eye, Zap
+  MapPin, Wrench, Rocket, Trophy, ChevronDown, Eye, Zap, Search
 } from "lucide-react";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import { PractiseExercises } from "@/components/modules/PractiseExercises";
 import { ImplementExercises } from "@/components/modules/ImplementExercises";
 import { ExcelExercises } from "@/components/modules/ExcelExercises";
+import { getInvestigationContent } from "@/data/socInvestigationContent";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -341,8 +342,9 @@ export function ConceptExplorer({ module }: { module: Module }) {
   const [activeTopic, setActiveTopic] = useState(module.topics[0] ?? "");
   const [activeTab, setActiveTab] = useState<KBTab>('5w1h');
 
+  const investigation = useMemo(() => getInvestigationContent(module.id), [module.id]);
+
   const concept = useMemo(() => {
-    // Try exact topic match first, then fall back to index-based lookup
     const exact = getConceptDefinition(module.id, activeTopic);
     if (exact) return exact;
     const topicIndex = module.topics.indexOf(activeTopic);
