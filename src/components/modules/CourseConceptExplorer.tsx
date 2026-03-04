@@ -9,11 +9,12 @@ import { cn } from "@/lib/utils";
 import {
   BookOpen, Sparkles, Lightbulb, CheckCircle2, Globe, Target,
   Shield, Database, Users, Brain, FileText, AlertTriangle,
-  ArrowUpRight, HelpCircle,
+  ArrowUpRight, HelpCircle, Search, HelpCircle as CuriosityIcon,
 } from "lucide-react";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import type { CourseCode } from "@/data/courses";
+import { getInvestigationContent } from "@/data/socInvestigationContent";
 
 // Course-specific theming
 const accentMap: Record<string, { accent: string; accentBg: string; accentBorder: string }> = {
