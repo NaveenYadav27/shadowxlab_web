@@ -208,6 +208,11 @@ export function CourseConceptExplorer({
   const theme = accentMap[courseCode] || accentMap.soc;
   const [activeTopic, setActiveTopic] = useState(topics[0] ?? "");
 
+  const investigation = useMemo(() => {
+    if (courseCode === 'soc') return getInvestigationContent(moduleId);
+    return undefined;
+  }, [courseCode, moduleId]);
+
   const concept = useMemo(() => {
     const exact = getConceptDefinition(moduleId, activeTopic);
     if (exact) return exact;
