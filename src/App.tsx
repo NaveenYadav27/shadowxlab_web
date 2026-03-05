@@ -35,6 +35,7 @@ import SignIn from "./pages/SignIn";
 import Register from "./pages/Register";
 import SetPassword from "./pages/SetPassword";
 import ForgotPassword from "./pages/ForgotPassword";
+import VerifyEmail from "./pages/VerifyEmail";
 import AuthError from "./pages/AuthError";
 
 // ─── Authenticated pages (login required) ───
@@ -111,6 +112,7 @@ const App = () => (
                 <Route path="/set-password" element={<SetPassword />} />
                 <Route path="/reset-password" element={<SetPassword />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/verify-email" element={<VerifyEmail />} />
                 <Route path="/auth-error" element={<AuthError />} />
 
                 {/* ══════ AUTHENTICATED ROUTES (login required, any status) ══════ */}
