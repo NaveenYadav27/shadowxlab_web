@@ -750,6 +750,7 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           display_name: string | null
+          email: string | null
           email_verified: boolean
           id: string
           is_blocked: boolean
@@ -766,6 +767,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           display_name?: string | null
+          email?: string | null
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
@@ -782,6 +784,7 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           display_name?: string | null
+          email?: string | null
           email_verified?: boolean
           id?: string
           is_blocked?: boolean
