@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { AstraNovaVisitorGate } from "@/components/astranova/AstraNovaVisitorGate";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,18 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default function AstraNovaSOC() {
+  const [hasAccess, setHasAccess] = useState(() => {
+    try {
+      const stored = localStorage.getItem("astranova_visitor_access");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return parsed.granted && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000;
+      }
+    } catch { /* ignore */ }
+    return false;
+  });
+  const handleAccessGranted = useCallback(() => setHasAccess(true), []);
+
   const [searchParams] = useSearchParams();
   const moduleParam = searchParams.get('module');
   const initialScenario = moduleParam ? socScenarios.find(s => s.moduleId === Number(moduleParam)) : null;
