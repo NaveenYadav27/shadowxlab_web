@@ -417,12 +417,6 @@ const ModuleDetail = () => {
                     </>
                   )}
                 </Button>
-                <Link to={`/astranova/soc?module=${moduleId}`}>
-                  <Button size="lg" variant="outline" className="border-primary/30">
-                    <ShieldCheck className="w-5 h-5 mr-2" />
-                    Open in AstraNova SOC
-                  </Button>
-                </Link>
                 {moduleLabs.length === 0 && (
                   <Button 
                     size="lg" 
@@ -433,6 +427,34 @@ const ModuleDetail = () => {
                     Browse All Labs
                   </Button>
                 )}
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="mt-6 flex items-center gap-3 p-3 rounded-xl bg-card/60 border border-border/50">
+                <button
+                  onClick={() => setViewMode('concept')}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    viewMode === 'concept'
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Concepts
+                </button>
+                <button
+                  onClick={() => setViewMode('astranova')}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    viewMode === 'astranova'
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  AstraNova Scenario
+                </button>
               </div>
             </div>
           </div>
