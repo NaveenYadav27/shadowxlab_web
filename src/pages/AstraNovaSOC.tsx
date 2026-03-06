@@ -59,6 +59,10 @@ export default function AstraNovaSOC() {
   const interactiveData = activeScenario ? getInteractiveScenario(activeScenario.moduleId) : null;
   const investigationContent = activeScenario ? getInvestigationContent(activeScenario.moduleId) : null;
 
+  if (!hasAccess) {
+    return <AstraNovaVisitorGate onAccessGranted={handleAccessGranted} />;
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
