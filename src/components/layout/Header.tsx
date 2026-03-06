@@ -26,6 +26,7 @@ const pendingNavItems = [
 const approvedNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
+  { label: "AstraNova", path: "/astranova" },
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
@@ -33,6 +34,10 @@ const approvedNavItems = [
 
 // Admin-only extra pages in More dropdown
 const adminExtraNavItems = [
+  { label: "── AstraNova ──", path: "", divider: true },
+  { label: "AstraNova Company", path: "/astranova" },
+  { label: "SOC Ops Center", path: "/astranova/soc" },
+  { label: "Network Lab", path: "/astranova/network" },
   { label: "── Tools ──", path: "", divider: true },
   { label: "Cyber Range", path: "/cyber-range" },
   { label: "Tool Explorer", path: "/tool-explorer" },
