@@ -80,6 +80,105 @@ export type Database = {
         }
         Relationships: []
       }
+      astranova_visitors: {
+        Row: {
+          browser: string | null
+          browser_version: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          device_type: string | null
+          email: string
+          first_visit_at: string
+          full_name: string
+          id: string
+          ip_address: string | null
+          isp: string | null
+          language: string | null
+          last_visit_at: string
+          latitude: number | null
+          longitude: number | null
+          mobile: string | null
+          operating_system: string | null
+          page_visited: string
+          pages_viewed: string[]
+          referrer: string | null
+          region: string | null
+          screen_resolution: string | null
+          session_duration_seconds: number
+          timezone: string | null
+          total_visits: number
+          updated_at: string
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          browser?: string | null
+          browser_version?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          email: string
+          first_visit_at?: string
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          isp?: string | null
+          language?: string | null
+          last_visit_at?: string
+          latitude?: number | null
+          longitude?: number | null
+          mobile?: string | null
+          operating_system?: string | null
+          page_visited?: string
+          pages_viewed?: string[]
+          referrer?: string | null
+          region?: string | null
+          screen_resolution?: string | null
+          session_duration_seconds?: number
+          timezone?: string | null
+          total_visits?: number
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          browser?: string | null
+          browser_version?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_type?: string | null
+          email?: string
+          first_visit_at?: string
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          isp?: string | null
+          language?: string | null
+          last_visit_at?: string
+          latitude?: number | null
+          longitude?: number | null
+          mobile?: string | null
+          operating_system?: string | null
+          page_visited?: string
+          pages_viewed?: string[]
+          referrer?: string | null
+          region?: string | null
+          screen_resolution?: string | null
+          session_duration_seconds?: number
+          timezone?: string | null
+          total_visits?: number
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           country: string | null
