@@ -22,6 +22,18 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 export default function AstraNovaNetwork() {
+  const [hasAccess, setHasAccess] = useState(() => {
+    try {
+      const stored = localStorage.getItem("astranova_visitor_access");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return parsed.granted && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000;
+      }
+    } catch { /* ignore */ }
+    return false;
+  });
+  const handleAccessGranted = useCallback(() => setHasAccess(true), []);
+
   const [searchParams] = useSearchParams();
   const moduleParam = searchParams.get('module');
   const initialScenario = moduleParam ? ccnaScenarios.find(s => s.moduleId === Number(moduleParam)) : null;
@@ -33,6 +45,10 @@ export default function AstraNovaNetwork() {
     setActiveScenario(s);
     setShowAnswer(false);
   };
+
+  if (!hasAccess) {
+    return <AstraNovaVisitorGate onAccessGranted={handleAccessGranted} />;
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
