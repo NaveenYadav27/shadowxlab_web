@@ -64,6 +64,7 @@ import KBAlignmentTool from "./pages/KBAlignmentTool";
 import AstraNovaCompany from "./pages/AstraNovaCompany";
 import AstraNovaSOC from "./pages/AstraNovaSOC";
 import AstraNovaNetwork from "./pages/AstraNovaNetwork";
+import AstraNovaPolices from "./pages/AstraNovaPolices";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
@@ -183,6 +184,7 @@ const App = () => (
                 <Route path="/astranova" element={<ErrorBoundary><AstraNovaCompany /></ErrorBoundary>} />
                 <Route path="/astranova/soc" element={<ErrorBoundary><AstraNovaSOC /></ErrorBoundary>} />
                 <Route path="/astranova/network" element={<ErrorBoundary><AstraNovaNetwork /></ErrorBoundary>} />
+                <Route path="/astranova/policies" element={<ErrorBoundary><AstraNovaPolices /></ErrorBoundary>} />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
                 <Route path="/admin" element={
