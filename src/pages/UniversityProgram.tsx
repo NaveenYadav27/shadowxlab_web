@@ -13,6 +13,7 @@ import { ActivityLog } from "@/components/astranova/ActivityLog";
 import { InvestigationTimeline, sampleDataLeakTimeline } from "@/components/astranova/InvestigationTimeline";
 import { InstructorMaterialGenerator } from "@/components/astranova/InstructorMaterialGenerator";
 import { useAuth } from "@/hooks/useAuth";
+import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { supabase } from "@/integrations/supabase/client";
 import {
   GraduationCap, Shield, Network, Users, Server, Laptop, Monitor,
