@@ -5,7 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { NetworkArchitectureMap } from "@/components/astranova/NetworkArchitectureMap";
 import { AstraNovaVisitorGate, AstraNovaAccessTimer } from "@/components/astranova/AstraNovaVisitorGate";
-import { Building2, ArrowRight, Shield, Network, Users, Server } from "lucide-react";
+import { Building2, ArrowRight, Shield, Network, Users, Server, FileText } from "lucide-react";
 
 export default function AstraNovaCompany() {
   const [hasAccess, setHasAccess] = useState(false);
@@ -53,6 +53,11 @@ export default function AstraNovaCompany() {
             <Link to="/astranova/network">
               <Button size="sm" variant="outline" className="border-primary/40">
                 Network Lab <ArrowRight className="w-4 h-4 ml-1" />
+              </Button>
+            </Link>
+            <Link to="/astranova/policies">
+              <Button size="sm" variant="outline" className="border-primary/40">
+                <FileText className="w-4 h-4 mr-1" /> Policies
               </Button>
             </Link>
           </div>
