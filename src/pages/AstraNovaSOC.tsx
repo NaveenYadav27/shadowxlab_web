@@ -5,10 +5,13 @@ import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { socScenarios, infraNodes, type SOCScenario } from "@/simulation/astranova/infrastructureData";
+import { getInteractiveScenario } from "@/simulation/astranova/socInteractiveData";
+import { getInvestigationContent } from "@/data/socInvestigationContent";
+import { InvestigationWorkflow } from "@/simulation/astranova/components/InvestigationWorkflow";
 import {
-  Shield, AlertTriangle, CheckCircle2, ChevronRight, Eye, Search,
-  ArrowLeft, FileText, Target, Activity, Globe, Network, Terminal,
-  Monitor, Server, Laptop, Users, Database, Cloud
+  Shield, AlertTriangle, ChevronRight, Eye, Search,
+  ArrowLeft, FileText, Target, Globe, Network, Terminal,
+  Monitor, Server, Laptop, Users, Database, Cloud, BookOpen, Lightbulb
 } from "lucide-react";
 
 const severityStyle: Record<string, string> = {
@@ -33,24 +36,15 @@ export default function AstraNovaSOC() {
   const initialScenario = moduleParam ? socScenarios.find(s => s.moduleId === Number(moduleParam)) : null;
 
   const [activeScenario, setActiveScenario] = useState<SOCScenario | null>(initialScenario || null);
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
-  const [currentStep, setCurrentStep] = useState(0);
 
   const handleSelectScenario = (s: SOCScenario) => {
     setActiveScenario(s);
-    setCompletedSteps(new Set());
-    setCurrentStep(0);
-  };
-
-  const handleCompleteStep = (idx: number) => {
-    setCompletedSteps(prev => new Set([...prev, idx]));
-    if (idx < (activeScenario?.investigationSteps.length || 0) - 1) {
-      setCurrentStep(idx + 1);
-    }
   };
 
   const sourceNode = activeScenario ? infraNodes.find(n => n.id === activeScenario.sourceNode) : null;
   const targetNode = activeScenario ? infraNodes.find(n => n.id === activeScenario.targetNode) : null;
+  const interactiveData = activeScenario ? getInteractiveScenario(activeScenario.moduleId) : null;
+  const investigationContent = activeScenario ? getInvestigationContent(activeScenario.moduleId) : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -65,13 +59,13 @@ export default function AstraNovaSOC() {
             </div>
           </div>
           <p className="text-muted-foreground text-sm max-w-3xl mb-8">
-            Investigate security alerts originating from AstraNova enterprise systems. Each scenario maps to a SOC L1 module — select one to begin your investigation.
+            Investigate real security alerts inside the AstraNova enterprise. Analyze logs, run commands, and make analyst decisions — each scenario maps to a SOC L1 module.
           </p>
 
           <div className="grid lg:grid-cols-[320px_1fr] gap-6">
-            {/* Scenario List */}
-            <div className="space-y-2 max-h-[75vh] overflow-y-auto pr-2">
-              <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Alert Queue — 19 Scenarios</h3>
+            {/* Alert Queue */}
+            <div className="space-y-2 max-h-[80vh] overflow-y-auto pr-2">
+              <h3 className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Alert Queue — {socScenarios.length} Scenarios</h3>
               {socScenarios.map(s => (
                 <button
                   key={s.moduleId}
@@ -102,6 +96,9 @@ export default function AstraNovaSOC() {
                   <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-2xl p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          {interactiveData && <span className="text-xs font-mono text-muted-foreground">{interactiveData.alertId}</span>}
+                        </div>
                         <h2 className="font-display text-xl font-bold">{activeScenario.scenarioTitle}</h2>
                         <p className="text-sm text-muted-foreground mt-1">Module {activeScenario.moduleId}: {activeScenario.moduleTitle}</p>
                       </div>
@@ -120,7 +117,7 @@ export default function AstraNovaSOC() {
                           </div>
                         </div>
                       )}
-                      <ChevronRight className="w-5 h-5 text-red-400 flex-shrink-0" />
+                      <ChevronRight className="w-5 h-5 text-destructive flex-shrink-0" />
                       {targetNode && (
                         <div className="flex items-center gap-2 text-sm">
                           <span className="text-primary">{iconMap[targetNode.icon]}</span>
@@ -132,11 +129,11 @@ export default function AstraNovaSOC() {
                       )}
                     </div>
 
-                    {/* MITRE + Log Sources */}
+                    {/* MITRE + Log Sources + Curiosity */}
                     <div className="grid md:grid-cols-2 gap-4 mt-4">
                       <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
                         <div className="flex items-center gap-2 mb-2">
-                          <Target className="w-4 h-4 text-red-400" />
+                          <Target className="w-4 h-4 text-destructive" />
                           <span className="text-xs uppercase tracking-wider text-muted-foreground">MITRE ATT&CK</span>
                         </div>
                         <p className="text-sm font-mono text-primary">{activeScenario.mitreId}</p>
@@ -152,57 +149,38 @@ export default function AstraNovaSOC() {
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Investigation Steps */}
-                  <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-2xl p-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Activity className="w-5 h-5 text-primary" />
-                      <h3 className="font-display font-semibold">Investigation Workflow</h3>
-                      <span className="text-xs text-muted-foreground ml-auto">{completedSteps.size}/{activeScenario.investigationSteps.length} completed</span>
-                    </div>
-                    <div className="h-2 bg-secondary/50 rounded-full overflow-hidden mb-6">
-                      <div className="h-full bg-primary transition-all duration-500" style={{ width: `${(completedSteps.size / activeScenario.investigationSteps.length) * 100}%` }} />
-                    </div>
-                    <div className="space-y-3">
-                      {activeScenario.investigationSteps.map((step, idx) => (
-                        <div
-                          key={idx}
-                          className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
-                            completedSteps.has(idx)
-                              ? 'border-emerald-500/30 bg-emerald-500/5'
-                              : idx === currentStep
-                              ? 'border-primary/50 bg-primary/5'
-                              : 'border-border/30 bg-secondary/10'
-                          }`}
-                        >
-                          <button
-                            onClick={() => handleCompleteStep(idx)}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-                              completedSteps.has(idx)
-                                ? 'bg-emerald-500/20 text-emerald-400'
-                                : idx === currentStep
-                                ? 'bg-primary/20 text-primary'
-                                : 'bg-secondary text-muted-foreground'
-                            }`}
-                          >
-                            {completedSteps.has(idx) ? <CheckCircle2 className="w-4 h-4" /> : <span className="text-xs font-mono">{idx + 1}</span>}
-                          </button>
-                          <span className={`text-sm ${completedSteps.has(idx) ? 'text-muted-foreground line-through' : ''}`}>{step}</span>
+                    {/* Investigation Prompt from SOC curriculum */}
+                    {investigationContent && (
+                      <div className="mt-4 p-3 rounded-lg bg-primary/5 border border-primary/20">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Lightbulb className="w-4 h-4 text-primary" />
+                          <span className="text-xs uppercase tracking-wider text-primary/70">Think Like an Analyst</span>
                         </div>
-                      ))}
-                    </div>
-
-                    {completedSteps.size === activeScenario.investigationSteps.length && (
-                      <div className="mt-6 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center">
-                        <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-400 mb-2" />
-                        <p className="font-medium text-emerald-400">Investigation Complete</p>
-                        <p className="text-xs text-muted-foreground mt-1">Return to Module {activeScenario.moduleId} to continue your learning</p>
-                        <Link to={`/modules/${activeScenario.moduleId}`}>
-                          <Button size="sm" className="mt-3">Back to Module</Button>
-                        </Link>
+                        <p className="text-sm text-foreground/80 italic">{investigationContent.curiosityQuestion}</p>
                       </div>
                     )}
+                  </div>
+
+                  {/* Interactive Investigation Workflow */}
+                  {interactiveData ? (
+                    <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-2xl p-6">
+                      <InvestigationWorkflow key={activeScenario.moduleId} scenario={interactiveData} />
+                    </div>
+                  ) : (
+                    <div className="bg-card/60 backdrop-blur-sm border border-border/50 rounded-2xl p-6 text-center text-muted-foreground">
+                      <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                      <p className="text-sm">Interactive investigation data loading...</p>
+                    </div>
+                  )}
+
+                  {/* Back to Module Link */}
+                  <div className="flex justify-end">
+                    <Link to={`/modules/${activeScenario.moduleId}`}>
+                      <Button variant="outline" size="sm">
+                        <BookOpen className="w-4 h-4 mr-1" /> Back to Module {activeScenario.moduleId}
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               )}
