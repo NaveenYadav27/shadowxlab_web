@@ -110,9 +110,12 @@ export default function UniversityProgram() {
   const [isRegistered, setIsRegistered] = useState<boolean | null>(null);
   const [activeDay, setActiveDay] = useState("1");
 
+  const isAdmin = isRootSuperAdmin(user?.email);
+
   // Check if user has completed research registration
   useEffect(() => {
     if (!user) { setIsRegistered(null); return; }
+    if (isAdmin) { setIsRegistered(true); return; }
     const check = async () => {
       const { data } = await supabase
         .from("student_research_registrations" as any)
@@ -122,7 +125,7 @@ export default function UniversityProgram() {
       setIsRegistered(!!data);
     };
     check();
-  }, [user]);
+  }, [user, isAdmin]);
 
   // Not logged in — show public program overview
   if (!user) {
