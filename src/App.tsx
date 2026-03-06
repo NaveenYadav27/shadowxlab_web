@@ -65,6 +65,7 @@ import AstraNovaCompany from "./pages/AstraNovaCompany";
 import AstraNovaSOC from "./pages/AstraNovaSOC";
 import AstraNovaNetwork from "./pages/AstraNovaNetwork";
 import AstraNovaPolices from "./pages/AstraNovaPolices";
+import UniversityProgram from "./pages/UniversityProgram";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
@@ -185,6 +186,7 @@ const App = () => (
                 <Route path="/astranova/soc" element={<ErrorBoundary><AstraNovaSOC /></ErrorBoundary>} />
                 <Route path="/astranova/network" element={<ErrorBoundary><AstraNovaNetwork /></ErrorBoundary>} />
                 <Route path="/astranova/policies" element={<ErrorBoundary><AstraNovaPolices /></ErrorBoundary>} />
+                <Route path="/university-program" element={<ErrorBoundary><UniversityProgram /></ErrorBoundary>} />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
                 <Route path="/admin" element={
