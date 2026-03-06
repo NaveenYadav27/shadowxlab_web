@@ -61,6 +61,9 @@ import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
 import WallMode from "./pages/WallMode";
 import KBAlignmentTool from "./pages/KBAlignmentTool";
+import AstraNovaCompany from "./pages/AstraNovaCompany";
+import AstraNovaSOC from "./pages/AstraNovaSOC";
+import AstraNovaNetwork from "./pages/AstraNovaNetwork";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
@@ -174,6 +177,17 @@ const App = () => (
                 } />
                 <Route path="/wall" element={
                   <ProtectedRoute requireApproved><WallMode /></ProtectedRoute>
+                } />
+
+                {/* ══════ ASTRANOVA SIMULATOR ══════ */}
+                <Route path="/astranova" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaCompany /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/astranova/soc" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaSOC /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/astranova/network" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaNetwork /></ErrorBoundary></ProtectedRoute>
                 } />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
