@@ -30,8 +30,7 @@ export function ConceptLearningEngine({ concepts, dayNumber, onConceptComplete }
   const [activeTab, setActiveTab] = useState<"learn" | "project" | "quiz">("learn");
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const concept = concepts[activeIndex];
-  if (!concept) return null;
+  const concept = concepts[activeIndex] ?? null;
 
   // Timer logic
   useEffect(() => {
