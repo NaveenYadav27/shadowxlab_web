@@ -180,15 +180,9 @@ const App = () => (
                 } />
 
                 {/* ══════ ASTRANOVA SIMULATOR ══════ */}
-                <Route path="/astranova" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaCompany /></ErrorBoundary></ProtectedRoute>
-                } />
-                <Route path="/astranova/soc" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaSOC /></ErrorBoundary></ProtectedRoute>
-                } />
-                <Route path="/astranova/network" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><AstraNovaNetwork /></ErrorBoundary></ProtectedRoute>
-                } />
+                <Route path="/astranova" element={<ErrorBoundary><AstraNovaCompany /></ErrorBoundary>} />
+                <Route path="/astranova/soc" element={<ErrorBoundary><AstraNovaSOC /></ErrorBoundary>} />
+                <Route path="/astranova/network" element={<ErrorBoundary><AstraNovaNetwork /></ErrorBoundary>} />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
                 <Route path="/admin" element={

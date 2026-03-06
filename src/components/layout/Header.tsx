@@ -12,6 +12,7 @@ import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
+  { label: "AstraNova", path: "/astranova" },
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Demo", path: "/demo" },
 ];
