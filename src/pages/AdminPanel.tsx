@@ -1270,6 +1270,22 @@ const AdminPanel = () => {
             <TabsContent value="support">
               <AdminSupportDashboard />
             </TabsContent>
+
+            {/* Visitors Tab */}
+            <TabsContent value="visitors">
+              <Card className="border-primary/20 bg-card/80 backdrop-blur">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Eye className="w-5 h-5 text-primary" />
+                    AstraNova Visitor Analytics
+                  </CardTitle>
+                  <CardDescription>Track visitors who accessed the AstraNova simulation environment</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AstraNovaVisitorAnalytics />
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
       </main>
