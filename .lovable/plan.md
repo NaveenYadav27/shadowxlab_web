@@ -1,117 +1,90 @@
 
+# AstraNova Enterprise Security Simulation — Architecture Overview
 
-# SOC L1 Knowledge Base Alignment Tool
+## What is AstraNova?
 
-## Overview
+AstraNova is a fictional mid-size enterprise (1,200 employees, hybrid cloud, 24/7 SOC) that serves as the central organizational context for all practical simulations across the platform. Every lab, scenario, and policy document is grounded in this single consistent enterprise environment.
 
-A new standalone page (`/kb-alignment`) providing a rule-based, zero-AI, zero-credit alignment assistant. It reads existing KB content from `conceptDefinitions.ts` and `modules.ts`, displays it side-by-side with SOC L1 alignment checklists, and calculates a deterministic readiness score based on manual checklist completion.
+## Routes & Environments
 
-No AI calls. No content generation. No credit consumption. Pure rule-based discipline enforcement.
+| Route | Component | Purpose |
+|---|---|---|
+| `/astranova` | `AstraNovaCompany.tsx` | Company overview + interactive infrastructure map (5 security zones, 7 VLANs) |
+| `/astranova/soc` | `AstraNovaSOC.tsx` | SOC Operations Center — Log Viewer, Terminal, Decision Challenges (19 SOC modules) |
+| `/astranova/network` | `AstraNovaNetwork.tsx` | Network Lab — CCNA-aligned packet flow scenarios (15 modules) |
+| `/astranova/policies` | `AstraNovaPolices.tsx` | Interactive policy documents — AUP, SOP (5W1H), SLA, User Activity Policy |
 
-## Architecture
+## Access Control (Visitor Gate)
 
-### New Files
+- **Authenticated platform users**: Bypass gate entirely via `useAccess()` hook
+- **Unauthenticated visitors**: Lead capture form (name, email, mobile)
+- **Tiered verification**:
+  - Full OTP verification (email + mobile) → 30-day access
+  - Unverified → 1-hour limited window with countdown timer (`AstraNovaAccessTimer`)
+- **Telemetry**: IP, geo, device specs, UTM params → `astranova_visitors` table
+- **Backend**: `astranova-otp` edge function handles OTP delivery
 
-1. **`src/pages/KBAlignmentTool.tsx`** -- Main page component with side-by-side layout
-2. **`src/data/socAlignmentRules.ts`** -- Static checklist definitions per tab (WHAT, WHY, WHO, WHEN, WHERE, HOW, Learn-to-Excel)
-3. **`src/hooks/useAlignmentState.ts`** -- localStorage-backed state for checklist progress per module/topic
+## Key Components
 
-### Modified Files
+| Component | File | Role |
+|---|---|---|
+| `AstraNovaVisitorGate` | `components/astranova/AstraNovaVisitorGate.tsx` | Lead capture + OTP verification UI |
+| `AstraNovaAccessTimer` | Same file (exported) | Countdown timer for limited access |
+| `NetworkArchitectureMap` | `components/astranova/NetworkArchitectureMap.tsx` | Interactive 5-zone infrastructure visualization |
+| `AstraNovaVisitorAnalytics` | `components/astranova/AstraNovaVisitorAnalytics.tsx` | Admin dashboard for visitor telemetry |
 
-4. **`src/App.tsx`** -- Add route `/kb-alignment` (admin-protected)
+## Infrastructure Data Model
 
-## Detailed Design
+**File**: `src/simulation/astranova/infrastructureData.ts`
 
-### 1. Alignment Rules (`socAlignmentRules.ts`)
+- `infraNodes[]` — 11 infrastructure systems (Firewall, SIEM, EDR, AD, DNS, etc.) with IP, zone, status
+- `ccnaScenarios[]` — 15 CCNA-mapped network scenarios with packet flows, focus nodes, challenge questions
+- Shared across all AstraNova environments for consistency
 
-Static, deterministic checklist definitions -- no AI involved:
+## SOC Interactive Data
 
-```typescript
-export const SOC_ALIGNMENT_RULES = {
-  what: [
-    { id: 'what_1', label: 'Mentions alerts, logs, or tickets', hint: 'Rewrite to explain what an L1 sees in an alert related to this concept.' },
-    { id: 'what_2', label: 'Explains how this concept appears in a SOC', hint: 'Add context: where does this show up during a shift?' },
-    { id: 'what_3', label: 'Avoids textbook-only definitions', hint: 'Replace academic language with operational phrasing.' },
-  ],
-  why: [
-    { id: 'why_1', label: 'Explains security relevance (not business theory)', hint: 'Focus on what goes wrong if this is missed during triage.' },
-    { id: 'why_2', label: 'Explains why an alert related to this matters', hint: 'Connect to alert severity, SLA, or escalation impact.' },
-    { id: 'why_3', label: 'Avoids compliance or framework language', hint: 'Remove framework references; use SOC analyst language.' },
-  ],
-  who: [
-    { id: 'who_1', label: 'Clearly states what SOC L1 must do', hint: 'Add explicit L1 action: triage, document, escalate, or close.' },
-    { id: 'who_2', label: 'Clearly states what SOC L1 must NOT do', hint: 'Add boundary: what requires L2/L3 and should not be attempted.' },
-    { id: 'who_3', label: 'Avoids role confusion', hint: 'Remove references to admin, manager, or engineering actions.' },
-  ],
-  when: [
-    { id: 'when_1', label: 'Trigger-based (alert appears)', hint: 'Reframe: "When you see [specific alert/log pattern]..."' },
-    { id: 'when_2', label: 'Not time-based or theoretical', hint: 'Remove "during planning" or "quarterly" -- use shift-based triggers.' },
-  ],
-  where: [
-    { id: 'where_1', label: 'Mentions SOC tools (SIEM, EDR, Email, Firewall, IAM)', hint: 'Specify which console or dashboard shows this data.' },
-    { id: 'where_2', label: 'Frameworks optional but secondary', hint: 'Framework refs should support, not lead. SOC tool context first.' },
-  ],
-  how: [
-    { id: 'how_1', label: 'Numbered steps', hint: 'Convert prose to numbered action sequence.' },
-    { id: 'how_2', label: 'Executable by fresher', hint: 'Remove assumptions about prior knowledge. Add "look for..." phrasing.' },
-    { id: 'how_3', label: 'No fixing, no admin actions', hint: 'L1 observes, documents, escalates. Remove remediation steps.' },
-  ],
-  progression: [
-    { id: 'prog_1', label: 'Learn = fresher confidence', hint: 'Learn tasks should answer: "What am I looking at?"' },
-    { id: 'prog_2', label: 'Excel = mid & senior improvement', hint: 'Excel tasks should involve multi-vector or mentoring scenarios.' },
-    { id: 'prog_3', label: 'No new learning paths added', hint: 'Progression must use existing content, not introduce new tracks.' },
-  ],
-};
-```
+**File**: `src/simulation/astranova/socInteractiveData.ts`
 
-### 2. Alignment State Hook (`useAlignmentState.ts`)
+- 19 SOC module scenarios with log entries, terminal commands, and decision challenges
+- Each scenario maps to a specific SOC curriculum module via `moduleId`
 
-- Persists checklist state to `localStorage` keyed by `kb-align-{moduleId}-{topicIndex}`
-- Returns: `{ checks, toggleCheck, getScore, resetTopic }`
-- Score = `(checkedItems / totalItems) * 100` -- purely deterministic
+## Policy Documents
 
-### 3. Main Page (`KBAlignmentTool.tsx`)
+**File**: `src/data/astranovaPolicies.ts`
 
-**Layout: Side-by-side, two-panel**
+- **AUP** (Acceptable Use Policy): Prohibited activities, BYOD, monitoring disclosure
+- **SOP** (Standard Operating Procedures): 6 procedures with full 5W1H deep-dives (Triage, Investigation, Containment, Recovery, Post-Incident, Handover)
+- **SLA** (Service Level Agreement): P1-P4 response/resolution times, KPIs, escalation matrix
+- **User Activity Policy**: Monitoring scope, data retention, DPDP Act rights
 
-LEFT PANEL (40% width):
-- Module selector dropdown (all 19 modules)
-- Topic list for selected module (from `modules[].topics`)
-- Per-topic readiness badge (score color: red/yellow/green)
-- Overall module readiness score
+Interactive acknowledgment system with per-section checkboxes and progress tracking.
 
-RIGHT PANEL (60% width):
-- Topic title
-- Tab selector matching KB tabs: WHAT, WHY, WHO, WHEN, WHERE, HOW, Learn-to-Excel
-- Current content displayed read-only (pulled from `conceptDefinitions`)
-- Below content: alignment checklist for that tab
-- Unchecked items show amber warning + hint text
-- SOC L1 Readiness Score bar at bottom
+## Module Integration
 
-**Score Display:**
-- 0-40%: Red badge -- "Not SOC Ready"
-- 41-70%: Amber badge -- "Partially Aligned"  
-- 71-100%: Green badge -- "SOC L1 Ready"
+- SOC module detail pages have inline "Concepts ↔ AstraNova Scenario" toggle (`AstraNovaModuleToggle`)
+- CCNA modules deep-link to Network Lab via `?module={id}` parameter
+- Students transition from theory → practical simulation without leaving the module page
 
-**Final Validation Rule (displayed at top):**
-> A topic is aligned ONLY IF a SOC L1 fresher can answer: "What do I do when I see an alert related to this topic?" without needing extra explanation.
+## Visual Architecture (NetworkArchitectureMap)
 
-### 4. Route Addition
+Five security zones rendered as interactive panels:
+1. **Internet/WAN** — External traffic sources
+2. **Perimeter** — Edge security (Firewall, IPS)
+3. **DMZ** — Web services, mail gateway
+4. **Internal Network** — 7 VLANs (Core, Identity, Linux, Windows, Database, Endpoints, SOC)
+5. **Cloud Infrastructure** — Azure + AWS hybrid via VPN
 
-Add to `App.tsx`:
-```
-<Route path="/kb-alignment" element={
-  <ProtectedRoute requireAdmin><KBAlignmentTool /></ProtectedRoute>
-} />
-```
+Each node shows: label, IP, zone, status (Healthy/Warning/Critical), active connections.
 
-## Technical Notes
+## Database Tables
 
-- Zero external API calls -- all data from existing `conceptDefinitions.ts` and `modules.ts`
-- Zero AI/LLM usage -- all checklists are static rule definitions
-- Zero credits consumed -- pure client-side localStorage state
-- Checklist hints are static strings, not generated text
-- Score is arithmetic: checked / total items
-- Index-based concept lookup (already implemented via `getConceptByIndex`) handles topic name mismatches
-- Admin-only route prevents student confusion
+- `astranova_visitors` — Visitor registration, OTP state, verification status, telemetry, access expiry
+- Visitor analytics queries use this table for geographic distribution, verification rates, device breakdown
 
+## Design Tokens
+
+All AstraNova pages use the platform's semantic design system:
+- `bg-background`, `text-foreground`, `bg-card`, `border-border`
+- Accent: `text-cyan-400`, `border-cyan-500/30` for network/SOC theme
+- `text-amber-400` for warnings and challenge elements
+- `text-emerald-400` for success/healthy states
