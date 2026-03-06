@@ -550,6 +550,68 @@ export type Database = {
         }
         Relationships: []
       }
+      research_telemetry: {
+        Row: {
+          astranova_zone: string | null
+          browser: string | null
+          concept: string | null
+          course_code: string
+          created_at: string
+          day_number: number | null
+          department: string | null
+          device_type: string | null
+          event_type: string
+          id: string
+          metadata: Json | null
+          roll_number: string | null
+          student_id: string | null
+          time_spent_seconds: number | null
+          user_id: string
+        }
+        Insert: {
+          astranova_zone?: string | null
+          browser?: string | null
+          concept?: string | null
+          course_code: string
+          created_at?: string
+          day_number?: number | null
+          department?: string | null
+          device_type?: string | null
+          event_type: string
+          id?: string
+          metadata?: Json | null
+          roll_number?: string | null
+          student_id?: string | null
+          time_spent_seconds?: number | null
+          user_id: string
+        }
+        Update: {
+          astranova_zone?: string | null
+          browser?: string | null
+          concept?: string | null
+          course_code?: string
+          created_at?: string
+          day_number?: number | null
+          department?: string | null
+          device_type?: string | null
+          event_type?: string
+          id?: string
+          metadata?: Json | null
+          roll_number?: string | null
+          student_id?: string | null
+          time_spent_seconds?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_telemetry_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "student_research_registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       simulation_results: {
         Row: {
           analyst_rating: string | null
@@ -661,6 +723,54 @@ export type Database = {
           soc_domain?: string
           target_roles?: string[]
           version?: string
+        }
+        Relationships: []
+      }
+      student_research_registrations: {
+        Row: {
+          alternate_email: string | null
+          college_email: string
+          college_name: string
+          created_at: string
+          department: string
+          id: string
+          mobile_number: string
+          registered_at: string
+          roll_number: string
+          student_name: string
+          updated_at: string
+          user_id: string
+          year_of_study: number
+        }
+        Insert: {
+          alternate_email?: string | null
+          college_email: string
+          college_name: string
+          created_at?: string
+          department: string
+          id?: string
+          mobile_number: string
+          registered_at?: string
+          roll_number: string
+          student_name: string
+          updated_at?: string
+          user_id: string
+          year_of_study: number
+        }
+        Update: {
+          alternate_email?: string | null
+          college_email?: string
+          college_name?: string
+          created_at?: string
+          department?: string
+          id?: string
+          mobile_number?: string
+          registered_at?: string
+          roll_number?: string
+          student_name?: string
+          updated_at?: string
+          user_id?: string
+          year_of_study?: number
         }
         Relationships: []
       }

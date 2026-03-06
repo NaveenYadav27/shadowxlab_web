@@ -33,6 +33,7 @@ import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTierMapping";
 import { ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
 import { AstraNovaModuleToggle } from "@/components/modules/AstraNovaModuleToggle";
+import { AstraNovaContextPanel, moduleZoneMapping } from "@/components/astranova/AstraNovaContextPanel";
 
 const ModuleDetail = () => {
   // Portal redirect: if user has a portal role, redirect to their portal KB
@@ -428,6 +429,11 @@ const ModuleDetail = () => {
                   </Button>
                 )}
               </div>
+
+              {/* AstraNova Context Panel */}
+              {moduleZoneMapping[moduleId] && (
+                <AstraNovaContextPanel {...moduleZoneMapping[moduleId]} className="mt-6" />
+              )}
 
               {/* View Mode Toggle */}
               <div className="mt-6 flex items-center gap-3 p-3 rounded-xl bg-card/60 border border-border/50">
