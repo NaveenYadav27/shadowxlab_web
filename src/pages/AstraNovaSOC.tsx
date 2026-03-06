@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AstraNovaVisitorGate } from "@/components/astranova/AstraNovaVisitorGate";
+import { AstraNovaVisitorGate, AstraNovaAccessTimer } from "@/components/astranova/AstraNovaVisitorGate";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";

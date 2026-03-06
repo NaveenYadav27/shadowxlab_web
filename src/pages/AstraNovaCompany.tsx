@@ -4,21 +4,11 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { NetworkArchitectureMap } from "@/components/astranova/NetworkArchitectureMap";
-import { AstraNovaVisitorGate } from "@/components/astranova/AstraNovaVisitorGate";
+import { AstraNovaVisitorGate, AstraNovaAccessTimer } from "@/components/astranova/AstraNovaVisitorGate";
 import { Building2, ArrowRight, Shield, Network, Users, Server } from "lucide-react";
 
 export default function AstraNovaCompany() {
-  const [hasAccess, setHasAccess] = useState(() => {
-    try {
-      const stored = localStorage.getItem("astranova_visitor_access");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        return parsed.granted && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000;
-      }
-    } catch { /* ignore */ }
-    return false;
-  });
-
+  const [hasAccess, setHasAccess] = useState(false);
   const handleAccessGranted = useCallback(() => setHasAccess(true), []);
 
   if (!hasAccess) {
@@ -28,8 +18,8 @@ export default function AstraNovaCompany() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
+      <AstraNovaAccessTimer />
       <main className="pt-20 pb-16">
-        {/* Hero */}
         <section className="px-4 md:px-6 py-8 text-center max-w-6xl mx-auto">
           <div className="flex items-center justify-center gap-3 mb-3">
             <Building2 className="w-7 h-7 text-primary" />
@@ -38,8 +28,6 @@ export default function AstraNovaCompany() {
           <p className="text-muted-foreground max-w-2xl mx-auto text-sm mb-2">
             A mid-size enterprise with 1,200 employees, hybrid cloud architecture, and a full Security Operations Center.
           </p>
-
-          {/* Stats bar */}
           <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 mt-4 mb-6">
             {[
               { icon: Users, label: '1,200 Employees', value: '4 Business Units' },
@@ -56,7 +44,6 @@ export default function AstraNovaCompany() {
               </div>
             ))}
           </div>
-
           <div className="flex items-center justify-center gap-3">
             <Link to="/astranova/soc">
               <Button size="sm" variant="outline" className="border-primary/40">
@@ -70,8 +57,6 @@ export default function AstraNovaCompany() {
             </Link>
           </div>
         </section>
-
-        {/* Architecture Map */}
         <section className="max-w-5xl mx-auto px-4">
           <NetworkArchitectureMap />
         </section>
