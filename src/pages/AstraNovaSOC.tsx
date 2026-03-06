@@ -66,6 +66,7 @@ export default function AstraNovaSOC() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
+      <AstraNovaAccessTimer />
       <main className="pt-20 pb-16">
         <section className="px-6 py-6 max-w-7xl mx-auto">
           <div className="flex items-center gap-3 mb-6">
