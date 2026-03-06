@@ -66,6 +66,7 @@ const ModuleDetail = () => {
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'concept' | 'astranova'>('concept');
 
   // Tool to Lab mapping - explicit mapping for accurate simulator launching
   const toolToLabMapping: Record<string, string> = {
