@@ -31,7 +31,8 @@ import { WorkdayScenario } from "@/simulation/workday/types";
 import { CyberOPSAlignmentPanel } from "@/components/modules/CyberOPSAlignmentPanel";
 import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTierMapping";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
+import { AstraNovaModuleToggle } from "@/components/modules/AstraNovaModuleToggle";
 
 const ModuleDetail = () => {
   // Portal redirect: if user has a portal role, redirect to their portal KB
@@ -65,6 +66,7 @@ const ModuleDetail = () => {
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [lastLabScore, setLastLabScore] = useState<{ score: number; labTitle: string; timeSpent: number } | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'concept' | 'astranova'>('concept');
 
   // Tool to Lab mapping - explicit mapping for accurate simulator launching
   const toolToLabMapping: Record<string, string> = {
@@ -415,12 +417,6 @@ const ModuleDetail = () => {
                     </>
                   )}
                 </Button>
-                <Link to={`/astranova/soc?module=${moduleId}`}>
-                  <Button size="lg" variant="outline" className="border-primary/30">
-                    <ShieldCheck className="w-5 h-5 mr-2" />
-                    Open in AstraNova SOC
-                  </Button>
-                </Link>
                 {moduleLabs.length === 0 && (
                   <Button 
                     size="lg" 
@@ -431,6 +427,34 @@ const ModuleDetail = () => {
                     Browse All Labs
                   </Button>
                 )}
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="mt-6 flex items-center gap-3 p-3 rounded-xl bg-card/60 border border-border/50">
+                <button
+                  onClick={() => setViewMode('concept')}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    viewMode === 'concept'
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <BookOpen className="w-4 h-4" />
+                  Concepts
+                </button>
+                <button
+                  onClick={() => setViewMode('astranova')}
+                  className={cn(
+                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                    viewMode === 'astranova'
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                  AstraNova Scenario
+                </button>
               </div>
             </div>
           </div>
@@ -516,196 +540,204 @@ const ModuleDetail = () => {
           </section>
         )}
 
-        {/* Content Sections */}
+        {/* Content Sections — toggled between Concept and AstraNova */}
         <section className="py-16 bg-card/30">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Topics */}
-              <div className="lg:col-span-2 space-y-8">
-                {/* Concept Explorer (Live) - Only for enrolled users */}
-                {canAccessModule ? (
-                  <ConceptExplorer module={module} />
-                ) : (
-                  <div className="p-6 rounded-xl bg-background border border-border/50 relative">
-                    <div className="flex items-center gap-2 mb-4">
-                      <BookOpen className="w-5 h-5 text-muted-foreground" />
-                      <h2 className="font-display text-xl font-semibold text-muted-foreground">Operational Knowledge Base</h2>
-                      <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Deep-dive concept explorer with 5W1H analysis, scenarios, and visual aids. Available with enrollment.
-                    </p>
-                    <Button variant="outline" size="sm" className="mt-4 border-primary/30 text-primary" onClick={() => setShowUpgrade(true)}>
-                      <Lock className="w-3 h-3 mr-1" />
-                      Unlock Access
-                    </Button>
-                  </div>
-                )}
-
-                {/* What You'll Learn */}
-                <div className="p-6 rounded-xl bg-background border border-border/50">
-                  <div className="flex items-center gap-2 mb-4">
-                    <BookOpen className="w-5 h-5 text-primary" />
-                    <h2 className="font-display text-xl font-semibold">Topics Covered</h2>
-                  </div>
-                  <ul className="space-y-3">
-                    {module.topics.map((topic, index) => (
-                      <li key={index} className="flex items-start gap-3 text-muted-foreground">
-                        <CheckCircle2 className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
-                        <span>{topic}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Lab Flow */}
-                <div className="p-6 rounded-xl bg-background border border-border/50">
-                  <div className="flex items-center gap-2 mb-4">
-                    <FlaskConical className="w-5 h-5 text-primary" />
-                    <h2 className="font-display text-xl font-semibold">Lab Flow</h2>
-                  </div>
-                  <div className="space-y-4">
-                    {module.labFlow.map((step, index) => (
-                      <div key={index} className="flex items-start gap-4">
-                        <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-mono text-sm font-bold">
-                          {index + 1}
-                        </div>
-                        <div>
-                          <h4 className="font-medium text-foreground">{step.step}</h4>
-                          <p className="text-sm text-muted-foreground">{step.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Learning Outcomes */}
-                <div className="p-6 rounded-xl bg-background border border-border/50">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Target className="w-5 h-5 text-primary" />
-                    <h2 className="font-display text-xl font-semibold">Learning Outcomes</h2>
-                  </div>
-                  <ul className="space-y-3">
-                    {module.outcomes.map((outcome, index) => (
-                      <li key={index} className="flex items-start gap-3 text-muted-foreground">
-                        <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
-                        <span>{outcome}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            {viewMode === 'astranova' ? (
+              /* ═══ AstraNova Scenario View ═══ */
+              <div className="max-w-5xl mx-auto">
+                <AstraNovaModuleToggle moduleId={moduleId} />
               </div>
-
-              {/* Sidebar */}
-              <div className="space-y-6">
-                {/* Tools */}
-                <div className="p-6 rounded-xl bg-background border border-border/50">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Wrench className="w-5 h-5 text-primary" />
-                    <h3 className="font-display text-lg font-semibold">Tools & Simulators</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {module.tools.map((tool, index) => (
-                      <li key={index}>
-                        <button
-                          onClick={() => {
-                            if (user && !canAccessModule) {
-                              setShowUpgrade(true);
-                              return;
-                            }
-                            handleToolClick(tool);
-                          }}
-                          className={cn(
-                            "w-full text-left text-sm px-3 py-2 rounded-lg transition-all",
-                            user && !canAccessModule
-                              ? "bg-secondary/20 text-muted-foreground cursor-pointer"
-                              : "bg-secondary/30 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/30",
-                            activeSimulator === tool && canAccessModule && "bg-primary/20 text-primary border-primary/40"
-                          )}
-                        >
-                          <span className="flex items-center justify-between">
-                            {tool}
-                            {user && !canAccessModule && <Lock className="w-3 h-3 text-muted-foreground" />}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  {activeSimulator && canAccessModule && (
-                    <div className="mt-4 p-3 rounded-lg bg-primary/10 border border-primary/20">
-                      <p className="text-sm text-primary mb-2">Launch "{activeSimulator}"?</p>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            const mappedLabId = toolToLabMapping[activeSimulator];
-                            let relatedLab = mappedLabId 
-                              ? moduleLabs.find(lab => lab.id === mappedLabId) || allLabs.find(lab => lab.id === mappedLabId)
-                              : null;
-                            
-                            if (!relatedLab) {
-                              relatedLab = moduleLabs.find(lab => 
-                                lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag)) ||
-                                activeSimulator.toLowerCase().split(' ').some(word => 
-                                  lab.title.toLowerCase().includes(word) && word.length > 3
-                                )
-                              ) || moduleLabs[0];
-                            }
-                            
-                            if (relatedLab) {
-                              setActiveLab(relatedLab);
-                              setActiveSimulator(null);
-                            } else {
-                              toast({
-                                title: "Simulator Loading...",
-                                description: `${activeSimulator} will be available in upcoming labs.`,
-                              });
-                              setActiveSimulator(null);
-                            }
-                          }}
-                          className="bg-primary text-primary-foreground"
-                        >
-                          <Play className="w-3 h-3 mr-1" />
-                          Launch
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setActiveSimulator(null)}
-                        >
-                          Cancel
-                        </Button>
+            ) : (
+              /* ═══ Concept View (original) ═══ */
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Topics */}
+                <div className="lg:col-span-2 space-y-8">
+                  {/* Concept Explorer (Live) - Only for enrolled users */}
+                  {canAccessModule ? (
+                    <ConceptExplorer module={module} />
+                  ) : (
+                    <div className="p-6 rounded-xl bg-background border border-border/50 relative">
+                      <div className="flex items-center gap-2 mb-4">
+                        <BookOpen className="w-5 h-5 text-muted-foreground" />
+                        <h2 className="font-display text-xl font-semibold text-muted-foreground">Operational Knowledge Base</h2>
+                        <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
                       </div>
+                      <p className="text-sm text-muted-foreground">
+                        Deep-dive concept explorer with 5W1H analysis, scenarios, and visual aids. Available with enrollment.
+                      </p>
+                      <Button variant="outline" size="sm" className="mt-4 border-primary/30 text-primary" onClick={() => setShowUpgrade(true)}>
+                        <Lock className="w-3 h-3 mr-1" />
+                        Unlock Access
+                      </Button>
                     </div>
                   )}
-                </div>
 
-                {/* Integrations */}
-                <div className="p-6 rounded-xl bg-background border border-border/50">
-                  <h3 className="font-display text-lg font-semibold mb-4">Integrated Concepts</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {module.integrations.soc && <IntegrationTag label="SOC Operations" />}
-                    {module.integrations.grc && <IntegrationTag label="GRC & Compliance" />}
-                    {module.integrations.iam && <IntegrationTag label="IAM / Identity" />}
-                    {module.integrations.dataSecurity && <IntegrationTag label="Data Security" />}
-                    {module.integrations.ai && <IntegrationTag label="AI Assistance" />}
+                  {/* What You'll Learn */}
+                  <div className="p-6 rounded-xl bg-background border border-border/50">
+                    <div className="flex items-center gap-2 mb-4">
+                      <BookOpen className="w-5 h-5 text-primary" />
+                      <h2 className="font-display text-xl font-semibold">Topics Covered</h2>
+                    </div>
+                    <ul className="space-y-3">
+                      {module.topics.map((topic, index) => (
+                        <li key={index} className="flex items-start gap-3 text-muted-foreground">
+                          <CheckCircle2 className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
+                          <span>{topic}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Lab Flow */}
+                  <div className="p-6 rounded-xl bg-background border border-border/50">
+                    <div className="flex items-center gap-2 mb-4">
+                      <FlaskConical className="w-5 h-5 text-primary" />
+                      <h2 className="font-display text-xl font-semibold">Lab Flow</h2>
+                    </div>
+                    <div className="space-y-4">
+                      {module.labFlow.map((step, index) => (
+                        <div key={index} className="flex items-start gap-4">
+                          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-mono text-sm font-bold">
+                            {index + 1}
+                          </div>
+                          <div>
+                            <h4 className="font-medium text-foreground">{step.step}</h4>
+                            <p className="text-sm text-muted-foreground">{step.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Learning Outcomes */}
+                  <div className="p-6 rounded-xl bg-background border border-border/50">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Target className="w-5 h-5 text-primary" />
+                      <h2 className="font-display text-xl font-semibold">Learning Outcomes</h2>
+                    </div>
+                    <ul className="space-y-3">
+                      {module.outcomes.map((outcome, index) => (
+                        <li key={index} className="flex items-start gap-3 text-muted-foreground">
+                          <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
+                          <span>{outcome}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                {/* CyberOPS Alignment — Modules 10-19 */}
-                <CyberOPSAlignmentPanel moduleId={module.id} />
+                {/* Sidebar */}
+                <div className="space-y-6">
+                  {/* Tools */}
+                  <div className="p-6 rounded-xl bg-background border border-border/50">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Wrench className="w-5 h-5 text-primary" />
+                      <h3 className="font-display text-lg font-semibold">Tools & Simulators</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {module.tools.map((tool, index) => (
+                        <li key={index}>
+                          <button
+                            onClick={() => {
+                              if (user && !canAccessModule) {
+                                setShowUpgrade(true);
+                                return;
+                              }
+                              handleToolClick(tool);
+                            }}
+                            className={cn(
+                              "w-full text-left text-sm px-3 py-2 rounded-lg transition-all",
+                              user && !canAccessModule
+                                ? "bg-secondary/20 text-muted-foreground cursor-pointer"
+                                : "bg-secondary/30 hover:bg-primary/10 hover:text-primary border border-transparent hover:border-primary/30",
+                              activeSimulator === tool && canAccessModule && "bg-primary/20 text-primary border-primary/40"
+                            )}
+                          >
+                            <span className="flex items-center justify-between">
+                              {tool}
+                              {user && !canAccessModule && <Lock className="w-3 h-3 text-muted-foreground" />}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    {activeSimulator && canAccessModule && (
+                      <div className="mt-4 p-3 rounded-lg bg-primary/10 border border-primary/20">
+                        <p className="text-sm text-primary mb-2">Launch "{activeSimulator}"?</p>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              const mappedLabId = toolToLabMapping[activeSimulator];
+                              let relatedLab = mappedLabId 
+                                ? moduleLabs.find(lab => lab.id === mappedLabId) || allLabs.find(lab => lab.id === mappedLabId)
+                                : null;
+                              
+                              if (!relatedLab) {
+                                relatedLab = moduleLabs.find(lab => 
+                                  lab.tags.some(tag => activeSimulator.toLowerCase().includes(tag)) ||
+                                  activeSimulator.toLowerCase().split(' ').some(word => 
+                                    lab.title.toLowerCase().includes(word) && word.length > 3
+                                  )
+                                ) || moduleLabs[0];
+                              }
+                              
+                              if (relatedLab) {
+                                setActiveLab(relatedLab);
+                                setActiveSimulator(null);
+                              } else {
+                                toast({
+                                  title: "Simulator Loading...",
+                                  description: `${activeSimulator} will be available in upcoming labs.`,
+                                });
+                                setActiveSimulator(null);
+                              }
+                            }}
+                            className="bg-primary text-primary-foreground"
+                          >
+                            <Play className="w-3 h-3 mr-1" />
+                            Launch
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => setActiveSimulator(null)}
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
 
-                {/* Stage Info */}
-                <div className={cn("p-6 rounded-xl border border-border/50", stageStyle)}>
-                  <h3 className="font-display text-lg font-semibold mb-2">
-                    {stageInfo[module.stage].icon} {stageInfo[module.stage].name}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    {stageInfo[module.stage].description}
-                  </p>
+                  {/* Integrations */}
+                  <div className="p-6 rounded-xl bg-background border border-border/50">
+                    <h3 className="font-display text-lg font-semibold mb-4">Integrated Concepts</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {module.integrations.soc && <IntegrationTag label="SOC Operations" />}
+                      {module.integrations.grc && <IntegrationTag label="GRC & Compliance" />}
+                      {module.integrations.iam && <IntegrationTag label="IAM / Identity" />}
+                      {module.integrations.dataSecurity && <IntegrationTag label="Data Security" />}
+                      {module.integrations.ai && <IntegrationTag label="AI Assistance" />}
+                    </div>
+                  </div>
+
+                  {/* CyberOPS Alignment — Modules 10-19 */}
+                  <CyberOPSAlignmentPanel moduleId={module.id} />
+
+                  {/* Stage Info */}
+                  <div className={cn("p-6 rounded-xl border border-border/50", stageStyle)}>
+                    <h3 className="font-display text-lg font-semibold mb-2">
+                      {stageInfo[module.stage].icon} {stageInfo[module.stage].name}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {stageInfo[module.stage].description}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
 
