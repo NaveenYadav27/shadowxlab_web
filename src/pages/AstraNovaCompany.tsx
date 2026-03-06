@@ -9,7 +9,7 @@ import { AstraNovaVisitorGate, AstraNovaAccessTimer } from "@/components/astrano
 import { InvestigationTimeline, sampleDataLeakTimeline } from "@/components/astranova/InvestigationTimeline";
 import { ActivityLog } from "@/components/astranova/ActivityLog";
 import { InstructorMaterialGenerator } from "@/components/astranova/InstructorMaterialGenerator";
-import { Building2, ArrowRight, Shield, Network, Users, Server, FileText, Laptop, Monitor, Eye, Database } from "lucide-react";
+import { Building2, ArrowRight, Shield, Network, Users, Server, FileText, Laptop, Monitor, Eye, Database, GraduationCap } from "lucide-react";
 
 const zoneDescriptions: Record<string, { title: string; description: string; nodeHighlight?: string }> = {
   workstation: { title: "Employee Workstation Zone", description: "Explore laptop storage, user files, and digital data replication on VLAN 50 endpoints.", nodeHighlight: "endpoints" },
@@ -85,6 +85,11 @@ export default function AstraNovaCompany() {
             <Link to="/astranova/policies">
               <Button size="sm" variant="outline" className="border-primary/40">
                 <FileText className="w-4 h-4 mr-1" /> Policies
+              </Button>
+            </Link>
+            <Link to="/university-program">
+              <Button size="sm" variant="outline" className="border-primary/40">
+                <GraduationCap className="w-4 h-4 mr-1" /> University Program
               </Button>
             </Link>
           </div>
