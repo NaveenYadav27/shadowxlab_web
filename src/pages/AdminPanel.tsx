@@ -1,6 +1,7 @@
 // Admin Panel with User Management, Course Enrollment, Module Assignment, Support, and Audit Log
 import { useState, useEffect, useMemo } from "react";
 import AdminSupportDashboard from "@/components/support/AdminSupportDashboard";
+import { AstraNovaVisitorAnalytics } from "@/components/astranova/AstraNovaVisitorAnalytics";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -943,11 +944,12 @@ const AdminPanel = () => {
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-3xl grid-cols-5">
+            <TabsList className="grid w-full max-w-4xl grid-cols-6">
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="reports">Reports</TabsTrigger>
               <TabsTrigger value="create">Invite</TabsTrigger>
               <TabsTrigger value="support">Support</TabsTrigger>
+              <TabsTrigger value="visitors">Visitors</TabsTrigger>
               <TabsTrigger value="audit">Audit</TabsTrigger>
             </TabsList>
 
