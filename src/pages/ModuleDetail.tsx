@@ -31,7 +31,8 @@ import { WorkdayScenario } from "@/simulation/workday/types";
 import { CyberOPSAlignmentPanel } from "@/components/modules/CyberOPSAlignmentPanel";
 import { useAnalystRole } from "@/hooks/useAnalystRole";
 import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTierMapping";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
+import { AstraNovaModuleToggle } from "@/components/modules/AstraNovaModuleToggle";
 
 const ModuleDetail = () => {
   // Portal redirect: if user has a portal role, redirect to their portal KB
