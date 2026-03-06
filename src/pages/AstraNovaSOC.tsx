@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AstraNovaVisitorGate } from "@/components/astranova/AstraNovaVisitorGate";
+import { AstraNovaVisitorGate, AstraNovaAccessTimer } from "@/components/astranova/AstraNovaVisitorGate";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,7 @@ export default function AstraNovaSOC() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
+      <AstraNovaAccessTimer />
       <main className="pt-20 pb-16">
         <section className="px-6 py-6 max-w-7xl mx-auto">
           <div className="flex items-center gap-3 mb-6">

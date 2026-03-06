@@ -82,6 +82,7 @@ export type Database = {
       }
       astranova_visitors: {
         Row: {
+          access_expires_at: string | null
           browser: string | null
           browser_version: string | null
           city: string | null
@@ -89,8 +90,11 @@ export type Database = {
           created_at: string
           device_type: string | null
           email: string
+          email_otp: string | null
+          email_verified: boolean
           first_visit_at: string
           full_name: string
+          fully_verified: boolean
           id: string
           ip_address: string | null
           isp: string | null
@@ -99,7 +103,10 @@ export type Database = {
           latitude: number | null
           longitude: number | null
           mobile: string | null
+          mobile_otp: string | null
+          mobile_verified: boolean
           operating_system: string | null
+          otp_created_at: string | null
           page_visited: string
           pages_viewed: string[]
           referrer: string | null
@@ -114,6 +121,7 @@ export type Database = {
           utm_source: string | null
         }
         Insert: {
+          access_expires_at?: string | null
           browser?: string | null
           browser_version?: string | null
           city?: string | null
@@ -121,8 +129,11 @@ export type Database = {
           created_at?: string
           device_type?: string | null
           email: string
+          email_otp?: string | null
+          email_verified?: boolean
           first_visit_at?: string
           full_name: string
+          fully_verified?: boolean
           id?: string
           ip_address?: string | null
           isp?: string | null
@@ -131,7 +142,10 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           mobile?: string | null
+          mobile_otp?: string | null
+          mobile_verified?: boolean
           operating_system?: string | null
+          otp_created_at?: string | null
           page_visited?: string
           pages_viewed?: string[]
           referrer?: string | null
@@ -146,6 +160,7 @@ export type Database = {
           utm_source?: string | null
         }
         Update: {
+          access_expires_at?: string | null
           browser?: string | null
           browser_version?: string | null
           city?: string | null
@@ -153,8 +168,11 @@ export type Database = {
           created_at?: string
           device_type?: string | null
           email?: string
+          email_otp?: string | null
+          email_verified?: boolean
           first_visit_at?: string
           full_name?: string
+          fully_verified?: boolean
           id?: string
           ip_address?: string | null
           isp?: string | null
@@ -163,7 +181,10 @@ export type Database = {
           latitude?: number | null
           longitude?: number | null
           mobile?: string | null
+          mobile_otp?: string | null
+          mobile_verified?: boolean
           operating_system?: string | null
+          otp_created_at?: string | null
           page_visited?: string
           pages_viewed?: string[]
           referrer?: string | null
