@@ -1,11 +1,30 @@
+import { useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { NetworkArchitectureMap } from "@/components/astranova/NetworkArchitectureMap";
+import { AstraNovaVisitorGate } from "@/components/astranova/AstraNovaVisitorGate";
 import { Building2, ArrowRight, Shield, Network, Users, Server } from "lucide-react";
 
 export default function AstraNovaCompany() {
+  const [hasAccess, setHasAccess] = useState(() => {
+    try {
+      const stored = localStorage.getItem("astranova_visitor_access");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        return parsed.granted && Date.now() - parsed.timestamp < 24 * 60 * 60 * 1000;
+      }
+    } catch { /* ignore */ }
+    return false;
+  });
+
+  const handleAccessGranted = useCallback(() => setHasAccess(true), []);
+
+  if (!hasAccess) {
+    return <AstraNovaVisitorGate onAccessGranted={handleAccessGranted} />;
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Header />
