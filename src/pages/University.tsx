@@ -141,6 +141,9 @@ export default function University() {
               </div>
             )}
           </section>
+
+          {/* LMS Curriculum Calculator — public */}
+          <LMSCurriculumCalculator />
         </main>
         <Footer />
       </div>
