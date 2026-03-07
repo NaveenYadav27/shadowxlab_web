@@ -550,6 +550,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_attempts: {
+        Row: {
+          attempted_at: string
+          concept_id: string
+          correct_answers: number
+          created_at: string
+          day_number: number
+          id: string
+          score: number
+          time_spent_seconds: number
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          concept_id: string
+          correct_answers?: number
+          created_at?: string
+          day_number: number
+          id?: string
+          score?: number
+          time_spent_seconds?: number
+          total_questions?: number
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          concept_id?: string
+          correct_answers?: number
+          created_at?: string
+          day_number?: number
+          id?: string
+          score?: number
+          time_spent_seconds?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       research_telemetry: {
         Row: {
           astranova_zone: string | null
@@ -932,6 +971,48 @@ export type Database = {
           user_id?: string
           user_name?: string | null
           user_role?: string | null
+        }
+        Relationships: []
+      }
+      university_assignments: {
+        Row: {
+          assigned_by: string
+          assignment_type: string
+          college_name: string | null
+          created_at: string
+          department: string | null
+          end_date: string
+          id: string
+          is_active: boolean
+          start_date: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          assigned_by: string
+          assignment_type?: string
+          college_name?: string | null
+          created_at?: string
+          department?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          assignment_type?: string
+          college_name?: string | null
+          created_at?: string
+          department?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
