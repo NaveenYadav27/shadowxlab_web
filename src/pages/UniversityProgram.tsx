@@ -21,7 +21,7 @@ import {
   Building2, Calendar, Clock, CheckCircle2, MapPin, Database, Cloud
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ConceptLearningEngine } from "@/components/university/ConceptLearningEngine";
+import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 
 // 6-Day Program Structure
@@ -276,10 +276,12 @@ export default function UniversityProgram() {
                       </Card>
                     )}
 
-                    {/* Interactive Learning Engine */}
-                    <ConceptLearningEngine
+                    {/* Interactive Learning Engine — 4-step flow */}
+                    <UniversityConceptEngine
                       concepts={getConceptsByDay(d.day)}
                       dayNumber={d.day}
+                      simRoute={d.simRoute}
+                      zoneLabel={d.zoneLabel}
                     />
                   </div>
 
