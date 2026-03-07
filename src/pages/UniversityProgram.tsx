@@ -29,7 +29,7 @@ const programDays = [
   {
     day: 1,
     title: "Digital & System Foundations",
-    concepts: ["Digital Data", "Binary Basics", "Storage Systems", "Operating Systems", "File Systems"],
+    concepts: ["Digital Data", "Binary Basics", "Storage Systems", "Operating Systems", "File Systems", "Computer Architecture", "Data Encoding", "Virtualization", "Cloud Fundamentals", "Backup & Recovery", "Networking Basics", "Cybersecurity Overview"],
     zone: "workstation",
     zoneLabel: "Employee Workstation",
     zoneIcon: Laptop,
@@ -41,7 +41,7 @@ const programDays = [
   {
     day: 2,
     title: "System Internals & Control",
-    concepts: ["Processes", "Memory Management", "File Permissions", "System Security", "Endpoint Protection"],
+    concepts: ["Processes", "Memory Management", "File Permissions", "System Security", "Endpoint Protection", "System Logging", "Service Management", "Windows Registry", "Scheduled Tasks", "User Account Mgmt", "Patch Management", "Boot Security"],
     zone: "endpoint",
     zoneLabel: "Endpoint Security",
     zoneIcon: Monitor,
@@ -53,7 +53,7 @@ const programDays = [
   {
     day: 3,
     title: "Networking & Connectivity",
-    concepts: ["IP Addressing", "DNS", "Packet Flow", "Ports & Protocols", "Network Segmentation"],
+    concepts: ["IP Addressing", "DNS", "Packet Flow", "Ports & Protocols", "Network Segmentation", "OSI Model", "TCP vs UDP", "Switching & VLANs", "Routing", "Wireless Security", "VPN & Tunneling", "Network Monitoring"],
     zone: "network",
     zoneLabel: "Corporate Network",
     zoneIcon: Network,
@@ -65,7 +65,7 @@ const programDays = [
   {
     day: 4,
     title: "Identity & Access Management",
-    concepts: ["Authentication", "Authorization", "MFA", "RBAC", "Active Directory"],
+    concepts: ["Authentication", "Authorization", "MFA", "RBAC", "Active Directory", "SSO & Federation", "PAM", "Zero Trust", "Certificate Auth", "LDAP", "Identity Governance", "Access Reviews"],
     zone: "identity",
     zoneLabel: "Identity Zone",
     zoneIcon: Users,
@@ -77,7 +77,7 @@ const programDays = [
   {
     day: 5,
     title: "Threat Awareness",
-    concepts: ["Malware", "Phishing", "Social Engineering", "Network Attacks", "Attack Chains"],
+    concepts: ["Malware", "Phishing", "Social Engineering", "Network Attacks", "Attack Chains", "Ransomware", "Insider Threats", "Supply Chain Attacks", "Web App Attacks", "Threat Intelligence", "Vulnerability Mgmt", "Threat Modeling"],
     zone: "soc",
     zoneLabel: "SOC Operations",
     zoneIcon: Eye,
@@ -89,7 +89,7 @@ const programDays = [
   {
     day: 6,
     title: "Security Operations",
-    concepts: ["Security Monitoring", "SIEM", "Incident Response", "Digital Forensics", "Compliance"],
+    concepts: ["Security Monitoring", "SIEM", "Incident Response", "Digital Forensics", "Compliance", "SOAR & Automation", "Threat Hunting", "Log Analysis", "Network Forensics", "Security Governance", "SOC Career Paths", "Capstone Investigation"],
     zone: "soc",
     zoneLabel: "SOC — Incident Response",
     zoneIcon: Shield,
