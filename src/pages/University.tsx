@@ -42,6 +42,7 @@ const instructorMaterials = programDays.map(d => ({
 export default function University() {
   const { user } = useAuth();
   const { hasAccess, isRegistered, isLoading } = useUniversityAccess();
+  const { formatted, percent, expired, remaining } = useFreeSessionTimer();
   const [activeDay, setActiveDay] = useState("1");
   const isAdmin = isRootSuperAdmin(user?.email);
 
@@ -49,7 +50,7 @@ export default function University() {
   const isFullAccess = user && (isAdmin || hasAccess);
   const isLoggedInNotRegistered = user && !isRegistered && !isAdmin;
   const isLoggedInAwaitingAssignment = user && isRegistered && !hasAccess && !isAdmin;
-  const isPublicView = !user;
+  const isFreeSession = !user || (!isFullAccess && !isLoggedInNotRegistered && !isLoggedInAwaitingAssignment);
 
   // Loading state for authenticated users
   if (user && isLoading) {
