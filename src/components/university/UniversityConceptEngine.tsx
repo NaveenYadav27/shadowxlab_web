@@ -473,6 +473,28 @@ export function UniversityConceptEngine({ concepts, dayNumber, simRoute, zoneLab
 
             <p className="text-sm text-muted-foreground"><SecurityTermHighlighter text={concept.project.description} /></p>
 
+            {/* Zero-Knowledge Lab Guide */}
+            {(() => {
+              const research = getResearchContent(concept.id);
+              if (!research) return null;
+              return (
+                <Collapsible>
+                  <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-left">
+                    <div className="flex items-center gap-2">
+                      <GraduationCap className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-bold text-primary">Never done a lab before? Read this first</span>
+                    </div>
+                    <ChevronDown className="w-4 h-4 text-primary transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-2 px-4 py-3 rounded-lg border border-border/30 bg-card/50">
+                    <p className="text-sm text-foreground/80 leading-relaxed">
+                      <SecurityTermHighlighter text={research.labZeroKnowledge} />
+                    </p>
+                  </CollapsibleContent>
+                </Collapsible>
+              );
+            })()}
+
             <Card className="border-border/50">
               <CardContent className="p-4">
                 <h4 className="text-sm font-bold mb-3 flex items-center gap-2">
