@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 import { StudentResearchRegistration } from "@/components/astranova/StudentResearchRegistration";
 import { ActivityLog } from "@/components/astranova/ActivityLog";
 import { InvestigationTimeline, sampleDataLeakTimeline } from "@/components/astranova/InvestigationTimeline";
 import { InstructorMaterialGenerator } from "@/components/astranova/InstructorMaterialGenerator";
 import { useAuth } from "@/hooks/useAuth";
 import { useUniversityAccess } from "@/hooks/useUniversityAccess";
+import { useFreeSessionTimer } from "@/hooks/useFreeSessionTimer";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
@@ -20,7 +22,7 @@ import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCa
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight,
-  BookOpen, FlaskConical, Building2, Calendar, MapPin, Laptop, AlertTriangle
+  BookOpen, FlaskConical, Building2, Calendar, MapPin, Laptop, AlertTriangle, Clock, Timer
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +42,7 @@ const instructorMaterials = programDays.map(d => ({
 export default function University() {
   const { user } = useAuth();
   const { hasAccess, isRegistered, isLoading } = useUniversityAccess();
+  const { formatted, percent, expired, remaining } = useFreeSessionTimer();
   const [activeDay, setActiveDay] = useState("1");
   const isAdmin = isRootSuperAdmin(user?.email);
 
@@ -47,7 +50,7 @@ export default function University() {
   const isFullAccess = user && (isAdmin || hasAccess);
   const isLoggedInNotRegistered = user && !isRegistered && !isAdmin;
   const isLoggedInAwaitingAssignment = user && isRegistered && !hasAccess && !isAdmin;
-  const isPublicView = !user;
+  const isFreeSession = !user || (!isFullAccess && !isLoggedInNotRegistered && !isLoggedInAwaitingAssignment);
 
   // Loading state for authenticated users
   if (user && isLoading) {
@@ -76,45 +79,40 @@ export default function University() {
     );
   }
 
-  // If no full access, show public view with curriculum preview + CTA
-  if (!isFullAccess) {
+  // Free session expired
+  if (isFreeSession && expired) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
         <main className="pt-20 pb-16">
           <ProgramOverview />
-
-          {/* Curriculum Preview — Day-by-Day */}
-          <section className="max-w-5xl mx-auto px-4 mt-8">
-            <h2 className="font-display text-xl font-bold text-center mb-6">6-Day Curriculum Overview</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {programDays.map(d => (
-                <Card key={d.day} className="border-border/40 bg-card/60">
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className={cn("w-8 h-8 rounded-lg border flex items-center justify-center bg-card/80", d.zoneColor)}>
-                        <d.zoneIcon className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">Day {d.day}</p>
-                        <p className="text-sm font-bold">{d.title}</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {d.concepts.map(c => (
-                        <Badge key={c} variant="secondary" className="text-[9px] px-1.5 py-0">{c}</Badge>
-                      ))}
-                    </div>
-                    <p className="text-[10px] text-muted-foreground/60 mt-2">
-                      <MapPin className="w-3 h-3 inline mr-1" />{d.zoneLabel}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
+          <section className="max-w-lg mx-auto px-4 mt-10 text-center">
+            <div className="p-8 rounded-xl border border-destructive/30 bg-destructive/5">
+              <Timer className="w-10 h-10 mx-auto mb-4 text-destructive" />
+              <h3 className="font-display text-xl font-bold mb-2">Free Session Expired</h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Your 2-hour free preview has ended. Register to continue learning with full access to all 72 concepts, labs, and simulations.
+              </p>
+              <div className="flex items-center justify-center gap-3">
+                <Link to="/signin"><Button variant="outline">Sign In</Button></Link>
+                <Link to="/register"><Button>Register Now <ArrowRight className="w-4 h-4 ml-1" /></Button></Link>
+              </div>
             </div>
           </section>
+          <LMSCurriculumCalculator />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-          {/* Status Banner */}
+  // If no full access and not free session, show curriculum preview + CTA
+  if (!isFullAccess && !isFreeSession) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <Header />
+        <main className="pt-20 pb-16">
+          <ProgramOverview />
           <section className="max-w-4xl mx-auto px-4 mt-10 text-center">
             {isLoggedInAwaitingAssignment ? (
               <div className="p-6 rounded-xl border border-amber-500/30 bg-amber-500/5">
@@ -122,9 +120,6 @@ export default function University() {
                 <h3 className="font-display text-lg font-bold mb-2">Registration Complete — Awaiting Assignment</h3>
                 <p className="text-sm text-muted-foreground mb-2">
                   Your student registration has been received. Access will be granted once your institution admin assigns you to this program.
-                </p>
-                <p className="text-xs text-muted-foreground/60">
-                  Contact your college coordinator if you believe this is an error.
                 </p>
               </div>
             ) : (
@@ -141,8 +136,6 @@ export default function University() {
               </div>
             )}
           </section>
-
-          {/* LMS Curriculum Calculator — public */}
           <LMSCurriculumCalculator />
         </main>
         <Footer />
@@ -150,7 +143,7 @@ export default function University() {
     );
   }
 
-  // Full access — program view
+  // Full access or free session — program view
   const currentDay = programDays.find(d => String(d.day) === activeDay)!;
 
   return (
@@ -158,6 +151,29 @@ export default function University() {
       <Header />
       <main className="pt-20 pb-16">
         <ProgramOverview />
+
+        {/* Free Session Timer Banner */}
+        {isFreeSession && (
+          <section className="max-w-5xl mx-auto px-4 mt-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5">
+              <Clock className="w-5 h-5 text-primary shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium">Free Session — No Registration Required</span>
+                  <span className={cn("text-xs font-mono font-bold", remaining < 600 ? "text-destructive" : "text-primary")}>
+                    {formatted} remaining
+                  </span>
+                </div>
+                <Progress value={100 - percent} className="h-1.5" />
+              </div>
+              <Link to="/register">
+                <Button size="sm" variant="outline" className="shrink-0 text-xs h-7">
+                  Register for Full Access
+                </Button>
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* Progress Dashboard */}
         <section className="max-w-6xl mx-auto px-4 mt-6">

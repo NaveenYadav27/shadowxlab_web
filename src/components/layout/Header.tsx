@@ -13,6 +13,7 @@ const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "AstraNova", path: "/astranova" },
+  { label: "University", path: "/university" },
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Demo", path: "/demo" },
 ];
