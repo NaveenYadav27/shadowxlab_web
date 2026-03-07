@@ -1,37 +1,28 @@
 // Academic PowerPoint Generator for University Cybersecurity Program
 // Produces clean, instructor-ready slide decks with structured teaching format
+// SLIDE DIMENSIONS: 10" × 7.5" (16:9) — Safe content: y 0.1–6.6, footer: y 6.8–7.2
 import PptxGenJS from "pptxgenjs";
 import type { ConceptContent } from "@/data/universityProgramContent";
-import { socGlossary, type GlossaryEntry } from "@/data/socGlossary";
+import { socGlossary } from "@/data/socGlossary";
 
 // ═══════════════════════════════════════════════════════════
 // Theme definitions
 // ═══════════════════════════════════════════════════════════
 
 const BRAND = {
-  bg: "0B1120",
-  bgAlt: "111B2E",
-  primary: "3B82F6",
-  accent: "06B6D4",
-  gold: "F59E0B",
-  rose: "F43F5E",
-  emerald: "10B981",
-  white: "F8FAFC",
-  muted: "94A3B8",
-  border: "1E293B",
+  bg: "0B1120",      bgAlt: "111B2E",     bgCard: "151F38",
+  primary: "3B82F6",  accent: "06B6D4",    gold: "F59E0B",
+  rose: "F43F5E",     emerald: "10B981",   purple: "8B5CF6",
+  white: "F8FAFC",    muted: "94A3B8",     border: "1E293B",
+  cardBorder: "253552",
 };
 
 const NOBRAND = {
-  bg: "FFFFFF",
-  bgAlt: "F1F5F9",
-  primary: "1E40AF",
-  accent: "0369A1",
-  gold: "B45309",
-  rose: "BE123C",
-  emerald: "047857",
-  white: "0F172A",
-  muted: "475569",
-  border: "CBD5E1",
+  bg: "FFFFFF",       bgAlt: "F8FAFC",     bgCard: "F1F5F9",
+  primary: "1E40AF",  accent: "0369A1",    gold: "B45309",
+  rose: "BE123C",     emerald: "047857",   purple: "6D28D9",
+  white: "0F172A",    muted: "475569",     border: "E2E8F0",
+  cardBorder: "CBD5E1",
 };
 
 const DAY_COLORS: Record<number, { color: string; label: string; zone: string; zoneVlan: string }> = {
@@ -43,190 +34,173 @@ const DAY_COLORS: Record<number, { color: string; label: string; zone: string; z
   6: { color: "FBBF24", label: "Security Operations", zone: "SOC — Incident Response", zoneVlan: "VLAN 100 — SOC" },
 };
 
-export interface PPTOptions {
-  branded?: boolean;
-}
-
+export interface PPTOptions { branded?: boolean; }
 type Theme = typeof BRAND;
 
+// Slide safe zones
+const SZ = {
+  W: 10,        // slide width
+  H: 7.5,       // slide height
+  MARGIN: 0.5,  // left/right margin
+  CW: 9.0,      // content width (10 - 2×0.5)
+  TOP: 0.15,    // top content start (below top bar)
+  TITLE_Y: 0.25,
+  TITLE_H: 0.55,
+  SUB_Y: 0.85,
+  SUB_H: 0.3,
+  BODY_TOP: 1.25,  // where body content starts
+  BODY_BOT: 6.5,   // where body content must end
+  FOOTER_Y: 6.75,
+  SLIDE_NUM_Y: 6.75,
+};
+
 // ═══════════════════════════════════════════════════════════
-// Utility: Text processing for academic slides
+// Text processing utilities
 // ═══════════════════════════════════════════════════════════
 
-/** Convert a paragraph into short bullet points (max 10 words each) */
-function toBullets(text: string, maxBullets = 6): string[] {
-  // Split on sentences
-  const sentences = text
-    .replace(/\.\s+/g, ".|")
-    .split("|")
-    .map(s => s.trim())
-    .filter(s => s.length > 3);
-
+function toBullets(text: string, maxBullets = 5): string[] {
+  const sentences = text.replace(/\.\s+/g, ".|").split("|").map(s => s.trim()).filter(s => s.length > 3);
   const bullets: string[] = [];
   for (const sentence of sentences) {
     if (bullets.length >= maxBullets) break;
-    // Trim to ~10 words
     const words = sentence.replace(/\.$/, "").split(/\s+/);
-    if (words.length <= 10) {
-      bullets.push(words.join(" "));
-    } else {
-      bullets.push(words.slice(0, 10).join(" ") + "…");
-    }
+    bullets.push(words.length <= 12 ? words.join(" ") : words.slice(0, 12).join(" ") + "…");
   }
   return bullets;
 }
 
-/** Extract key technical terms from text that match the glossary */
+function shortenTo(text: string, maxWords: number): string {
+  const words = text.split(/\s+/);
+  return words.length <= maxWords ? text : words.slice(0, maxWords).join(" ") + "…";
+}
+
 function extractGlossaryTerms(concept: ConceptContent, count = 10): { term: string; definition: string }[] {
-  const allText = [
-    concept.definition,
-    concept.whyItMatters,
-    concept.securityRelevance,
-    concept.realWorldExample,
-    ...concept.keyPoints,
-  ].join(" ").toLowerCase();
-
+  const allText = [concept.definition, concept.whyItMatters, concept.securityRelevance, concept.realWorldExample, ...concept.keyPoints].join(" ").toLowerCase();
   const found: { term: string; definition: string }[] = [];
-  const glossaryKeys = Object.keys(socGlossary);
 
-  for (const key of glossaryKeys) {
+  for (const key of Object.keys(socGlossary)) {
     if (found.length >= count) break;
     if (allText.includes(key)) {
       const entry = socGlossary[key];
-      found.push({
-        term: entry.term,
-        definition: entry.definition.split(".")[0] + ".",
-      });
+      found.push({ term: entry.term, definition: entry.definition.split(".")[0] + "." });
     }
   }
 
-  // If not enough from glossary, generate from key points
+  // Supplement from key points if not enough
   if (found.length < 6) {
-    const conceptTerms = extractTermsFromKeyPoints(concept);
-    for (const ct of conceptTerms) {
+    for (const kp of concept.keyPoints) {
       if (found.length >= count) break;
-      if (!found.some(f => f.term.toLowerCase() === ct.term.toLowerCase())) {
-        found.push(ct);
+      const m = kp.match(/^([^—–:]+)[—–:]\s*(.+)$/);
+      if (m && m[1].trim().length < 35 && m[1].trim().length > 2) {
+        const t = m[1].trim();
+        if (!found.some(f => f.term.toLowerCase() === t.toLowerCase())) {
+          found.push({ term: t, definition: m[2].trim().split(".")[0] + "." });
+        }
       }
     }
   }
-
   return found.slice(0, count);
 }
 
-/** Extract terminology from definition and key points */
-function extractTermsFromKeyPoints(concept: ConceptContent): { term: string; definition: string }[] {
-  const terms: { term: string; definition: string }[] = [];
-  // Extract capitalized terms or terms before colons/dashes
-  for (const kp of concept.keyPoints) {
-    const colonMatch = kp.match(/^([^—–:]+)[—–:]\s*(.+)$/);
-    if (colonMatch) {
-      const term = colonMatch[1].trim();
-      const def = colonMatch[2].trim();
-      if (term.length < 40 && term.length > 2) {
-        terms.push({ term, definition: def.split(".")[0] + "." });
-      }
-    }
-  }
-  return terms;
-}
-
-/** Shorten text to N words */
-function shortenTo(text: string, maxWords: number): string {
-  const words = text.split(/\s+/);
-  if (words.length <= maxWords) return text;
-  return words.slice(0, maxWords).join(" ") + "…";
-}
-
 // ═══════════════════════════════════════════════════════════
-// Slide helpers
+// Slide construction helpers — all within safe zones
 // ═══════════════════════════════════════════════════════════
 
 function addBg(slide: PptxGenJS.Slide, T: Theme) {
   slide.background = { color: T.bg };
 }
 
-function addTopBar(slide: PptxGenJS.Slide, _pptx: PptxGenJS, color: string) {
-  slide.addShape("rect" as any, { x: 0, y: 0, w: 10, h: 0.06, fill: { color } });
+function addTopBar(slide: PptxGenJS.Slide, color: string, T: Theme) {
+  // Thick accent bar at top
+  slide.addShape("rect" as any, { x: 0, y: 0, w: SZ.W, h: 0.08, fill: { color } });
+}
+
+function addBottomAccent(slide: PptxGenJS.Slide, color: string) {
+  slide.addShape("rect" as any, { x: 0, y: SZ.H - 0.04, w: SZ.W, h: 0.04, fill: { color } });
 }
 
 function addSlideNum(slide: PptxGenJS.Slide, num: number, total: number, T: Theme) {
   slide.addText(`${num} / ${total}`, {
-    x: 8.7, y: 7.0, w: 1, h: 0.3, fontSize: 10, color: T.muted, fontFace: "Arial", align: "right",
+    x: 8.5, y: SZ.SLIDE_NUM_Y, w: 1.2, h: 0.3, fontSize: 9, color: T.muted, fontFace: "Arial", align: "right",
   });
 }
 
-function addFooterBar(slide: PptxGenJS.Slide, footerText: string, T: Theme, branded: boolean) {
+function addFooter(slide: PptxGenJS.Slide, footerText: string, T: Theme, branded: boolean) {
+  // Thin separator line
+  slide.addShape("rect" as any, { x: SZ.MARGIN, y: SZ.FOOTER_Y - 0.08, w: SZ.CW, h: 0.01, fill: { color: T.border } });
   if (branded) {
-    slide.addText(
-      "© ShadowXLab – Proprietary Training Material",
-      { x: 0.3, y: 7.1, w: 5, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial" }
-    );
+    slide.addText("© ShadowXLab – Proprietary Training Material", {
+      x: SZ.MARGIN, y: SZ.FOOTER_Y, w: 4.5, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial",
+    });
     slide.addText(footerText, {
-      x: 5.3, y: 7.1, w: 3.4, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial", align: "right",
+      x: 5, y: SZ.FOOTER_Y, w: 3.5, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial", align: "right",
     });
   } else {
     slide.addText(footerText, {
-      x: 0.3, y: 7.1, w: 9, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial",
+      x: SZ.MARGIN, y: SZ.FOOTER_Y, w: SZ.CW, h: 0.2, fontSize: 7, color: T.muted, fontFace: "Arial",
     });
   }
 }
 
-function slideTitle(slide: PptxGenJS.Slide, title: string, T: Theme) {
+function addTitle(slide: PptxGenJS.Slide, title: string, T: Theme, accentColor?: string) {
+  // Left accent bar beside title
+  if (accentColor) {
+    slide.addShape("rect" as any, { x: SZ.MARGIN - 0.15, y: SZ.TITLE_Y, w: 0.06, h: SZ.TITLE_H, fill: { color: accentColor } });
+  }
   slide.addText(title, {
-    x: 0.5, y: 0.3, w: 9, h: 0.6, fontSize: 28, color: T.white, fontFace: "Arial", bold: true,
+    x: SZ.MARGIN, y: SZ.TITLE_Y, w: SZ.CW, h: SZ.TITLE_H,
+    fontSize: 26, color: T.white, fontFace: "Arial", bold: true, valign: "middle",
   });
 }
 
-function slideSubtitle(slide: PptxGenJS.Slide, text: string, T: Theme) {
+function addSubtitle(slide: PptxGenJS.Slide, text: string, T: Theme) {
   slide.addText(text, {
-    x: 0.5, y: 0.9, w: 9, h: 0.35, fontSize: 14, color: T.muted, fontFace: "Arial", italic: true,
+    x: SZ.MARGIN, y: SZ.SUB_Y, w: SZ.CW, h: SZ.SUB_H,
+    fontSize: 13, color: T.muted, fontFace: "Arial", italic: true, valign: "middle",
   });
 }
 
-/** Add numbered bullet list with large readable font */
-function addBulletList(
-  slide: PptxGenJS.Slide,
-  items: string[],
-  T: Theme,
-  opts: { x?: number; y?: number; w?: number; fontSize?: number; color?: string; spacing?: number; bullet?: string } = {}
+/** Bullet list within safe body zone. Auto-calculates spacing to fit. */
+function addBullets(
+  slide: PptxGenJS.Slide, items: string[], T: Theme,
+  opts: { startY?: number; maxY?: number; fontSize?: number; color?: string; bullet?: string; w?: number; x?: number } = {}
 ) {
-  const { x = 0.5, y = 1.5, w = 9, fontSize = 24, color = T.white, spacing = 0.65, bullet = "•" } = opts;
-  items.slice(0, 6).forEach((item, i) => {
-    const text = shortenTo(item, 10);
-    slide.addText(`${bullet}  ${text}`, {
-      x, y: y + i * spacing, w, h: 0.5,
-      fontSize, color, fontFace: "Arial",
+  const { startY = SZ.BODY_TOP, maxY = SZ.BODY_BOT, fontSize = 22, color = T.white, bullet = "•", w = SZ.CW, x = SZ.MARGIN } = opts;
+  const safeItems = items.slice(0, 6);
+  const availH = maxY - startY;
+  const spacing = Math.min(0.85, availH / safeItems.length);
+
+  safeItems.forEach((item, i) => {
+    slide.addText(`${bullet}  ${shortenTo(item, 12)}`, {
+      x, y: startY + i * spacing, w, h: spacing * 0.9,
+      fontSize, color, fontFace: "Arial", valign: "middle",
     });
   });
 }
 
+/** Card box with optional left accent bar */
+function addCard(
+  slide: PptxGenJS.Slide, x: number, y: number, w: number, h: number,
+  T: Theme, accentColor?: string
+) {
+  slide.addShape("roundRect" as any, {
+    x, y, w, h, fill: { color: T.bgCard }, rectRadius: 0.1,
+    line: { color: T.cardBorder, width: 0.8 },
+  });
+  if (accentColor) {
+    slide.addShape("rect" as any, { x: x + 0.02, y: y + 0.15, w: 0.06, h: h - 0.3, fill: { color: accentColor } });
+  }
+}
+
 // ═══════════════════════════════════════════════════════════
 // PER-CONCEPT ACADEMIC DECK — 14 slides
-// ═══════════════════════════════════════════════════════════
-// S1:  Title Slide
-// S2:  Concept Objectives
-// S3:  Formal Definition
-// S4:  Terminology Breakdown
-// S5:  Core Concept Explanation
-// S6:  Concept Diagram / Visual
-// S7:  Cybersecurity Context
-// S8:  Real-World Scenario
-// S9:  Practical Activity / Lab
-// S10: Lab Procedure
-// S11: Assessment Questions
-// S12: Role Relevance
-// S13: Glossary
-// S14: Concept Recap
 // ═══════════════════════════════════════════════════════════
 
 export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {}) {
   const branded = opts.branded !== false;
   const T = branded ? BRAND : NOBRAND;
   const pptx = new PptxGenJS();
-  const programName = branded
-    ? "ShadowXLab — Industry Oriented Cybersecurity Foundation Program"
-    : "Industry Oriented Cybersecurity Foundation Program";
+  const programName = branded ? "ShadowXLab — Industry Oriented Cybersecurity Foundation Program" : "Industry Oriented Cybersecurity Foundation Program";
 
   pptx.author = branded ? "ShadowXLab" : "Instructor";
   pptx.company = branded ? "ShadowXLab – Centre for Cybersecurity Excellence" : "Cybersecurity Foundation Program";
@@ -237,450 +211,431 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
   const dayInfo = DAY_COLORS[concept.day] || { color: T.primary, label: "", zone: "", zoneVlan: "" };
   const TOTAL = 14;
   const glossaryTerms = extractGlossaryTerms(concept, 10);
-  const footerText = `Module ${concept.day}: ${dayInfo.label}  |  ${concept.title}`;
+  const ftr = `Module ${concept.day}: ${dayInfo.label}  |  ${concept.title}`;
 
-  // ═══════════════════════════════════════
-  // S1: TITLE SLIDE
-  // ═══════════════════════════════════════
-  const s1 = pptx.addSlide();
-  addBg(s1, T);
-  addTopBar(s1, pptx, dayInfo.color);
-  s1.addShape("rect" as any, { x: 0, y: 7.44, w: 10, h: 0.06, fill: { color: dayInfo.color } });
+  // ── S1: TITLE SLIDE ──────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addBottomAccent(s, dayInfo.color);
 
-  if (branded) {
-    s1.addText("SHADOWXLAB", {
-      x: 0.5, y: 1.0, w: 9, h: 0.5, fontSize: 14, color: T.accent, fontFace: "Arial", bold: true, charSpacing: 8,
+    // Decorative side accent
+    s.addShape("rect" as any, { x: 0, y: 0.08, w: 0.08, h: 7.38, fill: { color: dayInfo.color + "40" } });
+
+    if (branded) {
+      s.addText("SHADOWXLAB", { x: 0.6, y: 1.2, w: 8.8, h: 0.4, fontSize: 12, color: T.accent, fontFace: "Arial", bold: true, charSpacing: 6 });
+      s.addText("Centre for Cybersecurity Excellence", { x: 0.6, y: 1.6, w: 8.8, h: 0.3, fontSize: 10, color: T.muted, fontFace: "Arial" });
+    }
+
+    s.addText(concept.title, { x: 0.6, y: 2.4, w: 8.8, h: 1.0, fontSize: 36, color: T.white, fontFace: "Arial", bold: true });
+    s.addShape("rect" as any, { x: 0.6, y: 3.5, w: 2.0, h: 0.04, fill: { color: dayInfo.color } });
+    s.addText(`Module ${concept.day}  ·  ${dayInfo.label}`, { x: 0.6, y: 3.7, w: 8.8, h: 0.4, fontSize: 16, color: dayInfo.color, fontFace: "Arial" });
+    s.addText(programName, { x: 0.6, y: 4.3, w: 8.8, h: 0.35, fontSize: 12, color: T.muted, fontFace: "Arial" });
+
+    // Metadata badges
+    const badges = [`14 Slides`, `1 Lab`, `${concept.quiz.length} Quiz Qs`];
+    badges.forEach((badge, i) => {
+      s.addShape("roundRect" as any, { x: 0.6 + i * 1.8, y: 5.2, w: 1.6, h: 0.4, fill: { color: T.bgCard }, rectRadius: 0.06, line: { color: T.cardBorder, width: 0.6 } });
+      s.addText(badge, { x: 0.6 + i * 1.8, y: 5.2, w: 1.6, h: 0.4, fontSize: 10, color: T.accent, fontFace: "Arial", align: "center", valign: "middle" });
     });
+
+    addSlideNum(s, 1, TOTAL, T);
+    addFooter(s, "", T, branded);
+    s.addNotes(`Introduce: ${concept.title}\nPart of Day ${concept.day}: ${dayInfo.label}\nAstraNova zone: ${dayInfo.zone}`);
   }
-  s1.addText(concept.title, {
-    x: 0.5, y: 2.0, w: 9, h: 1.2, fontSize: 40, color: T.white, fontFace: "Arial", bold: true,
-  });
-  s1.addText(`Module ${concept.day}: ${dayInfo.label}`, {
-    x: 0.5, y: 3.4, w: 9, h: 0.5, fontSize: 18, color: dayInfo.color, fontFace: "Arial",
-  });
-  s1.addText(programName, {
-    x: 0.5, y: 4.2, w: 9, h: 0.4, fontSize: 14, color: T.muted, fontFace: "Arial",
-  });
-  addSlideNum(s1, 1, TOTAL, T);
-  addFooterBar(s1, "", T, branded);
-  // Speaker notes
-  s1.addNotes(`Introduce the concept: ${concept.title}.\nThis concept is part of Day ${concept.day}: ${dayInfo.label}.\nSet context using AstraNova enterprise environment.`);
 
-  // ═══════════════════════════════════════
-  // S2: CONCEPT OBJECTIVES
-  // ═══════════════════════════════════════
-  const s2 = pptx.addSlide();
-  addBg(s2, T);
-  addTopBar(s2, pptx, dayInfo.color);
-  slideTitle(s2, "Learning Objectives", T);
-  slideSubtitle(s2, "After completing this concept, students will be able to:", T);
+  // ── S2: LEARNING OBJECTIVES ──────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, "Learning Objectives", T, dayInfo.color);
+    addSubtitle(s, "After completing this concept, students will be able to:", T);
 
-  const objectives = [
-    `Define ${shortenTo(concept.title, 5)}`,
-    "Understand key terminology",
-    `Explain the ${shortenTo(concept.title, 4)} mechanism`,
-    "Identify cybersecurity implications",
-    "Apply the concept in real environments",
-  ];
-  addBulletList(s2, objectives, T, { y: 1.6, bullet: "✓", color: T.white });
-  addSlideNum(s2, 2, TOTAL, T);
-  addFooterBar(s2, footerText, T, branded);
-  s2.addNotes(`Learning objectives for ${concept.title}.\nEnsure students understand what they will achieve.\nMap objectives to assessment questions at the end.`);
+    const objectives = [
+      `Define ${concept.title} in a cybersecurity context`,
+      "Identify and explain key terminology",
+      "Understand the core mechanism and process",
+      "Recognize cybersecurity implications",
+      "Apply knowledge in enterprise environments",
+    ];
 
-  // ═══════════════════════════════════════
-  // S3: FORMAL DEFINITION
-  // ═══════════════════════════════════════
-  const s3 = pptx.addSlide();
-  addBg(s3, T);
-  addTopBar(s3, pptx, dayInfo.color);
-  slideTitle(s3, "Formal Definition", T);
-
-  // Definition in a styled box — keep it concise on slide
-  const defBullets = toBullets(concept.definition, 4);
-  s3.addShape("roundRect" as any, {
-    x: 0.5, y: 1.4, w: 9, h: defBullets.length * 0.7 + 0.4,
-    fill: { color: T.bgAlt }, rectRadius: 0.1, line: { color: dayInfo.color, width: 1.5 },
-  });
-  defBullets.forEach((b, i) => {
-    s3.addText(`•  ${b}`, {
-      x: 0.8, y: 1.6 + i * 0.7, w: 8.4, h: 0.55,
-      fontSize: 24, color: T.white, fontFace: "Arial",
-    });
-  });
-
-  // Why it matters — concise
-  const whyBullet = shortenTo(concept.whyItMatters, 10);
-  s3.addText("Why It Matters", {
-    x: 0.5, y: 4.8, w: 9, h: 0.5, fontSize: 20, color: T.gold, fontFace: "Arial", bold: true,
-  });
-  s3.addText(`•  ${whyBullet}`, {
-    x: 0.8, y: 5.4, w: 8.4, h: 0.5, fontSize: 24, color: T.white, fontFace: "Arial",
-  });
-  addSlideNum(s3, 3, TOTAL, T);
-  addFooterBar(s3, footerText, T, branded);
-  s3.addNotes(`Full definition:\n${concept.definition}\n\nWhy it matters:\n${concept.whyItMatters}\n\nExpand on each bullet point during lecture.`);
-
-  // ═══════════════════════════════════════
-  // S4: TERMINOLOGY BREAKDOWN
-  // ═══════════════════════════════════════
-  const s4 = pptx.addSlide();
-  addBg(s4, T);
-  addTopBar(s4, pptx, dayInfo.color);
-  slideTitle(s4, "Key Terminology", T);
-  slideSubtitle(s4, "Important terms used in this concept", T);
-
-  const termItems = glossaryTerms.slice(0, 6);
-  termItems.forEach((t, i) => {
-    const yPos = 1.5 + i * 0.85;
-    // Term label
-    s4.addText(t.term, {
-      x: 0.5, y: yPos, w: 2.5, h: 0.5,
-      fontSize: 24, color: dayInfo.color, fontFace: "Arial", bold: true,
-    });
-    // Short definition
-    s4.addText(shortenTo(t.definition, 10), {
-      x: 3.2, y: yPos, w: 6.3, h: 0.5,
-      fontSize: 20, color: T.white, fontFace: "Arial",
-    });
-    if (i < termItems.length - 1) {
-      s4.addShape("line" as any, { x: 0.5, y: yPos + 0.65, w: 9, h: 0, line: { color: T.border, width: 0.5 } });
-    }
-  });
-
-  addSlideNum(s4, 4, TOTAL, T);
-  addFooterBar(s4, footerText, T, branded);
-  s4.addNotes(`Terminology breakdown:\n${termItems.map(t => `${t.term}: ${t.definition}`).join("\n")}\n\nDiscuss each term and ask students for examples.`);
-
-  // ═══════════════════════════════════════
-  // S5: CORE CONCEPT EXPLANATION
-  // ═══════════════════════════════════════
-  const s5 = pptx.addSlide();
-  addBg(s5, T);
-  addTopBar(s5, pptx, dayInfo.color);
-  slideTitle(s5, "Core Concept", T);
-
-  // Convert key points to short bullets
-  const coreBullets = concept.keyPoints.slice(0, 6).map(kp => shortenTo(kp, 10));
-  addBulletList(s5, coreBullets, T, { y: 1.3, spacing: 0.8 });
-
-  addSlideNum(s5, 5, TOTAL, T);
-  addFooterBar(s5, footerText, T, branded);
-  s5.addNotes(`Core explanation of ${concept.title}:\n\n${concept.keyPoints.map((kp, i) => `${i + 1}. ${kp}`).join("\n")}\n\nExpand on each point with real examples.`);
-
-  // ═══════════════════════════════════════
-  // S6: CONCEPT DIAGRAM / VISUAL
-  // ═══════════════════════════════════════
-  const s6 = pptx.addSlide();
-  addBg(s6, T);
-  addTopBar(s6, pptx, dayInfo.color);
-  slideTitle(s6, `${concept.title} — Visual Overview`, T);
-
-  // Generate a process/hierarchy diagram from key points
-  const diagramItems = concept.keyPoints.slice(0, 5);
-  const diagramColors = [dayInfo.color, T.accent, T.primary, T.emerald, T.gold];
-  const boxWidth = 7.0;
-  const boxHeight = 0.7;
-  const startX = 1.5;
-
-  diagramItems.forEach((item, di) => {
-    const yPos = 1.5 + di * 1.1;
-    // Box
-    s6.addShape("roundRect" as any, {
-      x: startX, y: yPos, w: boxWidth, h: boxHeight,
-      fill: { color: diagramColors[di] }, rectRadius: 0.08,
-    });
-    // Label (short)
-    s6.addText(shortenTo(item, 8), {
-      x: startX + 0.2, y: yPos, w: boxWidth - 0.4, h: boxHeight,
-      fontSize: 22, color: T.bg, fontFace: "Arial", bold: true, valign: "middle",
-    });
-    // Arrow between boxes
-    if (di < diagramItems.length - 1) {
-      s6.addText("▼", {
-        x: 4.5, y: yPos + boxHeight, w: 1, h: 0.35,
-        fontSize: 18, color: T.muted, fontFace: "Arial", align: "center",
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, 4.8, T, dayInfo.color);
+    objectives.forEach((obj, i) => {
+      s.addText(`${i + 1}`, {
+        x: 0.75, y: SZ.BODY_TOP + 0.25 + i * 0.85, w: 0.4, h: 0.4,
+        fontSize: 14, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle",
       });
-    }
-  });
-
-  addSlideNum(s6, 6, TOTAL, T);
-  addFooterBar(s6, footerText, T, branded);
-  s6.addNotes(`Visual diagram for ${concept.title}.\nWalk through each stage of the process/hierarchy.\nAsk students to identify connections between stages.`);
-
-  // ═══════════════════════════════════════
-  // S7: CYBERSECURITY CONTEXT
-  // ═══════════════════════════════════════
-  const s7 = pptx.addSlide();
-  addBg(s7, T);
-  addTopBar(s7, pptx, T.rose);
-  slideTitle(s7, "Cybersecurity Context", T);
-
-  const secBullets = toBullets(concept.securityRelevance, 4);
-  secBullets.forEach((b, i) => {
-    s7.addText(`•  ${b}`, {
-      x: 0.5, y: 1.3 + i * 0.8, w: 9, h: 0.6,
-      fontSize: 24, color: T.white, fontFace: "Arial",
+      s.addShape("ellipse" as any, { x: 0.75, y: SZ.BODY_TOP + 0.25 + i * 0.85, w: 0.4, h: 0.4, fill: { color: dayInfo.color } });
+      s.addText(`${i + 1}`, { x: 0.75, y: SZ.BODY_TOP + 0.25 + i * 0.85, w: 0.4, h: 0.4, fontSize: 14, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      s.addText(obj, { x: 1.35, y: SZ.BODY_TOP + 0.25 + i * 0.85, w: 7.8, h: 0.4, fontSize: 20, color: T.white, fontFace: "Arial", valign: "middle" });
     });
-  });
 
-  // Security highlight box
-  s7.addShape("roundRect" as any, {
-    x: 0.5, y: 5.0, w: 9, h: 0.8,
-    fill: { color: branded ? "1C1017" : "FEF2F2" },
-    rectRadius: 0.08, line: { color: T.rose, width: 1.5 },
-  });
-  s7.addText("⚠  Security operations depend on this concept", {
-    x: 0.8, y: 5.1, w: 8.4, h: 0.6,
-    fontSize: 20, color: T.rose, fontFace: "Arial", bold: true, valign: "middle",
-  });
+    addSlideNum(s, 2, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Learning objectives for ${concept.title}.\nMap each objective to assessment at the end.`);
+  }
 
-  addSlideNum(s7, 7, TOTAL, T);
-  addFooterBar(s7, footerText, T, branded);
-  s7.addNotes(`Security context for ${concept.title}:\n\n${concept.securityRelevance}\n\nDiscuss how SOC analysts use this concept daily.\nRelate to MITRE ATT&CK or NIST CSF where applicable.`);
+  // ── S3: FORMAL DEFINITION ────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, "Formal Definition", T, dayInfo.color);
 
-  // ═══════════════════════════════════════
-  // S8: REAL-WORLD SCENARIO
-  // ═══════════════════════════════════════
-  const s8 = pptx.addSlide();
-  addBg(s8, T);
-  addTopBar(s8, pptx, T.primary);
-  slideTitle(s8, "Real-World Scenario", T);
-  slideSubtitle(s8, "AstraNova Enterprise — Operational Example", T);
-
-  const scenarioBullets = toBullets(concept.realWorldExample, 5);
-  scenarioBullets.forEach((b, i) => {
-    s8.addText(`${i + 1}.  ${b}`, {
-      x: 0.5, y: 1.5 + i * 0.75, w: 9, h: 0.55,
-      fontSize: 24, color: T.white, fontFace: "Arial",
+    const defBullets = toBullets(concept.definition, 3);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, defBullets.length * 0.75 + 0.5, T, dayInfo.color);
+    defBullets.forEach((b, i) => {
+      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * 0.7, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
     });
-  });
 
-  // Discussion prompt
-  s8.addShape("roundRect" as any, {
-    x: 0.5, y: 5.6, w: 9, h: 0.7,
-    fill: { color: T.bgAlt }, rectRadius: 0.08,
-  });
-  s8.addText("Discussion: What would you do in this scenario?", {
-    x: 0.8, y: 5.7, w: 8.4, h: 0.5,
-    fontSize: 20, color: T.gold, fontFace: "Arial", italic: true, valign: "middle",
-  });
-
-  addSlideNum(s8, 8, TOTAL, T);
-  addFooterBar(s8, footerText, T, branded);
-  s8.addNotes(`Real-world scenario:\n\n${concept.realWorldExample}\n\nAsk students to discuss in pairs:\n- What happened?\n- What was the impact?\n- How could it be prevented?`);
-
-  // ═══════════════════════════════════════
-  // S9: PRACTICAL ACTIVITY / LAB
-  // ═══════════════════════════════════════
-  const s9 = pptx.addSlide();
-  addBg(s9, T);
-  addTopBar(s9, pptx, T.emerald);
-  slideTitle(s9, "Hands-On Lab", T);
-
-  s9.addText(concept.project.title, {
-    x: 0.5, y: 1.2, w: 9, h: 0.5, fontSize: 26, color: T.emerald, fontFace: "Arial", bold: true,
-  });
-
-  const labDescBullets = toBullets(concept.project.description, 3);
-  labDescBullets.forEach((b, i) => {
-    s9.addText(`•  ${b}`, {
-      x: 0.5, y: 2.0 + i * 0.7, w: 9, h: 0.5,
-      fontSize: 24, color: T.white, fontFace: "Arial",
+    // Why it matters section
+    const whyY = SZ.BODY_TOP + defBullets.length * 0.75 + 1.0;
+    s.addShape("rect" as any, { x: SZ.MARGIN, y: whyY - 0.1, w: 0.06, h: 0.5, fill: { color: T.gold } });
+    s.addText("Why It Matters", { x: 0.7, y: whyY - 0.1, w: 8.5, h: 0.4, fontSize: 18, color: T.gold, fontFace: "Arial", bold: true });
+    const whyBullets = toBullets(concept.whyItMatters, 2);
+    whyBullets.forEach((b, i) => {
+      s.addText(`•  ${b}`, { x: 0.7, y: whyY + 0.4 + i * 0.6, w: 8.5, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
     });
-  });
 
-  // Tools badge row
-  s9.addText("Tools Required", {
-    x: 0.5, y: 4.5, w: 9, h: 0.4, fontSize: 18, color: T.accent, fontFace: "Arial", bold: true,
-  });
-  const toolsText = concept.project.tools.join("  ·  ");
-  s9.addText(toolsText, {
-    x: 0.5, y: 5.0, w: 9, h: 0.5, fontSize: 22, color: T.white, fontFace: "Arial",
-  });
+    addSlideNum(s, 3, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Full definition:\n${concept.definition}\n\nWhy it matters:\n${concept.whyItMatters}`);
+  }
 
-  // Expected outcome
-  s9.addShape("roundRect" as any, {
-    x: 0.5, y: 5.8, w: 9, h: 0.7,
-    fill: { color: branded ? "0D2818" : "ECFDF5" }, rectRadius: 0.08, line: { color: T.emerald, width: 1 },
-  });
-  s9.addText(`Expected: ${shortenTo(concept.project.expectedOutcome, 10)}`, {
-    x: 0.8, y: 5.9, w: 8.4, h: 0.5,
-    fontSize: 18, color: T.emerald, fontFace: "Arial", valign: "middle",
-  });
+  // ── S4: KEY TERMINOLOGY ──────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, "Key Terminology", T, T.accent);
+    addSubtitle(s, "Important terms used in this concept", T);
 
-  addSlideNum(s9, 9, TOTAL, T);
-  addFooterBar(s9, footerText, T, branded);
-  s9.addNotes(`Lab: ${concept.project.title}\n\n${concept.project.description}\n\nTools: ${concept.project.tools.join(", ")}\n\nExpected outcome: ${concept.project.expectedOutcome}`);
+    const terms = glossaryTerms.slice(0, 6);
+    const termSpacing = Math.min(0.82, (SZ.BODY_BOT - SZ.BODY_TOP) / terms.length);
 
-  // ═══════════════════════════════════════
-  // S10: LAB PROCEDURE
-  // ═══════════════════════════════════════
-  const s10 = pptx.addSlide();
-  addBg(s10, T);
-  addTopBar(s10, pptx, T.emerald);
-  slideTitle(s10, "Lab Procedure", T);
-
-  concept.project.steps.slice(0, 6).forEach((step, i) => {
-    s10.addText(`Step ${i + 1}`, {
-      x: 0.5, y: 1.3 + i * 0.9, w: 1.0, h: 0.4,
-      fontSize: 14, color: T.emerald, fontFace: "Arial", bold: true,
+    terms.forEach((t, i) => {
+      const yPos = SZ.BODY_TOP + i * termSpacing;
+      // Term badge
+      s.addShape("roundRect" as any, { x: SZ.MARGIN, y: yPos, w: 2.6, h: termSpacing * 0.7, fill: { color: T.bgCard }, rectRadius: 0.06, line: { color: dayInfo.color, width: 0.8 } });
+      s.addText(t.term, { x: SZ.MARGIN + 0.1, y: yPos, w: 2.4, h: termSpacing * 0.7, fontSize: 18, color: dayInfo.color, fontFace: "Arial", bold: true, valign: "middle" });
+      // Definition
+      s.addText(shortenTo(t.definition, 12), { x: 3.3, y: yPos, w: 6.2, h: termSpacing * 0.7, fontSize: 18, color: T.white, fontFace: "Arial", valign: "middle" });
+      // Separator
+      if (i < terms.length - 1) {
+        s.addShape("rect" as any, { x: 3.3, y: yPos + termSpacing * 0.75, w: 6.2, h: 0.005, fill: { color: T.border } });
+      }
     });
-    s10.addText(shortenTo(step, 10), {
-      x: 1.6, y: 1.3 + i * 0.9, w: 7.9, h: 0.5,
-      fontSize: 24, color: T.white, fontFace: "Arial",
+
+    addSlideNum(s, 4, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Terminology:\n${terms.map(t => `${t.term}: ${t.definition}`).join("\n")}`);
+  }
+
+  // ── S5: CORE CONCEPT ─────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, "Core Concept", T, dayInfo.color);
+
+    const kps = concept.keyPoints.slice(0, 5);
+    const kpSpacing = Math.min(0.95, (SZ.BODY_BOT - SZ.BODY_TOP) / kps.length);
+
+    kps.forEach((kp, i) => {
+      const yPos = SZ.BODY_TOP + i * kpSpacing;
+      const colors = [dayInfo.color, T.accent, T.primary, T.emerald, T.gold];
+      // Numbered circle
+      s.addShape("ellipse" as any, { x: SZ.MARGIN, y: yPos + 0.05, w: 0.4, h: 0.4, fill: { color: colors[i] } });
+      s.addText(`${i + 1}`, { x: SZ.MARGIN, y: yPos + 0.05, w: 0.4, h: 0.4, fontSize: 14, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      // Text
+      s.addText(shortenTo(kp, 12), { x: 1.1, y: yPos, w: 8.4, h: 0.5, fontSize: 22, color: T.white, fontFace: "Arial", valign: "middle" });
     });
-    if (i < Math.min(concept.project.steps.length, 6) - 1) {
-      s10.addShape("line" as any, { x: 0.5, y: 1.3 + i * 0.9 + 0.7, w: 9, h: 0, line: { color: T.border, width: 0.5 } });
-    }
-  });
 
-  addSlideNum(s10, 10, TOTAL, T);
-  addFooterBar(s10, footerText, T, branded);
-  s10.addNotes(`Full lab procedure:\n\n${concept.project.steps.map((s, i) => `Step ${i + 1}: ${s}`).join("\n")}\n\nGuide students through each step.\nAllow 5–10 minutes for completion.`);
+    addSlideNum(s, 5, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Core concept:\n${concept.keyPoints.map((kp, i) => `${i + 1}. ${kp}`).join("\n")}`);
+  }
 
-  // ═══════════════════════════════════════
-  // S11: ASSESSMENT QUESTIONS (MCQs)
-  // ═══════════════════════════════════════
-  const s11 = pptx.addSlide();
-  addBg(s11, T);
-  addTopBar(s11, pptx, T.gold);
-  slideTitle(s11, "Assessment Questions", T);
+  // ── S6: VISUAL DIAGRAM ───────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, `${concept.title} — Visual Overview`, T, T.purple);
 
-  concept.quiz.slice(0, 3).forEach((q, qi) => {
-    const baseY = 1.2 + qi * 1.8;
-    s11.addText(`Q${qi + 1}.  ${shortenTo(q.question, 10)}`, {
-      x: 0.5, y: baseY, w: 9, h: 0.5,
-      fontSize: 24, color: T.white, fontFace: "Arial", bold: true,
+    const items = concept.keyPoints.slice(0, 5);
+    const colors = [dayInfo.color, T.accent, T.primary, T.emerald, T.gold];
+    const boxW = 6.5;
+    const boxH = 0.65;
+    const startX = 1.75;
+    const totalH = items.length * boxH + (items.length - 1) * 0.45;
+    const startY = SZ.BODY_TOP + ((SZ.BODY_BOT - SZ.BODY_TOP - totalH) / 2);
+
+    items.forEach((item, di) => {
+      const yPos = startY + di * (boxH + 0.45);
+      // Shadow effect
+      s.addShape("roundRect" as any, { x: startX + 0.05, y: yPos + 0.05, w: boxW, h: boxH, fill: { color: T.border }, rectRadius: 0.1 });
+      // Main box
+      s.addShape("roundRect" as any, { x: startX, y: yPos, w: boxW, h: boxH, fill: { color: colors[di] }, rectRadius: 0.1 });
+      s.addText(shortenTo(item, 10), { x: startX + 0.25, y: yPos, w: boxW - 0.5, h: boxH, fontSize: 18, color: T.bg, fontFace: "Arial", bold: true, valign: "middle" });
+      // Step number
+      s.addShape("ellipse" as any, { x: startX - 0.45, y: yPos + 0.12, w: 0.35, h: 0.35, fill: { color: colors[di] + "60" } });
+      s.addText(`${di + 1}`, { x: startX - 0.45, y: yPos + 0.12, w: 0.35, h: 0.35, fontSize: 11, color: T.white, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      // Arrow connector
+      if (di < items.length - 1) {
+        s.addText("▼", { x: startX + boxW / 2 - 0.3, y: yPos + boxH, w: 0.6, h: 0.4, fontSize: 16, color: T.muted, fontFace: "Arial", align: "center" });
+      }
     });
-    q.options.forEach((opt, oi) => {
-      const letter = String.fromCharCode(65 + oi);
-      s11.addText(`${letter})  ${shortenTo(opt, 8)}`, {
-        x: 1.0, y: baseY + 0.55 + oi * 0.35, w: 8.5, h: 0.3,
-        fontSize: 20, color: T.muted, fontFace: "Arial",
+
+    addSlideNum(s, 6, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Visual diagram for ${concept.title}.\nDiscuss each stage and relationships between them.`);
+  }
+
+  // ── S7: CYBERSECURITY CONTEXT ────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.rose, T);
+    addTitle(s, "Cybersecurity Context", T, T.rose);
+
+    const secBullets = toBullets(concept.securityRelevance, 4);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, secBullets.length * 0.8 + 0.4, T, T.rose);
+    secBullets.forEach((b, i) => {
+      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.25 + i * 0.75, w: 8.3, h: 0.6, fontSize: 22, color: T.white, fontFace: "Arial" });
+    });
+
+    // Callout box
+    const calloutY = Math.min(SZ.BODY_TOP + secBullets.length * 0.8 + 0.9, 5.4);
+    addCard(s, SZ.MARGIN, calloutY, SZ.CW, 0.65, T, T.rose);
+    s.addText("⚠  Security operations depend on this concept", {
+      x: 0.85, y: calloutY + 0.05, w: 8.3, h: 0.55, fontSize: 18, color: T.rose, fontFace: "Arial", bold: true, valign: "middle",
+    });
+
+    addSlideNum(s, 7, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Security context:\n${concept.securityRelevance}\n\nDiscuss MITRE ATT&CK and NIST CSF relevance.`);
+  }
+
+  // ── S8: REAL-WORLD SCENARIO ──────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.primary, T);
+    addTitle(s, "Real-World Scenario", T, T.primary);
+    addSubtitle(s, "AstraNova Enterprise — Operational Example", T);
+
+    const scenarioBullets = toBullets(concept.realWorldExample, 4);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, scenarioBullets.length * 0.75 + 0.5, T, T.primary);
+    scenarioBullets.forEach((b, i) => {
+      s.addText(`${i + 1}.  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * 0.7, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
+    });
+
+    // Discussion box
+    const discY = Math.min(SZ.BODY_TOP + scenarioBullets.length * 0.75 + 1.0, 5.4);
+    addCard(s, SZ.MARGIN, discY, SZ.CW, 0.6, T, T.gold);
+    s.addText("💬  Discussion: What would you do in this scenario?", {
+      x: 0.85, y: discY + 0.05, w: 8.3, h: 0.5, fontSize: 18, color: T.gold, fontFace: "Arial", italic: true, valign: "middle",
+    });
+
+    addSlideNum(s, 8, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Scenario:\n${concept.realWorldExample}\n\nDiscussion prompts:\n- What happened?\n- What was the impact?\n- How to prevent?`);
+  }
+
+  // ── S9: HANDS-ON LAB ─────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.emerald, T);
+    addTitle(s, "Hands-On Lab", T, T.emerald);
+
+    // Lab title
+    s.addText(concept.project.title, { x: SZ.MARGIN, y: SZ.BODY_TOP, w: SZ.CW, h: 0.45, fontSize: 24, color: T.emerald, fontFace: "Arial", bold: true });
+
+    // Description bullets
+    const labBullets = toBullets(concept.project.description, 3);
+    labBullets.forEach((b, i) => {
+      s.addText(`•  ${b}`, { x: SZ.MARGIN, y: 1.8 + i * 0.6, w: SZ.CW, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
+    });
+
+    // Tools card
+    const toolsY = Math.min(1.8 + labBullets.length * 0.6 + 0.4, 4.0);
+    addCard(s, SZ.MARGIN, toolsY, SZ.CW, 0.85, T, T.accent);
+    s.addText("Tools Required", { x: 0.85, y: toolsY + 0.05, w: 2.5, h: 0.3, fontSize: 12, color: T.accent, fontFace: "Arial", bold: true });
+    s.addText(concept.project.tools.join("  ·  "), { x: 0.85, y: toolsY + 0.35, w: 8.3, h: 0.4, fontSize: 20, color: T.white, fontFace: "Arial" });
+
+    // Expected outcome
+    const outY = Math.min(toolsY + 1.2, 5.5);
+    addCard(s, SZ.MARGIN, outY, SZ.CW, 0.6, T, T.emerald);
+    s.addText(`✓  Expected: ${shortenTo(concept.project.expectedOutcome, 12)}`, {
+      x: 0.85, y: outY + 0.05, w: 8.3, h: 0.5, fontSize: 16, color: T.emerald, fontFace: "Arial", valign: "middle",
+    });
+
+    addSlideNum(s, 9, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Lab: ${concept.project.title}\n${concept.project.description}\nTools: ${concept.project.tools.join(", ")}\nOutcome: ${concept.project.expectedOutcome}`);
+  }
+
+  // ── S10: LAB PROCEDURE ───────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.emerald, T);
+    addTitle(s, "Lab Procedure", T, T.emerald);
+
+    const steps = concept.project.steps.slice(0, 5);
+    const stepSpacing = Math.min(1.0, (SZ.BODY_BOT - SZ.BODY_TOP) / steps.length);
+
+    steps.forEach((step, i) => {
+      const yPos = SZ.BODY_TOP + i * stepSpacing;
+      // Step badge
+      s.addShape("roundRect" as any, { x: SZ.MARGIN, y: yPos + 0.05, w: 0.85, h: 0.4, fill: { color: T.emerald }, rectRadius: 0.05 });
+      s.addText(`Step ${i + 1}`, { x: SZ.MARGIN, y: yPos + 0.05, w: 0.85, h: 0.4, fontSize: 11, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      // Step text
+      s.addText(shortenTo(step, 12), { x: 1.55, y: yPos, w: 7.95, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial", valign: "middle" });
+      // Separator
+      if (i < steps.length - 1) {
+        s.addShape("rect" as any, { x: 1.55, y: yPos + stepSpacing * 0.85, w: 7.95, h: 0.005, fill: { color: T.border } });
+      }
+    });
+
+    addSlideNum(s, 10, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Full procedure:\n${concept.project.steps.map((st, i) => `Step ${i + 1}: ${st}`).join("\n")}\n\nAllow 5–10 minutes.`);
+  }
+
+  // ── S11: ASSESSMENT QUESTIONS ────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.gold, T);
+    addTitle(s, "Assessment Questions", T, T.gold);
+
+    const quizItems = concept.quiz.slice(0, 2);
+    quizItems.forEach((q, qi) => {
+      const baseY = SZ.BODY_TOP + qi * 2.5;
+      // Question card
+      addCard(s, SZ.MARGIN, baseY, SZ.CW, 2.2, T, T.gold);
+      s.addText(`Q${qi + 1}.  ${shortenTo(q.question, 12)}`, {
+        x: 0.85, y: baseY + 0.15, w: 8.3, h: 0.45, fontSize: 22, color: T.white, fontFace: "Arial", bold: true,
+      });
+      q.options.forEach((opt, oi) => {
+        const letter = String.fromCharCode(65 + oi);
+        s.addText(`${letter})  ${shortenTo(opt, 10)}`, {
+          x: 1.2, y: baseY + 0.7 + oi * 0.35, w: 7.9, h: 0.3, fontSize: 18, color: T.muted, fontFace: "Arial",
+        });
       });
     });
-  });
 
-  addSlideNum(s11, 11, TOTAL, T);
-  addFooterBar(s11, footerText, T, branded);
-  // Put answers in speaker notes
-  const answerNotes = concept.quiz.map((q, qi) => {
-    const letter = String.fromCharCode(65 + q.correctIndex);
-    return `Q${qi + 1}: ${q.question}\nAnswer: ${letter}) ${q.options[q.correctIndex]}`;
-  }).join("\n\n");
-  s11.addNotes(`ANSWER KEY (Instructor Only):\n\n${answerNotes}`);
-
-  // ═══════════════════════════════════════
-  // S12: ROLE RELEVANCE
-  // ═══════════════════════════════════════
-  const s12 = pptx.addSlide();
-  addBg(s12, T);
-  addTopBar(s12, pptx, dayInfo.color);
-  slideTitle(s12, "Role Relevance", T);
-  slideSubtitle(s12, "How this concept applies across cybersecurity roles", T);
-
-  const roles = [
-    { role: "SOC Analyst", use: `Monitors ${shortenTo(concept.title, 3)} in alerts` },
-    { role: "Security Engineer", use: `Implements ${shortenTo(concept.title, 3)} controls` },
-    { role: "Incident Responder", use: `Investigates ${shortenTo(concept.title, 3)} events` },
-    { role: "Threat Hunter", use: `Hunts threats related to ${shortenTo(concept.title, 3)}` },
-    { role: "GRC Analyst", use: `Maps ${shortenTo(concept.title, 3)} to compliance` },
-  ];
-
-  roles.forEach((r, i) => {
-    const yPos = 1.5 + i * 0.9;
-    s12.addShape("roundRect" as any, {
-      x: 0.5, y: yPos, w: 2.5, h: 0.6,
-      fill: { color: dayInfo.color }, rectRadius: 0.06,
-    });
-    s12.addText(r.role, {
-      x: 0.5, y: yPos, w: 2.5, h: 0.6,
-      fontSize: 18, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle",
-    });
-    s12.addText(r.use, {
-      x: 3.3, y: yPos, w: 6.2, h: 0.6,
-      fontSize: 22, color: T.white, fontFace: "Arial", valign: "middle",
-    });
-  });
-
-  addSlideNum(s12, 12, TOTAL, T);
-  addFooterBar(s12, footerText, T, branded);
-  s12.addNotes(`Role relevance for ${concept.title}:\n\n${roles.map(r => `${r.role}: ${r.use}`).join("\n")}\n\nDiscuss career paths and how this concept builds professional competency.`);
-
-  // ═══════════════════════════════════════
-  // S13: GLOSSARY
-  // ═══════════════════════════════════════
-  const s13 = pptx.addSlide();
-  addBg(s13, T);
-  addTopBar(s13, pptx, T.accent);
-  slideTitle(s13, "Glossary", T);
-
-  const glossarySlice = glossaryTerms.slice(0, 6);
-  glossarySlice.forEach((g, i) => {
-    const yPos = 1.3 + i * 0.85;
-    s13.addText(g.term, {
-      x: 0.5, y: yPos, w: 3.0, h: 0.5,
-      fontSize: 22, color: T.accent, fontFace: "Arial", bold: true,
-    });
-    s13.addText(shortenTo(g.definition, 10), {
-      x: 3.7, y: yPos, w: 5.8, h: 0.5,
-      fontSize: 20, color: T.white, fontFace: "Arial",
-    });
-  });
-
-  // Remaining terms in speaker notes
-  if (glossaryTerms.length > 6) {
-    const extraTerms = glossaryTerms.slice(6).map(g => `${g.term}: ${g.definition}`).join("\n");
-    s13.addNotes(`Additional glossary terms:\n\n${extraTerms}`);
+    addSlideNum(s, 11, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`ANSWER KEY:\n${concept.quiz.map((q, qi) => `Q${qi + 1}: ${String.fromCharCode(65 + q.correctIndex)}) ${q.options[q.correctIndex]}`).join("\n")}`);
   }
 
-  addSlideNum(s13, 13, TOTAL, T);
-  addFooterBar(s13, footerText, T, branded);
+  // ── S12: ROLE RELEVANCE ──────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addTitle(s, "Role Relevance", T, dayInfo.color);
+    addSubtitle(s, "How this concept applies across cybersecurity roles", T);
 
-  // ═══════════════════════════════════════
-  // S14: CONCEPT RECAP
-  // ═══════════════════════════════════════
-  const s14 = pptx.addSlide();
-  addBg(s14, T);
-  addTopBar(s14, pptx, dayInfo.color);
-  slideTitle(s14, "Key Takeaways", T);
+    const roles = [
+      { role: "SOC Analyst", use: `Monitors ${concept.title} in alerts`, icon: "🔍" },
+      { role: "Security Engineer", use: `Implements ${concept.title} controls`, icon: "🛡" },
+      { role: "Incident Responder", use: `Investigates ${concept.title} events`, icon: "🚨" },
+      { role: "Threat Hunter", use: `Hunts threats via ${concept.title}`, icon: "🎯" },
+      { role: "GRC Analyst", use: `Maps ${concept.title} to compliance`, icon: "📋" },
+    ];
 
-  const takeaways = [
-    `Definition: ${shortenTo(concept.definition.split(".")[0], 8)}`,
-    `Key term: ${glossaryTerms[0]?.term || concept.title}`,
-    `Mechanism: ${shortenTo(concept.keyPoints[0] || "", 8)}`,
-    `Security: ${shortenTo(concept.securityRelevance.split(".")[0], 8)}`,
-    `Lab: ${shortenTo(concept.project.title, 8)}`,
-  ];
-  addBulletList(s14, takeaways, T, { y: 1.3, spacing: 0.9, bullet: "→" });
-
-  // Closing
-  if (branded) {
-    s14.addShape("roundRect" as any, {
-      x: 0.5, y: 6.3, w: 9, h: 0.5, fill: { color: T.bgAlt }, rectRadius: 0.06,
+    const roleSpacing = Math.min(0.95, (SZ.BODY_BOT - SZ.BODY_TOP) / roles.length);
+    roles.forEach((r, i) => {
+      const yPos = SZ.BODY_TOP + i * roleSpacing;
+      const roleColors = [dayInfo.color, T.accent, T.primary, T.emerald, T.gold];
+      // Role badge
+      s.addShape("roundRect" as any, { x: SZ.MARGIN, y: yPos + 0.05, w: 2.4, h: roleSpacing * 0.65, fill: { color: roleColors[i] }, rectRadius: 0.06 });
+      s.addText(r.role, { x: SZ.MARGIN, y: yPos + 0.05, w: 2.4, h: roleSpacing * 0.65, fontSize: 16, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      // Usage
+      s.addText(shortenTo(r.use, 8), { x: 3.2, y: yPos + 0.05, w: 6.3, h: roleSpacing * 0.65, fontSize: 20, color: T.white, fontFace: "Arial", valign: "middle" });
     });
-    s14.addText("ShadowXLab  ·  Centre for Cybersecurity Excellence", {
-      x: 0.5, y: 6.3, w: 9, h: 0.5,
-      fontSize: 12, color: T.accent, fontFace: "Arial", align: "center", valign: "middle",
-    });
+
+    addSlideNum(s, 12, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Role relevance:\n${roles.map(r => `${r.role}: ${r.use}`).join("\n")}`);
   }
 
-  addSlideNum(s14, 14, TOTAL, T);
-  addFooterBar(s14, footerText, T, branded);
-  s14.addNotes(`Recap of ${concept.title}:\n\nDefinition: ${concept.definition}\n\nKey points:\n${concept.keyPoints.join("\n")}\n\nSecurity relevance: ${concept.securityRelevance}\n\nLab: ${concept.project.title}`);
+  // ── S13: GLOSSARY ────────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.accent, T);
+    addTitle(s, "Glossary", T, T.accent);
+
+    const terms = glossaryTerms.slice(0, 6);
+    const termSpacing = Math.min(0.82, (SZ.BODY_BOT - SZ.BODY_TOP) / Math.max(terms.length, 1));
+
+    terms.forEach((g, i) => {
+      const yPos = SZ.BODY_TOP + i * termSpacing;
+      // Bullet indicator
+      s.addShape("ellipse" as any, { x: SZ.MARGIN, y: yPos + 0.12, w: 0.2, h: 0.2, fill: { color: T.accent } });
+      s.addText(g.term, { x: 0.85, y: yPos, w: 2.5, h: termSpacing * 0.7, fontSize: 20, color: T.accent, fontFace: "Arial", bold: true, valign: "middle" });
+      s.addText(shortenTo(g.definition, 12), { x: 3.5, y: yPos, w: 6.0, h: termSpacing * 0.7, fontSize: 18, color: T.white, fontFace: "Arial", valign: "middle" });
+    });
+
+    if (glossaryTerms.length > 6) {
+      s.addNotes(`Additional terms:\n${glossaryTerms.slice(6).map(g => `${g.term}: ${g.definition}`).join("\n")}`);
+    }
+
+    addSlideNum(s, 13, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+  }
+
+  // ── S14: KEY TAKEAWAYS (RECAP) ───────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addBottomAccent(s, dayInfo.color);
+    addTitle(s, "Key Takeaways", T, dayInfo.color);
+
+    const takeaways = [
+      { label: "Definition", text: shortenTo(concept.definition.split(".")[0], 10) },
+      { label: "Key Term", text: glossaryTerms[0]?.term || concept.title },
+      { label: "Core Mechanism", text: shortenTo(concept.keyPoints[0] || "", 10) },
+      { label: "Security", text: shortenTo(concept.securityRelevance.split(".")[0], 10) },
+      { label: "Lab", text: shortenTo(concept.project.title, 8) },
+    ];
+
+    const tkSpacing = Math.min(0.95, (SZ.BODY_BOT - SZ.BODY_TOP - 0.3) / takeaways.length);
+    takeaways.forEach((tk, i) => {
+      const yPos = SZ.BODY_TOP + i * tkSpacing;
+      const colors = [dayInfo.color, T.accent, T.primary, T.rose, T.emerald];
+      s.addShape("rect" as any, { x: SZ.MARGIN, y: yPos + 0.05, w: 0.06, h: tkSpacing * 0.65, fill: { color: colors[i] } });
+      s.addText(tk.label, { x: 0.7, y: yPos, w: 1.8, h: tkSpacing * 0.7, fontSize: 14, color: colors[i], fontFace: "Arial", bold: true, valign: "middle" });
+      s.addText(tk.text, { x: 2.6, y: yPos, w: 6.9, h: tkSpacing * 0.7, fontSize: 20, color: T.white, fontFace: "Arial", valign: "middle" });
+    });
+
+    // Closing brand
+    if (branded) {
+      addCard(s, SZ.MARGIN, 6.0, SZ.CW, 0.45, T);
+      s.addText("ShadowXLab  ·  Centre for Cybersecurity Excellence", {
+        x: SZ.MARGIN, y: 6.0, w: SZ.CW, h: 0.45, fontSize: 11, color: T.accent, fontFace: "Arial", align: "center", valign: "middle",
+      });
+    }
+
+    addSlideNum(s, 14, TOTAL, T);
+    addFooter(s, ftr, T, branded);
+    s.addNotes(`Recap:\nDefinition: ${concept.definition}\nKey points: ${concept.keyPoints.join("; ")}\nLab: ${concept.project.title}`);
+  }
 
   return pptx;
 }
 
 // ═══════════════════════════════════════════════════════════
-// DAY MODULE DECK — 17 slides (academic version)
-// ═══════════════════════════════════════════════════════════
-// S1:  Title
-// S2:  AstraNova Enterprise Context
-// S3–14: One slide per concept (structured academic format)
-// S15: Lab Walkthrough
-// S16: Quiz Questions
-// S17: Summary & Key Takeaways
+// DAY MODULE DECK — 17 slides
 // ═══════════════════════════════════════════════════════════
 
 export function generateDayModulePPT(concepts: ConceptContent[], dayNumber: number, opts: PPTOptions = {}) {
@@ -688,9 +643,7 @@ export function generateDayModulePPT(concepts: ConceptContent[], dayNumber: numb
   const T = branded ? BRAND : NOBRAND;
   const dayInfo = DAY_COLORS[dayNumber] || { color: T.primary, label: `Day ${dayNumber}`, zone: "Enterprise", zoneVlan: "" };
   const TOTAL = 17;
-  const programName = branded
-    ? "ShadowXLab — Industry Oriented Cybersecurity Foundation Program"
-    : "Industry Oriented Cybersecurity Foundation Program";
+  const programName = branded ? "ShadowXLab — Industry Oriented Cybersecurity Foundation Program" : "Industry Oriented Cybersecurity Foundation Program";
 
   const pptx = new PptxGenJS();
   pptx.author = branded ? "ShadowXLab" : "Instructor";
@@ -698,270 +651,223 @@ export function generateDayModulePPT(concepts: ConceptContent[], dayNumber: numb
   pptx.title = `Module ${dayNumber}: ${dayInfo.label}`;
   pptx.layout = "LAYOUT_16x9";
 
-  // ═══════════════════════════════
-  // SLIDE 1: Title
-  // ═══════════════════════════════
-  const s1 = pptx.addSlide();
-  addBg(s1, T);
-  addTopBar(s1, pptx, dayInfo.color);
-  s1.addShape("rect" as any, { x: 0, y: 7.44, w: 10, h: 0.06, fill: { color: dayInfo.color } });
+  // ── S1: TITLE ────────────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addBottomAccent(s, dayInfo.color);
+    s.addShape("rect" as any, { x: 0, y: 0.08, w: 0.08, h: 7.34, fill: { color: dayInfo.color + "40" } });
 
-  if (branded) {
-    s1.addText("SHADOWXLAB", { x: 0.5, y: 0.8, w: 9, h: 0.5, fontSize: 14, color: T.accent, fontFace: "Arial", bold: true, charSpacing: 8 });
+    if (branded) {
+      s.addText("SHADOWXLAB", { x: 0.6, y: 0.8, w: 8.8, h: 0.4, fontSize: 12, color: T.accent, fontFace: "Arial", bold: true, charSpacing: 6 });
+    }
+    s.addText(`MODULE ${dayNumber}`, { x: 0.6, y: 2.0, w: 8.8, h: 0.45, fontSize: 14, color: dayInfo.color, fontFace: "Arial", bold: true, charSpacing: 4 });
+    s.addText(`Day ${dayNumber}: ${dayInfo.label}`, { x: 0.6, y: 2.5, w: 8.8, h: 0.9, fontSize: 34, color: T.white, fontFace: "Arial", bold: true });
+    s.addShape("rect" as any, { x: 0.6, y: 3.5, w: 2.0, h: 0.04, fill: { color: dayInfo.color } });
+    s.addText(programName, { x: 0.6, y: 3.7, w: 8.8, h: 0.35, fontSize: 12, color: T.muted, fontFace: "Arial" });
+    s.addText(`${concepts.length} Concepts  ·  ${concepts.length} Labs  ·  ${concepts.length * 2} Quiz Questions`, {
+      x: 0.6, y: 4.5, w: 8.8, h: 0.4, fontSize: 16, color: dayInfo.color, fontFace: "Arial",
+    });
+
+    addSlideNum(s, 1, TOTAL, T);
+    addFooter(s, "", T, branded);
+    s.addNotes(`Module ${dayNumber}: ${dayInfo.label}\n${concepts.length} concepts, ${concepts.length} labs.\nZone: ${dayInfo.zone} (${dayInfo.zoneVlan})`);
   }
-  s1.addText(`Module ${dayNumber}`, { x: 0.5, y: 2.0, w: 9, h: 0.5, fontSize: 16, color: dayInfo.color, fontFace: "Arial", bold: true, charSpacing: 4 });
-  s1.addText(`Day ${dayNumber}: ${dayInfo.label}`, { x: 0.5, y: 2.6, w: 9, h: 1.0, fontSize: 38, color: T.white, fontFace: "Arial", bold: true });
-  s1.addText(programName, { x: 0.5, y: 3.8, w: 9, h: 0.4, fontSize: 14, color: T.muted, fontFace: "Arial" });
 
-  // Stats
-  s1.addText(`${concepts.length} Concepts  ·  ${concepts.length} Labs  ·  ${concepts.length * 2} Quiz Questions`, {
-    x: 0.5, y: 4.8, w: 9, h: 0.5, fontSize: 18, color: dayInfo.color, fontFace: "Arial",
-  });
-  addSlideNum(s1, 1, TOTAL, T);
-  addFooterBar(s1, "", T, branded);
-  s1.addNotes(`Module ${dayNumber}: ${dayInfo.label}\n\nThis module covers ${concepts.length} concepts with hands-on labs and assessments.\nAstraNova zone: ${dayInfo.zone} (${dayInfo.zoneVlan})`);
+  // ── S2: ASTRANOVA CONTEXT ────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.primary, T);
+    addTitle(s, "AstraNova Enterprise Context", T, T.primary);
+    addSubtitle(s, "Digital twin learning environment", T);
 
-  // ═══════════════════════════════
-  // SLIDE 2: AstraNova Context
-  // ═══════════════════════════════
-  const s2 = pptx.addSlide();
-  addBg(s2, T);
-  addTopBar(s2, pptx, T.primary);
-  slideTitle(s2, "AstraNova Enterprise Context", T);
-  slideSubtitle(s2, "Digital twin learning environment", T);
+    const profile = [
+      "AstraNova Inc. — 1,200 employees",
+      "Hybrid cloud: Azure + AWS + On-prem",
+      "24/7 SOC with L1/L2/L3 analysts",
+      "CrowdStrike, Palo Alto, Splunk stack",
+      `Today's Zone: ${dayInfo.zone}`,
+    ];
+    addBullets(s, profile, T, { startY: SZ.BODY_TOP, fontSize: 22 });
 
-  const profile = [
-    "AstraNova Inc. — 1,200 employees",
-    "Hybrid cloud: Azure + AWS + On-prem",
-    "24/7 SOC with L1/L2/L3 analysts",
-    "CrowdStrike, Palo Alto, Splunk stack",
-    `Today's Zone: ${dayInfo.zone}`,
-  ];
-  addBulletList(s2, profile, T, { y: 1.5, spacing: 0.85 });
+    addSlideNum(s, 2, TOTAL, T);
+    addFooter(s, `Module ${dayNumber}: ${dayInfo.label}`, T, branded);
+    s.addNotes(`AstraNova profile:\n- 1,200 employees, 4 offices\n- On-prem DC + Azure + AWS\n- 10Gbps backbone, VLANs 5/50/100\n- CrowdStrike EDR, Palo Alto FW, Splunk SIEM\n- 24/7 SOC\n\nZone: ${dayInfo.zone} (${dayInfo.zoneVlan})`);
+  }
 
-  addSlideNum(s2, 2, TOTAL, T);
-  addFooterBar(s2, `Module ${dayNumber}: ${dayInfo.label}`, T, branded);
-  s2.addNotes(`AstraNova Enterprise Profile:\n- 1,200 employees across 4 offices + remote\n- Infrastructure: On-prem DC + Azure + AWS\n- Network: 10Gbps backbone, VLANs 5/50/100\n- Security: CrowdStrike EDR, Palo Alto FW, Splunk SIEM\n- SOC: 24/7 with L1/L2/L3, SOAR, Threat Intel\n\nToday's zone: ${dayInfo.zone} (${dayInfo.zoneVlan})`);
-
-  // ═══════════════════════════════
-  // SLIDES 3–14: One per concept
-  // ═══════════════════════════════
+  // ── S3–14: ONE PER CONCEPT ───────────────────────
   concepts.forEach((concept, ci) => {
     const slideNum = 3 + ci;
-    const slide = pptx.addSlide();
-    addBg(slide, T);
-    addTopBar(slide, pptx, dayInfo.color);
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
 
-    // Concept number + title
-    slide.addShape("ellipse" as any, { x: 0.3, y: 0.2, w: 0.55, h: 0.55, fill: { color: dayInfo.color } });
-    slide.addText(`${ci + 1}`, {
-      x: 0.3, y: 0.2, w: 0.55, h: 0.55,
-      fontSize: 18, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle",
-    });
-    slide.addText(concept.title, {
-      x: 1.0, y: 0.2, w: 8.5, h: 0.55,
-      fontSize: 28, color: T.white, fontFace: "Arial", bold: true,
-    });
+    // Number badge + title
+    s.addShape("ellipse" as any, { x: 0.3, y: 0.18, w: 0.5, h: 0.5, fill: { color: dayInfo.color } });
+    s.addText(`${ci + 1}`, { x: 0.3, y: 0.18, w: 0.5, h: 0.5, fontSize: 16, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+    s.addText(concept.title, { x: 0.95, y: 0.15, w: 8.5, h: 0.55, fontSize: 26, color: T.white, fontFace: "Arial", bold: true, valign: "middle" });
 
-    // Definition (2-3 bullets max)
-    const defBullets = toBullets(concept.definition, 3);
-    slide.addText("Definition", {
-      x: 0.5, y: 1.0, w: 5.5, h: 0.4,
-      fontSize: 14, color: dayInfo.color, fontFace: "Arial", bold: true,
-    });
+    // LEFT COLUMN: Definition + Key Insight (within y: 0.9 – 4.2)
+    const leftW = 5.5;
+
+    // Definition card
+    const defBullets = toBullets(concept.definition, 2);
+    addCard(s, 0.3, 0.9, leftW, defBullets.length * 0.55 + 0.5, T, dayInfo.color);
+    s.addText("DEFINITION", { x: 0.55, y: 0.95, w: 2, h: 0.25, fontSize: 9, color: dayInfo.color, fontFace: "Arial", bold: true });
     defBullets.forEach((b, i) => {
-      slide.addText(`•  ${b}`, {
-        x: 0.5, y: 1.4 + i * 0.55, w: 5.5, h: 0.45,
-        fontSize: 20, color: T.white, fontFace: "Arial",
-      });
+      s.addText(`•  ${b}`, { x: 0.55, y: 1.2 + i * 0.5, w: leftW - 0.45, h: 0.45, fontSize: 16, color: T.white, fontFace: "Arial" });
     });
 
-    // Key insight
-    slide.addText("Key Insight", {
-      x: 0.5, y: 3.2, w: 5.5, h: 0.4,
-      fontSize: 14, color: T.rose, fontFace: "Arial", bold: true,
-    });
-    slide.addText(`•  ${shortenTo(concept.securityRelevance.split(".")[0], 10)}`, {
-      x: 0.5, y: 3.6, w: 5.5, h: 0.5,
-      fontSize: 20, color: T.white, fontFace: "Arial",
+    // Key points (compact, y: 2.3 – 4.0)
+    const kpStartY = 0.9 + defBullets.length * 0.55 + 0.65;
+    s.addText("KEY POINTS", { x: 0.3, y: kpStartY, w: 2, h: 0.25, fontSize: 9, color: dayInfo.color, fontFace: "Arial", bold: true });
+    concept.keyPoints.slice(0, 3).forEach((kp, ki) => {
+      s.addText(`▸ ${shortenTo(kp, 8)}`, { x: 0.45, y: kpStartY + 0.3 + ki * 0.4, w: leftW - 0.15, h: 0.35, fontSize: 14, color: T.white, fontFace: "Arial" });
     });
 
-    // RIGHT: Mini diagram
-    slide.addShape("roundRect" as any, {
-      x: 6.3, y: 1.0, w: 3.4, h: 3.2,
-      fill: { color: T.bgAlt }, rectRadius: 0.1, line: { color: T.border, width: 0.8 },
+    // Security insight (y: 4.2 – 4.8)
+    const secY = Math.min(kpStartY + 0.3 + 3 * 0.4 + 0.2, 4.0);
+    addCard(s, 0.3, secY, leftW, 0.65, T, T.rose);
+    s.addText("SECURITY", { x: 0.55, y: secY + 0.05, w: 1.5, h: 0.2, fontSize: 8, color: T.rose, fontFace: "Arial", bold: true });
+    s.addText(shortenTo(concept.securityRelevance.split(".")[0], 10), {
+      x: 0.55, y: secY + 0.25, w: leftW - 0.45, h: 0.35, fontSize: 13, color: T.white, fontFace: "Arial",
     });
-    const miniDiagram = concept.keyPoints.slice(0, 4);
-    miniDiagram.forEach((item, di) => {
-      const boxY = 1.3 + di * 0.7;
-      const boxColor = [dayInfo.color, T.accent, T.primary, T.emerald][di];
-      slide.addShape("roundRect" as any, {
-        x: 6.5, y: boxY, w: 3.0, h: 0.45,
-        fill: { color: boxColor }, rectRadius: 0.05,
-      });
-      slide.addText(shortenTo(item, 6), {
-        x: 6.6, y: boxY, w: 2.8, h: 0.45,
-        fontSize: 12, color: T.bg, fontFace: "Arial", bold: true, valign: "middle",
-      });
-      if (di < miniDiagram.length - 1) {
-        slide.addText("↓", { x: 7.7, y: boxY + 0.4, w: 0.5, h: 0.25, fontSize: 14, color: T.muted, fontFace: "Arial", align: "center" });
+
+    // RIGHT COLUMN: Mini diagram (y: 0.9 – 4.6)
+    const rightX = 6.1;
+    const rightW = 3.6;
+    addCard(s, rightX, 0.9, rightW, secY + 0.65 - 0.9, T);
+    s.addText("DIAGRAM", { x: rightX + 0.2, y: 0.95, w: 2, h: 0.25, fontSize: 9, color: dayInfo.color, fontFace: "Arial", bold: true });
+
+    const miniItems = concept.keyPoints.slice(0, 4);
+    const diagramH = secY + 0.65 - 0.9 - 0.5;
+    const miniSpacing = Math.min(0.7, diagramH / miniItems.length);
+    const miniColors = [dayInfo.color, T.accent, T.primary, T.emerald];
+
+    miniItems.forEach((item, di) => {
+      const boxY = 1.3 + di * miniSpacing;
+      s.addShape("roundRect" as any, { x: rightX + 0.15, y: boxY, w: rightW - 0.3, h: miniSpacing * 0.6, fill: { color: miniColors[di] }, rectRadius: 0.05 });
+      s.addText(shortenTo(item, 5), { x: rightX + 0.25, y: boxY, w: rightW - 0.5, h: miniSpacing * 0.6, fontSize: 10, color: T.bg, fontFace: "Arial", bold: true, valign: "middle" });
+      if (di < miniItems.length - 1) {
+        s.addText("↓", { x: rightX + rightW / 2 - 0.15, y: boxY + miniSpacing * 0.6, w: 0.3, h: miniSpacing * 0.35, fontSize: 12, color: T.muted, fontFace: "Arial", align: "center" });
       }
     });
 
-    // Bottom: Lab + scenario in one line
-    slide.addShape("roundRect" as any, {
-      x: 0.3, y: 4.5, w: 9.4, h: 0.6,
-      fill: { color: T.bgAlt }, rectRadius: 0.06,
-    });
-    slide.addText(`Lab: ${shortenTo(concept.project.title, 8)}`, {
-      x: 0.5, y: 4.55, w: 4.5, h: 0.5,
-      fontSize: 16, color: T.emerald, fontFace: "Arial", bold: true, valign: "middle",
-    });
-    slide.addText(`Tools: ${concept.project.tools.join(" · ")}`, {
-      x: 5.2, y: 4.55, w: 4.3, h: 0.5,
-      fontSize: 14, color: T.accent, fontFace: "Arial", valign: "middle",
-    });
+    // BOTTOM ROW: Lab + Scenario (y: 5.0 – 6.4)
+    const bottomY = Math.min(secY + 0.85, 5.0);
 
-    // Scenario snippet
-    slide.addText("Scenario", {
-      x: 0.5, y: 5.3, w: 9, h: 0.3,
-      fontSize: 14, color: T.primary, fontFace: "Arial", bold: true,
-    });
-    slide.addText(`•  ${shortenTo(concept.realWorldExample, 10)}`, {
-      x: 0.5, y: 5.6, w: 9, h: 0.5,
-      fontSize: 18, color: T.white, fontFace: "Arial",
-    });
+    // Lab card
+    addCard(s, 0.3, bottomY, 4.6, 0.55, T, T.emerald);
+    s.addText(`Lab: ${shortenTo(concept.project.title, 6)}`, { x: 0.55, y: bottomY + 0.05, w: 4.1, h: 0.2, fontSize: 12, color: T.emerald, fontFace: "Arial", bold: true });
+    s.addText(concept.project.tools.join(" · "), { x: 0.55, y: bottomY + 0.28, w: 4.1, h: 0.2, fontSize: 10, color: T.accent, fontFace: "Arial" });
 
-    addSlideNum(slide, slideNum, TOTAL, T);
-    addFooterBar(slide, concept.title, T, branded);
-    // Full content in speaker notes
-    slide.addNotes(
-      `${concept.title}\n\nDefinition: ${concept.definition}\n\nWhy it matters: ${concept.whyItMatters}\n\nKey points:\n${concept.keyPoints.map((kp, i) => `${i + 1}. ${kp}`).join("\n")}\n\nSecurity relevance: ${concept.securityRelevance}\n\nReal-world scenario: ${concept.realWorldExample}\n\nLab: ${concept.project.title}\n${concept.project.steps.map((s, i) => `Step ${i + 1}: ${s}`).join("\n")}`
-    );
+    // Scenario card
+    addCard(s, 5.1, bottomY, 4.6, 0.55, T, T.primary);
+    s.addText("Scenario", { x: 5.35, y: bottomY + 0.05, w: 2, h: 0.2, fontSize: 10, color: T.primary, fontFace: "Arial", bold: true });
+    s.addText(shortenTo(concept.realWorldExample, 8), { x: 5.35, y: bottomY + 0.28, w: 4.1, h: 0.2, fontSize: 10, color: T.white, fontFace: "Arial" });
+
+    addSlideNum(s, slideNum, TOTAL, T);
+    addFooter(s, concept.title, T, branded);
+    s.addNotes(`${concept.title}\n\nDefinition: ${concept.definition}\nWhy: ${concept.whyItMatters}\nKey points:\n${concept.keyPoints.join("\n")}\nSecurity: ${concept.securityRelevance}\nScenario: ${concept.realWorldExample}\nLab: ${concept.project.title}\n${concept.project.steps.map((st, i) => `Step ${i + 1}: ${st}`).join("\n")}`);
   });
 
-  // ═══════════════════════════════
-  // SLIDE 15: Lab Walkthrough
-  // ═══════════════════════════════
-  const s15 = pptx.addSlide();
-  addBg(s15, T);
-  addTopBar(s15, pptx, T.emerald);
-  slideTitle(s15, `Lab Walkthrough — ${dayInfo.zone}`, T);
-  slideSubtitle(s15, "Hands-on labs for every concept", T);
+  // ── S15: LAB WALKTHROUGH ─────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.emerald, T);
+    addTitle(s, `Lab Walkthrough — ${dayInfo.zone}`, T, T.emerald);
+    addSubtitle(s, "Hands-on labs for every concept", T);
 
-  // 2-column lab listing
-  concepts.forEach((concept, ci) => {
-    const col = ci < 6 ? 0 : 1;
-    const row = ci < 6 ? ci : ci - 6;
-    const xBase = col === 0 ? 0.3 : 5.15;
-    const yBase = 1.4 + row * 0.85;
+    concepts.forEach((concept, ci) => {
+      const col = ci < 6 ? 0 : 1;
+      const row = ci < 6 ? ci : ci - 6;
+      const xBase = col === 0 ? 0.3 : 5.15;
+      const yBase = SZ.BODY_TOP + row * 0.85;
 
-    slide_addLabEntry(s15, pptx, xBase, yBase, ci + 1, concept, T, dayInfo.color);
-  });
+      if (yBase + 0.7 > SZ.BODY_BOT) return; // Safety: skip if out of bounds
 
-  addSlideNum(s15, 15, TOTAL, T);
-  addFooterBar(s15, `Module ${dayNumber}: Labs`, T, branded);
-  s15.addNotes(`Lab overview for Day ${dayNumber}:\n\n${concepts.map((c, i) => `${i + 1}. ${c.project.title} — Tools: ${c.project.tools.join(", ")} — ${c.project.steps.length} steps`).join("\n")}`);
-
-  // ═══════════════════════════════
-  // SLIDE 16: Quiz Questions
-  // ═══════════════════════════════
-  const s16 = pptx.addSlide();
-  addBg(s16, T);
-  addTopBar(s16, pptx, T.gold);
-  slideTitle(s16, "Assessment Questions", T);
-  s16.addText(`${concepts.length * 2} questions covering all concepts`, {
-    x: 0.5, y: 0.9, w: 9, h: 0.3, fontSize: 14, color: T.muted, fontFace: "Arial",
-  });
-
-  // 2-column compact quiz
-  concepts.forEach((concept, ci) => {
-    const col = ci < 6 ? 0 : 1;
-    const row = ci < 6 ? ci : ci - 6;
-    const xBase = col === 0 ? 0.3 : 5.15;
-    const yBase = 1.3 + row * 0.9;
-    const q = concept.quiz[0];
-
-    s16.addText(`Q${ci + 1}.`, { x: xBase, y: yBase, w: 0.4, h: 0.25, fontSize: 11, color: T.gold, fontFace: "Arial", bold: true });
-    s16.addText(shortenTo(q.question, 8), { x: xBase + 0.4, y: yBase, w: 4.1, h: 0.25, fontSize: 10, color: T.white, fontFace: "Arial", bold: true });
-    q.options.forEach((opt, oi) => {
-      const letter = String.fromCharCode(65 + oi);
-      s16.addText(`${letter}) ${shortenTo(opt, 6)}`, { x: xBase + 0.4, y: yBase + 0.28 + oi * 0.15, w: 4.1, h: 0.15, fontSize: 8, color: T.muted, fontFace: "Arial" });
+      addCard(s, xBase, yBase, 4.55, 0.7, T, T.emerald);
+      s.addShape("ellipse" as any, { x: xBase + 0.15, y: yBase + 0.17, w: 0.3, h: 0.3, fill: { color: T.emerald } });
+      s.addText(`${ci + 1}`, { x: xBase + 0.15, y: yBase + 0.17, w: 0.3, h: 0.3, fontSize: 10, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
+      s.addText(shortenTo(concept.project.title, 6), { x: xBase + 0.55, y: yBase + 0.05, w: 3.8, h: 0.3, fontSize: 11, color: T.white, fontFace: "Arial", bold: true });
+      s.addText(concept.project.tools.join(" · "), { x: xBase + 0.55, y: yBase + 0.38, w: 3.8, h: 0.22, fontSize: 8, color: T.accent, fontFace: "Arial" });
     });
-  });
 
-  // Answer key in speaker notes
-  const allAnswers = concepts.map((c, ci) => {
-    return c.quiz.map((q, qi) => {
-      const letter = String.fromCharCode(65 + q.correctIndex);
-      return `Q${ci * 2 + qi + 1}: ${q.question} → ${letter}) ${q.options[q.correctIndex]}`;
-    }).join("\n");
-  }).join("\n");
-  s16.addNotes(`ANSWER KEY (Instructor Only):\n\n${allAnswers}`);
-
-  // Compact answer key row on slide
-  s16.addShape("roundRect" as any, { x: 0.3, y: 6.6, w: 9.4, h: 0.35, fill: { color: T.bgAlt }, rectRadius: 0.05 });
-  const answerKey = concepts.map((c, ci) => `Q${ci + 1}: ${String.fromCharCode(65 + c.quiz[0].correctIndex)}`).join("   ");
-  s16.addText(`Answer Key:  ${answerKey}`, { x: 0.5, y: 6.62, w: 9, h: 0.3, fontSize: 8, color: T.gold, fontFace: "Arial" });
-
-  addSlideNum(s16, 16, TOTAL, T);
-  addFooterBar(s16, `Module ${dayNumber}: Assessment`, T, branded);
-
-  // ═══════════════════════════════
-  // SLIDE 17: Summary
-  // ═══════════════════════════════
-  const s17 = pptx.addSlide();
-  addBg(s17, T);
-  addTopBar(s17, pptx, dayInfo.color);
-  slideTitle(s17, "Summary & Key Takeaways", T);
-  s17.addText(`Day ${dayNumber}: ${dayInfo.label}`, { x: 0.5, y: 0.9, w: 9, h: 0.3, fontSize: 14, color: dayInfo.color, fontFace: "Arial" });
-
-  // 2-column concept summary
-  concepts.forEach((concept, ci) => {
-    const col = ci < 6 ? 0 : 1;
-    const row = ci < 6 ? ci : ci - 6;
-    const xBase = col === 0 ? 0.3 : 5.15;
-    const yBase = 1.3 + row * 0.85;
-
-    slide_addSummaryEntry(s17, pptx, xBase, yBase, ci + 1, concept, T, dayInfo.color);
-  });
-
-  if (branded) {
-    s17.addShape("roundRect" as any, { x: 0.3, y: 6.5, w: 9.4, h: 0.45, fill: { color: T.bgAlt }, rectRadius: 0.06 });
-    s17.addText("ShadowXLab  ·  Centre for Cybersecurity Excellence", {
-      x: 0.5, y: 6.52, w: 9, h: 0.4, fontSize: 10, color: T.accent, fontFace: "Arial", align: "center", valign: "middle",
-    });
+    addSlideNum(s, 15, TOTAL, T);
+    addFooter(s, `Module ${dayNumber}: Labs`, T, branded);
+    s.addNotes(`Labs:\n${concepts.map((c, i) => `${i + 1}. ${c.project.title} — ${c.project.tools.join(", ")}`).join("\n")}`);
   }
 
-  addSlideNum(s17, 17, TOTAL, T);
-  addFooterBar(s17, `Module ${dayNumber}: Summary`, T, branded);
-  s17.addNotes(`Summary of Day ${dayNumber}: ${dayInfo.label}\n\n${concepts.map((c, i) => `${i + 1}. ${c.title}: ${c.definition.split(".")[0]}.`).join("\n")}`);
+  // ── S16: QUIZ QUESTIONS ──────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, T.gold, T);
+    addTitle(s, "Assessment Questions", T, T.gold);
+
+    concepts.forEach((concept, ci) => {
+      const col = ci < 6 ? 0 : 1;
+      const row = ci < 6 ? ci : ci - 6;
+      const xBase = col === 0 ? 0.3 : 5.15;
+      const yBase = SZ.BODY_TOP + row * 0.85;
+
+      if (yBase + 0.8 > SZ.BODY_BOT) return;
+
+      const q = concept.quiz[0];
+      s.addText(`Q${ci + 1}.`, { x: xBase, y: yBase, w: 0.4, h: 0.22, fontSize: 11, color: T.gold, fontFace: "Arial", bold: true });
+      s.addText(shortenTo(q.question, 8), { x: xBase + 0.4, y: yBase, w: 4.1, h: 0.22, fontSize: 10, color: T.white, fontFace: "Arial", bold: true });
+      q.options.forEach((opt, oi) => {
+        const letter = String.fromCharCode(65 + oi);
+        s.addText(`${letter}) ${shortenTo(opt, 6)}`, { x: xBase + 0.4, y: yBase + 0.25 + oi * 0.14, w: 4.1, h: 0.14, fontSize: 8, color: T.muted, fontFace: "Arial" });
+      });
+    });
+
+    // Answer key bar
+    addCard(s, 0.3, SZ.BODY_BOT, 9.4, 0.3, T, T.gold);
+    const ansKey = concepts.map((c, ci) => `Q${ci + 1}: ${String.fromCharCode(65 + c.quiz[0].correctIndex)}`).join("   ");
+    s.addText(`Answer Key:  ${ansKey}`, { x: 0.55, y: SZ.BODY_BOT + 0.02, w: 9, h: 0.26, fontSize: 8, color: T.gold, fontFace: "Arial" });
+
+    addSlideNum(s, 16, TOTAL, T);
+    addFooter(s, `Module ${dayNumber}: Assessment`, T, branded);
+    s.addNotes(`Full answer key:\n${concepts.map((c, ci) => c.quiz.map((q, qi) => `Q${ci * 2 + qi + 1}: ${q.question} → ${String.fromCharCode(65 + q.correctIndex)}) ${q.options[q.correctIndex]}`).join("\n")).join("\n")}`);
+  }
+
+  // ── S17: SUMMARY ─────────────────────────────────
+  {
+    const s = pptx.addSlide();
+    addBg(s, T);
+    addTopBar(s, dayInfo.color, T);
+    addBottomAccent(s, dayInfo.color);
+    addTitle(s, "Summary & Key Takeaways", T, dayInfo.color);
+    s.addText(`Day ${dayNumber}: ${dayInfo.label}`, { x: SZ.MARGIN, y: SZ.SUB_Y, w: SZ.CW, h: 0.25, fontSize: 13, color: dayInfo.color, fontFace: "Arial" });
+
+    concepts.forEach((concept, ci) => {
+      const col = ci < 6 ? 0 : 1;
+      const row = ci < 6 ? ci : ci - 6;
+      const xBase = col === 0 ? 0.3 : 5.15;
+      const yBase = SZ.BODY_TOP + row * 0.82;
+
+      if (yBase + 0.7 > SZ.BODY_BOT) return;
+
+      s.addShape("rect" as any, { x: xBase, y: yBase, w: 0.06, h: 0.65, fill: { color: dayInfo.color } });
+      s.addText(`${ci + 1}. ${concept.title}`, { x: xBase + 0.15, y: yBase, w: 4.3, h: 0.28, fontSize: 11, color: T.white, fontFace: "Arial", bold: true });
+      s.addText(shortenTo(concept.definition.split(".")[0] + ".", 10), { x: xBase + 0.15, y: yBase + 0.3, w: 4.3, h: 0.3, fontSize: 9, color: T.muted, fontFace: "Arial" });
+    });
+
+    if (branded) {
+      addCard(s, 0.3, 6.2, 9.4, 0.4, T);
+      s.addText("ShadowXLab  ·  Centre for Cybersecurity Excellence", { x: 0.3, y: 6.2, w: 9.4, h: 0.4, fontSize: 10, color: T.accent, fontFace: "Arial", align: "center", valign: "middle" });
+    }
+
+    addSlideNum(s, 17, TOTAL, T);
+    addFooter(s, `Module ${dayNumber}: Summary`, T, branded);
+    s.addNotes(`Summary:\n${concepts.map((c, i) => `${i + 1}. ${c.title}: ${c.definition.split(".")[0]}.`).join("\n")}`);
+  }
 
   return pptx;
-}
-
-// ═══════════════════════════════════════════════════════════
-// Helpers for Day Module slides
-// ═══════════════════════════════════════════════════════════
-
-function slide_addLabEntry(
-  slide: PptxGenJS.Slide, pptx: PptxGenJS, x: number, y: number,
-  num: number, concept: ConceptContent, T: Theme, dayColor: string
-) {
-  slide.addShape("roundRect" as any, { x, y, w: 4.55, h: 0.7, fill: { color: T.bgAlt }, rectRadius: 0.06, line: { color: T.border, width: 0.5 } });
-  slide.addShape("ellipse" as any, { x: x + 0.1, y: y + 0.15, w: 0.35, h: 0.35, fill: { color: T.emerald } });
-  slide.addText(`${num}`, { x: x + 0.1, y: y + 0.15, w: 0.35, h: 0.35, fontSize: 10, color: T.bg, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
-  slide.addText(shortenTo(concept.project.title, 6), { x: x + 0.55, y: y + 0.05, w: 3.8, h: 0.3, fontSize: 10, color: T.white, fontFace: "Arial", bold: true });
-  slide.addText(concept.project.tools.join(" · "), { x: x + 0.55, y: y + 0.35, w: 3.8, h: 0.25, fontSize: 8, color: T.accent, fontFace: "Arial" });
-}
-
-function slide_addSummaryEntry(
-  slide: PptxGenJS.Slide, _pptx: PptxGenJS, x: number, y: number,
-  num: number, concept: ConceptContent, T: Theme, dayColor: string
-) {
-  slide.addShape("roundRect" as any, { x, y, w: 0.06, h: 0.7, fill: { color: dayColor }, rectRadius: 0.03 });
-  slide.addText(`${num}. ${concept.title}`, { x: x + 0.15, y, w: 4.3, h: 0.3, fontSize: 10, color: T.white, fontFace: "Arial", bold: true });
-  slide.addText(shortenTo(concept.definition.split(".")[0] + ".", 8), { x: x + 0.15, y: y + 0.3, w: 4.3, h: 0.35, fontSize: 8, color: T.muted, fontFace: "Arial" });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -970,17 +876,13 @@ function slide_addSummaryEntry(
 
 export async function downloadConceptPPT(concept: ConceptContent, opts: PPTOptions = {}) {
   const pptx = generateConceptPPT(concept, opts);
-  const branded = opts.branded !== false;
-  const prefix = branded ? "ShadowXLab" : "CyberFoundation";
-  const fileName = `${prefix}_Day${concept.day}_${concept.title.replace(/[^a-zA-Z0-9]/g, "_")}`;
-  await pptx.writeFile({ fileName });
+  const prefix = opts.branded !== false ? "ShadowXLab" : "CyberFoundation";
+  await pptx.writeFile({ fileName: `${prefix}_Day${concept.day}_${concept.title.replace(/[^a-zA-Z0-9]/g, "_")}` });
 }
 
 export async function downloadDayPPT(concepts: ConceptContent[], dayNumber: number, opts: PPTOptions = {}) {
   const pptx = generateDayModulePPT(concepts, dayNumber, opts);
-  const branded = opts.branded !== false;
-  const dayInfo = DAY_COLORS[dayNumber] || { color: "", label: `Day ${dayNumber}`, zone: "", zoneVlan: "" };
-  const prefix = branded ? "ShadowXLab" : "CyberFoundation";
-  const fileName = `${prefix}_Module${dayNumber}_${dayInfo.label.replace(/\s+/g, "_")}`;
-  await pptx.writeFile({ fileName });
+  const dayInfo = DAY_COLORS[dayNumber] || { label: `Day ${dayNumber}` };
+  const prefix = opts.branded !== false ? "ShadowXLab" : "CyberFoundation";
+  await pptx.writeFile({ fileName: `${prefix}_Module${dayNumber}_${dayInfo.label.replace(/\s+/g, "_")}` });
 }
