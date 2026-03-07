@@ -285,19 +285,26 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
     addTitle(s, "Formal Definition", T, dayInfo.color);
 
     const defBullets = toBullets(concept.definition, 3);
-    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, defBullets.length * 0.75 + 0.5, T, dayInfo.color);
+    const defCardH = Math.min(defBullets.length * 0.75 + 0.5, 2.8);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, defCardH, T, dayInfo.color);
+    const defSpacing = Math.min(0.7, (defCardH - 0.4) / defBullets.length);
     defBullets.forEach((b, i) => {
-      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * 0.7, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
+      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * defSpacing, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
     });
 
-    // Why it matters section
-    const whyY = SZ.BODY_TOP + defBullets.length * 0.75 + 1.0;
-    s.addShape("rect" as any, { x: SZ.MARGIN, y: whyY - 0.1, w: 0.06, h: 0.5, fill: { color: T.gold } });
-    s.addText("Why It Matters", { x: 0.7, y: whyY - 0.1, w: 8.5, h: 0.4, fontSize: 18, color: T.gold, fontFace: "Arial", bold: true });
-    const whyBullets = toBullets(concept.whyItMatters, 2);
-    whyBullets.forEach((b, i) => {
-      s.addText(`•  ${b}`, { x: 0.7, y: whyY + 0.4 + i * 0.6, w: 8.5, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
-    });
+    // Why it matters section — clamped to safe zone
+    const whyY = Math.min(SZ.BODY_TOP + defCardH + 0.4, 4.2);
+    if (whyY + 1.4 <= SZ.BODY_BOT) {
+      s.addShape("rect" as any, { x: SZ.MARGIN, y: whyY, w: 0.06, h: 0.5, fill: { color: T.gold } });
+      s.addText("Why It Matters", { x: 0.7, y: whyY, w: 8.5, h: 0.4, fontSize: 18, color: T.gold, fontFace: "Arial", bold: true });
+      const whyBullets = toBullets(concept.whyItMatters, 2);
+      whyBullets.forEach((b, i) => {
+        const bY = whyY + 0.45 + i * 0.55;
+        if (bY + 0.5 <= SZ.BODY_BOT) {
+          s.addText(`•  ${b}`, { x: 0.7, y: bY, w: 8.5, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
+        }
+      });
+    }
 
     addSlideNum(s, 3, TOTAL, T);
     addFooter(s, ftr, T, branded);
@@ -368,13 +375,17 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
     const items = concept.keyPoints.slice(0, 5);
     const colors = [dayInfo.color, T.accent, T.primary, T.emerald, T.gold];
     const boxW = 6.5;
-    const boxH = 0.65;
     const startX = 1.75;
-    const totalH = items.length * boxH + (items.length - 1) * 0.45;
-    const startY = SZ.BODY_TOP + ((SZ.BODY_BOT - SZ.BODY_TOP - totalH) / 2);
+    const availH = SZ.BODY_BOT - SZ.BODY_TOP;
+    // Calculate box height and gap to fit within safe zone
+    const gap = Math.min(0.35, (availH - items.length * 0.55) / Math.max(items.length, 1));
+    const boxH = Math.min(0.65, (availH - (items.length - 1) * gap) / items.length);
+    const totalH = items.length * boxH + (items.length - 1) * gap;
+    const startY = Math.max(SZ.BODY_TOP, SZ.BODY_TOP + (availH - totalH) / 2);
 
     items.forEach((item, di) => {
-      const yPos = startY + di * (boxH + 0.45);
+      const yPos = startY + di * (boxH + gap);
+      if (yPos + boxH > SZ.BODY_BOT) return; // Safety guard
       // Shadow effect
       s.addShape("roundRect" as any, { x: startX + 0.05, y: yPos + 0.05, w: boxW, h: boxH, fill: { color: T.border }, rectRadius: 0.1 });
       // Main box
@@ -385,7 +396,10 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
       s.addText(`${di + 1}`, { x: startX - 0.45, y: yPos + 0.12, w: 0.35, h: 0.35, fontSize: 11, color: T.white, fontFace: "Arial", bold: true, align: "center", valign: "middle" });
       // Arrow connector
       if (di < items.length - 1) {
-        s.addText("▼", { x: startX + boxW / 2 - 0.3, y: yPos + boxH, w: 0.6, h: 0.4, fontSize: 16, color: T.muted, fontFace: "Arial", align: "center" });
+        const arrowY = yPos + boxH;
+        if (arrowY + gap <= SZ.BODY_BOT) {
+          s.addText("▼", { x: startX + boxW / 2 - 0.3, y: arrowY, w: 0.6, h: gap, fontSize: 14, color: T.muted, fontFace: "Arial", align: "center" });
+        }
       }
     });
 
@@ -402,17 +416,21 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
     addTitle(s, "Cybersecurity Context", T, T.rose);
 
     const secBullets = toBullets(concept.securityRelevance, 4);
-    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, secBullets.length * 0.8 + 0.4, T, T.rose);
+    const secCardH = Math.min(secBullets.length * 0.75 + 0.4, 3.2);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, secCardH, T, T.rose);
+    const secSpacing = Math.min(0.75, (secCardH - 0.3) / secBullets.length);
     secBullets.forEach((b, i) => {
-      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.25 + i * 0.75, w: 8.3, h: 0.6, fontSize: 22, color: T.white, fontFace: "Arial" });
+      s.addText(`•  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.25 + i * secSpacing, w: 8.3, h: 0.6, fontSize: 22, color: T.white, fontFace: "Arial" });
     });
 
-    // Callout box
-    const calloutY = Math.min(SZ.BODY_TOP + secBullets.length * 0.8 + 0.9, 5.4);
-    addCard(s, SZ.MARGIN, calloutY, SZ.CW, 0.65, T, T.rose);
-    s.addText("⚠  Security operations depend on this concept", {
-      x: 0.85, y: calloutY + 0.05, w: 8.3, h: 0.55, fontSize: 18, color: T.rose, fontFace: "Arial", bold: true, valign: "middle",
-    });
+    // Callout box — clamped
+    const calloutY = Math.min(SZ.BODY_TOP + secCardH + 0.4, SZ.BODY_BOT - 0.75);
+    if (calloutY + 0.65 <= SZ.BODY_BOT) {
+      addCard(s, SZ.MARGIN, calloutY, SZ.CW, 0.65, T, T.rose);
+      s.addText("⚠  Security operations depend on this concept", {
+        x: 0.85, y: calloutY + 0.05, w: 8.3, h: 0.55, fontSize: 18, color: T.rose, fontFace: "Arial", bold: true, valign: "middle",
+      });
+    }
 
     addSlideNum(s, 7, TOTAL, T);
     addFooter(s, ftr, T, branded);
@@ -428,17 +446,21 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
     addSubtitle(s, "AstraNova Enterprise — Operational Example", T);
 
     const scenarioBullets = toBullets(concept.realWorldExample, 4);
-    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, scenarioBullets.length * 0.75 + 0.5, T, T.primary);
+    const scenCardH = Math.min(scenarioBullets.length * 0.7 + 0.5, 3.0);
+    addCard(s, SZ.MARGIN, SZ.BODY_TOP, SZ.CW, scenCardH, T, T.primary);
+    const scenSpacing = Math.min(0.7, (scenCardH - 0.4) / scenarioBullets.length);
     scenarioBullets.forEach((b, i) => {
-      s.addText(`${i + 1}.  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * 0.7, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
+      s.addText(`${i + 1}.  ${b}`, { x: 0.85, y: SZ.BODY_TOP + 0.3 + i * scenSpacing, w: 8.3, h: 0.55, fontSize: 22, color: T.white, fontFace: "Arial" });
     });
 
-    // Discussion box
-    const discY = Math.min(SZ.BODY_TOP + scenarioBullets.length * 0.75 + 1.0, 5.4);
-    addCard(s, SZ.MARGIN, discY, SZ.CW, 0.6, T, T.gold);
-    s.addText("💬  Discussion: What would you do in this scenario?", {
-      x: 0.85, y: discY + 0.05, w: 8.3, h: 0.5, fontSize: 18, color: T.gold, fontFace: "Arial", italic: true, valign: "middle",
-    });
+    // Discussion box — clamped
+    const discY = Math.min(SZ.BODY_TOP + scenCardH + 0.4, SZ.BODY_BOT - 0.7);
+    if (discY + 0.6 <= SZ.BODY_BOT) {
+      addCard(s, SZ.MARGIN, discY, SZ.CW, 0.6, T, T.gold);
+      s.addText("💬  Discussion: What would you do in this scenario?", {
+        x: 0.85, y: discY + 0.05, w: 8.3, h: 0.5, fontSize: 18, color: T.gold, fontFace: "Arial", italic: true, valign: "middle",
+      });
+    }
 
     addSlideNum(s, 8, TOTAL, T);
     addFooter(s, ftr, T, branded);
@@ -457,22 +479,25 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
 
     // Description bullets
     const labBullets = toBullets(concept.project.description, 3);
+    const labSpacing = Math.min(0.6, (3.5 - 1.8) / Math.max(labBullets.length, 1));
     labBullets.forEach((b, i) => {
-      s.addText(`•  ${b}`, { x: SZ.MARGIN, y: 1.8 + i * 0.6, w: SZ.CW, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
+      s.addText(`•  ${b}`, { x: SZ.MARGIN, y: 1.8 + i * labSpacing, w: SZ.CW, h: 0.5, fontSize: 20, color: T.white, fontFace: "Arial" });
     });
 
-    // Tools card
-    const toolsY = Math.min(1.8 + labBullets.length * 0.6 + 0.4, 4.0);
+    // Tools card — clamped
+    const toolsY = Math.min(1.8 + labBullets.length * labSpacing + 0.3, SZ.BODY_BOT - 1.8);
     addCard(s, SZ.MARGIN, toolsY, SZ.CW, 0.85, T, T.accent);
     s.addText("Tools Required", { x: 0.85, y: toolsY + 0.05, w: 2.5, h: 0.3, fontSize: 12, color: T.accent, fontFace: "Arial", bold: true });
     s.addText(concept.project.tools.join("  ·  "), { x: 0.85, y: toolsY + 0.35, w: 8.3, h: 0.4, fontSize: 20, color: T.white, fontFace: "Arial" });
 
-    // Expected outcome
-    const outY = Math.min(toolsY + 1.2, 5.5);
-    addCard(s, SZ.MARGIN, outY, SZ.CW, 0.6, T, T.emerald);
-    s.addText(`✓  Expected: ${shortenTo(concept.project.expectedOutcome, 12)}`, {
-      x: 0.85, y: outY + 0.05, w: 8.3, h: 0.5, fontSize: 16, color: T.emerald, fontFace: "Arial", valign: "middle",
-    });
+    // Expected outcome — clamped
+    const outY = Math.min(toolsY + 1.05, SZ.BODY_BOT - 0.65);
+    if (outY + 0.6 <= SZ.BODY_BOT) {
+      addCard(s, SZ.MARGIN, outY, SZ.CW, 0.6, T, T.emerald);
+      s.addText(`✓  Expected: ${shortenTo(concept.project.expectedOutcome, 12)}`, {
+        x: 0.85, y: outY + 0.05, w: 8.3, h: 0.5, fontSize: 16, color: T.emerald, fontFace: "Arial", valign: "middle",
+      });
+    }
 
     addSlideNum(s, 9, TOTAL, T);
     addFooter(s, ftr, T, branded);
@@ -515,17 +540,24 @@ export function generateConceptPPT(concept: ConceptContent, opts: PPTOptions = {
     addTitle(s, "Assessment Questions", T, T.gold);
 
     const quizItems = concept.quiz.slice(0, 2);
+    const qAvailH = SZ.BODY_BOT - SZ.BODY_TOP;
+    const qCardH = Math.min(2.2, (qAvailH - 0.3) / quizItems.length);
+    const qGap = Math.min(0.3, (qAvailH - quizItems.length * qCardH) / Math.max(quizItems.length, 1));
+
     quizItems.forEach((q, qi) => {
-      const baseY = SZ.BODY_TOP + qi * 2.5;
-      // Question card
-      addCard(s, SZ.MARGIN, baseY, SZ.CW, 2.2, T, T.gold);
+      const baseY = SZ.BODY_TOP + qi * (qCardH + qGap);
+      if (baseY + qCardH > SZ.BODY_BOT) return;
+      addCard(s, SZ.MARGIN, baseY, SZ.CW, qCardH, T, T.gold);
       s.addText(`Q${qi + 1}.  ${shortenTo(q.question, 12)}`, {
         x: 0.85, y: baseY + 0.15, w: 8.3, h: 0.45, fontSize: 22, color: T.white, fontFace: "Arial", bold: true,
       });
+      const optSpacing = Math.min(0.35, (qCardH - 0.7) / q.options.length);
       q.options.forEach((opt, oi) => {
+        const optY = baseY + 0.65 + oi * optSpacing;
+        if (optY + 0.3 > baseY + qCardH) return;
         const letter = String.fromCharCode(65 + oi);
         s.addText(`${letter})  ${shortenTo(opt, 10)}`, {
-          x: 1.2, y: baseY + 0.7 + oi * 0.35, w: 7.9, h: 0.3, fontSize: 18, color: T.muted, fontFace: "Arial",
+          x: 1.2, y: optY, w: 7.9, h: 0.3, fontSize: 18, color: T.muted, fontFace: "Arial",
         });
       });
     });
@@ -727,13 +759,15 @@ export function generateDayModulePPT(concepts: ConceptContent[], dayNumber: numb
       s.addText(`▸ ${shortenTo(kp, 8)}`, { x: 0.45, y: kpStartY + 0.3 + ki * 0.4, w: leftW - 0.15, h: 0.35, fontSize: 14, color: T.white, fontFace: "Arial" });
     });
 
-    // Security insight (y: 4.2 – 4.8)
+    // Security insight — clamped to not exceed bottomY area
     const secY = Math.min(kpStartY + 0.3 + 3 * 0.4 + 0.2, 4.0);
-    addCard(s, 0.3, secY, leftW, 0.65, T, T.rose);
-    s.addText("SECURITY", { x: 0.55, y: secY + 0.05, w: 1.5, h: 0.2, fontSize: 8, color: T.rose, fontFace: "Arial", bold: true });
-    s.addText(shortenTo(concept.securityRelevance.split(".")[0], 10), {
-      x: 0.55, y: secY + 0.25, w: leftW - 0.45, h: 0.35, fontSize: 13, color: T.white, fontFace: "Arial",
-    });
+    if (secY + 0.65 <= 5.0) {
+      addCard(s, 0.3, secY, leftW, 0.65, T, T.rose);
+      s.addText("SECURITY", { x: 0.55, y: secY + 0.05, w: 1.5, h: 0.2, fontSize: 8, color: T.rose, fontFace: "Arial", bold: true });
+      s.addText(shortenTo(concept.securityRelevance.split(".")[0], 10), {
+        x: 0.55, y: secY + 0.25, w: leftW - 0.45, h: 0.35, fontSize: 13, color: T.white, fontFace: "Arial",
+      });
+    }
 
     // RIGHT COLUMN: Mini diagram (y: 0.9 – 4.6)
     const rightX = 6.1;
@@ -755,8 +789,8 @@ export function generateDayModulePPT(concepts: ConceptContent[], dayNumber: numb
       }
     });
 
-    // BOTTOM ROW: Lab + Scenario (y: 5.0 – 6.4)
-    const bottomY = Math.min(secY + 0.85, 5.0);
+    // BOTTOM ROW: Lab + Scenario — clamped to safe zone
+    const bottomY = Math.min(secY + 0.85, SZ.BODY_BOT - 0.65);
 
     // Lab card
     addCard(s, 0.3, bottomY, 4.6, 0.55, T, T.emerald);
