@@ -1,9 +1,11 @@
-// Per-concept and per-day PPT download buttons
+// Per-concept and per-day PPT download buttons with brand toggle
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Presentation, Download, Loader2, FileDown } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Presentation, Download, Loader2, FileDown, Shield, ShieldOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { downloadConceptPPT, downloadDayPPT } from "@/utils/generateConceptPPT";
 import type { ConceptContent } from "@/data/universityProgramContent";
@@ -16,11 +18,12 @@ interface Props {
 
 export const ConceptPPTDownloader = ({ concepts, dayNumber, className }: Props) => {
   const [generating, setGenerating] = useState<string | null>(null);
+  const [branded, setBranded] = useState(true);
 
   const handleConceptDownload = async (concept: ConceptContent) => {
     setGenerating(concept.id);
     try {
-      await downloadConceptPPT(concept);
+      await downloadConceptPPT(concept, { branded });
     } catch (e) {
       console.error("PPT generation failed:", e);
     } finally {
@@ -31,7 +34,7 @@ export const ConceptPPTDownloader = ({ concepts, dayNumber, className }: Props) 
   const handleDayDownload = async () => {
     setGenerating("day-all");
     try {
-      await downloadDayPPT(concepts, dayNumber);
+      await downloadDayPPT(concepts, dayNumber, { branded });
     } catch (e) {
       console.error("PPT generation failed:", e);
     } finally {
@@ -42,28 +45,49 @@ export const ConceptPPTDownloader = ({ concepts, dayNumber, className }: Props) 
   return (
     <Card className={cn("border-border/50", className)}>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <CardTitle className="flex items-center gap-2 text-sm">
             <Presentation className="w-4 h-4 text-primary" />
-            Concept Slide Decks
+            Slide Deck Generator
           </CardTitle>
-          <Button
-            variant="default"
-            size="sm"
-            className="gap-2"
-            onClick={handleDayDownload}
-            disabled={generating !== null}
-          >
-            {generating === "day-all" ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <FileDown className="w-3.5 h-3.5" />
-            )}
-            Download All Day {dayNumber}
-          </Button>
+          <div className="flex items-center gap-4">
+            {/* Brand toggle */}
+            <div className="flex items-center gap-2">
+              {branded ? (
+                <Shield className="w-3.5 h-3.5 text-primary" />
+              ) : (
+                <ShieldOff className="w-3.5 h-3.5 text-muted-foreground" />
+              )}
+              <Label htmlFor="brand-toggle" className="text-[10px] cursor-pointer select-none">
+                {branded ? "ShadowXLab Branded" : "No Branding"}
+              </Label>
+              <Switch
+                id="brand-toggle"
+                checked={branded}
+                onCheckedChange={setBranded}
+                className="scale-75"
+              />
+            </div>
+            <Button
+              variant="default"
+              size="sm"
+              className="gap-2"
+              onClick={handleDayDownload}
+              disabled={generating !== null}
+            >
+              {generating === "day-all" ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <FileDown className="w-3.5 h-3.5" />
+              )}
+              Module {dayNumber} Deck (17 slides)
+            </Button>
+          </div>
         </div>
         <p className="text-xs text-muted-foreground mt-1">
-          14-slide branded decks · Dark SOC theme · AstraNova scenarios
+          {branded
+            ? "ShadowXLab branded · Dark SOC theme · IP notices · AstraNova scenarios"
+            : "Clean theme · No branding · White background · Instructor-ready"}
         </p>
       </CardHeader>
       <CardContent>
