@@ -16,6 +16,7 @@ import { useUniversityAccess } from "@/hooks/useUniversityAccess";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
+import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight,
@@ -140,6 +141,9 @@ export default function University() {
               </div>
             )}
           </section>
+
+          {/* LMS Curriculum Calculator — public */}
+          <LMSCurriculumCalculator />
         </main>
         <Footer />
       </div>
@@ -250,6 +254,9 @@ export default function University() {
             ))}
           </Tabs>
         </section>
+
+        {/* LMS Curriculum Calculator */}
+        <LMSCurriculumCalculator />
 
         {/* Investigation Timeline */}
         <section className="max-w-6xl mx-auto px-4 mt-10">
