@@ -16,6 +16,7 @@ import { useUniversityAccess } from "@/hooks/useUniversityAccess";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
+import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight,
