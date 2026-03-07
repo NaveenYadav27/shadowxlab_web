@@ -197,6 +197,9 @@ const App = () => (
                 <Route path="/admin" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><AdminPanel /></ErrorBoundary></ProtectedRoute>
                 } />
+                <Route path="/admin/university-course-assignment" element={
+                  <ProtectedRoute requireAdmin><ErrorBoundary><AdminUniversityAssignment /></ErrorBoundary></ProtectedRoute>
+                } />
                 <Route path="/kb-alignment" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><KBAlignmentTool /></ErrorBoundary></ProtectedRoute>
                 } />
