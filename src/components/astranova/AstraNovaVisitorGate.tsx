@@ -220,6 +220,11 @@ export const AstraNovaVisitorGate = ({ onAccessGranted }: AstraNovaVisitorGatePr
         setDevEmailOtp(otpResult._dev_email_otp);
       }
 
+      // Auto-verify mobile for US numbers
+      if (otpResult?.mobile_auto_verified) {
+        setMobileVerified(true);
+      }
+
       // Grant 1-hour limited access immediately
       const expiresAt = Date.now() + 60 * 60 * 1000;
       setStoredAccess({
@@ -228,7 +233,9 @@ export const AstraNovaVisitorGate = ({ onAccessGranted }: AstraNovaVisitorGatePr
       });
 
       setStep("verify");
-      toast.success("Verification codes sent to your email and mobile");
+      toast.success(otpResult?.mobile_auto_verified
+        ? "Verification code sent to your email. Mobile auto-verified!"
+        : "Verification codes sent to your email and mobile");
     } catch (err) {
       console.error("Visitor submission error:", err);
       toast.error("Something went wrong. Please try again.");
