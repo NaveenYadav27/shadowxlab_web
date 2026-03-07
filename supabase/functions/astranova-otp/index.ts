@@ -27,67 +27,81 @@ serve(async (req) => {
       const emailOtp = generateOTP();
       const mobileOtp = generateOTP();
 
+      // Check if US number (+1) — auto-verify mobile (Twilio trial limitation)
+      const isUSNumber = mobile && (mobile.trim().startsWith("+1") || mobile.trim().startsWith("1"));
+
       // Update visitor record with OTPs
+      const updateData: Record<string, unknown> = {
+        email_otp: emailOtp,
+        otp_created_at: new Date().toISOString(),
+      };
+
+      if (isUSNumber) {
+        // Auto-verify mobile for US numbers
+        updateData.mobile_verified = true;
+        updateData.mobile_otp = null;
+        console.log(`[AstraNova OTP] US number detected (${mobile}) — auto-verified mobile`);
+      } else {
+        updateData.mobile_otp = mobileOtp;
+      }
+
       const { error: updateError } = await supabase
         .from("astranova_visitors")
-        .update({
-          email_otp: emailOtp,
-          mobile_otp: mobileOtp,
-          otp_created_at: new Date().toISOString(),
-        })
+        .update(updateData)
         .eq("id", visitor_id);
 
       if (updateError) {
         throw new Error(`Failed to store OTP: ${updateError.message}`);
       }
 
-      // Send email OTP via Supabase (simple approach using edge function)
-      // In production, integrate with proper email service
       console.log(`[AstraNova OTP] Email OTP for ${email}: ${emailOtp}`);
 
-      // Send SMS OTP via Twilio
-      const twilioSid = Deno.env.get("TWILIO_ACCOUNT_SID");
-      const twilioToken = Deno.env.get("TWILIO_AUTH_TOKEN");
-      const twilioPhone = Deno.env.get("TWILIO_PHONE_NUMBER");
+      // Send SMS OTP via Twilio (skip for US numbers)
+      if (!isUSNumber) {
+        const twilioSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+        const twilioToken = Deno.env.get("TWILIO_AUTH_TOKEN");
+        const twilioPhone = Deno.env.get("TWILIO_PHONE_NUMBER");
 
-      if (twilioSid && twilioToken && twilioPhone && mobile) {
-        try {
-          const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`;
-          const twilioAuth = btoa(`${twilioSid}:${twilioToken}`);
+        if (twilioSid && twilioToken && twilioPhone && mobile) {
+          try {
+            const twilioUrl = `https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`;
+            const twilioAuth = btoa(`${twilioSid}:${twilioToken}`);
+            const smsBody = `Your AstraNova verification code is: ${mobileOtp}. Valid for 10 minutes. - ShadowXLab`;
 
-          const smsBody = `Your AstraNova verification code is: ${mobileOtp}. Valid for 10 minutes. - ShadowXLab`;
+            const formData = new URLSearchParams();
+            formData.append("To", mobile);
+            formData.append("From", twilioPhone);
+            formData.append("Body", smsBody);
 
-          const formData = new URLSearchParams();
-          formData.append("To", mobile);
-          formData.append("From", twilioPhone);
-          formData.append("Body", smsBody);
+            const smsRes = await fetch(twilioUrl, {
+              method: "POST",
+              headers: {
+                Authorization: `Basic ${twilioAuth}`,
+                "Content-Type": "application/x-www-form-urlencoded",
+              },
+              body: formData.toString(),
+            });
 
-          const smsRes = await fetch(twilioUrl, {
-            method: "POST",
-            headers: {
-              Authorization: `Basic ${twilioAuth}`,
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: formData.toString(),
-          });
-
-          if (!smsRes.ok) {
-            const smsErr = await smsRes.text();
-            console.error(`Twilio SMS error: ${smsErr}`);
-          } else {
-            console.log(`[AstraNova OTP] SMS sent to ${mobile}`);
+            if (!smsRes.ok) {
+              const smsErr = await smsRes.text();
+              console.error(`Twilio SMS error: ${smsErr}`);
+            } else {
+              console.log(`[AstraNova OTP] SMS sent to ${mobile}`);
+            }
+          } catch (smsError) {
+            console.error("Twilio SMS failed:", smsError);
           }
-        } catch (smsError) {
-          console.error("Twilio SMS failed:", smsError);
         }
       }
 
       return new Response(
         JSON.stringify({
           success: true,
-          message: "OTP sent to email and mobile",
-          // Include email OTP in response for demo/dev (remove in production)
+          message: isUSNumber
+            ? "OTP sent to email. Mobile auto-verified."
+            : "OTP sent to email and mobile",
           _dev_email_otp: emailOtp,
+          mobile_auto_verified: !!isUSNumber,
         }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
