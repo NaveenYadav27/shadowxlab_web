@@ -1172,7 +1172,12 @@ export type Database = {
         | "grc_analyst"
         | "threat_hunter"
         | "incident_commander"
-      app_role: "admin" | "student" | "demo_user" | "bootcamp_student"
+      app_role:
+        | "admin"
+        | "student"
+        | "demo_user"
+        | "bootcamp_student"
+        | "university_student"
       audit_event_type:
         | "USER_REGISTERED"
         | "EMAIL_VERIFIED"
@@ -1195,6 +1200,7 @@ export type Database = {
         | "itsm"
         | "linux"
         | "cyberops"
+        | "university"
       experience_level: "student" | "fresher" | "professional" | "lead_manager"
       invitation_status: "pending" | "accepted" | "rejected"
       mentor_recommendation: "invite" | "reject" | "needs_review"
@@ -1339,7 +1345,13 @@ export const Constants = {
         "threat_hunter",
         "incident_commander",
       ],
-      app_role: ["admin", "student", "demo_user", "bootcamp_student"],
+      app_role: [
+        "admin",
+        "student",
+        "demo_user",
+        "bootcamp_student",
+        "university_student",
+      ],
       audit_event_type: [
         "USER_REGISTERED",
         "EMAIL_VERIFIED",
@@ -1355,7 +1367,16 @@ export const Constants = {
         "USER_BLOCKED",
       ],
       commitment_level: ["exploring", "serious", "actively_preparing"],
-      course_type: ["soc", "ccna", "cissp", "ceh", "itsm", "linux", "cyberops"],
+      course_type: [
+        "soc",
+        "ccna",
+        "cissp",
+        "ceh",
+        "itsm",
+        "linux",
+        "cyberops",
+        "university",
+      ],
       experience_level: ["student", "fresher", "professional", "lead_manager"],
       invitation_status: ["pending", "accepted", "rejected"],
       mentor_recommendation: ["invite", "reject", "needs_review"],
