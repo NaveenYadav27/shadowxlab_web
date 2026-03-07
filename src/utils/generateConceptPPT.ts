@@ -448,7 +448,7 @@ export async function downloadConceptPPT(concept: ConceptContent) {
 }
 
 export async function downloadDayPPT(concepts: ConceptContent[], dayNumber: number) {
-  const dayInfo = DAY_COLORS[dayNumber] || { label: `Day ${dayNumber}` };
+  const dayInfo = DAY_COLORS[dayNumber] || { color: BRAND.primary, label: `Day ${dayNumber}` };
   const pptx = new PptxGenJS();
   pptx.author = "ShadowXLab";
   pptx.company = "ShadowXLab – Centre for Cybersecurity Excellence";
