@@ -86,8 +86,8 @@ export const ConceptPPTDownloader = ({ concepts, dayNumber, className }: Props) 
         </div>
         <p className="text-xs text-muted-foreground mt-1">
           {branded
-            ? "ShadowXLab branded · Dark SOC theme · IP notices · AstraNova scenarios"
-            : "Clean theme · No branding · White background · Instructor-ready"}
+            ? "Academic structure · Speaker notes · Glossary · Role relevance · Assessment"
+            : "Clean academic theme · No branding · Speaker notes · Instructor-ready"}
         </p>
       </CardHeader>
       <CardContent>
@@ -108,7 +108,7 @@ export const ConceptPPTDownloader = ({ concepts, dayNumber, className }: Props) 
               )}
               <div className="min-w-0">
                 <p className="text-xs font-medium truncate">{concept.title}</p>
-                <p className="text-[9px] text-muted-foreground">.pptx · 14 slides</p>
+                <p className="text-[9px] text-muted-foreground">.pptx · 14 academic slides</p>
               </div>
               <Badge variant="outline" className="ml-auto text-[9px] shrink-0">
                 {i + 1}
