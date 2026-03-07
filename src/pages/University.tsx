@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 import { StudentResearchRegistration } from "@/components/astranova/StudentResearchRegistration";
 import { ActivityLog } from "@/components/astranova/ActivityLog";
 import { InvestigationTimeline, sampleDataLeakTimeline } from "@/components/astranova/InvestigationTimeline";
 import { InstructorMaterialGenerator } from "@/components/astranova/InstructorMaterialGenerator";
 import { useAuth } from "@/hooks/useAuth";
 import { useUniversityAccess } from "@/hooks/useUniversityAccess";
+import { useFreeSessionTimer } from "@/hooks/useFreeSessionTimer";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
@@ -20,7 +22,7 @@ import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCa
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight,
-  BookOpen, FlaskConical, Building2, Calendar, MapPin, Laptop, AlertTriangle
+  BookOpen, FlaskConical, Building2, Calendar, MapPin, Laptop, AlertTriangle, Clock, Timer
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
