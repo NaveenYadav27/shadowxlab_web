@@ -1,4 +1,4 @@
-// Enhanced ConceptLearningEngine with quiz restrictions (3/day, 10-min timer) and security term highlighting
+// University Concept Engine — 4-step flow: Lesson → Simulator → Hands-On Lab → Quiz
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,8 @@ import { useQuizAttempts } from "@/hooks/useQuizAttempts";
 import { useResearchTelemetry } from "@/hooks/useResearchTelemetry";
 import {
   Clock, CheckCircle2, BookOpen, FlaskConical, ArrowRight, ArrowLeft,
-  Play, Pause, RotateCcw, Brain, Target, Shield, AlertTriangle, Lightbulb, Ban
+  Play, Pause, RotateCcw, Brain, Target, Shield, AlertTriangle, Lightbulb, Ban,
+  Monitor, Search, Eye, Beaker, MessageSquare, HelpCircle, Microscope, Zap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConceptContent } from "@/data/universityProgramContent";
@@ -19,20 +20,30 @@ import { ConceptContent } from "@/data/universityProgramContent";
 interface Props {
   concepts: ConceptContent[];
   dayNumber: number;
+  simRoute?: string;
+  zoneLabel?: string;
   onConceptComplete?: (conceptId: string) => void;
 }
 
-const LESSON_TIMER = 15 * 60; // 15 min for lesson
-const QUIZ_TIMER = 10 * 60; // 10 min for quiz
+const LESSON_TIMER = 15 * 60;
+const QUIZ_TIMER = 10 * 60;
+type Step = "lesson" | "simulator" | "lab" | "quiz";
+const STEPS: { key: Step; label: string; icon: typeof BookOpen }[] = [
+  { key: "lesson", label: "Lesson", icon: BookOpen },
+  { key: "simulator", label: "Simulator", icon: Monitor },
+  { key: "lab", label: "Hands-On Lab", icon: FlaskConical },
+  { key: "quiz", label: "Quick Quiz", icon: Brain },
+];
 
-export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete }: Props) {
+export function UniversityConceptEngine({ concepts, dayNumber, simRoute, zoneLabel, onConceptComplete }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(LESSON_TIMER);
   const [isRunning, setIsRunning] = useState(false);
   const [completedConcepts, setCompletedConcepts] = useState<Set<string>>(new Set());
+  const [completedSteps, setCompletedSteps] = useState<Record<string, Set<Step>>>({});
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
   const [showQuizResult, setShowQuizResult] = useState<Record<string, boolean>>({});
-  const [activeTab, setActiveTab] = useState<"learn" | "project" | "quiz">("learn");
+  const [activeStep, setActiveStep] = useState<Step>("lesson");
   const [quizTimeLeft, setQuizTimeLeft] = useState(QUIZ_TIMER);
   const [quizStarted, setQuizStarted] = useState(false);
   const [quizSubmitted, setQuizSubmitted] = useState(false);
@@ -58,10 +69,7 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
     if (quizStarted && !quizSubmitted && quizTimeLeft > 0) {
       quizIntervalRef.current = setInterval(() => {
         setQuizTimeLeft(prev => {
-          if (prev <= 1) {
-            setQuizSubmitted(true);
-            return 0;
-          }
+          if (prev <= 1) { setQuizSubmitted(true); return 0; }
           return prev - 1;
         });
       }, 1000);
@@ -73,7 +81,7 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
   useEffect(() => {
     setTimeLeft(LESSON_TIMER);
     setIsRunning(false);
-    setActiveTab("learn");
+    setActiveStep("lesson");
     setQuizTimeLeft(QUIZ_TIMER);
     setQuizStarted(false);
     setQuizSubmitted(false);
@@ -81,7 +89,6 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
     setShowQuizResult({});
   }, [activeIndex]);
 
-  // Track concept opened
   useEffect(() => {
     if (concept) {
       track("concept_opened", { concept: concept.id, dayNumber, courseCode: "university" });
@@ -92,6 +99,20 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
   const formatTime = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
   const progress = ((LESSON_TIMER - timeLeft) / LESSON_TIMER) * 100;
   const quizProgress = ((QUIZ_TIMER - quizTimeLeft) / QUIZ_TIMER) * 100;
+
+  const markStepDone = (step: Step) => {
+    setCompletedSteps(prev => {
+      const set = new Set(prev[concept.id] || []);
+      set.add(step);
+      return { ...prev, [concept.id]: set };
+    });
+  };
+
+  const goToNextStep = () => {
+    markStepDone(activeStep);
+    const idx = STEPS.findIndex(s => s.key === activeStep);
+    if (idx < STEPS.length - 1) setActiveStep(STEPS[idx + 1].key);
+  };
 
   const markComplete = () => {
     const next = new Set(completedConcepts);
@@ -117,6 +138,7 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
 
   const submitQuiz = async () => {
     setQuizSubmitted(true);
+    markStepDone("quiz");
     const total = concept.quiz.length;
     let correct = 0;
     concept.quiz.forEach((q, i) => {
@@ -131,6 +153,9 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
   };
 
   if (!concept) return null;
+
+  const stepsCompleted = completedSteps[concept.id] || new Set();
+  const currentStepIdx = STEPS.findIndex(s => s.key === activeStep);
 
   return (
     <div className="space-y-4">
@@ -176,90 +201,213 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
         </CardContent>
       </Card>
 
-      {/* Content Tabs */}
-      <div className="flex items-center gap-1 border-b border-border/50 pb-1">
-        {(["learn", "project", "quiz"] as const).map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={cn(
-              "px-4 py-2 text-sm font-medium rounded-t-lg transition-colors",
-              activeTab === tab ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {tab === "learn" && <><BookOpen className="w-3.5 h-3.5 inline mr-1.5" />Deep Knowledge</>}
-            {tab === "project" && <><FlaskConical className="w-3.5 h-3.5 inline mr-1.5" />Realtime Project</>}
-            {tab === "quiz" && <><Brain className="w-3.5 h-3.5 inline mr-1.5" />Quick Quiz ({attemptsToday}/3)</>}
-          </button>
-        ))}
+      {/* Step Indicator — 4-step flow */}
+      <div className="flex items-center gap-0">
+        {STEPS.map((step, idx) => {
+          const Icon = step.icon;
+          const isActive = activeStep === step.key;
+          const isDone = stepsCompleted.has(step.key);
+          const isPast = idx < currentStepIdx;
+          return (
+            <div key={step.key} className="flex items-center flex-1">
+              <button
+                onClick={() => setActiveStep(step.key)}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2.5 rounded-lg text-xs font-medium transition-all w-full border",
+                  isActive ? "bg-primary/10 text-primary border-primary/40 shadow-sm"
+                    : isDone || isPast ? "bg-emerald-500/5 text-emerald-400 border-emerald-500/20"
+                    : "bg-card/30 text-muted-foreground border-border/30 hover:border-primary/20"
+                )}
+              >
+                <div className={cn(
+                  "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0",
+                  isActive ? "bg-primary text-primary-foreground"
+                    : isDone || isPast ? "bg-emerald-500/20 text-emerald-400"
+                    : "bg-muted/50 text-muted-foreground"
+                )}>
+                  {isDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : idx + 1}
+                </div>
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">{step.label}</span>
+              </button>
+              {idx < STEPS.length - 1 && (
+                <div className={cn("w-4 h-0.5 shrink-0", isPast || isDone ? "bg-emerald-500/30" : "bg-border/30")} />
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Tab Content */}
+      {/* Step Content */}
       <ScrollArea className="h-[500px]">
-        {activeTab === "learn" && (
-          <div className="space-y-4 pr-4">
-            <div>
-              <h3 className="font-display text-xl font-bold mb-1">{concept.title}</h3>
-              <p className="text-sm text-muted-foreground">
-                <SecurityTermHighlighter text={concept.definition} />
-              </p>
-            </div>
-            <Card className="border-primary/20">
+        {/* ── STEP 1: LESSON ── */}
+        {activeStep === "lesson" && (
+          <div className="space-y-5 pr-4">
+            {/* Class Scenario */}
+            <Card className="border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Lightbulb className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-bold text-primary">Why It Matters</span>
+                  <Monitor className="w-4 h-4 text-primary" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary">Class Scenario</span>
                 </div>
-                <p className="text-sm text-foreground/80"><SecurityTermHighlighter text={concept.whyItMatters} /></p>
+                <p className="text-sm"><SecurityTermHighlighter text={concept.realWorldExample} /></p>
               </CardContent>
             </Card>
-            <div>
-              <h4 className="text-sm font-bold mb-2 flex items-center gap-2"><Target className="w-4 h-4 text-primary" />Key Points</h4>
-              <div className="space-y-2">
-                {concept.keyPoints.map((point, i) => (
-                  <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/20 border border-border/20">
-                    <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold shrink-0 mt-0.5">{i + 1}</span>
-                    <span className="text-sm"><SecurityTermHighlighter text={point} /></span>
-                  </div>
-                ))}
+
+            {/* Curiosity */}
+            <div className="border-l-2 border-primary/30 pl-4 space-y-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Search className="w-4 h-4 text-primary" />
+                  <h4 className="text-sm font-bold text-primary">Curiosity</h4>
+                </div>
+                <p className="text-sm text-foreground/80">
+                  <SecurityTermHighlighter text={concept.whyItMatters} />
+                </p>
               </div>
+
+              {/* Research Question */}
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <HelpCircle className="w-4 h-4 text-amber-400" />
+                  <h4 className="text-sm font-bold text-amber-400">Research Question</h4>
+                </div>
+                <p className="text-sm text-foreground/80 italic">
+                  Why does <SecurityTermHighlighter text={concept.title.toLowerCase()} /> matter in enterprise security operations?
+                </p>
+              </div>
+
+              {/* Observation */}
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Eye className="w-4 h-4 text-sky-400" />
+                  <h4 className="text-sm font-bold text-sky-400">Observation</h4>
+                </div>
+                <div className="space-y-2">
+                  {concept.keyPoints.map((point, i) => (
+                    <div key={i} className="flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary/20 border border-border/20">
+                      <span className="w-5 h-5 rounded-full bg-sky-400/20 text-sky-400 text-[10px] flex items-center justify-center font-bold shrink-0 mt-0.5">•</span>
+                      <span className="text-sm"><SecurityTermHighlighter text={point} /></span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Discovery */}
+              <div>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Microscope className="w-4 h-4 text-emerald-400" />
+                  <h4 className="text-sm font-bold text-emerald-400">Discovery</h4>
+                </div>
+                <p className="text-sm text-foreground/80">
+                  <SecurityTermHighlighter text={concept.definition} />
+                </p>
+              </div>
+
+              {/* Enterprise Security Insight */}
+              <Card className="border-rose-500/20 bg-rose-500/5">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Zap className="w-4 h-4 text-rose-400" />
+                    <span className="text-sm font-bold text-rose-400">Security Insight</span>
+                  </div>
+                  <p className="text-sm text-foreground/80"><SecurityTermHighlighter text={concept.securityRelevance} /></p>
+                </CardContent>
+              </Card>
             </div>
+
+            <div className="flex justify-end pt-2">
+              <Button size="sm" onClick={goToNextStep} className="gap-1.5">
+                Continue to Simulator <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* ── STEP 2: SIMULATOR ── */}
+        {activeStep === "simulator" && (
+          <div className="space-y-4 pr-4">
+            <div className="text-center py-6">
+              <Monitor className="w-12 h-12 mx-auto mb-3 text-primary/60" />
+              <h3 className="font-display text-xl font-bold mb-2">AstraNova Simulation</h3>
+              <p className="text-sm text-muted-foreground mb-1">
+                Explore <span className="text-primary font-medium">{concept.title}</span> inside the AstraNova enterprise environment.
+              </p>
+              {zoneLabel && (
+                <Badge variant="outline" className="mt-2 text-xs">{zoneLabel}</Badge>
+              )}
+            </div>
+
+            <Card className="border-primary/20">
+              <CardContent className="p-5">
+                <h4 className="text-sm font-bold mb-3 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-primary" /> Simulation Objectives
+                </h4>
+                <div className="space-y-2">
+                  {concept.project.steps.slice(0, 3).map((step, i) => (
+                    <div key={i} className="flex items-start gap-2 text-sm">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold shrink-0 mt-0.5">{i + 1}</span>
+                      <SecurityTermHighlighter text={step} />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="border-amber-500/20 bg-amber-500/5">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <AlertTriangle className="w-4 h-4 text-amber-400" />
-                  <span className="text-sm font-bold text-amber-400">Real-World Example — AstraNova</span>
+                  <span className="text-sm font-bold text-amber-400">What to Observe</span>
                 </div>
-                <p className="text-sm text-foreground/80 italic"><SecurityTermHighlighter text={concept.realWorldExample} /></p>
+                <p className="text-sm text-foreground/80">
+                  <SecurityTermHighlighter text={`While exploring ${concept.title} in the simulator, pay attention to how it connects to the broader enterprise security posture. ${concept.whyItMatters}`} />
+                </p>
               </CardContent>
             </Card>
-            <Card className="border-rose-500/20 bg-rose-500/5">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Shield className="w-4 h-4 text-rose-400" />
-                  <span className="text-sm font-bold text-rose-400">Security Relevance</span>
-                </div>
-                <p className="text-sm text-foreground/80"><SecurityTermHighlighter text={concept.securityRelevance} /></p>
-              </CardContent>
-            </Card>
+
+            <div className="flex items-center gap-3">
+              <Link to={simRoute || `/university/astranova?zone=${concept.id}`} className="flex-1">
+                <Button className="w-full gap-2">
+                  <Play className="w-4 h-4" /> Launch AstraNova Simulation
+                </Button>
+              </Link>
+            </div>
+
+            <div className="flex justify-between pt-2">
+              <Button size="sm" variant="ghost" onClick={() => setActiveStep("lesson")}>
+                <ArrowLeft className="w-4 h-4 mr-1" /> Back to Lesson
+              </Button>
+              <Button size="sm" onClick={goToNextStep} className="gap-1.5">
+                Continue to Lab <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         )}
 
-        {activeTab === "project" && (
+        {/* ── STEP 3: HANDS-ON LAB ── */}
+        {activeStep === "lab" && (
           <div className="space-y-4 pr-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold">{concept.project.title}</h3>
+              <h3 className="font-display text-lg font-bold flex items-center gap-2">
+                <FlaskConical className="w-5 h-5 text-primary" />
+                {concept.project.title}
+              </h3>
               <div className="flex items-center gap-1">
                 {concept.project.tools.map(t => <Badge key={t} variant="outline" className="text-[10px]">{t}</Badge>)}
               </div>
             </div>
+
             <p className="text-sm text-muted-foreground"><SecurityTermHighlighter text={concept.project.description} /></p>
+
             <Card className="border-border/50">
               <CardContent className="p-4">
-                <h4 className="text-sm font-bold mb-3">Step-by-Step Instructions</h4>
+                <h4 className="text-sm font-bold mb-3 flex items-center gap-2">
+                  <Target className="w-4 h-4 text-primary" /> Step-by-Step Instructions
+                </h4>
                 <div className="space-y-3">
                   {concept.project.steps.map((step, i) => (
-                    <div key={i} className="flex items-start gap-3 px-3 py-2 rounded-lg bg-secondary/20 border border-border/20">
+                    <div key={i} className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-secondary/20 border border-border/20">
                       <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-bold shrink-0">{i + 1}</span>
                       <span className="text-sm"><SecurityTermHighlighter text={step} /></span>
                     </div>
@@ -267,6 +415,7 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
                 </div>
               </CardContent>
             </Card>
+
             <Card className="border-emerald-500/20 bg-emerald-500/5">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -276,15 +425,27 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
                 <p className="text-sm text-foreground/80">{concept.project.expectedOutcome}</p>
               </CardContent>
             </Card>
-            <Link to={`/university/astranova?zone=${concept.id}`}>
-              <Button size="sm" className="gap-1">Launch in AstraNova <ArrowRight className="w-4 h-4" /></Button>
+
+            <Link to={simRoute || `/university/astranova?zone=${concept.id}`}>
+              <Button variant="outline" size="sm" className="gap-1">
+                <Monitor className="w-4 h-4" /> Open in AstraNova
+              </Button>
             </Link>
+
+            <div className="flex justify-between pt-2">
+              <Button size="sm" variant="ghost" onClick={() => setActiveStep("simulator")}>
+                <ArrowLeft className="w-4 h-4 mr-1" /> Back to Simulator
+              </Button>
+              <Button size="sm" onClick={goToNextStep} className="gap-1.5">
+                Continue to Quiz <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </div>
         )}
 
-        {activeTab === "quiz" && (
+        {/* ── STEP 4: QUIZ ── */}
+        {activeStep === "quiz" && (
           <div className="space-y-4 pr-4">
-            {/* Quiz attempt limit check */}
             {!canAttempt && !quizStarted ? (
               <Card className="border-destructive/30 bg-destructive/5">
                 <CardContent className="p-6 text-center">
@@ -300,7 +461,7 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
               <Card className="border-primary/20 bg-primary/5">
                 <CardContent className="p-6 text-center">
                   <Brain className="w-8 h-8 mx-auto mb-3 text-primary/60" />
-                  <h3 className="font-display text-lg font-bold mb-2">Quick Quiz — {concept.title}</h3>
+                  <h3 className="font-display text-lg font-bold mb-2">Quick Knowledge Check — {concept.title}</h3>
                   <p className="text-sm text-muted-foreground mb-1">{concept.quiz.length} questions • 10 minute time limit</p>
                   <p className="text-xs text-muted-foreground/60 mb-4">Attempts remaining today: {3 - attemptsToday}</p>
                   <Button onClick={startQuiz} className="gap-2"><Play className="w-4 h-4" /> Start Quiz</Button>
@@ -308,7 +469,6 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
               </Card>
             ) : (
               <>
-                {/* Quiz timer */}
                 <Card className={cn("border-border/50", quizTimeLeft < 60 ? "border-destructive/40 bg-destructive/5" : "")}>
                   <CardContent className="p-3">
                     <div className="flex items-center justify-between">
@@ -381,14 +541,20 @@ export function UniversityConceptEngine({ concepts, dayNumber, onConceptComplete
                 )}
               </>
             )}
+
+            <div className="flex justify-start pt-2">
+              <Button size="sm" variant="ghost" onClick={() => setActiveStep("lab")}>
+                <ArrowLeft className="w-4 h-4 mr-1" /> Back to Lab
+              </Button>
+            </div>
           </div>
         )}
       </ScrollArea>
 
-      {/* Navigation */}
+      {/* Bottom Navigation */}
       <div className="flex items-center justify-between pt-2 border-t border-border/30">
         <Button size="sm" variant="ghost" onClick={() => setActiveIndex(Math.max(0, activeIndex - 1))} disabled={activeIndex === 0}>
-          <ArrowLeft className="w-4 h-4 mr-1" /> Previous
+          <ArrowLeft className="w-4 h-4 mr-1" /> Previous Concept
         </Button>
         <Button size="sm" onClick={markComplete} className="gap-1">
           {completedConcepts.has(concept.id) ? "Completed ✓" : activeIndex < concepts.length - 1 ? "Complete & Next" : "Complete Day"}
