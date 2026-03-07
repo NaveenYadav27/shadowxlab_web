@@ -255,6 +255,9 @@ export default function University() {
           </Tabs>
         </section>
 
+        {/* LMS Curriculum Calculator */}
+        <LMSCurriculumCalculator />
+
         {/* Investigation Timeline */}
         <section className="max-w-6xl mx-auto px-4 mt-10">
           <InvestigationTimeline events={sampleDataLeakTimeline} title="Sample Investigation — Data Leak Scenario" />
