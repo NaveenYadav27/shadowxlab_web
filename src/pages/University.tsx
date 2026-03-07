@@ -175,10 +175,12 @@ export default function University() {
           </section>
         )}
 
-        {/* Progress Dashboard */}
-        <section className="max-w-6xl mx-auto px-4 mt-6">
-          <UniversityProgressDashboard userId={user!.id} />
-        </section>
+        {/* Progress Dashboard — only for authenticated users with full access */}
+        {isFullAccess && user && (
+          <section className="max-w-6xl mx-auto px-4 mt-6">
+            <UniversityProgressDashboard userId={user.id} />
+          </section>
+        )}
 
         {/* Day Navigation */}
         <section className="max-w-6xl mx-auto px-4 mt-8">
