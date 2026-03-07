@@ -327,52 +327,11 @@ export function UniversityConceptEngine({ concepts, dayNumber, simRoute, zoneLab
         {/* ── STEP 2: SIMULATOR ── */}
         {activeStep === "simulator" && (
           <div className="space-y-4 pr-4">
-            <div className="text-center py-6">
-              <Monitor className="w-12 h-12 mx-auto mb-3 text-primary/60" />
-              <h3 className="font-display text-xl font-bold mb-2">AstraNova Simulation</h3>
-              <p className="text-sm text-muted-foreground mb-1">
-                Explore <span className="text-primary font-medium">{concept.title}</span> inside the AstraNova enterprise environment.
-              </p>
-              {zoneLabel && (
-                <Badge variant="outline" className="mt-2 text-xs">{zoneLabel}</Badge>
-              )}
-            </div>
-
-            <Card className="border-primary/20">
-              <CardContent className="p-5">
-                <h4 className="text-sm font-bold mb-3 flex items-center gap-2">
-                  <Target className="w-4 h-4 text-primary" /> Simulation Objectives
-                </h4>
-                <div className="space-y-2">
-                  {concept.project.steps.slice(0, 3).map((step, i) => (
-                    <div key={i} className="flex items-start gap-2 text-sm">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-[10px] flex items-center justify-center font-bold shrink-0 mt-0.5">{i + 1}</span>
-                      <SecurityTermHighlighter text={step} />
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-500/20 bg-amber-500/5">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
-                  <span className="text-sm font-bold text-amber-400">What to Observe</span>
-                </div>
-                <p className="text-sm text-foreground/80">
-                  <SecurityTermHighlighter text={`While exploring ${concept.title} in the simulator, pay attention to how it connects to the broader enterprise security posture. ${concept.whyItMatters}`} />
-                </p>
-              </CardContent>
-            </Card>
-
-            <div className="flex items-center gap-3">
-              <Link to={simRoute || `/university/astranova?zone=${concept.id}`} className="flex-1">
-                <Button className="w-full gap-2">
-                  <Play className="w-4 h-4" /> Launch AstraNova Simulation
-                </Button>
-              </Link>
-            </div>
+            <ConceptSimulator
+              concept={concept}
+              zoneLabel={zoneLabel}
+              simRoute={simRoute}
+            />
 
             <div className="flex justify-between pt-2">
               <Button size="sm" variant="ghost" onClick={() => setActiveStep("lesson")}>
