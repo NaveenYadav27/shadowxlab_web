@@ -320,6 +320,116 @@ export function UniversityConceptEngine({ concepts, dayNumber, simRoute, zoneLab
               </Card>
             </div>
 
+            {/* Zero-Knowledge & Research Panel */}
+            {(() => {
+              const research = getResearchContent(concept.id);
+              if (!research) return null;
+              return (
+                <div className="space-y-3">
+                  {/* Zero-Knowledge Explanation */}
+                  <Collapsible>
+                    <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-left">
+                      <div className="flex items-center gap-2">
+                        <GraduationCap className="w-4 h-4 text-primary" />
+                        <span className="text-sm font-bold text-primary">New to this? Start here (Zero-Knowledge Explanation)</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-primary transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-2 px-4 py-3 rounded-lg border border-border/30 bg-card/50">
+                      <p className="text-sm text-foreground/80 leading-relaxed">
+                        <SecurityTermHighlighter text={research.zeroKnowledge} />
+                      </p>
+                    </CollapsibleContent>
+                  </Collapsible>
+
+                  {/* Prerequisites */}
+                  <Collapsible>
+                    <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors text-left">
+                      <div className="flex items-center gap-2">
+                        <FolderOpen className="w-4 h-4 text-amber-400" />
+                        <span className="text-sm font-bold text-amber-400">Prerequisites — What you should know first</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-amber-400 transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-2 px-4 py-3 rounded-lg border border-border/30 bg-card/50">
+                      <ul className="space-y-1.5">
+                        {research.prerequisites.map((p, i) => (
+                          <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 mt-1.5" />
+                            <SecurityTermHighlighter text={p} />
+                          </li>
+                        ))}
+                      </ul>
+                    </CollapsibleContent>
+                  </Collapsible>
+
+                  {/* Tools Required */}
+                  <Collapsible>
+                    <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10 transition-colors text-left">
+                      <div className="flex items-center gap-2">
+                        <Wrench className="w-4 h-4 text-sky-400" />
+                        <span className="text-sm font-bold text-sky-400">Tools Required</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-sky-400 transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-2 px-4 py-3 rounded-lg border border-border/30 bg-card/50">
+                      <div className="flex flex-wrap gap-2">
+                        {research.toolsRequired.map((t, i) => (
+                          <Badge key={i} variant="outline" className="text-xs border-sky-500/30 text-sky-400">{t}</Badge>
+                        ))}
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
+
+                  {/* Research Project Idea */}
+                  <Collapsible>
+                    <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10 transition-colors text-left">
+                      <div className="flex items-center gap-2">
+                        <Rocket className="w-4 h-4 text-emerald-400" />
+                        <span className="text-sm font-bold text-emerald-400">Research Project Idea</span>
+                      </div>
+                      <ChevronDown className="w-4 h-4 text-emerald-400 transition-transform duration-200 [[data-state=open]>&]:rotate-180" />
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-2 space-y-3">
+                      <Card className="border-emerald-500/20">
+                        <CardContent className="p-4 space-y-3">
+                          <div>
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Research Title</span>
+                            <p className="text-sm font-semibold text-foreground">{research.researchProject.title}</p>
+                          </div>
+                          <div>
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Hypothesis</span>
+                            <p className="text-sm text-foreground/80 italic">{research.researchProject.hypothesis}</p>
+                          </div>
+                          <div>
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Methodology</span>
+                            <ol className="space-y-1 mt-1">
+                              {research.researchProject.methodology.map((m, i) => (
+                                <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
+                                  <span className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] flex items-center justify-center font-bold shrink-0">{i + 1}</span>
+                                  {m}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                          <div>
+                            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Deliverables</span>
+                            <div className="flex flex-wrap gap-1.5 mt-1">
+                              {research.researchProject.deliverables.map((d, i) => (
+                                <Badge key={i} variant="secondary" className="text-[10px]">
+                                  <FileText className="w-3 h-3 mr-1" />{d}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </CollapsibleContent>
+                  </Collapsible>
+                </div>
+              );
+            })()}
+
             <div className="flex justify-end pt-2">
               <Button size="sm" onClick={goToNextStep} className="gap-1.5">
                 Continue to Simulator <ArrowRight className="w-4 h-4" />
