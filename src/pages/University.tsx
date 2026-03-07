@@ -42,34 +42,14 @@ export default function University() {
   const [activeDay, setActiveDay] = useState("1");
   const isAdmin = isRootSuperAdmin(user?.email);
 
-  // Not logged in
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <Header />
-        <main className="pt-20 pb-16">
-          <ProgramOverview />
-          <section className="max-w-4xl mx-auto px-4 mt-8 text-center">
-            <div className="p-6 rounded-xl border border-primary/30 bg-primary/5">
-              <Lock className="w-8 h-8 mx-auto mb-3 text-primary/60" />
-              <h3 className="font-display text-lg font-bold mb-2">Restricted Access</h3>
-              <p className="text-sm text-muted-foreground mb-4">
-                This program is available only to authorized university students with verified institutional email.
-              </p>
-              <div className="flex items-center justify-center gap-3">
-                <Link to="/signin"><Button variant="outline">Sign In</Button></Link>
-                <Link to="/register"><Button>Register</Button></Link>
-              </div>
-            </div>
-          </section>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  // Determine view mode
+  const isFullAccess = user && (isAdmin || hasAccess);
+  const isLoggedInNotRegistered = user && !isRegistered && !isAdmin;
+  const isLoggedInAwaitingAssignment = user && isRegistered && !hasAccess && !isAdmin;
+  const isPublicView = !user;
 
-  // Loading
-  if (isLoading) {
+  // Loading state for authenticated users
+  if (user && isLoading) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
@@ -81,12 +61,13 @@ export default function University() {
     );
   }
 
-  // Not registered yet — show registration form
-  if (!isRegistered && !isAdmin) {
+  // Registration form for authenticated but unregistered users
+  if (isLoggedInNotRegistered) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
         <main className="pt-20 pb-16">
+          <ProgramOverview />
           <StudentResearchRegistration userId={user.id} onRegistered={() => window.location.reload()} />
         </main>
         <Footer />
@@ -94,30 +75,8 @@ export default function University() {
     );
   }
 
-  // Registered but not assigned/enrolled
-  if (!hasAccess && !isAdmin) {
-    return (
-      <div className="min-h-screen bg-background text-foreground">
-        <Header />
-        <main className="pt-20 pb-16">
-          <ProgramOverview />
-          <section className="max-w-4xl mx-auto px-4 mt-8 text-center">
-            <div className="p-6 rounded-xl border border-amber-500/30 bg-amber-500/5">
-              <AlertTriangle className="w-8 h-8 mx-auto mb-3 text-amber-400" />
-              <h3 className="font-display text-lg font-bold mb-2">Registration Complete — Awaiting Assignment</h3>
-              <p className="text-sm text-muted-foreground mb-2">
-                Your student registration has been received. Access will be granted once your institution admin assigns you to this program.
-              </p>
-              <p className="text-xs text-muted-foreground/60">
-                Contact your college coordinator if you believe this is an error.
-              </p>
-            </div>
-          </section>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  // If no full access, show public view with curriculum preview + CTA
+  if (!isFullAccess) {
 
   // Full access — program view
   const currentDay = programDays.find(d => String(d.day) === activeDay)!;
