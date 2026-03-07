@@ -19,6 +19,7 @@ import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
 import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
+import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight,
@@ -227,6 +228,12 @@ export default function University() {
                       dayNumber={d.day}
                       simRoute={d.simRoute}
                       zoneLabel={d.zoneLabel}
+                    />
+
+                    {/* Per-Concept PPT Downloads */}
+                    <ConceptPPTDownloader
+                      concepts={getConceptsByDay(d.day)}
+                      dayNumber={d.day}
                     />
                   </div>
 
