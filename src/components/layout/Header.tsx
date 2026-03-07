@@ -28,6 +28,7 @@ const approvedNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
   { label: "AstraNova", path: "/astranova" },
+  { label: "University", path: "/university" },
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
