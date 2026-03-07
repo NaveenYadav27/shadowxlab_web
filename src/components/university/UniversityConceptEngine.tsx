@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link } from "react-router-dom";
 import { SecurityTermHighlighter } from "@/components/university/SecurityTermHighlighter";
+import { ConceptSimulator } from "@/components/university/ConceptSimulator";
 import { useQuizAttempts } from "@/hooks/useQuizAttempts";
 import { useResearchTelemetry } from "@/hooks/useResearchTelemetry";
 import {
