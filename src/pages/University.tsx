@@ -143,7 +143,7 @@ export default function University() {
     );
   }
 
-  // Full access — program view
+  // Full access or free session — program view
   const currentDay = programDays.find(d => String(d.day) === activeDay)!;
 
   return (
@@ -151,6 +151,29 @@ export default function University() {
       <Header />
       <main className="pt-20 pb-16">
         <ProgramOverview />
+
+        {/* Free Session Timer Banner */}
+        {isFreeSession && (
+          <section className="max-w-5xl mx-auto px-4 mt-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5">
+              <Clock className="w-5 h-5 text-primary shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium">Free Session — No Registration Required</span>
+                  <span className={cn("text-xs font-mono font-bold", remaining < 600 ? "text-destructive" : "text-primary")}>
+                    {formatted} remaining
+                  </span>
+                </div>
+                <Progress value={100 - percent} className="h-1.5" />
+              </div>
+              <Link to="/register">
+                <Button size="sm" variant="outline" className="shrink-0 text-xs h-7">
+                  Register for Full Access
+                </Button>
+              </Link>
+            </div>
+          </section>
+        )}
 
         {/* Progress Dashboard */}
         <section className="max-w-6xl mx-auto px-4 mt-6">
