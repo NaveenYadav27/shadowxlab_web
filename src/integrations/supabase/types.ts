@@ -550,6 +550,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_attempts: {
+        Row: {
+          attempted_at: string
+          concept_id: string
+          correct_answers: number
+          created_at: string
+          day_number: number
+          id: string
+          score: number
+          time_spent_seconds: number
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          attempted_at?: string
+          concept_id: string
+          correct_answers?: number
+          created_at?: string
+          day_number: number
+          id?: string
+          score?: number
+          time_spent_seconds?: number
+          total_questions?: number
+          user_id: string
+        }
+        Update: {
+          attempted_at?: string
+          concept_id?: string
+          correct_answers?: number
+          created_at?: string
+          day_number?: number
+          id?: string
+          score?: number
+          time_spent_seconds?: number
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       research_telemetry: {
         Row: {
           astranova_zone: string | null
@@ -935,6 +974,48 @@ export type Database = {
         }
         Relationships: []
       }
+      university_assignments: {
+        Row: {
+          assigned_by: string
+          assignment_type: string
+          college_name: string | null
+          created_at: string
+          department: string | null
+          end_date: string
+          id: string
+          is_active: boolean
+          start_date: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          assigned_by: string
+          assignment_type?: string
+          college_name?: string | null
+          created_at?: string
+          department?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          assigned_by?: string
+          assignment_type?: string
+          college_name?: string | null
+          created_at?: string
+          department?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean
+          start_date?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_module_assignments: {
         Row: {
           assigned_at: string
@@ -1172,7 +1253,12 @@ export type Database = {
         | "grc_analyst"
         | "threat_hunter"
         | "incident_commander"
-      app_role: "admin" | "student" | "demo_user" | "bootcamp_student"
+      app_role:
+        | "admin"
+        | "student"
+        | "demo_user"
+        | "bootcamp_student"
+        | "university_student"
       audit_event_type:
         | "USER_REGISTERED"
         | "EMAIL_VERIFIED"
@@ -1195,6 +1281,7 @@ export type Database = {
         | "itsm"
         | "linux"
         | "cyberops"
+        | "university"
       experience_level: "student" | "fresher" | "professional" | "lead_manager"
       invitation_status: "pending" | "accepted" | "rejected"
       mentor_recommendation: "invite" | "reject" | "needs_review"
@@ -1339,7 +1426,13 @@ export const Constants = {
         "threat_hunter",
         "incident_commander",
       ],
-      app_role: ["admin", "student", "demo_user", "bootcamp_student"],
+      app_role: [
+        "admin",
+        "student",
+        "demo_user",
+        "bootcamp_student",
+        "university_student",
+      ],
       audit_event_type: [
         "USER_REGISTERED",
         "EMAIL_VERIFIED",
@@ -1355,7 +1448,16 @@ export const Constants = {
         "USER_BLOCKED",
       ],
       commitment_level: ["exploring", "serious", "actively_preparing"],
-      course_type: ["soc", "ccna", "cissp", "ceh", "itsm", "linux", "cyberops"],
+      course_type: [
+        "soc",
+        "ccna",
+        "cissp",
+        "ceh",
+        "itsm",
+        "linux",
+        "cyberops",
+        "university",
+      ],
       experience_level: ["student", "fresher", "professional", "lead_manager"],
       invitation_status: ["pending", "accepted", "rejected"],
       mentor_recommendation: ["invite", "reject", "needs_review"],

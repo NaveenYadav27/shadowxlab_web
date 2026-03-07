@@ -66,6 +66,9 @@ import AstraNovaSOC from "./pages/AstraNovaSOC";
 import AstraNovaNetwork from "./pages/AstraNovaNetwork";
 import AstraNovaPolices from "./pages/AstraNovaPolices";
 import UniversityProgram from "./pages/UniversityProgram";
+import University from "./pages/University";
+import UniversityAstraNova from "./pages/UniversityAstraNova";
+import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
@@ -187,10 +190,15 @@ const App = () => (
                 <Route path="/astranova/network" element={<ErrorBoundary><AstraNovaNetwork /></ErrorBoundary>} />
                 <Route path="/astranova/policies" element={<ErrorBoundary><AstraNovaPolices /></ErrorBoundary>} />
                 <Route path="/university-program" element={<ErrorBoundary><UniversityProgram /></ErrorBoundary>} />
+                <Route path="/university" element={<ErrorBoundary><University /></ErrorBoundary>} />
+                <Route path="/university/astranova" element={<ErrorBoundary><UniversityAstraNova /></ErrorBoundary>} />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
                 <Route path="/admin" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><AdminPanel /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/admin/university-course-assignment" element={
+                  <ProtectedRoute requireAdmin><ErrorBoundary><AdminUniversityAssignment /></ErrorBoundary></ProtectedRoute>
                 } />
                 <Route path="/kb-alignment" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><KBAlignmentTool /></ErrorBoundary></ProtectedRoute>
