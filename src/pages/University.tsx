@@ -176,6 +176,8 @@ export default function University() {
                     <UniversityConceptEngine
                       concepts={getConceptsByDay(d.day)}
                       dayNumber={d.day}
+                      simRoute={d.simRoute}
+                      zoneLabel={d.zoneLabel}
                     />
                   </div>
 
