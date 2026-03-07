@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConceptContent } from "@/data/universityProgramContent";
+import { getResearchContent } from "@/data/universityResearchContent";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ChevronDown, GraduationCap, Wrench, FolderOpen, FileText, Rocket } from "lucide-react";
 
 interface Props {
   concepts: ConceptContent[];
