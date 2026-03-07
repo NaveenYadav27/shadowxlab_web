@@ -56,8 +56,9 @@ export const StudentResearchRegistration = ({ userId, onRegistered }: Props) => 
 
     setLoading(false);
     if (error) {
+      console.error("Registration error:", error);
       if (error.code === "23505") toast.error("This roll number is already registered");
-      else toast.error("Registration failed. Please try again.");
+      else toast.error(`Registration failed: ${error.message || "Please try again."}`);
       return;
     }
     toast.success("Research registration complete!");
