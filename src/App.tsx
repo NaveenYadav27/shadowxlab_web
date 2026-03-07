@@ -66,6 +66,9 @@ import AstraNovaSOC from "./pages/AstraNovaSOC";
 import AstraNovaNetwork from "./pages/AstraNovaNetwork";
 import AstraNovaPolices from "./pages/AstraNovaPolices";
 import UniversityProgram from "./pages/UniversityProgram";
+import University from "./pages/University";
+import UniversityAstraNova from "./pages/UniversityAstraNova";
+import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
