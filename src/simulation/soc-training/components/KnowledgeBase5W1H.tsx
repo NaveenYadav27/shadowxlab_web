@@ -3,11 +3,12 @@ import { module1KnowledgeTopics, type KnowledgeTopic } from '../data/knowledgeBa
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { enrichTextWithGlossary } from '@/lib/glossaryEnricher';
+import { dispatchMentorQuery } from '@/hooks/useMentorDispatch';
 import {
   HelpCircle, CheckCircle, XCircle, Lightbulb, Search,
   ArrowRight, Users, MapPin, Clock, Workflow, Server, Shield,
   Monitor, Database, Network, Globe, Lock, AlertTriangle, Building2,
-  User, Laptop, Cloud, Eye
+  User, Laptop, Cloud, Eye, Bot, Sparkles
 } from 'lucide-react';
 
 const dimensionLabels = [
