@@ -115,6 +115,8 @@ export const useAccess = (): UseAccessReturn => {
         setRole(null);
         setProfile(null);
         setEnrolledCourses([]);
+        profileFetchedRef.current = false;
+        setProfileLoading(false); // no profile to load when signed out
       }
     });
 
