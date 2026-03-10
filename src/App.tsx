@@ -222,7 +222,7 @@ const App = () => (
                 <Route path="/soc-environment/module-4" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule4 /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/soc-environment/module-5" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule5 /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/soc-environment/module-6" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule6 /></ErrorBoundary></ProtectedRoute>} />
-                <Route path="/soc-environment/module-:id" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentGeneric /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module/:id" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentGeneric /></ErrorBoundary></ProtectedRoute>} />
 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
