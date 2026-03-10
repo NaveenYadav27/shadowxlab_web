@@ -166,7 +166,7 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Module Navigation */}
             <div className="flex gap-2">
               {data.prevModule && (
-                <Link to={`/soc-environment/module-${data.prevModule.number}`} className="flex-1">
+                <Link to={getModuleRoute(data.prevModule.number)} className="flex-1">
                   <Button variant="outline" size="sm" className="w-full text-xs">
                     ← Module {data.prevModule.number}
                   </Button>
