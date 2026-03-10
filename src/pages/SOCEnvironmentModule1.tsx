@@ -7,6 +7,7 @@ import { SOCRoleSimulator } from '@/simulation/soc-training/components/SOCRoleSi
 import { DataClassificationEngine } from '@/simulation/soc-training/components/DataClassificationEngine';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
 import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInvestigationLab';
+import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
 import { cn } from '@/lib/utils';
 import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity } from 'lucide-react';
 
@@ -91,6 +92,9 @@ const SOCEnvironmentModule1: React.FC = () => {
         </div>
       </main>
       <Footer />
+
+      {/* Persistent SOC Mentor */}
+      <SOCMentorPanel activeTab={activeTab} />
     </div>
   );
 };
