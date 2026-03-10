@@ -76,7 +76,7 @@ const Dashboard = () => {
     ceh: 'ethical hacker',
     linux: 'Linux Security specialist',
   };
-  const primaryCourse = hasEnrollments ? activeEnrollments[0].courseCode : 'soc';
+  const primaryCourse = activeEnrollments.length > 0 ? activeEnrollments[0].courseCode : 'soc';
   const journeyLabel = activeCourseNames[primaryCourse] || 'cybersecurity professional';
 
   const enrolledCourseCodes = new Set(activeEnrollments.map(e => e.courseCode));
