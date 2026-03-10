@@ -8,8 +8,27 @@ import { DataClassificationEngine } from '@/simulation/soc-training/components/D
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
 import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInvestigationLab';
 import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
+import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
+import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
 import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity } from 'lucide-react';
+
+const mod = modules[0]; // Module 1
+
+const overviewData: ModuleOverviewData = {
+  moduleNumber: 1,
+  title: mod.title,
+  subtitle: mod.subtitle,
+  description: mod.description,
+  duration: mod.duration,
+  labCount: mod.labs,
+  icon: Shield,
+  outcomes: mod.outcomes,
+  tools: mod.tools,
+  labFlow: mod.labFlow,
+  topics: mod.topics,
+  nextModule: { number: 2, title: modules[1].title },
+};
 
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
@@ -21,6 +40,7 @@ const tabs = [
 ];
 
 const SOCEnvironmentModule1: React.FC = () => {
+  const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
 
   const renderContent = () => {
@@ -34,6 +54,18 @@ const SOCEnvironmentModule1: React.FC = () => {
       default: return null;
     }
   };
+
+  if (!started) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1">
+          <ModuleOverview data={overviewData} onStart={() => setStarted(true)} />
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -53,7 +85,7 @@ const SOCEnvironmentModule1: React.FC = () => {
                     <Activity className="w-3 h-3" />LIVE ENVIRONMENT
                   </span>
                 </div>
-                <h1 className="text-lg font-bold mt-0.5">Digital Data Fundamentals for Security Operations</h1>
+                <h1 className="text-lg font-bold mt-0.5">{mod.title}</h1>
               </div>
             </div>
           </div>
@@ -92,8 +124,6 @@ const SOCEnvironmentModule1: React.FC = () => {
         </div>
       </main>
       <Footer />
-
-      {/* Persistent SOC Mentor */}
       <SOCMentorPanel activeTab={activeTab} />
     </div>
   );

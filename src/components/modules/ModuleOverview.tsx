@@ -1,0 +1,186 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { 
+  Play, Clock, FlaskConical, Target, Wrench, ArrowRight, 
+  ChevronRight, CheckCircle, BookOpen, type LucideIcon
+} from 'lucide-react';
+
+const fadeIn = {
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } }
+};
+
+const stagger = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.06 } }
+};
+
+export interface ModuleOverviewData {
+  moduleNumber: number;
+  title: string;
+  subtitle: string;
+  description: string;
+  duration: string;
+  labCount: number;
+  icon: LucideIcon;
+  outcomes: string[];
+  tools: string[];
+  labFlow: { step: string; description: string }[];
+  topics: string[];
+  /** Optional next/prev module links */
+  prevModule?: { number: number; title: string };
+  nextModule?: { number: number; title: string };
+}
+
+interface ModuleOverviewProps {
+  data: ModuleOverviewData;
+  onStart: () => void;
+}
+
+export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart }) => {
+  const Icon = data.icon;
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-10">
+      <motion.div initial="hidden" animate="visible" variants={stagger}>
+        
+        {/* Breadcrumb */}
+        <motion.div variants={fadeIn} className="flex items-center gap-2 text-xs text-muted-foreground mb-6">
+          <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
+          <ChevronRight className="w-3 h-3" />
+          <Link to="/curriculum" className="hover:text-foreground transition-colors">Curriculum</Link>
+          <ChevronRight className="w-3 h-3" />
+          <span className="text-foreground">Module {data.moduleNumber}</span>
+        </motion.div>
+
+        {/* Hero Card */}
+        <motion.div variants={fadeIn} className="rounded-2xl border border-border/50 bg-card/50 p-8 md:p-10 mb-8">
+          <div className="flex flex-col md:flex-row md:items-start gap-6">
+            <div className="flex-shrink-0">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Icon className="w-8 h-8 text-primary" />
+              </div>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-[10px] font-bold text-primary tracking-widest uppercase">
+                  SOC L1 — Module {data.moduleNumber}
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
+                  Visibility & Awareness
+                </span>
+              </div>
+              <h1 className="font-display text-2xl md:text-3xl font-bold mb-1">{data.title}</h1>
+              <p className="text-sm text-primary/70 italic mb-3">{data.subtitle}</p>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">{data.description}</p>
+              
+              <div className="flex items-center gap-5 mt-5 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary/60" />{data.duration}</span>
+                <span className="flex items-center gap-1.5"><FlaskConical className="w-4 h-4 text-primary/60" />{data.labCount} Labs</span>
+                <span className="flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-primary/60" />{data.topics.length} Topics</span>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Two Column Layout */}
+        <div className="grid lg:grid-cols-3 gap-6 mb-8">
+          {/* Left: Outcomes + Topics */}
+          <motion.div variants={fadeIn} className="lg:col-span-2 space-y-6">
+            {/* Learning Outcomes */}
+            <div className="rounded-xl border border-border/50 bg-background/50 p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
+                <Target className="w-4 h-4 text-primary" /> Learning Outcomes
+              </h2>
+              <ul className="space-y-2.5">
+                {data.outcomes.map((outcome, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                    <CheckCircle className="w-4 h-4 text-primary/50 mt-0.5 flex-shrink-0" />
+                    <span>{outcome}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Lab Flow */}
+            <div className="rounded-xl border border-border/50 bg-background/50 p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
+                <FlaskConical className="w-4 h-4 text-primary" /> Lab Flow
+              </h2>
+              <div className="space-y-3">
+                {data.labFlow.map((lab, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-bold text-primary">
+                      {i + 1}
+                    </div>
+                    <div className="min-w-0 pt-0.5">
+                      <h3 className="text-sm font-semibold">{lab.step}</h3>
+                      <p className="text-xs text-muted-foreground">{lab.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Right Sidebar */}
+          <motion.div variants={fadeIn} className="space-y-6">
+            {/* Tools & Simulators */}
+            <div className="rounded-xl border border-border/50 bg-background/50 p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
+                <Wrench className="w-4 h-4 text-primary" /> Tools & Simulators
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {data.tools.map((tool) => (
+                  <span key={tool} className="text-xs px-2.5 py-1 rounded-lg border border-border/50 bg-card/80 text-muted-foreground">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Topics Covered */}
+            <div className="rounded-xl border border-border/50 bg-background/50 p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
+                <BookOpen className="w-4 h-4 text-primary" /> Topics Covered
+              </h2>
+              <ul className="space-y-2">
+                {data.topics.map((topic, i) => (
+                  <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <ChevronRight className="w-3 h-3 text-primary/40 mt-0.5 flex-shrink-0" />
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Start CTA */}
+            <Button onClick={onStart} size="lg" className="w-full bg-primary text-primary-foreground py-6 text-base">
+              <Play className="w-5 h-5 mr-2" /> Start Module {data.moduleNumber}
+            </Button>
+
+            {/* Module Navigation */}
+            <div className="flex gap-2">
+              {data.prevModule && (
+                <Link to={`/soc-environment/module-${data.prevModule.number}`} className="flex-1">
+                  <Button variant="outline" size="sm" className="w-full text-xs">
+                    ← Module {data.prevModule.number}
+                  </Button>
+                </Link>
+              )}
+              {data.nextModule && (
+                <Link to={`/soc-environment/module-${data.nextModule.number}`} className="flex-1">
+                  <Button variant="outline" size="sm" className="w-full text-xs">
+                    Module {data.nextModule.number} →
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
