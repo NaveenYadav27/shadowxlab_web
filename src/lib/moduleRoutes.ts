@@ -34,8 +34,8 @@ export const getModuleRoute = (moduleId: number): string => {
     case 'itsm':
       return `/itsm/modules/${moduleId}`;
     case 'soc':
-      // Modules 1-6 have dedicated SOC Environment pages
-      if (moduleId >= 1 && moduleId <= 6) return `/soc-environment/module-${moduleId}`;
+      // Modules 1-19 have dedicated SOC Environment pages
+      if (moduleId >= 1 && moduleId <= 19) return `/soc-environment/module-${moduleId}`;
       return `/modules/${moduleId}`;
     case 'cissp':
       return `/msec/modules/${moduleId}`;
