@@ -45,8 +45,9 @@ export const useAccess = (): UseAccessReturn => {
 
   const [role, setRole] = useState<AppRole>(null);
   const [profile, setProfile] = useState<AccessProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true); // start true to avoid flash
   const [enrolledCourses, setEnrolledCourses] = useState<CourseCode[]>([]);
+  const profileFetchedRef = useRef(false);
 
   const fetchProfileAndEnrollments = useCallback(async (userId: string, email?: string | null) => {
     setProfileLoading(true);
