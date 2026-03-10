@@ -51,6 +51,7 @@ export const useAccess = (): UseAccessReturn => {
 
   const fetchProfileAndEnrollments = useCallback(async (userId: string, email?: string | null) => {
     setProfileLoading(true);
+    profileFetchedRef.current = true;
     try {
       const [profileRes, roleRes, enrollRes] = await Promise.all([
         supabase
