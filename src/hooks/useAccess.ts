@@ -45,11 +45,13 @@ export const useAccess = (): UseAccessReturn => {
 
   const [role, setRole] = useState<AppRole>(null);
   const [profile, setProfile] = useState<AccessProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true); // start true to avoid flash
   const [enrolledCourses, setEnrolledCourses] = useState<CourseCode[]>([]);
+  const profileFetchedRef = useRef(false);
 
   const fetchProfileAndEnrollments = useCallback(async (userId: string, email?: string | null) => {
     setProfileLoading(true);
+    profileFetchedRef.current = true;
     try {
       const [profileRes, roleRes, enrollRes] = await Promise.all([
         supabase
@@ -113,6 +115,8 @@ export const useAccess = (): UseAccessReturn => {
         setRole(null);
         setProfile(null);
         setEnrolledCourses([]);
+        profileFetchedRef.current = false;
+        setProfileLoading(false); // no profile to load when signed out
       }
     });
 
@@ -129,7 +133,12 @@ export const useAccess = (): UseAccessReturn => {
         if (!active) return;
         setLoading(false);
         const uid = (await supabase.auth.getUser()).data.user;
-        if (uid) void fetchProfileAndEnrollments(uid.id, uid.email);
+        if (uid) {
+          void fetchProfileAndEnrollments(uid.id, uid.email);
+        } else {
+          // No user — stop profile loading
+          setProfileLoading(false);
+        }
       }
     })();
 
