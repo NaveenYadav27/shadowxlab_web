@@ -225,6 +225,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
         </div>
       </main>
       <Footer />
+      <SOCMentorPanel activeTab={activeTab} moduleId={moduleId} moduleTitle={mod.title} stage={stage.name} />
     </div>
   );
 };
