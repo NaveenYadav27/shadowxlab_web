@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { MessageSquare, X, Send, Shield, Bot, Loader2, AlertCircle } from 'lucide-react';
+import { MessageSquare, X, Send, Shield, Bot, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { onMentorQuery } from '@/hooks/useMentorDispatch';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const MENTOR_PERSONA = 'Naveen Kumar Yadav';
