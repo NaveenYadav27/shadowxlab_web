@@ -18,7 +18,7 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award,
+  Scale, Flame, Clock, Award, ArrowLeft,
   type LucideIcon
 } from 'lucide-react';
 
