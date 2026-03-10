@@ -219,20 +219,24 @@ const EntityVisual: React.FC<{ entities: { name: string; role: string; icon: Rea
       <div className="flex items-center gap-2 mb-3">
         <Users className="w-4 h-4 text-green-400" />
         <span className="text-xs font-bold text-green-400 uppercase tracking-wider">Key Stakeholders</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to learn more</span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         {entities.map((entity, i) => {
           const Icon = entity.icon;
           return (
-            <div key={i} className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-green-500/30 transition-colors">
-              <div className="w-7 h-7 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                <Icon className="w-3.5 h-3.5 text-green-400" />
+            <button key={i}
+              onClick={() => dispatchMentorQuery(`Explain the role of "${entity.name}" in a SOC environment. What are their daily responsibilities? How do they interact with L1 analysts? ${entity.role ? `Context: ${entity.role}` : ''}`)}
+              className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
+              <div className="w-7 h-7 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/10 transition-colors">
+                <Icon className="w-3.5 h-3.5 text-green-400 group-hover:text-primary transition-colors" />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-foreground leading-tight truncate">{entity.name}</div>
                 {entity.role && <div className="text-[10px] text-muted-foreground leading-tight mt-0.5 line-clamp-2">{entity.role}</div>}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
