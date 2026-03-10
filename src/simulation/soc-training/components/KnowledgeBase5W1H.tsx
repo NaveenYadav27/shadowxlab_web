@@ -444,14 +444,14 @@ export const KnowledgeBase5W1H: React.FC<KBProps> = ({ topics: externalTopics })
           {hasExample && (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
               <div className="flex items-center gap-2 mb-1"><Lightbulb className="w-4 h-4 text-yellow-400" /><span className="text-xs font-semibold">Real Enterprise Example</span></div>
-              <p className="text-xs text-muted-foreground">{topic.realExample}</p>
+              <p className="text-xs text-muted-foreground">{enrichTextWithGlossary(topic.realExample)}</p>
             </div>
           )}
 
           {hasScenario && (
             <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
               <div className="flex items-center gap-2 mb-1"><Search className="w-4 h-4 text-primary" /><span className="text-xs font-semibold">Investigation Scenario</span></div>
-              <p className="text-xs text-muted-foreground">{topic.investigationScenario}</p>
+              <p className="text-xs text-muted-foreground">{enrichTextWithGlossary(topic.investigationScenario)}</p>
             </div>
           )}
 
