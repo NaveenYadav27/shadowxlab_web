@@ -213,7 +213,9 @@ const SOCEnvironmentGeneric: React.FC = () => {
               <ModuleInvestigationLab moduleId={moduleId} />
             )}
             {activeTab === 'mentor' && (
-              <SOCMentorPanel />
+              <div className="flex items-center justify-center min-h-[40vh] text-muted-foreground text-sm">
+                <p>Click the <strong>AI SOC Mentor</strong> button in the bottom-right corner to chat with your mentor.</p>
+              </div>
             )}
             {/* Simulator tabs */}
             {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && (
