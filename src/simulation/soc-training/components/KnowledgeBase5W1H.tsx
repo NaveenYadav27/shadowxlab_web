@@ -281,19 +281,23 @@ const TimelineVisual: React.FC<{ phases: { phase: string; detail: string }[] }> 
       <div className="flex items-center gap-2 mb-3">
         <Clock className="w-4 h-4 text-purple-400" />
         <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">Timing & Phases</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to explore</span>
       </div>
       <div className="space-y-2">
         {phases.map((phase, i) => (
-          <div key={i} className="flex items-start gap-3">
+          <button key={i}
+            onClick={() => dispatchMentorQuery(`Explain the timing and significance of this operational phase: "${phase.phase}". What SLAs apply? What happens if this is delayed? ${phase.detail ? `Detail: ${phase.detail}` : ''}`)}
+            className="flex items-start gap-3 w-full text-left hover:bg-primary/5 rounded-lg px-2 py-1 transition-all cursor-pointer group"
+          >
             <div className="flex flex-col items-center shrink-0">
-              <div className="w-3 h-3 rounded-full bg-purple-500/30 border-2 border-purple-400" />
+              <div className="w-3 h-3 rounded-full bg-purple-500/30 border-2 border-purple-400 group-hover:border-primary transition-colors" />
               {i < phases.length - 1 && <div className="w-0.5 h-6 bg-purple-500/20" />}
             </div>
             <div className="min-w-0 pb-1">
               <div className="text-xs text-foreground font-medium leading-relaxed">{phase.phase}</div>
               {phase.detail && <div className="text-[10px] text-muted-foreground mt-0.5">{phase.detail}</div>}
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
