@@ -173,7 +173,7 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
                 </Link>
               )}
               {data.nextModule && (
-                <Link to={`/soc-environment/module-${data.nextModule.number}`} className="flex-1">
+                <Link to={getModuleRoute(data.nextModule.number)} className="flex-1">
                   <Button variant="outline" size="sm" className="w-full text-xs">
                     Module {data.nextModule.number} →
                   </Button>
