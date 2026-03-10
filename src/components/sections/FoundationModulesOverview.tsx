@@ -146,6 +146,41 @@ const responseModules = [
   },
 ];
 
+const readinessModules = [
+  {
+    id: 16, icon: Scale,
+    title: "GRC & Compliance Alignment",
+    subtitle: "Security Meets Accountability",
+    desc: "Generate audit evidence, meet CERT-In reporting timelines, and align SOC activities to ISO 27001, NIST CSF, and DPDP Act obligations.",
+    tools: ["Compliance Dashboard", "Regulatory Timer", "Audit Evidence Generator"],
+    duration: "7 hrs", labs: 5,
+  },
+  {
+    id: 17, icon: Flame,
+    title: "Multi-Incident Stress Handling",
+    subtitle: "When Everything Happens at Once",
+    desc: "Handle concurrent phishing campaigns, ransomware indicators, and insider threats — with competing SLAs and stakeholder demands.",
+    tools: ["Multi-Incident Console", "Business Impact Calculator", "War Room"],
+    duration: "8 hrs", labs: 6,
+  },
+  {
+    id: 18, icon: Clock,
+    title: "Full SOC Shift Execution",
+    subtitle: "Prove You Can Operate",
+    desc: "Execute a complete SOC shift with production-level pressure — alerts, escalations, handovers, and manager demands with real consequences.",
+    tools: ["Live SOC Simulator", "Pressure Engine", "Communication Center"],
+    duration: "8 hrs", labs: 1,
+  },
+  {
+    id: 19, icon: Award,
+    title: "Analyst Readiness Benchmarking",
+    subtitle: "Operational Validation",
+    desc: "Validate SOC readiness through scenario-based assessment. Demonstrate triage accuracy, response quality, and escalation judgment.",
+    tools: ["Assessment Platform", "Benchmark Console", "Readiness Scorecard"],
+    duration: "6 hrs", labs: 3,
+  },
+];
+
 interface ModuleSectionProps {
   title: string;
   badge: string;
