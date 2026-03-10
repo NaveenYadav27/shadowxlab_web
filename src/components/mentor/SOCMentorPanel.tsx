@@ -97,6 +97,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     }
   }, [messages]);
 
+  // Listen for concept-click dispatches from 5W1H panels
+  const handleSendRef = useRef<(text?: string) => Promise<void>>();
+
+  useEffect(() => {
+    return onMentorQuery((event) => {
+      setIsOpen(true);
+      // Delay slightly to ensure panel is open before sending
+      setTimeout(() => {
+        handleSendRef.current?.(event.query);
+      }, 100);
+    });
+  }, []);
+
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
     if (!msg || isLoading) return;
