@@ -84,7 +84,7 @@ import SOCEnvironmentModule3 from "./pages/SOCEnvironmentModule3";
 import SOCEnvironmentModule4 from "./pages/SOCEnvironmentModule4";
 import SOCEnvironmentModule5 from "./pages/SOCEnvironmentModule5";
 import SOCEnvironmentModule6 from "./pages/SOCEnvironmentModule6";
-
+import SOCEnvironmentGeneric from "./pages/SOCEnvironmentGeneric";
 const queryClient = new QueryClient();
 
 const App = () => (
