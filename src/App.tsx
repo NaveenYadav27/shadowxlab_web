@@ -78,6 +78,7 @@ import { PortalShell } from "./portal/PortalShell";
 
 // ─── Error / fallback ───
 import NotFound from "./pages/NotFound";
+import SOCEnvironmentModule1 from "./pages/SOCEnvironmentModule1";
 
 const queryClient = new QueryClient();
 
