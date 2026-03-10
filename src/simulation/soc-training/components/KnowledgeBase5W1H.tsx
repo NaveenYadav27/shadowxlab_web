@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { module1KnowledgeTopics, type KnowledgeTopic } from '../data/knowledgeBaseModule1';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { enrichTextWithGlossary } from '@/lib/glossaryEnricher';
 import {
   HelpCircle, CheckCircle, XCircle, Lightbulb, Search,
   ArrowRight, Users, MapPin, Clock, Workflow, Server, Shield,
