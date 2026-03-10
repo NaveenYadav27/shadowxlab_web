@@ -1,16 +1,18 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { MessageSquare, X, Send, Shield, Bot, Loader2, AlertCircle, Sparkles } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
+const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
 const MENTOR_PERSONA = 'Naveen Kumar Yadav';
 
 interface MentorMessage {
   id: string;
   role: 'assistant' | 'user';
   content: string;
+  image?: string; // base64 image data URL
 }
 
 interface SOCMentorPanelProps {
@@ -77,17 +79,89 @@ async function streamMentorChat({
   onDone();
 }
 
+async function generateVisual({
+  concept,
+  moduleTitle,
+  context,
+}: {
+  concept: string;
+  moduleTitle?: string;
+  context?: string;
+}): Promise<{ image?: string; text?: string; error?: string }> {
+  const resp = await fetch(VISUAL_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+    },
+    body: JSON.stringify({ concept, moduleTitle, context }),
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    return { error: data.error || `Error ${resp.status}` };
+  }
+  return data;
+}
+
+// Sub-component for rendering a single message
+const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
+  const handleDownload = (imageData: string) => {
+    const link = document.createElement('a');
+    link.href = imageData;
+    link.download = `soc-visual-${Date.now()}.png`;
+    link.click();
+  };
+
+  return (
+    <div className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
+      <div className={cn(
+        'max-w-[88%] rounded-lg px-3 py-2 text-sm leading-relaxed',
+        msg.role === 'user'
+          ? 'bg-primary/20 text-foreground'
+          : 'bg-secondary/50 text-foreground border border-border/30'
+      )}>
+        {msg.role === 'assistant' ? (
+          <div className="prose prose-sm prose-invert max-w-none [&>p]:mb-2 [&>ul]:mb-2 [&>ol]:mb-2 [&>p:last-child]:mb-0">
+            <ReactMarkdown>{msg.content}</ReactMarkdown>
+          </div>
+        ) : (
+          <p>{msg.content}</p>
+        )}
+        {msg.image && (
+          <div className="mt-2 relative group">
+            <img
+              src={msg.image}
+              alt="AI-generated concept visual"
+              className="rounded-md border border-border/30 w-full cursor-pointer hover:opacity-90 transition-opacity"
+              onClick={() => window.open(msg.image, '_blank')}
+            />
+            <button
+              onClick={() => handleDownload(msg.image!)}
+              className="absolute top-2 right-2 p-1.5 rounded-md bg-background/80 border border-border/30 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-background"
+              title="Download visual"
+            >
+              <Download className="w-3.5 h-3.5 text-foreground" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<MentorMessage[]>([
     {
       id: '0',
       role: 'assistant',
-      content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or guide your thinking on any module topic. What would you like to explore?`,
+      content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or **generate visual diagrams** for any topic. What would you like to explore?`,
     },
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -103,12 +177,49 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   useEffect(() => {
     return onMentorQuery((event) => {
       setIsOpen(true);
-      // Delay slightly to ensure panel is open before sending
       setTimeout(() => {
         handleSendRef.current?.(event.query);
       }, 100);
     });
   }, []);
+
+  const handleGenerateVisual = useCallback(async (concept?: string) => {
+    const topic = concept || input.trim();
+    if (!topic || isLoading || isGeneratingVisual) return;
+    setInput('');
+    setError(null);
+    setIsGeneratingVisual(true);
+
+    const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: `🎨 Generate visual: ${topic}` };
+    setMessages(prev => [...prev, userMsg]);
+
+    // Add a loading placeholder
+    const loadingId = 'visual-loading-' + Date.now();
+    setMessages(prev => [...prev, { id: loadingId, role: 'assistant', content: '🔄 Generating visual diagram... This may take a few seconds.' }]);
+
+    try {
+      const result = await generateVisual({ concept: topic, moduleTitle, context: activeTab });
+
+      if (result.error) {
+        setMessages(prev => prev.map(m => m.id === loadingId
+          ? { ...m, content: `⚠️ ${result.error}` }
+          : m
+        ));
+      } else {
+        setMessages(prev => prev.map(m => m.id === loadingId
+          ? { ...m, content: result.text || `Here's the visual diagram for **${topic}**:`, image: result.image }
+          : m
+        ));
+      }
+    } catch {
+      setMessages(prev => prev.map(m => m.id === loadingId
+        ? { ...m, content: '⚠️ Failed to generate visual. Please try again.' }
+        : m
+      ));
+    } finally {
+      setIsGeneratingVisual(false);
+    }
+  }, [input, isLoading, isGeneratingVisual, moduleTitle, activeTab]);
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
@@ -122,7 +233,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
     let assistantContent = '';
     const allMessages = [...messages, userMsg]
-      .filter(m => m.id !== '0') // skip initial greeting for API
+      .filter(m => m.id !== '0')
       .map(m => ({ role: m.role, content: m.content }));
 
     const upsert = (chunk: string) => {
@@ -164,6 +275,15 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       : null,
   ].filter(Boolean) as string[];
 
+  const visualPrompts = [
+    'SOC Triage Workflow',
+    'SIEM Architecture',
+    'Incident Response Lifecycle',
+    moduleTitle ? `${moduleTitle} Overview` : null,
+  ].filter(Boolean) as string[];
+
+  const busy = isLoading || isGeneratingVisual;
+
   return (
     <>
       {!isOpen && (
@@ -178,14 +298,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       )}
 
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[420px] max-w-[calc(100vw-2rem)] h-[560px] max-h-[calc(100vh-4rem)] flex flex-col rounded-xl border border-primary/30 bg-card shadow-2xl overflow-hidden">
+        <div className="fixed bottom-6 right-6 z-50 w-[440px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[calc(100vh-4rem)] flex flex-col rounded-xl border border-primary/30 bg-card shadow-2xl overflow-hidden">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-primary/10 border-b border-primary/20">
             <div className="flex items-center gap-2">
               <Bot className="w-5 h-5 text-primary" />
               <div>
                 <p className="text-sm font-semibold text-foreground">{MENTOR_PERSONA}</p>
-                <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Powered by Lovable AI</p>
+                <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Text + Visual Generation</p>
               </div>
             </div>
             <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-secondary/50 transition-colors">
@@ -196,22 +316,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
             {messages.map(msg => (
-              <div key={msg.id} className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
-                <div className={cn(
-                  'max-w-[88%] rounded-lg px-3 py-2 text-sm leading-relaxed',
-                  msg.role === 'user'
-                    ? 'bg-primary/20 text-foreground'
-                    : 'bg-secondary/50 text-foreground border border-border/30'
-                )}>
-                  {msg.role === 'assistant' ? (
-                    <div className="prose prose-sm prose-invert max-w-none [&>p]:mb-2 [&>ul]:mb-2 [&>ol]:mb-2 [&>p:last-child]:mb-0">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
-                    </div>
-                  ) : (
-                    <p>{msg.content}</p>
-                  )}
-                </div>
-              </div>
+              <ChatMessage key={msg.id} msg={msg} />
             ))}
             {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
               <div className="flex justify-start">
@@ -230,18 +335,42 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
             </div>
           )}
 
-          {/* Quick prompts */}
-          {messages.length <= 2 && !isLoading && (
-            <div className="px-4 pb-2 flex flex-wrap gap-1.5">
-              {quickPrompts.map(prompt => (
-                <button
-                  key={prompt}
-                  onClick={() => handleSend(prompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
-                >
-                  {prompt}
-                </button>
-              ))}
+          {/* Quick prompts — text */}
+          {messages.length <= 2 && !busy && (
+            <div className="px-4 pb-1">
+              <p className="text-[10px] text-muted-foreground mb-1 font-medium uppercase tracking-wider">Ask a question</p>
+              <div className="flex flex-wrap gap-1.5">
+                {quickPrompts.map(prompt => (
+                  <button
+                    key={prompt}
+                    onClick={() => handleSend(prompt)}
+                    className="text-[11px] px-2.5 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 transition-colors"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Quick prompts — visual */}
+          {messages.length <= 2 && !busy && (
+            <div className="px-4 pb-2">
+              <p className="text-[10px] text-muted-foreground mb-1 font-medium uppercase tracking-wider flex items-center gap-1">
+                <ImageIcon className="w-3 h-3" /> Generate a Visual
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {visualPrompts.map(prompt => (
+                  <button
+                    key={prompt}
+                    onClick={() => handleGenerateVisual(prompt)}
+                    className="text-[11px] px-2.5 py-1 rounded-full border border-accent/30 bg-accent/5 text-accent-foreground hover:bg-accent/15 transition-colors flex items-center gap-1"
+                  >
+                    <ImageIcon className="w-3 h-3" />
+                    {prompt}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -252,18 +381,29 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                placeholder="Ask about simulators, labs, concepts..."
-                disabled={isLoading}
+                placeholder="Ask about concepts or request visuals..."
+                disabled={busy}
                 className="flex-1 bg-secondary/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 disabled:opacity-50"
               />
               <button
+                onClick={() => handleGenerateVisual()}
+                disabled={!input.trim() || busy}
+                title="Generate visual diagram"
+                className="p-2 rounded-lg bg-accent/20 text-accent-foreground hover:bg-accent/30 transition-colors disabled:opacity-40"
+              >
+                {isGeneratingVisual ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+              </button>
+              <button
                 onClick={() => handleSend()}
-                disabled={!input.trim() || isLoading}
+                disabled={!input.trim() || busy}
                 className="p-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 transition-colors disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
+            <p className="text-[9px] text-muted-foreground mt-1 text-center">
+              Press Enter to chat · Click <ImageIcon className="w-2.5 h-2.5 inline" /> to generate visual diagrams
+            </p>
           </div>
         </div>
       )}
