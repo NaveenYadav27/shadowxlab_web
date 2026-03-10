@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getModuleRoute } from '@/lib/moduleRoutes';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
