@@ -358,11 +358,11 @@ const ImpactVisual: React.FC<{ points: string[] }> = ({ points }) => {
 // Dimension Visual Router — picks the right visual for each dimension
 // ============================================================================
 
-const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string }> = ({ dimension, text }) => {
+const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string; topicTitle?: string }> = ({ dimension, text, topicTitle }) => {
   const visual = useMemo(() => {
     switch (dimension) {
       case 'what':
-        return <ConceptVisual concepts={extractKeyConcepts(text)} />;
+        return <ConceptVisual concepts={extractKeyConcepts(text)} topicTitle={topicTitle} />;
       case 'why':
         return <ImpactVisual points={extractImpactPoints(text)} />;
       case 'who':
@@ -376,7 +376,7 @@ const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string }> = ({ 
       default:
         return null;
     }
-  }, [dimension, text]);
+  }, [dimension, text, topicTitle]);
 
   return visual;
 };
