@@ -466,7 +466,7 @@ export const KnowledgeBase5W1H: React.FC<KBProps> = ({ topics: externalTopics })
           </div>
 
           {/* Auto-generated visual for the active dimension */}
-          <DimensionVisual dimension={activeDimension} text={topic[activeDimension]} />
+          <DimensionVisual dimension={activeDimension} text={topic[activeDimension]} topicTitle={topic.title} />
 
           {hasExample && (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
