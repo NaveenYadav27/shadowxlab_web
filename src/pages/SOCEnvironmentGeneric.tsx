@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, Link } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
@@ -18,7 +18,7 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award,
+  Scale, Flame, Clock, Award, ArrowLeft,
   type LucideIcon
 } from 'lucide-react';
 
@@ -114,21 +114,26 @@ const SOCEnvironmentGeneric: React.FC = () => {
       <main className="flex-1 container mx-auto px-4 py-6">
         {/* Module Header */}
         <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-              <Icon className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono text-primary tracking-widest uppercase">
-                  Module {moduleId}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
-                  {stage.name}
-                </span>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Icon className="w-5 h-5 text-primary" />
               </div>
-              <h1 className="text-xl font-bold">{mod.title}</h1>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono text-primary tracking-widest uppercase">
+                    Module {moduleId}
+                  </span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
+                    {stage.name}
+                  </span>
+                </div>
+                <h1 className="text-xl font-bold">{mod.title}</h1>
+              </div>
             </div>
+            <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
+              <ArrowLeft className="w-3.5 h-3.5" />Back to Curriculum
+            </Link>
           </div>
         </div>
 

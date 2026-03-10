@@ -11,7 +11,8 @@ import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity } from 'lucide-react';
+import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const mod = modules[0]; // Module 1
 
@@ -74,19 +75,25 @@ const SOCEnvironmentModule1: React.FC = () => {
         {/* Header Bar */}
         <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm">
           <div className="max-w-[1400px] mx-auto px-4 py-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/10 border border-primary/30">
-                <Shield className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-primary tracking-widest">SOC L1 — MODULE 1</span>
-                  <span className="text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-secondary/30 flex items-center gap-1">
-                    <Activity className="w-3 h-3" />LIVE ENVIRONMENT
-                  </span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10 border border-primary/30">
+                  <Shield className="w-5 h-5 text-primary" />
                 </div>
-                <h1 className="text-lg font-bold mt-0.5">{mod.title}</h1>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-primary tracking-widest">SOC L1 — MODULE 1</span>
+                    <span className="text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-secondary/30 flex items-center gap-1">
+                      <Activity className="w-3 h-3" />LIVE ENVIRONMENT
+                    </span>
+                  </div>
+                  <h1 className="text-lg font-bold mt-0.5">{mod.title}</h1>
+                </div>
               </div>
+              <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to Curriculum
+              </Link>
             </div>
           </div>
         </div>
