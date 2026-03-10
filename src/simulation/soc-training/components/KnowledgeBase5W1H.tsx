@@ -251,18 +251,22 @@ const LocationVisual: React.FC<{ locations: { name: string; detail: string; icon
       <div className="flex items-center gap-2 mb-3">
         <MapPin className="w-4 h-4 text-cyan-400" />
         <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Systems & Locations</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to explore</span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {locations.map((loc, i) => {
           const Icon = loc.icon;
           return (
-            <div key={i} className="px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-cyan-500/30 transition-colors">
+            <button key={i}
+              onClick={() => dispatchMentorQuery(`Explain "${loc.name}" in enterprise security architecture. Where does it sit in the network? What logs does it generate? How does a SOC analyst interact with it? ${loc.detail ? `Detail: ${loc.detail}` : ''}`)}
+              className="px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
               <div className="flex items-center gap-2 mb-1">
-                <Icon className="w-3.5 h-3.5 text-cyan-400" />
+                <Icon className="w-3.5 h-3.5 text-cyan-400 group-hover:text-primary transition-colors" />
                 <span className="text-xs font-semibold text-foreground truncate">{loc.name}</span>
               </div>
               {loc.detail && <div className="text-[10px] text-muted-foreground line-clamp-2">{loc.detail}</div>}
-            </div>
+            </button>
           );
         })}
       </div>
