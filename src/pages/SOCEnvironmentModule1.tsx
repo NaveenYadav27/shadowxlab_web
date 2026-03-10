@@ -11,7 +11,8 @@ import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity } from 'lucide-react';
+import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const mod = modules[0]; // Module 1
 
