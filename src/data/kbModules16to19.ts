@@ -43,6 +43,15 @@ export const MODULE16_KB_TOPICS: KBTopic[] = [
     where: 'Evidence is generated across all SOC tools — SIEM for detection, SOAR for response, ticketing systems for communication, and post-incident reviews for improvement. The GRC dashboard aggregates framework alignment scores.',
     how: 'Map SOC activities → Identify: asset inventory feeds from CMDB → Detect: SIEM alerts map to DE.CM (Continuous Monitoring) → Respond: IR playbooks map to RS.RP (Response Planning) → Recover: post-incident actions map to RC.RP (Recovery Planning) → Generate framework maturity scores → Report to stakeholders.',
   },
+  {
+    title: 'PCI DSS Requirements for SOC Operations',
+    what: 'PCI DSS (Payment Card Industry Data Security Standard) defines specific logging and monitoring requirements (Requirement 10) for organizations that handle cardholder data. SOC teams must: log all access to cardholder data environments (CDE), monitor for unauthorized access, retain logs for 12 months, and review logs daily. Non-compliance results in fines, increased transaction fees, and potential loss of card processing capability.',
+    why: 'PCI DSS violations can cost millions in fines and permanently damage business relationships with payment processors. SOC analysts who monitor CDE-connected systems must apply heightened scrutiny — an alert involving a payment processing server has immediate compliance implications. Understanding PCI requirements ensures analysts flag compliance-relevant incidents correctly.',
+    who: 'SOC analysts monitor CDE-adjacent alerts with PCI awareness. PCI QSA (Qualified Security Assessor) validates compliance during audits. Compliance officers manage PCI scope and evidence. IT operations maintains CDE network segmentation.',
+    when: 'Continuously for organizations processing card payments. PCI audits occur annually with quarterly vulnerability scans. SOC log review for CDE systems must occur daily.',
+    where: 'CDE systems are isolated in dedicated network segments. Logging covers all CDE access points, databases, and APIs. Evidence is maintained in the GRC platform with PCI-specific tagging.',
+    how: 'Identify CDE scope in asset inventory → Ensure all CDE systems forward logs to SIEM → Create PCI-specific correlation rules (unauthorized CDE access, bulk data queries) → Daily log review procedure for CDE alerts → Quarterly vulnerability scan of CDE → Annual PCI audit evidence preparation → Document all CDE incidents with PCI-specific impact assessment.',
+  },
 ];
 
 // ── Module 17: Multi-Incident Stress Handling ──
@@ -82,6 +91,15 @@ export const MODULE17_KB_TOPICS: KBTopic[] = [
     when: 'When DLP triggers on unauthorized data transfers, when UEBA detects significant behavioral deviations (unusual access times, bulk downloads, access to unrelated systems), or when HR receives reports of suspicious employee activity. Investigations may run for weeks or months before action is taken.',
     where: 'Evidence is gathered from DLP logs, email monitoring (with legal authorization), badge access records, VPN logs, cloud storage audit trails, and endpoint activity logs. All evidence must be stored in a legally defensible chain of custody system.',
     how: 'Behavioral anomaly detected → Validate alert is not a false positive → Escalate to insider threat team with initial evidence → HR and legal authorize expanded monitoring → Collect evidence under strict chain of custody → Analyze patterns over time (not single events) → Build a behavioral timeline → Present findings to authorized decision-makers → Avoid confrontation until evidence is complete.',
+  },
+  {
+    title: 'War Room Coordination During Major Incidents',
+    what: 'A war room is activated during major incidents (Severity 1) requiring multi-team coordination. The war room provides a centralized command center with: unified communications (single channel for all participants), role assignment (incident commander, technical lead, communications lead), status boards (incident timeline, affected systems, recovery progress), and structured decision-making protocols.',
+    why: 'Major incidents without war room coordination devolve into chaos — multiple teams working in isolation, contradictory actions, information gaps, and leadership making decisions without current data. A structured war room reduces MTTR by 40-60% for major incidents by eliminating communication overhead and ensuring coordinated response.',
+    who: 'Incident commander leads the war room and makes final decisions. Technical lead coordinates SOC, IR, and IT response actions. Communications lead manages stakeholder updates. Scribe documents all decisions and timeline events. Subject matter experts (network, identity, cloud) provide specialized analysis.',
+    when: 'War room activates when an incident is classified as Severity 1 or when multiple Severity 2 incidents are related. Activation criteria include: confirmed data breach, active ransomware with lateral movement, nation-state attack indicators, or incidents affecting business-critical systems serving customers.',
+    where: 'Physical war room in the SOC or a dedicated conference room with large displays showing SIEM dashboards, incident timeline, and communication channels. Virtual war rooms use video conferencing with shared screens and dedicated Slack/Teams channels.',
+    how: 'Incident reaches Sev 1 → Incident commander activates war room → Assign roles (technical lead, comms lead, scribe) → Establish single communication channel → Brief all participants on current status → Set update cadence (every 15 minutes for Sev 1) → Execute containment and response under commander coordination → Document all decisions with timestamps → Debrief after resolution → Conduct lessons learned within 48 hours.',
   },
 ];
 
@@ -123,6 +141,15 @@ export const MODULE18_KB_TOPICS: KBTopic[] = [
     where: 'Discipline is demonstrated in every tool interaction — complete case notes, accurate severity assignments, proper escalation paths, and thorough documentation. It is measured through quality audits, peer reviews, and SLA compliance metrics.',
     how: 'Follow standard operating procedures for every alert → Document every decision with rationale → Escalate when uncertain rather than guessing → Report mistakes immediately → Maintain confidentiality of all investigation data → Treat colleagues and stakeholders professionally → Accept feedback constructively → Continuously improve through post-shift reflection.',
   },
+  {
+    title: 'Cognitive Load Management & Analyst Resilience',
+    what: 'Cognitive load management is the practice of maintaining analyst mental performance throughout a high-pressure shift. Techniques include: structured task batching (grouping similar alerts), the Pomodoro method (focused 25-minute work blocks), strategic context-switching (alternating between investigation and documentation), and physiological reset (hydration, movement, brief breaks). Resilience training builds long-term capacity for sustained operations.',
+    why: 'SOC analyst burnout rates exceed 65% within the first two years. Alert fatigue, shift work, high-stakes decision-making, and monotonous false positive processing create chronic cognitive strain. Analysts who do not actively manage cognitive load make progressively worse triage decisions throughout a shift — research shows a 35% accuracy decline after 4 continuous hours.',
+    who: 'Individual analysts manage their own cognitive load during shifts. Shift leads monitor team energy levels and redistribute work. SOC managers design shift schedules that minimize fatigue. Organizational wellness programs provide long-term resilience support.',
+    when: 'Throughout every shift, with particular attention during: the post-lunch period (circadian dip), the final 2 hours of a shift, extended shifts during major incidents, and consecutive night shifts.',
+    where: 'Cognitive load techniques are applied at the analyst workstation and in the SOC environment. Break areas should be available away from screens. SOC design should consider lighting, noise, and workspace ergonomics.',
+    how: 'Start shift with queue overview (orient before diving in) → Work in 25-minute focused blocks → After each block: brief break (2-3 minutes) → Batch similar alert types for efficient processing → Alternate between investigation (high cognitive) and documentation (lower cognitive) → Take a proper break every 2 hours → Monitor your own accuracy — if declining, take a reset break → Communicate with shift lead if overwhelmed.',
+  },
 ];
 
 // ── Module 19: Analyst Readiness Benchmarking ──
@@ -162,5 +189,14 @@ export const MODULE19_KB_TOPICS: KBTopic[] = [
     when: 'Immediately after assessment completion. The initial readiness score establishes a baseline. Subsequent assessments (quarterly or after targeted training) track improvement. Gap analysis is reviewed monthly during the development period.',
     where: 'The readiness scorecard is generated within the assessment platform. Gap analysis reports are stored in the learning management system. Development plans are tracked in the performance management system.',
     how: 'All six domain scores are calculated → Weighted composite score is generated → Score mapped to readiness tier (Job Ready / Needs Mentoring / Not Ready) → Gap analysis identifies domains below threshold → Specific scenarios where errors occurred are highlighted → Development plan generated with targeted exercises for weak domains → Re-assessment scheduled after development period → Progress tracked over time.',
+  },
+  {
+    title: 'Career Progression: L1 to L2 Pathway',
+    what: 'The L1 to L2 progression pathway defines the skills, experience, and demonstrated competencies required to advance from alert triage to deep investigation. L2 analysts are expected to: conduct root cause analysis, perform threat hunting, build detection content, mentor L1 analysts, and handle complex multi-stage incidents independently. Typical progression timeline: 12-18 months with consistent performance above benchmarks.',
+    why: 'Career progression clarity reduces analyst turnover — the #1 challenge in SOC staffing. Analysts who can see a clear, achievable path to advancement are 3x more likely to remain in the role. Structured progression also ensures that promoted analysts are genuinely ready, not just promoted by seniority, preventing skill gaps at the L2 tier.',
+    who: 'L1 analysts drive their own progression by building skills and demonstrating competency. SOC managers assess readiness and approve promotions. Training leads design L2 preparation curriculum. Mentors (current L2 analysts) provide guidance and validate skill development.',
+    when: 'Progression assessment occurs after minimum 12 months at L1 with consistent performance. Skills development is continuous. Formal promotion reviews happen quarterly when candidates meet initial readiness criteria.',
+    where: 'Skill development occurs through daily operational work, mentored investigation sessions, training courses, and certification preparation. Readiness assessment uses the competency framework extended to L2 criteria.',
+    how: 'Master L1 competencies (85%+ across all domains) → Develop L2 skills: threat hunting, detection engineering, forensic analysis → Complete L2 training modules → Participate in mentored L2 investigations (shadow and co-investigate) → Pass L2 readiness assessment → SOC manager review and approval → L2 role assignment with 90-day probation → Continue L2 skill development.',
   },
 ];
