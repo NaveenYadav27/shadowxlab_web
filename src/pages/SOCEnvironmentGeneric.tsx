@@ -70,6 +70,7 @@ const renderSimulator = (tabId: string, moduleId: number): React.ReactNode => {
 
 const SOCEnvironmentGeneric: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const moduleId = parseInt(id || '0', 10);
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
 
