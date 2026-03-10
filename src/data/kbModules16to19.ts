@@ -1,0 +1,166 @@
+// ================================================================
+// SOC L1 – Modules 16–19: Knowledge Base 5W1H Topics
+// Operational Validation & Readiness
+// ================================================================
+
+import { KBTopic } from './kbModules7to15';
+
+// ── Module 16: GRC & Compliance Alignment ──
+export const MODULE16_KB_TOPICS: KBTopic[] = [
+  {
+    title: 'CERT-In 6-Hour Mandatory Reporting',
+    what: 'CERT-In (Indian Computer Emergency Response Team) mandates that all organizations report cybersecurity incidents within 6 hours of detection. This includes unauthorized access, data breaches, ransomware attacks, DoS/DDoS attacks, and website defacement. The reporting must follow prescribed templates and include IOC details, affected systems, and containment actions taken.',
+    why: 'Non-compliance with CERT-In 6-hour reporting results in penalties under the IT Act 2000. SOC analysts are often the first to detect qualifying incidents, making them responsible for initiating the reporting chain. Delayed reporting can result in regulatory action, reputational damage, and loss of customer trust.',
+    who: 'SOC L1 analysts identify qualifying incidents and escalate with compliance flags. SOC managers verify the report content. The CISO or designated officer submits the formal report. Legal and compliance teams review regulatory exposure. GRC analysts maintain the evidence trail.',
+    when: 'The 6-hour clock starts from the moment of incident detection — not confirmation. Every alert that could indicate a reportable incident must be flagged immediately during triage. Analysts must distinguish between events requiring mandatory reporting and routine security events.',
+    where: 'Reports are submitted through the CERT-In portal (https://incident.cert-in.org.in). Evidence is gathered from SIEM offenses, EDR alerts, firewall logs, and incident case management systems. The compliance dashboard tracks reporting deadlines.',
+    how: 'Alert triggers with potential compliance impact → Analyst flags the alert as "Compliance-Sensitive" during triage → SOC manager validates the classification → Compliance team prepares the CERT-In report template → Evidence artifacts (logs, IOCs, timelines) are attached → Report is submitted within 6 hours → Confirmation receipt is stored in the audit trail.',
+  },
+  {
+    title: 'DPDP Act 2023 — Data Breach Notification',
+    what: 'The Digital Personal Data Protection Act (DPDP) 2023 requires Data Fiduciaries to notify the Data Protection Board of India and affected Data Principals within 72 hours of a personal data breach. SOC analysts must recognize when a security incident involves personal data exposure and trigger the breach notification workflow.',
+    why: 'Personal data breaches carry severe penalties under DPDP — up to ₹250 crore for significant breaches. SOC analysts who fail to identify the data classification of compromised assets may cause the organization to miss notification deadlines. Understanding DPDP obligations transforms triage from a technical exercise into a business-critical decision.',
+    who: 'SOC L1 analysts flag incidents involving personal data systems. Data Protection Officers (DPOs) assess the scope and severity. Legal counsel evaluates regulatory obligations. Communication teams handle notifications to affected individuals. The Data Protection Board receives the formal notification.',
+    when: 'During any incident involving systems that store, process, or transmit personal data — customer databases, HR systems, CRM platforms, payment processing systems, or cloud storage containing PII. The 72-hour window starts from breach confirmation.',
+    where: 'Notification is submitted to the Data Protection Board of India. Affected individuals are notified through registered communication channels. Evidence is maintained in the GRC platform with full audit trail.',
+    how: 'Incident detected → Analyst checks affected asset data classification → If personal data involved, flag as "DPDP-Relevant" → DPO assesses breach severity and scope → Legal review of notification requirements → Prepare Board notification within 72 hours → Draft individual notifications → Submit and archive confirmation.',
+  },
+  {
+    title: 'ISO 27001 Control Mapping from SOC Data',
+    what: 'ISO 27001 is an international standard for Information Security Management Systems (ISMS). SOC operations directly produce evidence for multiple ISO 27001 controls — particularly Annex A controls related to access management (A.9), operations security (A.12), communications security (A.13), and incident management (A.16). Every alert triaged, incident escalated, and report generated maps to specific ISO controls.',
+    why: 'Organizations maintain ISO 27001 certification through continuous evidence of control effectiveness. SOC operational data is the richest source of this evidence. Analysts who understand control mapping can proactively generate audit-ready artifacts during routine operations, reducing audit preparation burden by 60-80%.',
+    who: 'SOC analysts generate control evidence through daily operations. GRC analysts map operational data to specific controls. Internal auditors review evidence during surveillance audits. External auditors validate control effectiveness during certification cycles.',
+    when: 'Continuously during all SOC operations. Every alert triage, incident response, change management event, and access review produces ISO 27001 evidence. Formal mapping reviews occur quarterly and before audit cycles.',
+    where: 'Evidence is collected from SIEM dashboards, incident case files, access control logs, change management records, and vulnerability scan reports. The GRC platform maintains the control-to-evidence mapping.',
+    how: 'SOC generates operational data → GRC system auto-maps activities to ISO controls → A.16.1 (Incident Management) ← incident reports → A.12.4 (Logging and Monitoring) ← SIEM dashboards → A.9.4 (Access Control) ← access review logs → Evidence stored with timestamps and responsible parties → Audit-ready reports generated on demand.',
+  },
+  {
+    title: 'NIST CSF Framework Alignment',
+    what: 'The NIST Cybersecurity Framework (CSF) organizes security activities into five functions: Identify, Protect, Detect, Respond, and Recover. SOC operations directly map to Detect (DE.CM, DE.AE, DE.DP), Respond (RS.RP, RS.CO, RS.AN, RS.MI, RS.IM), and Recover (RC.RP) functions. Each SOC activity produces measurable evidence of framework implementation.',
+    why: 'NIST CSF provides a common language for communicating security posture to leadership, regulators, and partners. SOC metrics (MTTD, MTTR, false positive rate) directly demonstrate Detect and Respond maturity levels. Organizations using NIST CSF as their reference framework expect SOC data to validate operational effectiveness.',
+    who: 'SOC analysts execute Detect and Respond functions daily. SOC managers report framework metrics to leadership. CISOs use NIST CSF maturity scores for board reporting. External assessors validate implementation levels during framework assessments.',
+    when: 'During all detection and response activities. Framework alignment is continuous — every alert triaged maps to DE.AE (Anomalies and Events), every incident responded to maps to RS.AN (Analysis) and RS.MI (Mitigation).',
+    where: 'Evidence is generated across all SOC tools — SIEM for detection, SOAR for response, ticketing systems for communication, and post-incident reviews for improvement. The GRC dashboard aggregates framework alignment scores.',
+    how: 'Map SOC activities → Identify: asset inventory feeds from CMDB → Detect: SIEM alerts map to DE.CM (Continuous Monitoring) → Respond: IR playbooks map to RS.RP (Response Planning) → Recover: post-incident actions map to RC.RP (Recovery Planning) → Generate framework maturity scores → Report to stakeholders.',
+  },
+];
+
+// ── Module 17: Multi-Incident Stress Handling ──
+export const MODULE17_KB_TOPICS: KBTopic[] = [
+  {
+    title: 'Concurrent Incident Prioritization',
+    what: 'Concurrent incident prioritization is the SOC discipline of managing multiple active incidents simultaneously — ranking them by business impact, SLA urgency, and attack severity to allocate analyst attention effectively. When a phishing campaign hits during an active ransomware investigation, the analyst must decide which gets immediate attention without dropping either.',
+    why: 'Real SOC environments rarely present single incidents in isolation. Production SOCs handle 50-200 alerts per shift, with multiple confirmed incidents running simultaneously. Analysts who cannot prioritize under pressure will either miss critical escalations or burn out. The ability to context-switch without losing investigation quality separates operational analysts from trainees.',
+    who: 'SOC L1 analysts manage their personal alert queue under concurrent pressure. SOC L2 analysts handle escalated incidents while monitoring L1 queue health. SOC managers coordinate team allocation across simultaneous incidents. Incident commanders take ownership during major concurrent events.',
+    when: 'During every operational shift. Concurrent incidents are the norm, not the exception. Peak pressure occurs during campaign-style attacks (phishing waves), business-critical system outages, and coordinated multi-vector attacks targeting different infrastructure layers simultaneously.',
+    where: 'Prioritization happens within the SIEM alert queue, incident case management system, and SOC communication channels. SLA dashboards provide real-time visibility into competing deadlines. The war room activates for major concurrent events.',
+    how: 'Multiple alerts arrive simultaneously → Assess each for business impact (critical asset? data exposure?) → Check SLA timers for each → Apply the SOC prioritization matrix (Severity × Impact × SLA proximity) → Address the highest-priority incident first → Set containment holds on others → Context-switch efficiently using structured notes → Communicate status to SOC manager.',
+  },
+  {
+    title: 'Phishing Campaign Response Under SLA Pressure',
+    what: 'A phishing campaign targeting multiple employees requires rapid triage of potentially hundreds of related alerts while maintaining SLA compliance. The SOC must identify the scope (how many recipients, who clicked, who submitted credentials), block the malicious infrastructure, and coordinate with IT to reset compromised accounts — all within the initial response SLA window.',
+    why: 'Phishing is the #1 initial access vector in enterprise breaches. A campaign targeting 500 employees may generate 50+ alerts within minutes. Without a structured response process, analysts waste time investigating individual emails rather than recognizing the campaign pattern and responding at scale. SLA breaches during phishing campaigns indicate operational immaturity.',
+    who: 'SOC L1 analysts perform initial triage and campaign identification. L2 analysts conduct deep analysis of phishing infrastructure. Email security teams execute mailbox sweeps and blocking actions. IT helpdesk handles credential reset for affected users. Communications team sends awareness alerts to remaining employees.',
+    when: 'When SIEM or email security gateway generates multiple correlated phishing alerts within a short timeframe. Campaign indicators include: same sender domain, similar subject lines, matching URL patterns, or identical attachment hashes across multiple recipients.',
+    where: 'Investigation spans the email gateway logs, SIEM correlation rules, proxy logs (for click tracking), AD/IAM systems (for credential compromise assessment), and the endpoint EDR (for payload execution detection).',
+    how: 'Multiple phishing alerts arrive → Recognize campaign pattern (common sender/URL/hash) → Create a single incident for the campaign → Query email gateway for full recipient list → Identify who clicked (proxy logs) → Identify who submitted credentials (authentication anomalies) → Block malicious URLs/domains at proxy → Sweep and quarantine remaining emails → Reset compromised credentials → Generate campaign summary report.',
+  },
+  {
+    title: 'Ransomware Detection and Containment Decisions',
+    what: 'Ransomware containment requires rapid, high-stakes decisions: isolating infected endpoints from the network, preserving forensic evidence before encryption completes, determining lateral movement scope, and deciding between full network segmentation versus targeted isolation. Each minute of delay increases the blast radius exponentially.',
+    why: 'Ransomware causes an average of $1.85 million in total cost per incident (IBM 2024). The window between initial detection and full encryption can be as short as 45 minutes. SOC analysts who hesitate on containment or make incorrect isolation decisions can either allow the attack to spread or unnecessarily disrupt business operations by over-isolating.',
+    who: 'SOC L1 analysts detect initial ransomware indicators and escalate immediately. L2/IR analysts make containment decisions. Network operations execute isolation commands. Management approves business-impacting containment actions. Legal assesses regulatory notification obligations.',
+    when: 'When EDR detects file encryption behavior, unusual file extension changes, ransom note file creation, or mass file modification patterns. Also when SIEM correlates endpoint alerts with C2 communication indicators. Speed is critical — every minute counts.',
+    where: 'Detection occurs at the endpoint (EDR), network boundary (firewall/NDR), and SIEM (correlation). Containment is executed through EDR isolation commands, network switch port shutdown, firewall rules, and AD account disabling. Evidence preservation requires disk imaging before remediation.',
+    how: 'EDR alerts on encryption behavior → Verify ransomware indicators (file extensions, ransom notes) → Immediately isolate the affected endpoint via EDR → Check for lateral movement (SMB connections, admin tool usage) → Assess scope using SIEM correlation → Escalate to IR team → Preserve forensic evidence → Determine if network segmentation is needed → Coordinate with business for containment approval → Execute containment plan.',
+  },
+  {
+    title: 'Insider Threat Investigation with Evidence Constraints',
+    what: 'Insider threat investigations involve analyzing employee behavior patterns to detect data theft, sabotage, or policy violations — while operating under strict legal and privacy constraints. Unlike external attacks, insider investigations require HR authorization, legal oversight, and careful evidence handling to avoid violating employee rights or contaminating evidence.',
+    why: 'Insider threats account for 25-30% of data breaches and are significantly harder to detect than external attacks because the actor has legitimate access. Investigations are constrained by employment law, data privacy regulations, and union agreements. Mishandling an insider investigation can result in wrongful termination lawsuits, regulatory penalties, and destruction of the evidence needed for prosecution.',
+    who: 'SOC analysts detect anomalous user behavior through DLP and UEBA alerts. HR authorizes the investigation scope. Legal counsel ensures evidence collection complies with applicable laws. The insider threat team coordinates between SOC, HR, and legal. Management makes the final determination on employee action.',
+    when: 'When DLP triggers on unauthorized data transfers, when UEBA detects significant behavioral deviations (unusual access times, bulk downloads, access to unrelated systems), or when HR receives reports of suspicious employee activity. Investigations may run for weeks or months before action is taken.',
+    where: 'Evidence is gathered from DLP logs, email monitoring (with legal authorization), badge access records, VPN logs, cloud storage audit trails, and endpoint activity logs. All evidence must be stored in a legally defensible chain of custody system.',
+    how: 'Behavioral anomaly detected → Validate alert is not a false positive → Escalate to insider threat team with initial evidence → HR and legal authorize expanded monitoring → Collect evidence under strict chain of custody → Analyze patterns over time (not single events) → Build a behavioral timeline → Present findings to authorized decision-makers → Avoid confrontation until evidence is complete.',
+  },
+];
+
+// ── Module 18: Full SOC Shift Execution ──
+export const MODULE18_KB_TOPICS: KBTopic[] = [
+  {
+    title: 'Production Alert Volume Management',
+    what: 'A production SOC shift handles 150-300 alerts per analyst over an 8-hour period. Alert volume management is the discipline of processing this queue efficiently — triaging rapidly, escalating correctly, documenting thoroughly, and maintaining quality consistency from the first alert to the last, despite fatigue, interruptions, and competing priorities.',
+    why: 'Alert fatigue is the #1 cause of missed critical incidents in SOC operations. Studies show analyst accuracy drops 35% after 4 hours of continuous triage. Without structured volume management techniques — batching, priority scanning, and strategic breaks — analysts either miss real threats buried in noise or burn out within months.',
+    who: 'SOC L1 analysts own their personal alert queue throughout the shift. SOC leads monitor team-wide queue health and redistribute load. SOC managers track volume metrics and adjust staffing. Automation (SOAR) handles routine, high-confidence alerts to reduce analyst burden.',
+    when: 'Continuously throughout every shift. Volume peaks typically occur during business hours (9 AM–6 PM), Monday mornings (weekend backlog), and during active attack campaigns. Planned maintenance windows also generate alert spikes.',
+    where: 'The SIEM alert queue is the primary workspace. Supplementary tools include the incident case management system, SOC communication channels, and the SOAR platform for automated triage assistance.',
+    how: 'Shift begins → Review queue snapshot (total volume, severity distribution) → Scan for Critical/High severity first → Process alerts using the 3-minute triage rule (initial classification within 3 minutes) → Batch similar alerts for efficient processing → Use SOAR auto-enrichment for known patterns → Escalate confirmed threats immediately → Document all triage decisions → Monitor queue health every 30 minutes.',
+  },
+  {
+    title: 'Shift Handover Protocol',
+    what: 'Shift handover is the formal process of transferring operational responsibility from the outgoing analyst team to the incoming team. A production-quality handover includes: active incident status, pending escalations, open investigations, SLA timers, known issues, and intelligence advisories. Zero-context-loss is the standard — the incoming team must operate at full capacity within 15 minutes.',
+    why: 'Poor shift handovers are responsible for 23% of SLA breaches in SOC operations. When an outgoing analyst leaves without communicating that a critical investigation is 80% complete, the incoming analyst may restart the investigation from scratch — wasting hours and potentially missing the response window. Handover quality directly impacts MTTR.',
+    who: 'Outgoing shift analysts prepare handover documentation. Outgoing shift lead conducts the handover briefing. Incoming shift lead receives the briefing and assigns ownership. Incoming analysts review their assigned items and confirm understanding. SOC managers audit handover quality through post-shift reviews.',
+    when: 'At every shift transition — typically at 6:00 AM, 2:00 PM, and 10:00 PM for 24/7 SOC operations. The handover period is a protected 30-minute overlap window where both teams are present. No new alert triage occurs during this period.',
+    where: 'Handover occurs in the SOC war room or dedicated briefing area. Documentation is maintained in the shift log system. Active cases are transferred in the incident management platform. Communication continues via SOC chat channels for the first hour after transition.',
+    how: 'Outgoing analyst prepares shift summary (30 min before end) → Documents all active incidents with current status → Lists pending escalations and their SLA timers → Notes any intelligence advisories received during shift → Shift lead conducts verbal briefing → Incoming team asks clarifying questions → Case ownership is formally transferred in the system → Incoming lead confirms all items accounted for → Handover log is signed off.',
+  },
+  {
+    title: 'Stakeholder Communication Under Pressure',
+    what: 'Stakeholder communication during active incidents requires translating technical SOC findings into business-relevant updates for different audiences — executives need impact summaries, IT needs technical details, legal needs compliance status, and customers need reassurance. Each audience receives different information at different detail levels, all while the analyst continues managing the incident.',
+    why: 'A technically excellent incident response that fails to communicate effectively to stakeholders is considered a failed response. CISOs who learn about critical incidents from news articles instead of their SOC team lose confidence in the operation. Poor communication during incidents leads to panic decisions, premature public disclosure, and regulatory penalties.',
+    who: 'SOC L1 analysts provide technical status updates to L2/managers. SOC managers brief the CISO and IT leadership. The CISO communicates to the board and executive team. PR/communications handles external messaging. Legal manages regulatory notifications. Customer success handles client communications.',
+    when: 'Throughout any incident classified as High or Critical severity. Initial notification within 15 minutes of incident confirmation. Status updates at predefined intervals (every 30 minutes for Critical, every 2 hours for High). Post-incident summary within 24 hours of resolution.',
+    where: 'Internal communication uses designated incident channels (Slack/Teams), email for formal updates, and phone/video for executive briefings. External communication uses approved templates through PR channels. All communications are logged in the incident record.',
+    how: 'Incident confirmed → Send initial notification to SOC manager (what, when, impact) → Manager briefs CISO with executive summary → Draft stakeholder-appropriate updates (technical for IT, impact for business, compliance for legal) → Send updates at scheduled intervals → Adjust communication frequency based on incident progression → Final summary after resolution → Lessons learned communication to all stakeholders.',
+  },
+  {
+    title: 'Operational Discipline and Professional Conduct',
+    what: 'Operational discipline in the SOC encompasses consistent adherence to procedures, accurate documentation, honest reporting (including mistakes), and maintaining composure under pressure. Professional conduct includes proper escalation behavior, respectful collaboration, confidentiality of investigation details, and accountability for decisions made during the shift.',
+    why: 'A single undocumented decision during an incident can invalidate the entire forensic chain, make evidence inadmissible, or create liability exposure. SOC analysts handle sensitive data — employee records, customer information, executive communications — and a breach of confidentiality can be career-ending. Discipline is what separates a reliable operator from a liability.',
+    who: 'Every SOC team member is responsible for maintaining operational discipline. SOC leads enforce procedural compliance. SOC managers conduct quality reviews and address discipline gaps. HR and legal become involved when conduct violations involve data handling or policy breaches.',
+    when: 'Every moment of every shift. Discipline is not situational — it applies equally to the first alert of the day and the last, to routine false positives and critical incidents. Quality degradation during low-activity periods is a common discipline failure.',
+    where: 'Discipline is demonstrated in every tool interaction — complete case notes, accurate severity assignments, proper escalation paths, and thorough documentation. It is measured through quality audits, peer reviews, and SLA compliance metrics.',
+    how: 'Follow standard operating procedures for every alert → Document every decision with rationale → Escalate when uncertain rather than guessing → Report mistakes immediately → Maintain confidentiality of all investigation data → Treat colleagues and stakeholders professionally → Accept feedback constructively → Continuously improve through post-shift reflection.',
+  },
+];
+
+// ── Module 19: Analyst Readiness Benchmarking ──
+export const MODULE19_KB_TOPICS: KBTopic[] = [
+  {
+    title: 'SOC L1 Competency Assessment Framework',
+    what: 'The SOC L1 Competency Assessment Framework evaluates analyst readiness across six domains: Triage Accuracy (correctly classifying alerts), Investigation Depth (thoroughness of evidence collection), Escalation Judgment (appropriate escalation decisions), Response Timeliness (meeting SLA targets), Communication Quality (stakeholder updates), and Operational Discipline (procedural compliance). Each domain is scored 0-100 with a minimum threshold of 70 for certification.',
+    why: 'Without structured assessment, organizations cannot distinguish between analysts who are genuinely job-ready and those who have simply completed training hours. The competency framework provides objective, measurable benchmarks that align with enterprise SOC expectations. Analysts who pass the assessment demonstrate they can operate independently on a production SOC floor.',
+    who: 'Candidates (student analysts) complete the assessment scenarios. Senior SOC analysts or training leads serve as evaluators. SOC managers set the passing thresholds based on organizational standards. HR uses assessment scores for hiring and placement decisions.',
+    when: 'At the conclusion of the training program as a capstone validation. Can also be used for annual re-certification, role promotion assessments (L1 to L2), and new hire evaluation during the probation period.',
+    where: 'Assessment is conducted in a controlled simulation environment that replicates production SOC conditions — including realistic alert volumes, time pressure, and stakeholder interruptions. Scoring is automated where possible and supplemented by evaluator observation.',
+    how: 'Candidate enters the assessment environment → Receives a realistic alert queue (15-25 alerts across various severity levels) → Must triage, investigate, escalate, and document within a time-boxed period → Evaluators score each domain using standardized rubrics → Automated metrics track SLA compliance and accuracy → Results are compiled into a readiness scorecard → Gap analysis identifies specific improvement areas.',
+  },
+  {
+    title: 'Triage Accuracy Benchmarking',
+    what: 'Triage accuracy measures the analyst\'s ability to correctly classify alerts as True Positive (TP), False Positive (FP), Benign True Positive (BTP), or requiring escalation. Enterprise benchmarks target 85%+ classification accuracy for L1 analysts, with a false negative rate (missed real threats) below 5%. Accuracy is measured against pre-validated alert scenarios with known correct classifications.',
+    why: 'An analyst with 60% triage accuracy wastes 40% of SOC resources on incorrect classifications — either investigating false positives unnecessarily or, critically, dismissing real threats. Each false negative represents a potential breach. Each false positive wastes 15-30 minutes of analyst time. Triage accuracy is the single most important metric for L1 analyst effectiveness.',
+    who: 'L1 analysts are the primary subjects of triage accuracy measurement. SOC leads review accuracy metrics during performance reviews. Quality assurance analysts audit random samples of triage decisions. Training teams use accuracy gaps to design targeted improvement plans.',
+    when: 'Continuously during production operations (measured monthly) and formally during assessment scenarios. Accuracy trending over time reveals whether an analyst is improving, plateauing, or degrading. New analysts typically achieve 70% accuracy in month 1, improving to 85%+ by month 3.',
+    where: 'Measurement occurs within the SIEM alert queue and incident management system. Each triage decision is logged with the analyst\'s classification, rationale, and time spent. Automated comparison against validated outcomes produces accuracy scores.',
+    how: 'Analyst receives alert → Performs investigation using available tools → Classifies the alert (TP/FP/BTP/Escalate) → Documents reasoning → Classification is compared against known-correct answer → Score calculated: (Correct Classifications / Total Alerts) × 100 → False negative rate tracked separately → Results feed into the competency scorecard.',
+  },
+  {
+    title: 'Escalation Judgment Validation',
+    what: 'Escalation judgment is the analyst\'s ability to determine when an alert or investigation requires L2/L3 expertise, management attention, or cross-team coordination — and when it can be safely resolved at L1. Good judgment means escalating real threats promptly (within SLA) without over-escalating routine events that waste senior analyst time. Enterprise benchmark: <10% unnecessary escalation rate with <2% missed escalations.',
+    why: 'Under-escalation means critical incidents are handled by analysts without sufficient expertise, leading to containment failures and extended dwell time. Over-escalation overwhelms L2 teams with routine alerts, creating bottlenecks and response delays for genuine threats. Balanced escalation judgment is what makes an L1 analyst valuable to the SOC team.',
+    who: 'L1 analysts make the initial escalation decision. L2 analysts receive and validate escalations. SOC managers track escalation quality metrics. Training teams address escalation judgment gaps through scenario-based coaching.',
+    when: 'During every alert triage that exceeds L1 investigation capability — complex attack chains, confirmed incidents requiring containment, alerts involving critical/executive assets, or situations where the analyst is uncertain about the correct classification after initial investigation.',
+    where: 'Escalation decisions are executed through the incident management system with formal escalation tickets. Communication occurs via SOC channels. Escalation quality is tracked in the SOC performance dashboard.',
+    how: 'Analyst completes initial investigation → Determines if the alert exceeds L1 scope → If yes: creates escalation ticket with complete context (what was found, what was attempted, what remains unclear) → Transfers to L2 queue with proper priority → If no: resolves at L1 with documentation → Escalation reviewed by L2 who provides feedback on appropriateness.',
+  },
+  {
+    title: 'Readiness Score and Gap Analysis',
+    what: 'The Readiness Score is a composite metric (0-100) that aggregates performance across all six competency domains, weighted by enterprise priorities. A score of 80+ indicates "Job Ready" — the analyst can operate independently on a production SOC floor. Scores of 60-79 indicate "Needs Mentoring." Below 60 indicates "Not Ready." Gap analysis breaks down the score to identify specific weak areas and generates a targeted development plan.',
+    why: 'A single overall score tells the analyst and the organization whether the training objective has been met. But the real value is in the gap analysis — an analyst who scores 95 in triage but 55 in communication has a specific, actionable improvement area. Without gap analysis, analysts either over-train on strengths or remain unaware of critical weaknesses.',
+    who: 'Analysts receive their readiness score and gap analysis upon assessment completion. Training leads use gap analysis to design personalized improvement plans. SOC managers use readiness scores for team planning and hiring decisions. HR uses scores for placement and probation assessments.',
+    when: 'Immediately after assessment completion. The initial readiness score establishes a baseline. Subsequent assessments (quarterly or after targeted training) track improvement. Gap analysis is reviewed monthly during the development period.',
+    where: 'The readiness scorecard is generated within the assessment platform. Gap analysis reports are stored in the learning management system. Development plans are tracked in the performance management system.',
+    how: 'All six domain scores are calculated → Weighted composite score is generated → Score mapped to readiness tier (Job Ready / Needs Mentoring / Not Ready) → Gap analysis identifies domains below threshold → Specific scenarios where errors occurred are highlighted → Development plan generated with targeted exercises for weak domains → Re-assessment scheduled after development period → Progress tracked over time.',
+  },
+];

@@ -13,8 +13,12 @@ import {
   MODULE13_KB_TOPICS, MODULE14_KB_TOPICS, MODULE15_KB_TOPICS,
 } from '@/data/kbModules7to15';
 import {
+  MODULE16_KB_TOPICS, MODULE17_KB_TOPICS, MODULE18_KB_TOPICS, MODULE19_KB_TOPICS,
+} from '@/data/kbModules16to19';
+import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
+  Scale, Flame, Clock, Award,
   type LucideIcon
 } from 'lucide-react';
 
@@ -28,6 +32,10 @@ const moduleIcons: Record<number, LucideIcon> = {
   13: Search,
   14: AlertTriangle,
   15: Activity,
+  16: Scale,
+  17: Flame,
+  18: Clock,
+  19: Award,
 };
 
 const moduleKBTopics: Record<number, typeof MODULE7_KB_TOPICS> = {
@@ -40,6 +48,10 @@ const moduleKBTopics: Record<number, typeof MODULE7_KB_TOPICS> = {
   13: MODULE13_KB_TOPICS,
   14: MODULE14_KB_TOPICS,
   15: MODULE15_KB_TOPICS,
+  16: MODULE16_KB_TOPICS,
+  17: MODULE17_KB_TOPICS,
+  18: MODULE18_KB_TOPICS,
+  19: MODULE19_KB_TOPICS,
 };
 
 const SOCEnvironmentGeneric: React.FC = () => {
@@ -51,7 +63,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
 
-  if (!mod || moduleId < 7 || moduleId > 15) {
+  if (!mod || moduleId < 7 || moduleId > 19) {
     return <Navigate to="/curriculum" replace />;
   }
 
