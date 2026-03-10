@@ -5,6 +5,8 @@ import { Footer } from '@/components/layout/Footer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
 import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
+import { ModuleInvestigationLab } from '@/simulation/soc-training/components/ModuleInvestigationLab';
+import { MODULE_TABS } from '@/simulation/soc-training/components/ModuleSimulatorTabs';
 import { modules, stageInfo } from '@/data/modules';
 import { cn } from '@/lib/utils';
 import {
@@ -22,42 +24,53 @@ import {
   type LucideIcon
 } from 'lucide-react';
 
+// Lazy-load existing simulators
+import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
+import { EDRSimulator } from '@/simulation/cyberops/components/EDRSimulator';
+import { SOARSimulator } from '@/simulation/cyberops/components/SOARSimulator';
+import { FirewallSimulator } from '@/simulation/cyberops/components/FirewallSimulator';
+import { GRCDashboardSimulator } from '@/simulation/cyberops/components/GRCDashboardSimulator';
+import { IDSIPSSimulator } from '@/simulation/cyberops/components/IDSIPSSimulator';
+import { TicketingSimulator } from '@/simulation/cyberops/components/TicketingSimulator';
+import { ThreatIntelFeed } from '@/simulation/cyberops/components/ThreatIntelFeed';
+import { NetworkAnalyzerSimulator } from '@/simulation/cyberops/components/NetworkAnalyzerSimulator';
+import { VulnScannerSimulator } from '@/simulation/cyberops/components/VulnScannerSimulator';
+
 const moduleIcons: Record<number, LucideIcon> = {
-  7: Monitor,
-  8: Network,
-  9: Database,
-  10: Shield,
-  11: Target,
-  12: Crosshair,
-  13: Search,
-  14: AlertTriangle,
-  15: Activity,
-  16: Scale,
-  17: Flame,
-  18: Clock,
-  19: Award,
+  7: Monitor, 8: Network, 9: Database, 10: Shield, 11: Target, 12: Crosshair,
+  13: Search, 14: AlertTriangle, 15: Activity, 16: Scale, 17: Flame, 18: Clock, 19: Award,
 };
 
 const moduleKBTopics: Record<number, typeof MODULE7_KB_TOPICS> = {
-  7: MODULE7_KB_TOPICS,
-  8: MODULE8_KB_TOPICS,
-  9: MODULE9_KB_TOPICS,
-  10: MODULE10_KB_TOPICS,
-  11: MODULE11_KB_TOPICS,
-  12: MODULE12_KB_TOPICS,
-  13: MODULE13_KB_TOPICS,
-  14: MODULE14_KB_TOPICS,
-  15: MODULE15_KB_TOPICS,
-  16: MODULE16_KB_TOPICS,
-  17: MODULE17_KB_TOPICS,
-  18: MODULE18_KB_TOPICS,
-  19: MODULE19_KB_TOPICS,
+  7: MODULE7_KB_TOPICS, 8: MODULE8_KB_TOPICS, 9: MODULE9_KB_TOPICS,
+  10: MODULE10_KB_TOPICS, 11: MODULE11_KB_TOPICS, 12: MODULE12_KB_TOPICS,
+  13: MODULE13_KB_TOPICS, 14: MODULE14_KB_TOPICS, 15: MODULE15_KB_TOPICS,
+  16: MODULE16_KB_TOPICS, 17: MODULE17_KB_TOPICS, 18: MODULE18_KB_TOPICS, 19: MODULE19_KB_TOPICS,
+};
+
+/** Map simulator tab IDs to CyberOPS simulator components */
+const renderSimulator = (tabId: string, moduleId: number): React.ReactNode => {
+  switch (tabId) {
+    case 'endpoint-sim': return <EDRSimulator />;
+    case 'network-sim': return <NetworkAnalyzerSimulator />;
+    case 'siem-sim': return <SIEMSimulator />;
+    case 'governance-sim': return <TicketingSimulator />;
+    case 'triage-sim': return <SIEMSimulator />;
+    case 'edr-sim': return <EDRSimulator />;
+    case 'ti-sim': return <ThreatIntelFeed />;
+    case 'ir-sim': return <SOARSimulator />;
+    case 'soar-sim': return <SOARSimulator />;
+    case 'grc-sim': return <GRCDashboardSimulator />;
+    case 'multi-sim': return <SIEMSimulator />;
+    case 'shift-sim': return <TicketingSimulator />;
+    case 'assessment-sim': return <VulnScannerSimulator />;
+    default: return null;
+  }
 };
 
 const SOCEnvironmentGeneric: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const moduleId = parseInt(id || '0', 10);
-
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
 
   const [started, setStarted] = useState(false);
@@ -70,6 +83,10 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const Icon = moduleIcons[moduleId] || BookOpen;
   const stage = stageInfo[mod.stage];
   const kbTopics = moduleKBTopics[moduleId];
+  const tabs = MODULE_TABS[moduleId] || [
+    { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
+    { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'Guided analyst coaching' },
+  ];
 
   const prevMod = moduleId > 1 ? modules.find(m => m.id === moduleId - 1) : undefined;
   const nextMod = modules.find(m => m.id === moduleId + 1);
@@ -91,11 +108,6 @@ const SOCEnvironmentGeneric: React.FC = () => {
     nextModule: nextMod ? { number: nextMod.id, title: nextMod.title } : undefined,
   };
 
-  const tabs = [
-    { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
-    { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'Guided analyst coaching' },
-  ];
-
   if (!started) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -108,65 +120,91 @@ const SOCEnvironmentGeneric: React.FC = () => {
     );
   }
 
+  const activeTabMeta = tabs.find(t => t.id === activeTab);
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <main className="flex-1 container mx-auto px-4 py-6">
-        {/* Module Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <Icon className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-primary tracking-widest uppercase">
-                    Module {moduleId}
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
-                    {stage.name}
-                  </span>
+      <main className="flex-1">
+        {/* Module Header Bar */}
+        <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm">
+          <div className="max-w-[1400px] mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10 border border-primary/30">
+                  <Icon className="w-5 h-5 text-primary" />
                 </div>
-                <h1 className="text-xl font-bold">{mod.title}</h1>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-primary tracking-widest">SOC L1 — MODULE {moduleId}</span>
+                    <span className="text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-secondary/30 flex items-center gap-1">
+                      <Activity className="w-3 h-3" />{stage.name.toUpperCase()}
+                    </span>
+                  </div>
+                  <h1 className="text-lg font-bold mt-0.5">{mod.title}</h1>
+                </div>
               </div>
+              <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
+                <ArrowLeft className="w-3.5 h-3.5" />Back to Curriculum
+              </Link>
             </div>
-            <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
-              <ArrowLeft className="w-3.5 h-3.5" />Back to Curriculum
-            </Link>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-1 p-1.5 rounded-xl bg-card/50 border border-border/40 mb-6 overflow-x-auto">
-          {tabs.map(tab => {
-            const TabIcon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap',
-                  activeTab === tab.id
-                    ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/30'
-                )}
-              >
-                <TabIcon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            );
-          })}
+        <div className="border-b border-border/30 bg-secondary/5">
+          <div className="max-w-[1400px] mx-auto px-4">
+            <div className="flex items-center gap-1 overflow-x-auto py-2">
+              {tabs.map(tab => {
+                const TabIcon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      'flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap',
+                      isActive
+                        ? 'bg-primary/10 text-primary border border-primary/30'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary/30'
+                    )}
+                  >
+                    <TabIcon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Content */}
-        <div className="min-h-[60vh]">
-          {activeTab === 'knowledge' && kbTopics && (
-            <KnowledgeBase5W1H topics={kbTopics} />
+        <div className="max-w-[1400px] mx-auto px-4 py-6">
+          {activeTabMeta && activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && (
+            <div className="mb-4">
+              <h2 className="text-sm font-semibold flex items-center gap-2">
+                {React.createElement(activeTabMeta.icon, { className: 'w-4 h-4 text-primary' })}
+                {activeTabMeta.label}
+              </h2>
+              <p className="text-xs text-muted-foreground">{activeTabMeta.description}</p>
+            </div>
           )}
-          {activeTab === 'mentor' && (
-            <SOCMentorPanel />
-          )}
+
+          <div className="min-h-[60vh]">
+            {activeTab === 'knowledge' && kbTopics && (
+              <KnowledgeBase5W1H topics={kbTopics} />
+            )}
+            {activeTab === 'investigation' && (
+              <ModuleInvestigationLab moduleId={moduleId} />
+            )}
+            {activeTab === 'mentor' && (
+              <SOCMentorPanel />
+            )}
+            {/* Simulator tabs */}
+            {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && (
+              renderSimulator(activeTab, moduleId)
+            )}
+          </div>
         </div>
       </main>
       <Footer />
