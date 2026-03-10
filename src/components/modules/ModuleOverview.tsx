@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { getModuleRoute } from '@/lib/moduleRoutes';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
@@ -165,14 +166,14 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Module Navigation */}
             <div className="flex gap-2">
               {data.prevModule && (
-                <Link to={`/soc-environment/module-${data.prevModule.number}`} className="flex-1">
+                <Link to={getModuleRoute(data.prevModule.number)} className="flex-1">
                   <Button variant="outline" size="sm" className="w-full text-xs">
                     ← Module {data.prevModule.number}
                   </Button>
                 </Link>
               )}
               {data.nextModule && (
-                <Link to={`/soc-environment/module-${data.nextModule.number}`} className="flex-1">
+                <Link to={getModuleRoute(data.nextModule.number)} className="flex-1">
                   <Button variant="outline" size="sm" className="w-full text-xs">
                     Module {data.nextModule.number} →
                   </Button>
