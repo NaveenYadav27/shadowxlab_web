@@ -435,7 +435,7 @@ export const KnowledgeBase5W1H: React.FC<KBProps> = ({ topics: externalTopics })
               </span>
               <span className="text-xs text-muted-foreground">— {activeDimensionMeta.description}</span>
             </div>
-            <p className="text-sm text-foreground/90 leading-relaxed">{topic[activeDimension]}</p>
+            <p className="text-sm text-foreground/90 leading-relaxed">{enrichTextWithGlossary(topic[activeDimension])}</p>
           </div>
 
           {/* Auto-generated visual for the active dimension */}
