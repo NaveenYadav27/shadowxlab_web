@@ -181,6 +181,9 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Foundation Modules 1–6 Overview */}
+      <FoundationModulesOverview />
+
       {/* Engagement Pathways */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-4">
