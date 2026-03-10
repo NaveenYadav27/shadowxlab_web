@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { getModuleRoute } from "@/lib/moduleRoutes";
 import { 
   Building2, Monitor, Network, ShieldAlert, Skull, FileText, 
   ArrowRight, Clock, FlaskConical, Database, Shield, Target,
