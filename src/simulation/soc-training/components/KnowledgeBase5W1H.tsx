@@ -304,19 +304,24 @@ const TimelineVisual: React.FC<{ phases: { phase: string; detail: string }[] }> 
   );
 };
 
-const ConceptVisual: React.FC<{ concepts: string[] }> = ({ concepts }) => {
+const ConceptVisual: React.FC<{ concepts: string[]; topicTitle?: string }> = ({ concepts, topicTitle }) => {
   if (concepts.length === 0) return null;
   return (
     <div className="mt-4 p-4 rounded-xl bg-secondary/10 border border-border/40">
       <div className="flex items-center gap-2 mb-3">
         <Eye className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Key Concepts</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to ask AI Mentor</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {concepts.map((concept, i) => (
-          <div key={i} className="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400">
+          <button key={i}
+            onClick={() => dispatchMentorQuery(`Explain "${concept}" in the context of ${topicTitle || 'SOC operations'}. What is it? Why is it important for SOC analysts? Give me a practical example of how it's used in investigation.`)}
+            className="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 hover:bg-primary/15 hover:border-primary/40 hover:text-primary transition-all cursor-pointer group flex items-center gap-1.5"
+          >
             {concept}
-          </div>
+            <Sparkles className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
         ))}
       </div>
     </div>
