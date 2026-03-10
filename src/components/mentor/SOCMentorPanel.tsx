@@ -150,6 +150,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     }
   }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage]);
 
+  // Keep ref updated for dispatch listener
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
+
   const quickPrompts = [
     'Explain the SIEM simulator',
     'How do I investigate alerts?',
