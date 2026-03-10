@@ -79,6 +79,11 @@ import { PortalShell } from "./portal/PortalShell";
 // ─── Error / fallback ───
 import NotFound from "./pages/NotFound";
 import SOCEnvironmentModule1 from "./pages/SOCEnvironmentModule1";
+import SOCEnvironmentModule2 from "./pages/SOCEnvironmentModule2";
+import SOCEnvironmentModule3 from "./pages/SOCEnvironmentModule3";
+import SOCEnvironmentModule4 from "./pages/SOCEnvironmentModule4";
+import SOCEnvironmentModule5 from "./pages/SOCEnvironmentModule5";
+import SOCEnvironmentModule6 from "./pages/SOCEnvironmentModule6";
 
 const queryClient = new QueryClient();
 
@@ -211,9 +216,12 @@ const App = () => (
                 <Route path="/portal/l3/*" element={<PortalShell requiredRole="soc_l3" />} />
 
                 {/* ══════ SOC ENVIRONMENT (Module-level training) ══════ */}
-                <Route path="/soc-environment/module-1" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule1 /></ErrorBoundary></ProtectedRoute>
-                } />
+                <Route path="/soc-environment/module-1" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule1 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-2" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule2 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-3" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule3 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-4" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule4 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-5" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule5 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-6" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule6 /></ErrorBoundary></ProtectedRoute>} />
 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
