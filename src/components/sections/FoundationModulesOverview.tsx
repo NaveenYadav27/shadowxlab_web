@@ -204,7 +204,7 @@ const ModuleSection: React.FC<ModuleSectionProps> = ({ title, badge, description
 
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-6xl mx-auto">
       {mods.map(({ id, icon: Icon, title, subtitle, desc, tools, duration, labs }) => (
-        <Link key={id} to={`/soc-environment/module-${id}`} className="group block">
+        <Link key={id} to={getModuleRoute(id)} className="group block">
           <div className="h-full p-6 rounded-xl border border-border/50 bg-background/50 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
             <div className="flex items-start gap-3 mb-3">
               <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
