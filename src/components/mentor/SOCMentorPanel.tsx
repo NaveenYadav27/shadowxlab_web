@@ -224,6 +224,15 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
     if (!msg || isLoading) return;
+
+    // Auto-detect visual requests and route to visual generator
+    const visualPatterns = /^(generate\s+visual|draw|diagram|visuali[sz]e|show\s+me\s+a\s+(diagram|visual|chart|flow)|create\s+(a\s+)?(visual|diagram))/i;
+    if (visualPatterns.test(msg)) {
+      const concept = msg.replace(visualPatterns, '').trim() || msg;
+      handleGenerateVisual(concept);
+      return;
+    }
+
     setInput('');
     setError(null);
 
