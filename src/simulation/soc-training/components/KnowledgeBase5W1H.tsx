@@ -13,13 +13,21 @@ const dimensionLabels = [
   { key: 'how', label: 'HOW', color: 'text-orange-400', description: 'Procedures' },
 ];
 
-export const KnowledgeBase5W1H: React.FC = () => {
-  const [selectedTopic, setSelectedTopic] = useState<string>(module1KnowledgeTopics[0].id);
+interface KBProps {
+  topics?: { title: string; what: string; why: string; who: string; when: string; where: string; how: string }[];
+}
+
+export const KnowledgeBase5W1H: React.FC<KBProps> = ({ topics: externalTopics }) => {
+  const effectiveTopics = externalTopics
+    ? externalTopics.map((t, i) => ({ id: `ext-${i}`, title: t.title, dimensions: { what: t.what, why: t.why, who: t.who, when: t.when, where: t.where, how: t.how }, quiz: undefined as KnowledgeTopic['quiz'] }))
+    : module1KnowledgeTopics;
+
+  const [selectedTopic, setSelectedTopic] = useState<string>(effectiveTopics[0]?.id || '');
   const [activeDimension, setActiveDimension] = useState<string>('what');
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number | null>>({});
   const [quizRevealed, setQuizRevealed] = useState<Record<string, boolean>>({});
 
-  const topic = module1KnowledgeTopics.find(t => t.id === selectedTopic)!;
+  const topic = effectiveTopics.find(t => t.id === selectedTopic) || effectiveTopics[0];
 
   const handleQuizAnswer = (topicId: string, index: number) => {
     if (quizRevealed[topicId]) return;

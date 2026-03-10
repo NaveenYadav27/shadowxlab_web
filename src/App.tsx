@@ -216,9 +216,12 @@ const App = () => (
                 <Route path="/portal/l3/*" element={<PortalShell requiredRole="soc_l3" />} />
 
                 {/* ══════ SOC ENVIRONMENT (Module-level training) ══════ */}
-                <Route path="/soc-environment/module-1" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule1 /></ErrorBoundary></ProtectedRoute>
-                } />
+                <Route path="/soc-environment/module-1" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule1 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-2" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule2 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-3" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule3 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-4" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule4 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-5" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule5 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-6" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule6 /></ErrorBoundary></ProtectedRoute>} />
 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
