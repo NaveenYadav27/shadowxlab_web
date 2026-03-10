@@ -38,10 +38,7 @@ export function usePortalRedirect() {
       return;
     }
 
-    // If navigating to /dashboard, redirect to portal
-    if (location.pathname === '/dashboard') {
-      navigate(config.basePath, { replace: true });
-    }
+    // Dashboard stays as-is — no auto-redirect to portal
   }, [tier, loading, user, location.pathname, navigate]);
 
   return { role: tierToSOCRole(tier), loading, tier };
