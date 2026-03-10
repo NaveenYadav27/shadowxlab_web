@@ -63,7 +63,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
 
-  if (!mod || moduleId < 7 || moduleId > 15) {
+  if (!mod || moduleId < 7 || moduleId > 19) {
     return <Navigate to="/curriculum" replace />;
   }
 

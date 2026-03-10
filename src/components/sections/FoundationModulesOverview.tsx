@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { 
   Building2, Monitor, Network, ShieldAlert, Skull, FileText, 
   ArrowRight, Clock, FlaskConical, Database, Shield, Target,
-  Crosshair, Search, AlertTriangle, Activity
+  Crosshair, Search, AlertTriangle, Activity, Scale, Flame, Award
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
