@@ -20,7 +20,7 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award, ArrowLeft,
+  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight,
   type LucideIcon
 } from 'lucide-react';
 
