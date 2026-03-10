@@ -79,6 +79,11 @@ import { PortalShell } from "./portal/PortalShell";
 // ─── Error / fallback ───
 import NotFound from "./pages/NotFound";
 import SOCEnvironmentModule1 from "./pages/SOCEnvironmentModule1";
+import SOCEnvironmentModule2 from "./pages/SOCEnvironmentModule2";
+import SOCEnvironmentModule3 from "./pages/SOCEnvironmentModule3";
+import SOCEnvironmentModule4 from "./pages/SOCEnvironmentModule4";
+import SOCEnvironmentModule5 from "./pages/SOCEnvironmentModule5";
+import SOCEnvironmentModule6 from "./pages/SOCEnvironmentModule6";
 
 const queryClient = new QueryClient();
 
