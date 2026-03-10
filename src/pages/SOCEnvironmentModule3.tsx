@@ -8,7 +8,8 @@ import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/Mo
 import { MODULE3_KB_TOPICS } from '@/simulation/soc-training/data/module3Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Globe, BookOpen, Activity } from 'lucide-react';
+import { Globe, BookOpen, Activity, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const mod = modules[2];
 
