@@ -210,6 +210,11 @@ const App = () => (
                 <Route path="/portal/l2/*" element={<PortalShell requiredRole="soc_l2" />} />
                 <Route path="/portal/l3/*" element={<PortalShell requiredRole="soc_l3" />} />
 
+                {/* ══════ SOC ENVIRONMENT (Module-level training) ══════ */}
+                <Route path="/soc-environment/module-1" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule1 /></ErrorBoundary></ProtectedRoute>
+                } />
+
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
