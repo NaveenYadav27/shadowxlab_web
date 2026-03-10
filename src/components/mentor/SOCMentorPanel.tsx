@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { MessageSquare, X, Send, Shield, Bot, Loader2, AlertCircle } from 'lucide-react';
+import { MessageSquare, X, Send, Shield, Bot, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { onMentorQuery } from '@/hooks/useMentorDispatch';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const MENTOR_PERSONA = 'Naveen Kumar Yadav';
@@ -96,6 +97,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     }
   }, [messages]);
 
+  // Listen for concept-click dispatches from 5W1H panels
+  const handleSendRef = useRef<(text?: string) => Promise<void>>();
+
+  useEffect(() => {
+    return onMentorQuery((event) => {
+      setIsOpen(true);
+      // Delay slightly to ensure panel is open before sending
+      setTimeout(() => {
+        handleSendRef.current?.(event.query);
+      }, 100);
+    });
+  }, []);
+
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
     if (!msg || isLoading) return;
@@ -136,6 +150,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     }
   }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage]);
 
+  // Keep ref updated for dispatch listener
+  useEffect(() => {
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
+
   const quickPrompts = [
     'Explain the SIEM simulator',
     'How do I investigate alerts?',
@@ -150,11 +169,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-105"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-105 animate-pulse hover:animate-none"
         >
           <Bot className="w-5 h-5" />
           <span className="text-sm font-medium hidden sm:inline">AI SOC Mentor</span>
-          <MessageSquare className="w-4 h-4 sm:hidden" />
+          <Sparkles className="w-4 h-4 sm:hidden" />
         </button>
       )}
 

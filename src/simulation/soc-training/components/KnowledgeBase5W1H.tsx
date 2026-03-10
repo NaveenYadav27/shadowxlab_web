@@ -3,11 +3,12 @@ import { module1KnowledgeTopics, type KnowledgeTopic } from '../data/knowledgeBa
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { enrichTextWithGlossary } from '@/lib/glossaryEnricher';
+import { dispatchMentorQuery } from '@/hooks/useMentorDispatch';
 import {
   HelpCircle, CheckCircle, XCircle, Lightbulb, Search,
   ArrowRight, Users, MapPin, Clock, Workflow, Server, Shield,
   Monitor, Database, Network, Globe, Lock, AlertTriangle, Building2,
-  User, Laptop, Cloud, Eye
+  User, Laptop, Cloud, Eye, Bot, Sparkles
 } from 'lucide-react';
 
 const dimensionLabels = [
@@ -188,14 +189,19 @@ const FlowVisual: React.FC<{ steps: string[] }> = ({ steps }) => {
       <div className="flex items-center gap-2 mb-3">
         <Workflow className="w-4 h-4 text-orange-400" />
         <span className="text-xs font-bold text-orange-400 uppercase tracking-wider">Process Flow</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click any step to explore</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {steps.map((step, i) => (
           <React.Fragment key={i}>
-            <div className="px-3 py-2 rounded-lg bg-card/80 border border-border/50 text-xs text-foreground font-medium max-w-[200px] leading-relaxed">
+            <button
+              onClick={() => dispatchMentorQuery(`Explain this SOC process step in detail: "${step}". What are common mistakes analysts make here? What should I verify before moving to the next step?`)}
+              className="px-3 py-2 rounded-lg bg-card/80 border border-border/50 text-xs text-foreground font-medium max-w-[200px] leading-relaxed hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
               <span className="text-orange-400 font-bold mr-1.5">{i + 1}.</span>
               {step}
-            </div>
+              <Sparkles className="w-3 h-3 text-primary/40 group-hover:text-primary inline ml-1.5 transition-colors" />
+            </button>
             {i < steps.length - 1 && (
               <ArrowRight className="w-4 h-4 text-orange-400/50 shrink-0" />
             )}
@@ -213,20 +219,24 @@ const EntityVisual: React.FC<{ entities: { name: string; role: string; icon: Rea
       <div className="flex items-center gap-2 mb-3">
         <Users className="w-4 h-4 text-green-400" />
         <span className="text-xs font-bold text-green-400 uppercase tracking-wider">Key Stakeholders</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to learn more</span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         {entities.map((entity, i) => {
           const Icon = entity.icon;
           return (
-            <div key={i} className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-green-500/30 transition-colors">
-              <div className="w-7 h-7 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                <Icon className="w-3.5 h-3.5 text-green-400" />
+            <button key={i}
+              onClick={() => dispatchMentorQuery(`Explain the role of "${entity.name}" in a SOC environment. What are their daily responsibilities? How do they interact with L1 analysts? ${entity.role ? `Context: ${entity.role}` : ''}`)}
+              className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
+              <div className="w-7 h-7 rounded-lg bg-green-500/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/10 transition-colors">
+                <Icon className="w-3.5 h-3.5 text-green-400 group-hover:text-primary transition-colors" />
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-foreground leading-tight truncate">{entity.name}</div>
                 {entity.role && <div className="text-[10px] text-muted-foreground leading-tight mt-0.5 line-clamp-2">{entity.role}</div>}
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -241,18 +251,22 @@ const LocationVisual: React.FC<{ locations: { name: string; detail: string; icon
       <div className="flex items-center gap-2 mb-3">
         <MapPin className="w-4 h-4 text-cyan-400" />
         <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">Systems & Locations</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to explore</span>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
         {locations.map((loc, i) => {
           const Icon = loc.icon;
           return (
-            <div key={i} className="px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-cyan-500/30 transition-colors">
+            <button key={i}
+              onClick={() => dispatchMentorQuery(`Explain "${loc.name}" in enterprise security architecture. Where does it sit in the network? What logs does it generate? How does a SOC analyst interact with it? ${loc.detail ? `Detail: ${loc.detail}` : ''}`)}
+              className="px-3 py-2.5 rounded-lg bg-card/80 border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
               <div className="flex items-center gap-2 mb-1">
-                <Icon className="w-3.5 h-3.5 text-cyan-400" />
+                <Icon className="w-3.5 h-3.5 text-cyan-400 group-hover:text-primary transition-colors" />
                 <span className="text-xs font-semibold text-foreground truncate">{loc.name}</span>
               </div>
               {loc.detail && <div className="text-[10px] text-muted-foreground line-clamp-2">{loc.detail}</div>}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -267,38 +281,47 @@ const TimelineVisual: React.FC<{ phases: { phase: string; detail: string }[] }> 
       <div className="flex items-center gap-2 mb-3">
         <Clock className="w-4 h-4 text-purple-400" />
         <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">Timing & Phases</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to explore</span>
       </div>
       <div className="space-y-2">
         {phases.map((phase, i) => (
-          <div key={i} className="flex items-start gap-3">
+          <button key={i}
+            onClick={() => dispatchMentorQuery(`Explain the timing and significance of this operational phase: "${phase.phase}". What SLAs apply? What happens if this is delayed? ${phase.detail ? `Detail: ${phase.detail}` : ''}`)}
+            className="flex items-start gap-3 w-full text-left hover:bg-primary/5 rounded-lg px-2 py-1 transition-all cursor-pointer group"
+          >
             <div className="flex flex-col items-center shrink-0">
-              <div className="w-3 h-3 rounded-full bg-purple-500/30 border-2 border-purple-400" />
+              <div className="w-3 h-3 rounded-full bg-purple-500/30 border-2 border-purple-400 group-hover:border-primary transition-colors" />
               {i < phases.length - 1 && <div className="w-0.5 h-6 bg-purple-500/20" />}
             </div>
             <div className="min-w-0 pb-1">
               <div className="text-xs text-foreground font-medium leading-relaxed">{phase.phase}</div>
               {phase.detail && <div className="text-[10px] text-muted-foreground mt-0.5">{phase.detail}</div>}
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
   );
 };
 
-const ConceptVisual: React.FC<{ concepts: string[] }> = ({ concepts }) => {
+const ConceptVisual: React.FC<{ concepts: string[]; topicTitle?: string }> = ({ concepts, topicTitle }) => {
   if (concepts.length === 0) return null;
   return (
     <div className="mt-4 p-4 rounded-xl bg-secondary/10 border border-border/40">
       <div className="flex items-center gap-2 mb-3">
         <Eye className="w-4 h-4 text-blue-400" />
         <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Key Concepts</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to ask AI Mentor</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {concepts.map((concept, i) => (
-          <div key={i} className="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400">
+          <button key={i}
+            onClick={() => dispatchMentorQuery(`Explain "${concept}" in the context of ${topicTitle || 'SOC operations'}. What is it? Why is it important for SOC analysts? Give me a practical example of how it's used in investigation.`)}
+            className="px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-400 hover:bg-primary/15 hover:border-primary/40 hover:text-primary transition-all cursor-pointer group flex items-center gap-1.5"
+          >
             {concept}
-          </div>
+            <Sparkles className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+          </button>
         ))}
       </div>
     </div>
@@ -312,15 +335,19 @@ const ImpactVisual: React.FC<{ points: string[] }> = ({ points }) => {
       <div className="flex items-center gap-2 mb-3">
         <AlertTriangle className="w-4 h-4 text-yellow-400" />
         <span className="text-xs font-bold text-yellow-400 uppercase tracking-wider">Impact Analysis</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click to analyze</span>
       </div>
       <div className="space-y-2">
         {points.map((point, i) => (
-          <div key={i} className="flex items-start gap-2.5 px-3 py-2 rounded-lg bg-card/80 border border-border/50">
-            <div className="w-5 h-5 rounded-full bg-yellow-500/10 flex items-center justify-center shrink-0 mt-0.5">
+          <button key={i}
+            onClick={() => dispatchMentorQuery(`Analyze this business impact in detail: "${point}". What are the financial, legal, and reputational consequences? How should a SOC analyst prioritize this?`)}
+            className="flex items-start gap-2.5 px-3 py-2 rounded-lg bg-card/80 border border-border/50 w-full text-left hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group"
+          >
+            <div className="w-5 h-5 rounded-full bg-yellow-500/10 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-primary/10 transition-colors">
               <span className="text-[10px] font-bold text-yellow-400">{i + 1}</span>
             </div>
             <span className="text-xs text-foreground/90 leading-relaxed">{point}</span>
-          </div>
+          </button>
         ))}
       </div>
     </div>
@@ -331,11 +358,11 @@ const ImpactVisual: React.FC<{ points: string[] }> = ({ points }) => {
 // Dimension Visual Router — picks the right visual for each dimension
 // ============================================================================
 
-const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string }> = ({ dimension, text }) => {
+const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string; topicTitle?: string }> = ({ dimension, text, topicTitle }) => {
   const visual = useMemo(() => {
     switch (dimension) {
       case 'what':
-        return <ConceptVisual concepts={extractKeyConcepts(text)} />;
+        return <ConceptVisual concepts={extractKeyConcepts(text)} topicTitle={topicTitle} />;
       case 'why':
         return <ImpactVisual points={extractImpactPoints(text)} />;
       case 'who':
@@ -349,7 +376,7 @@ const DimensionVisual: React.FC<{ dimension: DimensionKey; text: string }> = ({ 
       default:
         return null;
     }
-  }, [dimension, text]);
+  }, [dimension, text, topicTitle]);
 
   return visual;
 };
@@ -439,7 +466,7 @@ export const KnowledgeBase5W1H: React.FC<KBProps> = ({ topics: externalTopics })
           </div>
 
           {/* Auto-generated visual for the active dimension */}
-          <DimensionVisual dimension={activeDimension} text={topic[activeDimension]} />
+          <DimensionVisual dimension={activeDimension} text={topic[activeDimension]} topicTitle={topic.title} />
 
           {hasExample && (
             <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
