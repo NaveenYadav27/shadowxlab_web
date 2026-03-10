@@ -74,6 +74,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
     tools: mod.tools,
     labFlow: mod.labFlow,
     topics: mod.topics,
+    stageName: stage.name,
     prevModule: prevMod ? { number: prevMod.id, title: prevMod.title } : undefined,
     nextModule: nextMod ? { number: nextMod.id, title: nextMod.title } : undefined,
   };
