@@ -29,6 +29,7 @@ export interface ModuleOverviewData {
   tools: string[];
   labFlow: { step: string; description: string }[];
   topics: string[];
+  stageName?: string;
   /** Optional next/prev module links */
   prevModule?: { number: number; title: string };
   nextModule?: { number: number; title: string };
