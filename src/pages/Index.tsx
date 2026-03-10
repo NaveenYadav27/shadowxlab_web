@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import heroBg from "@/assets/hero-cybersecurity.jpg";
 import { CurriculumPreview } from "@/components/sections/CurriculumPreview";
+import { FoundationModulesOverview } from "@/components/sections/FoundationModulesOverview";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -179,6 +180,9 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Foundation Modules 1–6 Overview */}
+      <FoundationModulesOverview />
 
       {/* Engagement Pathways */}
       <section className="py-20 md:py-28">
