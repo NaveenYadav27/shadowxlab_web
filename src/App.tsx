@@ -84,7 +84,7 @@ import SOCEnvironmentModule3 from "./pages/SOCEnvironmentModule3";
 import SOCEnvironmentModule4 from "./pages/SOCEnvironmentModule4";
 import SOCEnvironmentModule5 from "./pages/SOCEnvironmentModule5";
 import SOCEnvironmentModule6 from "./pages/SOCEnvironmentModule6";
-
+import SOCEnvironmentGeneric from "./pages/SOCEnvironmentGeneric";
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -222,6 +222,7 @@ const App = () => (
                 <Route path="/soc-environment/module-4" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule4 /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/soc-environment/module-5" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule5 /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/soc-environment/module-6" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentModule6 /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/soc-environment/module-:id" element={<ProtectedRoute requireApproved><ErrorBoundary><SOCEnvironmentGeneric /></ErrorBoundary></ProtectedRoute>} />
 
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />

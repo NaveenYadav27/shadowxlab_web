@@ -29,6 +29,7 @@ export interface ModuleOverviewData {
   tools: string[];
   labFlow: { step: string; description: string }[];
   topics: string[];
+  stageName?: string;
   /** Optional next/prev module links */
   prevModule?: { number: number; title: string };
   nextModule?: { number: number; title: string };
@@ -69,7 +70,7 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
                   SOC L1 — Module {data.moduleNumber}
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
-                  Visibility & Awareness
+                  {data.stageName || 'Visibility & Awareness'}
                 </span>
               </div>
               <h1 className="font-display text-2xl md:text-3xl font-bold mb-1">{data.title}</h1>
