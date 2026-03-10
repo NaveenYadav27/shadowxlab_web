@@ -264,6 +264,13 @@ export const FoundationModulesOverview = () => {
             mods={responseModules}
           />
 
+          <ModuleSection
+            title="Readiness Modules"
+            badge="SOC L1 — Operational Validation"
+            description="Four modules validating operational competency — GRC alignment, multi-incident handling, full shift execution, and readiness benchmarking."
+            mods={readinessModules}
+          />
+
           <motion.div variants={fadeInUp} className="text-center">
             <Link to="/curriculum">
               <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10">
