@@ -189,14 +189,19 @@ const FlowVisual: React.FC<{ steps: string[] }> = ({ steps }) => {
       <div className="flex items-center gap-2 mb-3">
         <Workflow className="w-4 h-4 text-orange-400" />
         <span className="text-xs font-bold text-orange-400 uppercase tracking-wider">Process Flow</span>
+        <span className="text-[10px] text-muted-foreground ml-auto flex items-center gap-1"><Bot className="w-3 h-3" /> Click any step to explore</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {steps.map((step, i) => (
           <React.Fragment key={i}>
-            <div className="px-3 py-2 rounded-lg bg-card/80 border border-border/50 text-xs text-foreground font-medium max-w-[200px] leading-relaxed">
+            <button
+              onClick={() => dispatchMentorQuery(`Explain this SOC process step in detail: "${step}". What are common mistakes analysts make here? What should I verify before moving to the next step?`)}
+              className="px-3 py-2 rounded-lg bg-card/80 border border-border/50 text-xs text-foreground font-medium max-w-[200px] leading-relaxed hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer group text-left"
+            >
               <span className="text-orange-400 font-bold mr-1.5">{i + 1}.</span>
               {step}
-            </div>
+              <Sparkles className="w-3 h-3 text-primary/40 group-hover:text-primary inline ml-1.5 transition-colors" />
+            </button>
             {i < steps.length - 1 && (
               <ArrowRight className="w-4 h-4 text-orange-400/50 shrink-0" />
             )}
