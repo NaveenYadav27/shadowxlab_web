@@ -7,6 +7,7 @@ import { SimulationProvider } from "./simulation/state/SimulationContext";
 import { SOCEnvironmentProvider } from "./simulation/soc/SOCEnvironment";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { SOCMentorPanel } from "./components/mentor/SOCMentorPanel";
 
 // ─── Public pages (no auth) ───
 import Index from "./pages/Index";
