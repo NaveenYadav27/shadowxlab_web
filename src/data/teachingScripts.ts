@@ -1566,7 +1566,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify mandatory human decision points in each playbook",
           "You'll analyze what could go wrong with unchecked automation",
           "Post-action verification: confirm the automation did what was intended"
-        ]
+        ],
+        visualCue: "Launch the SOAR Platform with playbook automation workflows for hands-on execution"
       },
       {
         title: "When Automation Goes Wrong — Real Examples",
