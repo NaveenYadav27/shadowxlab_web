@@ -1678,7 +1678,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll compile metrics: response times, accuracy rates, SLA compliance",
           "You'll format investigation reports as compliance evidence",
           "You'll see that good daily documentation makes audit preparation easy"
-        ]
+        ],
+        visualCue: "Use the GRC Dashboard with audit evidence repository for generating compliance-ready reports"
       },
       {
         title: "Module 16 Knowledge Check",
