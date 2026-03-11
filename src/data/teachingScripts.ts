@@ -1927,7 +1927,8 @@ export const teachingScripts: TeachingScript[] = [
           "No single right answer — your reasoning quality is what's evaluated",
           "Pattern recognition across unrelated alerts demonstrates analytical maturity",
           "Adaptability when tools fail shows professional resilience"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with correlation engine and Attack Chain Simulator for operational judgment assessment"
       },
       {
         title: "Your Readiness Scorecard & Development Plan",
