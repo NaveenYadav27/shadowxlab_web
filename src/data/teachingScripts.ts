@@ -254,7 +254,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll cross-reference against the baselines you just built",
           "You'll determine expected vs anomalous behavior for each asset",
           "Speed practice prepares you for real-world alert volume"
-        ]
+        ],
+        visualCue: "Open the Enterprise Asset Inventory and CMDB to identify assets from raw alert data",
+        mentorTip: "Use the Endpoint Explorer alongside the asset database for cross-referencing"
       },
       {
         title: "Module 2 Knowledge Check",
