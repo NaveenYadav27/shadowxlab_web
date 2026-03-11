@@ -30,7 +30,7 @@ async function streamMentorChat({
   onError,
 }: {
   messages: { role: string; content: string }[];
-  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string };
+  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string };
   onDelta: (text: string) => void;
   onDone: () => void;
   onError: (msg: string) => void;
