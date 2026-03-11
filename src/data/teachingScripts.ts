@@ -76,7 +76,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll map how data flows between critical systems",
           "This builds your asset awareness — a skill you'll use in every single module after this"
         ],
-        mentorTip: "Pause the video here and try the exercise yourself before watching the walkthrough."
+        mentorTip: "Pause the video here and try the exercise yourself before watching the walkthrough.",
+        visualCue: "Open the Enterprise Asset Inventory and classify each asset by criticality level"
       },
       {
         title: "Your Role in the SOC Team",
