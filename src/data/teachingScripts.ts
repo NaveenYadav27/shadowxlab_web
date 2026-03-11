@@ -1743,7 +1743,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll make individual containment decisions for each affected endpoint",
           "You'll manage SLAs across multiple concurrent incidents",
           "You'll communicate to management while maintaining investigation quality"
-        ]
+        ],
+        visualCue: "Open the EDR Console with containment controls and the SIEM Console for ransomware investigation"
       },
       {
         title: "Scenario 3: Insider Threat Adds Complexity",
