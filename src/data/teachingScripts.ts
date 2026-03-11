@@ -1901,7 +1901,8 @@ export const teachingScripts: TeachingScript[] = [
           "True positive identification requires evidence, not just suspicion",
           "False positive documentation requires business justification",
           "Ambiguous alert handling tests your judgment under uncertainty"
-        ]
+        ],
+        visualCue: "Open the SIEM Console alert pipeline with triage workbench for the 10-alert assessment scenario"
       },
       {
         title: "Scenario 2: Incident Response Under Pressure",
