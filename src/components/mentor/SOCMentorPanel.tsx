@@ -261,7 +261,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     try {
       await streamMentorChat({
         messages: allMessages,
-        moduleContext: { moduleId, moduleTitle, activeTab, stage },
+        moduleContext: { moduleId, moduleTitle, activeTab, stage, language },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
         onError: (msg) => { setError(msg); setIsLoading(false); },
