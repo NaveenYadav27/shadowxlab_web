@@ -35,6 +35,7 @@ const approvedNavItems = [
   { label: "University", path: "/university", icon: GraduationCap },
   { label: "Labs", path: "/labs", icon: FlaskConical },
   { label: "Assessment", path: "/assessment", icon: BarChart3 },
+  { label: "Support", path: "/support", icon: LifeBuoy },
 ];
 
 const adminMoreItems = [
