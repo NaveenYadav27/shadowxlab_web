@@ -1,12 +1,35 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
 const MENTOR_PERSONA = 'Naveen Kumar Yadav';
+
+const LANGUAGES = [
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिन्दी (Hindi)' },
+  { code: 'te', label: 'తెలుగు (Telugu)' },
+  { code: 'ta', label: 'தமிழ் (Tamil)' },
+  { code: 'kn', label: 'ಕನ್ನಡ (Kannada)' },
+  { code: 'ml', label: 'മലയാളം (Malayalam)' },
+  { code: 'mr', label: 'मराठी (Marathi)' },
+  { code: 'bn', label: 'বাংলা (Bengali)' },
+  { code: 'gu', label: 'ગુજરાતી (Gujarati)' },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ (Punjabi)' },
+  { code: 'ur', label: 'اردو (Urdu)' },
+  { code: 'es', label: 'Español (Spanish)' },
+  { code: 'fr', label: 'Français (French)' },
+  { code: 'de', label: 'Deutsch (German)' },
+  { code: 'pt', label: 'Português (Portuguese)' },
+  { code: 'ar', label: 'العربية (Arabic)' },
+  { code: 'zh', label: '中文 (Chinese)' },
+  { code: 'ja', label: '日本語 (Japanese)' },
+  { code: 'ko', label: '한국어 (Korean)' },
+  { code: 'ru', label: 'Русский (Russian)' },
+];
 
 interface MentorMessage {
   id: string;
@@ -30,7 +53,7 @@ async function streamMentorChat({
   onError,
 }: {
   messages: { role: string; content: string }[];
-  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string };
+  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string };
   onDelta: (text: string) => void;
   onDone: () => void;
   onError: (msg: string) => void;
@@ -160,6 +183,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     },
   ]);
   const [input, setInput] = useState('');
+  const [language, setLanguage] = useState('en');
+  const [showLangPicker, setShowLangPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -259,7 +284,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     try {
       await streamMentorChat({
         messages: allMessages,
-        moduleContext: { moduleId, moduleTitle, activeTab, stage },
+        moduleContext: { moduleId, moduleTitle, activeTab, stage, language },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
         onError: (msg) => { setError(msg); setIsLoading(false); },
@@ -268,7 +293,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage]);
+  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language]);
 
   // Keep ref updated for dispatch listener
   useEffect(() => {
@@ -317,9 +342,37 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
                 <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Text + Visual Generation</p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-secondary/50 transition-colors">
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
+            <div className="flex items-center gap-1">
+              <div className="relative">
+                <button
+                  onClick={() => setShowLangPicker(prev => !prev)}
+                  className="p-1.5 rounded hover:bg-secondary/50 transition-colors flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                  title="Change language"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span className="text-[10px] font-medium uppercase">{language}</span>
+                </button>
+                {showLangPicker && (
+                  <div className="absolute right-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-lg border border-border/50 bg-card shadow-xl z-10">
+                    {LANGUAGES.map(lang => (
+                      <button
+                        key={lang.code}
+                        onClick={() => { setLanguage(lang.code); setShowLangPicker(false); }}
+                        className={cn(
+                          'w-full text-left px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors',
+                          language === lang.code && 'bg-primary/15 text-primary font-medium'
+                        )}
+                      >
+                        {lang.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-secondary/50 transition-colors">
+                <X className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}

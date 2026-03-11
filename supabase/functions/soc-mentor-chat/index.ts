@@ -106,10 +106,21 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
-    // Add module context to system prompt if provided
+    // Add module context and language to system prompt if provided
     let systemPrompt = SYSTEM_PROMPT;
     if (moduleContext) {
       systemPrompt += `\n\n## Current Student Context\n- Module: ${moduleContext.moduleId || 'Unknown'} — ${moduleContext.moduleTitle || ''}\n- Active Tab: ${moduleContext.activeTab || 'Knowledge Base'}\n- Stage: ${moduleContext.stage || 'Foundation'}`;
+      
+      if (moduleContext.language && moduleContext.language !== 'en') {
+        const langNames: Record<string, string> = {
+          hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam',
+          mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati', pa: 'Punjabi', ur: 'Urdu',
+          es: 'Spanish', fr: 'French', de: 'German', pt: 'Portuguese',
+          ar: 'Arabic', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', ru: 'Russian',
+        };
+        const langName = langNames[moduleContext.language] || moduleContext.language;
+        systemPrompt += `\n\n## Language Instruction\nIMPORTANT: You MUST respond entirely in **${langName}** (language code: ${moduleContext.language}). Use ${langName} script and vocabulary. Keep technical terms (like SIEM, EDR, SOC, MITRE ATT&CK, etc.) in English but explain everything else in ${langName}. This is critical — the student has selected ${langName} as their preferred language.`;
+      }
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
