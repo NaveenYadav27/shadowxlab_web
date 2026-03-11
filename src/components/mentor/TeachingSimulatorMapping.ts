@@ -6,7 +6,7 @@ export type TeachingSimulatorKey =
   | 'grc' | 'vuln' | 'cloud' | 'ticketing' | 'idam' | 'pam' | 'vm'
   | 'asset-inventory' | 'business-impact' | 'role-simulator'
   | 'attack-chain' | 'log-explorer' | 'classification' | 'risk-control'
-  | 'endpoint-explorer';
+  | 'endpoint-explorer' | 'cia-classifier';
 
 export interface SimulatorMapping {
   key: TeachingSimulatorKey;
