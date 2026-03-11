@@ -445,7 +445,7 @@ export const teachingScripts: TeachingScript[] = [
           "You'll see that business urgency often differs from technical severity",
           "This exercise sharpens your prioritization judgment"
         ],
-        visualCue: "Use the Data Classification Engine with CIA impact analyzer for alert classification practice"
+        visualCue: "Open the CIA Alert Classifier to practice CIA impact classification on real-looking alerts"
       },
       {
         title: "Security Controls — What Helped and What Failed?",
