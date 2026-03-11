@@ -27,6 +27,71 @@ interface InvestigationScenario {
 
 // Module-specific investigation scenarios
 const MODULE_INVESTIGATIONS: Record<number, InvestigationScenario> = {
+  2: {
+    title: 'Asset Identification from Alert Metadata',
+    severity: 'medium',
+    context: 'A SIEM alert fires for suspicious process execution on an unknown host. You must identify the asset before you can validate the alert.',
+    alertSummary: 'Process creation alert: "mimikatz.exe" detected on host 10.10.22.55 — asset type and owner unknown.',
+    steps: [
+      { title: 'Identify Asset from IP', instruction: 'Use the Asset Inventory to determine what type of device 10.10.22.55 is — workstation, server, or network device.', hint: 'Cross-reference the IP against the CMDB. Check the hostname pattern and assigned subnet.', expectedAction: 'Asset identified: WKS-DEV-012, Windows 11 developer workstation, assigned to R&D department.' },
+      { title: 'Establish Process Baseline', instruction: 'Check the normal process baseline for this workstation type. Should mimikatz.exe ever run on a developer workstation?', hint: 'Compare against the approved software list for R&D developer workstations.', expectedAction: 'mimikatz.exe is NOT on approved software list. No legitimate reason for this tool on a developer workstation.' },
+      { title: 'Validate OS & Services', instruction: 'Verify the OS version and running services. Are there any anomalies compared to the standard build?', hint: 'Check for additional unauthorized services or modified system configurations.', expectedAction: 'OS: Windows 11 Pro (expected). Anomaly: Remote Desktop enabled — not standard for developer workstations.' },
+      { title: 'Contextual Alert Decision', instruction: 'Using asset context, classify this alert and determine the appropriate response.', hint: 'Consider: asset criticality, process legitimacy, and whether the developer has admin privileges.', expectedAction: 'True Positive — credential dumping tool on developer workstation. Escalate to L2 with asset context attached.' },
+    ],
+    expectedOutcome: 'True Positive — mimikatz on developer workstation. Asset context enabled rapid classification and escalation.',
+  },
+  3: {
+    title: 'Suspicious Network Traffic Investigation',
+    severity: 'high',
+    context: 'The NDR has flagged unusual outbound traffic from a finance department workstation to an external IP on port 443 with abnormally large payload sizes.',
+    alertSummary: 'Outbound HTTPS anomaly: WKS-FIN-023 (10.10.15.23) → 45.77.134.92:443, 2.3 GB transferred in 30 minutes.',
+    steps: [
+      { title: 'Analyze Traffic Pattern', instruction: 'Review the traffic flow — is the data transfer pattern consistent with normal HTTPS browsing or does it indicate exfiltration?', hint: 'Normal HTTPS is bidirectional. Exfiltration shows heavily asymmetric upload patterns.', expectedAction: 'Traffic is 95% outbound (upload) — highly asymmetric. Not consistent with normal web browsing.' },
+      { title: 'Identify Protocol Anomalies', instruction: 'Inspect the traffic metadata. Is this genuine HTTPS or another protocol tunneling over port 443?', hint: 'Check TLS certificate details, SNI field, and JA3 fingerprint against known values.', expectedAction: 'JA3 fingerprint matches known exfiltration tool. TLS certificate is self-signed — not legitimate web traffic.' },
+      { title: 'Check Network Segmentation', instruction: 'Verify if this workstation should have unrestricted outbound access. What does the segmentation policy say?', hint: 'Finance workstations typically have restricted outbound access through a web proxy.', expectedAction: 'Alert: WKS-FIN-023 is bypassing the web proxy — direct outbound connection, violating segmentation policy.' },
+      { title: 'Correlate & Escalate', instruction: 'Correlate the network evidence with endpoint data. Make a triage decision.', hint: 'Check if the source workstation has any EDR alerts. Cross-reference the destination IP with threat intel.', expectedAction: 'Destination IP flagged in threat intel as C2 server. EDR shows suspicious process. Escalate immediately.' },
+    ],
+    expectedOutcome: 'True Positive — Data exfiltration via HTTPS tunneling from finance workstation. Endpoint isolated, IR engaged.',
+  },
+  4: {
+    title: 'CIA Impact Classification Exercise',
+    severity: 'medium',
+    context: 'Three different security incidents have occurred simultaneously. You must classify each by CIA impact and determine which control failed.',
+    alertSummary: 'Incident 1: Database exposed publicly. Incident 2: Web application defacement. Incident 3: DDoS attack on payment portal.',
+    steps: [
+      { title: 'Classify Database Exposure', instruction: 'A misconfigured cloud database exposed 50,000 customer records. Classify the CIA impact and identify the failed control.', hint: 'Customer data exposure primarily impacts which CIA pillar? What preventive control should have been in place?', expectedAction: 'Confidentiality impact — Critical. Failed control: Access control misconfiguration (no authentication on database endpoint).' },
+      { title: 'Classify Web Defacement', instruction: 'The company website was defaced with unauthorized content. Classify the CIA impact.', hint: 'The data on the website was altered without authorization. Which CIA pillar does this violate?', expectedAction: 'Integrity impact — High. Failed control: Web application firewall rules and file integrity monitoring.' },
+      { title: 'Classify DDoS Attack', instruction: 'A volumetric DDoS attack has taken the payment portal offline for 2 hours. Classify the CIA impact.', hint: 'The service is unavailable to legitimate users. What business impact does this create?', expectedAction: 'Availability impact — Critical. Failed control: DDoS mitigation and CDN protection not activated.' },
+      { title: 'Risk Prioritization', instruction: 'Rank all three incidents by business risk. Consider regulatory implications (DPDP Act, CERT-In).', hint: 'Which incident has the most severe regulatory and financial consequences?', expectedAction: 'Priority: 1) Database exposure (DPDP Act, customer PII), 2) DDoS (revenue loss), 3) Defacement (reputational).' },
+    ],
+    expectedOutcome: 'All three incidents classified correctly by CIA impact. Risk-based prioritization aligned with business context.',
+  },
+  5: {
+    title: 'Adversary Behavior Pattern Recognition',
+    severity: 'high',
+    context: 'EDR and email gateway have flagged multiple indicators across different attack categories. Identify the adversary techniques in play.',
+    alertSummary: 'Multiple alerts: suspicious email with macro attachment, brute-force on VPN, unusual after-hours file access by employee.',
+    steps: [
+      { title: 'Analyze Phishing Indicators', instruction: 'An email with a Word attachment was received by 5 employees. The attachment contains macros. Identify the phishing indicators.', hint: 'Check: sender domain similarity to legitimate domains, urgency language, macro-enabled attachment, external sender.', expectedAction: 'Phishing confirmed: spoofed domain (apexglobal-holdings.com vs apexglobalholdings.com), urgency subject, macro-enabled .docm.' },
+      { title: 'Classify Credential Attack', instruction: 'The VPN gateway shows 200 failed login attempts across 50 accounts from a single IP in 10 minutes. What type of credential attack is this?', hint: 'Many accounts, few attempts each = password spray. Few accounts, many attempts = brute force.', expectedAction: 'Password spray attack — 4 attempts per account across 50 accounts. Pattern: common passwords tried sequentially.' },
+      { title: 'Evaluate Insider Threat Signals', instruction: 'A finance employee accessed 300 confidential files at 2:00 AM on a Saturday. Is this insider threat or legitimate work?', hint: 'Check: historical access patterns, was overtime approved, what files were accessed, any data transfer.', expectedAction: 'Insider threat indicators: no overtime approved, files outside job scope (HR records), USB device connected.' },
+      { title: 'Connect the Attack Patterns', instruction: 'Are these three incidents related? Could they be part of a coordinated attack campaign?', hint: 'Check timelines, IP relationships, and whether the insider might be facilitating external access.', expectedAction: 'Potentially coordinated: phishing for initial access, password spray for persistence, insider for data staging.' },
+    ],
+    expectedOutcome: 'All adversary patterns identified. Phishing, credential spray, and insider threat correctly classified with potential campaign link.',
+  },
+  6: {
+    title: 'Log Analysis & Evidence Chain Exercise',
+    severity: 'medium',
+    context: 'A security incident has been declared. You must parse raw logs, classify events, and identify when logs become legal evidence.',
+    alertSummary: 'Incident timeline: suspicious authentication → file access → data transfer. Raw logs available from 3 sources.',
+    steps: [
+      { title: 'Parse Raw Log Entries', instruction: 'Review the raw authentication log. Extract the timestamp, source IP, username, and event outcome from each entry.', hint: 'Log format: <timestamp> <hostname> <service>[<pid>]: <message>. Focus on ssh and sudo entries.', expectedAction: 'Parsed: 2024-03-15 02:14:33 SRV-DB-01 sshd[4521]: Accepted publickey for admin from 10.10.25.42 port 22.' },
+      { title: 'Classify Event Escalation', instruction: 'Three events occurred in sequence. Determine at which point the event becomes an alert, and when the alert becomes an incident.', hint: 'Event→Alert: when it matches a detection rule. Alert→Incident: when analyst confirms malicious intent.', expectedAction: 'Event: SSH login (normal). Alert: Same user accessing restricted database table (rule trigger). Incident: Data exported to USB.' },
+      { title: 'Identify Evidence Boundaries', instruction: 'At what point did these logs become evidence? What preservation procedures must you follow?', hint: 'Logs become evidence when an incident is declared. Check chain-of-custody requirements.', expectedAction: 'Evidence from incident declaration time. Preservation: hash logs, restrict access, document chain of custody.' },
+      { title: 'Retention & Compliance Check', instruction: 'Check if the current log retention policy meets regulatory requirements for this incident type.', hint: 'CERT-In requires 180-day log retention. DPDP Act may require longer for PII-related incidents.', expectedAction: 'Current retention: 90 days. GAP: CERT-In requires 180 days. Recommendation: extend retention for critical servers.' },
+    ],
+    expectedOutcome: 'Logs parsed, event escalation chain understood, evidence preserved with proper chain of custody, retention gap identified.',
+  },
   7: {
     title: 'Suspicious Logon Pattern Investigation',
     severity: 'high',
