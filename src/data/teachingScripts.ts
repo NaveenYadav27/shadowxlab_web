@@ -1503,7 +1503,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that blameless reviews produce honest improvements",
           "You'll create specific, actionable improvement items",
           "Post-incident reviews are how SOC teams get better over time"
-        ]
+        ],
+        visualCue: "Use the Ticketing System and incident case manager for post-incident review documentation"
       },
       {
         title: "Module 14 Knowledge Check",
