@@ -987,7 +987,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll investigate alerts using the endpoint and network skills from Modules 7-8",
           "You'll classify alerts (true positive or false positive) with evidence",
           "You'll experience realistic time pressure while maintaining quality"
-        ]
+        ],
+        visualCue: "Open the SIEM Console alert queue and work through triage workbench alerts under time pressure"
       },
       {
         title: "Managing False Positives",
