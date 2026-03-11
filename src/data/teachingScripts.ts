@@ -1189,7 +1189,8 @@ export const teachingScripts: TeachingScript[] = [
           "SLA pressure adds realistic time constraints",
           "Your reasoning and documentation are graded alongside accuracy"
         ],
-        mentorTip: "Try this exercise on your own before reviewing the solutions. It's assessment as much as training."
+        mentorTip: "Try this exercise on your own before reviewing the solutions. It's assessment as much as training.",
+        visualCue: "Open the SIEM Console alert pipeline and triage workbench for the 25-alert marathon exercise"
       },
       {
         title: "When to Escalate — Clear Triggers",
