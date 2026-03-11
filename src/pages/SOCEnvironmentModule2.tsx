@@ -3,12 +3,13 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { EndpointExplorer } from '@/simulation/soc-training/components/EndpointExplorer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
+import { ModuleInvestigationLab } from '@/simulation/soc-training/components/ModuleInvestigationLab';
 
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE2_KB_TOPICS } from '@/simulation/soc-training/data/module2Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Monitor, BookOpen, Activity, ArrowLeft } from 'lucide-react';
+import { Monitor, BookOpen, Activity, ArrowLeft, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const mod = modules[1];
@@ -32,6 +33,7 @@ const overviewData: ModuleOverviewData = {
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'endpoints', label: 'Endpoint Explorer', icon: Monitor },
+  { id: 'investigation', label: 'Investigation Lab', icon: Search },
 ];
 
 const SOCEnvironmentModule2: React.FC = () => {
@@ -89,7 +91,7 @@ const SOCEnvironmentModule2: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE2_KB_TOPICS} /> : <EndpointExplorer />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE2_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={2} /> : <EndpointExplorer />}
         </div>
       </main>
       <Footer />

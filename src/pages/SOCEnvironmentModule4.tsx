@@ -4,12 +4,13 @@ import { Footer } from '@/components/layout/Footer';
 import { RiskControlEngine } from '@/simulation/soc-training/components/RiskControlEngine';
 import { CIAAlertClassifier } from '@/simulation/soc-training/components/CIAAlertClassifier';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
+import { ModuleInvestigationLab } from '@/simulation/soc-training/components/ModuleInvestigationLab';
 
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE4_KB_TOPICS } from '@/simulation/soc-training/data/module4Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield } from 'lucide-react';
+import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const mod = modules[3];
@@ -34,6 +35,7 @@ const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'risk', label: 'Risk-Control Engine', icon: ShieldAlert },
   { id: 'cia', label: 'CIA Alert Classifier', icon: Shield },
+  { id: 'investigation', label: 'Investigation Lab', icon: Search },
 ];
 
 const SOCEnvironmentModule4: React.FC = () => {
@@ -49,6 +51,16 @@ const SOCEnvironmentModule4: React.FC = () => {
       </div>
     );
   }
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'knowledge': return <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} />;
+      case 'risk': return <RiskControlEngine />;
+      case 'cia': return <CIAAlertClassifier />;
+      case 'investigation': return <ModuleInvestigationLab moduleId={4} />;
+      default: return null;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -91,7 +103,7 @@ const SOCEnvironmentModule4: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} /> : activeTab === 'cia' ? <CIAAlertClassifier /> : <RiskControlEngine />}
+          {renderContent()}
         </div>
       </main>
       <Footer />

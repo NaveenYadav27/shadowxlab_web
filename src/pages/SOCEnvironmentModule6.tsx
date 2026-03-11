@@ -3,12 +3,13 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { LogExplorerTimeline } from '@/simulation/soc-training/components/LogExplorerTimeline';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
+import { ModuleInvestigationLab } from '@/simulation/soc-training/components/ModuleInvestigationLab';
 
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE6_KB_TOPICS } from '@/simulation/soc-training/data/module6Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { FileText, BookOpen, Activity, ArrowLeft } from 'lucide-react';
+import { FileText, BookOpen, Activity, ArrowLeft, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const mod = modules[5];
@@ -26,11 +27,13 @@ const overviewData: ModuleOverviewData = {
   labFlow: mod.labFlow,
   topics: mod.topics,
   prevModule: { number: 5, title: modules[4].title },
+  nextModule: { number: 7, title: modules[6].title },
 };
 
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'logs', label: 'Log Explorer & Timeline', icon: FileText },
+  { id: 'investigation', label: 'Investigation Lab', icon: Search },
 ];
 
 const SOCEnvironmentModule6: React.FC = () => {
@@ -88,7 +91,7 @@ const SOCEnvironmentModule6: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE6_KB_TOPICS} /> : <LogExplorerTimeline />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE6_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={6} /> : <LogExplorerTimeline />}
         </div>
       </main>
       <Footer />
