@@ -444,7 +444,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that most alerts have both primary and secondary CIA impacts",
           "You'll see that business urgency often differs from technical severity",
           "This exercise sharpens your prioritization judgment"
-        ]
+        ],
+        visualCue: "Use the Data Classification Engine with CIA impact analyzer for alert classification practice"
       },
       {
         title: "Security Controls — What Helped and What Failed?",
