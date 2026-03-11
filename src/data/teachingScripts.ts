@@ -1782,7 +1782,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll coordinate what was separate incidents into a unified response",
           "You'll update stakeholder communications with revised context",
           "Adaptability under pressure demonstrates professional readiness"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator with SIEM correlation to connect the coordinated attack campaign"
       },
       {
         title: "Brief the Leadership",
