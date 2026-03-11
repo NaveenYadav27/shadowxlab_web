@@ -813,7 +813,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll correlate logs from multiple sources to build a complete picture",
           "You'll practice timeline reconstruction across platforms",
           "Multi-platform investigation is an advanced skill that sets you apart"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with log correlation to trace attacks across Windows and Linux platforms"
       },
       {
         title: "Module 7 Knowledge Check",
