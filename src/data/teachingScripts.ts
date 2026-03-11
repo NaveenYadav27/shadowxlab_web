@@ -1390,7 +1390,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll map observed behaviors to specific ATT&CK techniques",
           "You'll see how intelligence can change a 'maybe' into a confident decision",
           "Documentation of enrichment findings strengthens your escalation reports"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with the Attack Chain Simulator for intelligence-enriched IOC investigation"
       },
       {
         title: "Finding Your Detection Blind Spots",
