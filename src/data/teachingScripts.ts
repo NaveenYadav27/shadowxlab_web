@@ -1769,7 +1769,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify and organize existing evidence efficiently",
           "You'll communicate precisely and factually with legal teams",
           "Multi-tasking under pressure is a core professional analyst skill"
-        ]
+        ],
+        visualCue: "Open the GRC Dashboard for evidence preservation and Ticketing System for legal request management"
       },
       {
         title: "Plot Twist: It's All Connected",
