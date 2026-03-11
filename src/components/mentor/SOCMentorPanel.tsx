@@ -160,6 +160,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     },
   ]);
   const [input, setInput] = useState('');
+  const [language, setLanguage] = useState('en');
+  const [showLangPicker, setShowLangPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
