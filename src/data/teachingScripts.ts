@@ -1653,7 +1653,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that reporting and investigation run in parallel",
           "You'll understand that an on-time incomplete report beats a late perfect one",
           "This exercise prepares you for real regulatory reporting obligations"
-        ]
+        ],
+        visualCue: "Open the GRC Dashboard with CERT-In regulatory timeline tracker for compliance reporting under pressure"
       },
       {
         title: "How Your Daily Work Creates Compliance Evidence",
