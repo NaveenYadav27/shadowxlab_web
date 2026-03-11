@@ -1914,7 +1914,8 @@ export const teachingScripts: TeachingScript[] = [
           "Scope assessment with incomplete information — a realistic challenge",
           "Business-aware containment decisions demonstrate professional maturity",
           "Communication effectiveness is graded alongside technical skills"
-        ]
+        ],
+        visualCue: "Launch the EDR Console, SIEM Console, and Business Impact Console for IR under pressure assessment"
       },
       {
         title: "Scenario 3: Operational Judgment",
