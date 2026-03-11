@@ -1214,7 +1214,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll prioritize by business impact, not just arrival order",
           "You'll maintain SLA awareness while investigating",
           "Quality cannot degrade just because volume increases"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with Ticketing System to manage concurrent alerts and SLA timers simultaneously"
       },
       {
         title: "Module 11 Knowledge Check — L1 Readiness Gate",
