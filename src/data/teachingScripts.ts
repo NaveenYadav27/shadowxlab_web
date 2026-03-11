@@ -1403,7 +1403,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify gaps where attacks could succeed undetected",
           "You'll understand how gap analysis drives security improvement priorities",
           "Proactive detection thinking is what advances your career from L1 to L2"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator with MITRE ATT&CK coverage mapping for detection blind spot analysis"
       },
       {
         title: "Module 13 Knowledge Check",
