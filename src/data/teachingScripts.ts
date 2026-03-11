@@ -1730,7 +1730,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll execute containment while maintaining user communication",
           "You'll preserve evidence for potential legal action",
           "You'll handle an interruption — because other incidents don't pause for you"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console, SOAR Platform, and Ticketing System for phishing campaign response workflow"
       },
       {
         title: "Scenario 2: Ransomware During Active Phishing",
