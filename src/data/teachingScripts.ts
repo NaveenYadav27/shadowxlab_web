@@ -1113,7 +1113,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll use governance structure to prevent prioritization paralysis",
           "You'll learn to keep SLA tracking active even under pressure",
           "Documentation under pressure is a skill that separates professionals from amateurs"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console with Ticketing System for concurrent alert and SLA management under pressure"
       },
       {
         title: "Module 10 Knowledge Check",
