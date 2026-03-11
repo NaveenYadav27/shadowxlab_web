@@ -560,7 +560,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify dangerous attachment types and social engineering tactics",
           "These are the exact skills real SOC analysts use to investigate phishing reports"
         ],
-        mentorTip: "Include sophisticated phishing that looks very legitimate — building healthy skepticism is key."
+        mentorTip: "Include sophisticated phishing that looks very legitimate — building healthy skepticism is key.",
+        visualCue: "Use the SIEM Console to investigate phishing email artifacts and IOC correlation"
       },
       {
         title: "Credential Attack Patterns in Logs",
