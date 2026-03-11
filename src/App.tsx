@@ -230,6 +230,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <SOCMentorPanel />
+              <TeachingWindow />
             </BrowserRouter>
           </TooltipProvider>
         </SOCEnvironmentProvider>
