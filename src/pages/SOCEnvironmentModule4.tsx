@@ -91,7 +91,7 @@ const SOCEnvironmentModule4: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} /> : <RiskControlEngine />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} /> : activeTab === 'cia' ? <CIAAlertClassifier /> : <RiskControlEngine />}
         </div>
       </main>
       <Footer />
