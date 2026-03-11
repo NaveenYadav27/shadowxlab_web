@@ -76,7 +76,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll map how data flows between critical systems",
           "This builds your asset awareness — a skill you'll use in every single module after this"
         ],
-        mentorTip: "Pause the video here and try the exercise yourself before watching the walkthrough."
+        mentorTip: "Pause the video here and try the exercise yourself before watching the walkthrough.",
+        visualCue: "Open the Enterprise Asset Inventory and classify each asset by criticality level"
       },
       {
         title: "Your Role in the SOC Team",
@@ -138,7 +139,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn to document your reasoning — 'why this tier' matters as much as 'which tier'",
           "You'll identify which alerts need cross-team coordination",
           "This exercise builds the decision-making muscle you'll use every day as an analyst"
-        ]
+        ],
+        visualCue: "Use the SOC Role Simulator to practice routing alerts to the correct SOC tier",
+        mentorTip: "Open the Ticketing System alongside the role simulator for realistic handover practice"
       },
       {
         title: "Module 1 Knowledge Check",
@@ -226,7 +229,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll understand parent-child process relationships",
           "This baseline becomes your reference for every endpoint alert you'll handle"
         ],
-        mentorTip: "Pause and try building your own baseline before watching the solution."
+        mentorTip: "Pause and try building your own baseline before watching the solution.",
+        visualCue: "Launch the Endpoint Explorer with OS comparison mode to build your process baseline"
       },
       {
         title: "How Asset Databases Make You Faster",
@@ -250,7 +254,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll cross-reference against the baselines you just built",
           "You'll determine expected vs anomalous behavior for each asset",
           "Speed practice prepares you for real-world alert volume"
-        ]
+        ],
+        visualCue: "Open the Enterprise Asset Inventory and CMDB to identify assets from raw alert data",
+        mentorTip: "Use the Endpoint Explorer alongside the asset database for cross-referencing"
       },
       {
         title: "Module 2 Knowledge Check",
@@ -337,7 +343,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll spot patterns like regular beaconing that suggest attacker communication",
           "Edge cases teach you that not everything suspicious is malicious"
         ],
-        mentorTip: "Include trick scenarios — legitimate traffic that looks suspicious builds analytical discipline."
+        mentorTip: "Include trick scenarios — legitimate traffic that looks suspicious builds analytical discipline.",
+        visualCue: "Launch the Network Analyzer to analyze traffic patterns and protocol baselines"
       },
       {
         title: "Why Network Zones Matter",
@@ -373,7 +380,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll see why one data source alone gives an incomplete picture",
           "You'll make more confident triage decisions using multiple evidence sources",
           "This correlation skill is what real SOC investigations look like"
-        ]
+        ],
+        visualCue: "Open the Network Analyzer alongside the Endpoint Explorer for combined evidence analysis"
       },
       {
         title: "Module 3 Knowledge Check",
@@ -436,7 +444,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that most alerts have both primary and secondary CIA impacts",
           "You'll see that business urgency often differs from technical severity",
           "This exercise sharpens your prioritization judgment"
-        ]
+        ],
+        visualCue: "Use the Data Classification Engine with CIA impact analyzer for alert classification practice"
       },
       {
         title: "Security Controls — What Helped and What Failed?",
@@ -473,7 +482,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that low-severity on crown jewels can outrank high-severity on non-critical systems",
           "You'll see how compliance requirements amplify risk",
           "Your prioritization justification is as important as the ranking itself"
-        ]
+        ],
+        visualCue: "Open the Risk Control Engine and Business Impact Console for risk-based prioritization",
+        mentorTip: "Use the Risk Assessment matrix to calculate threat × vulnerability × asset value"
       },
       {
         title: "Zero Trust — A Triage Mindset",
@@ -549,7 +560,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify dangerous attachment types and social engineering tactics",
           "These are the exact skills real SOC analysts use to investigate phishing reports"
         ],
-        mentorTip: "Include sophisticated phishing that looks very legitimate — building healthy skepticism is key."
+        mentorTip: "Include sophisticated phishing that looks very legitimate — building healthy skepticism is key.",
+        visualCue: "Use the SIEM Console to investigate phishing email artifacts and IOC correlation"
       },
       {
         title: "Credential Attack Patterns in Logs",
@@ -585,7 +597,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that attack techniques cluster — recognizing clusters speeds detection",
           "You'll understand that TTPs (techniques) are more reliable than specific indicators",
           "Pattern recognition is a skill that gets better with every incident you analyze"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator to match attack patterns to MITRE ATT&CK techniques"
       },
       {
         title: "Module 5 Knowledge Check",
@@ -661,7 +674,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll handle edge cases like multi-line logs and encoded data",
           "Parsing speed directly impacts how many alerts you can handle per shift"
         ],
-        mentorTip: "Time yourself. In production, you'll parse hundreds of logs during a single investigation."
+        mentorTip: "Time yourself. In production, you'll parse hundreds of logs during a single investigation.",
+        visualCue: "Open the Log Explorer Timeline to parse raw log entries across syslog, Windows Event, JSON, and CEF formats"
       },
       {
         title: "Which Log Source to Check First",
@@ -697,7 +711,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that when in doubt, classify upward (alert rather than event)",
           "You'll see that documented reasoning resolves disagreements",
           "This judgment is something you'll refine throughout your entire career"
-        ]
+        ],
+        visualCue: "Use the Log Explorer Timeline and Data Classification Engine for event classification practice"
       },
       {
         title: "Foundation Complete — Module 6 Knowledge Check",
@@ -760,7 +775,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that what happened BEFORE and AFTER matters as much as the event itself",
           "You'll discover that the same event at 9 AM vs 3 AM tells very different stories",
           "This is the exact type of investigation you'll do daily as an L1 analyst"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console to investigate Windows event log sequences and detect brute force patterns"
       },
       {
         title: "Linux Authentication Logs",
@@ -784,7 +800,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll compare Windows and Linux investigation — same method, different format",
           "You'll gain confidence investigating either operating system",
           "Cross-platform skills are increasingly essential as enterprises use both"
-        ]
+        ],
+        visualCue: "Open the Log Explorer Timeline for Linux authentication log analysis and investigation"
       },
       {
         title: "Practice: Track an Attack Across Both Platforms",
@@ -796,7 +813,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll correlate logs from multiple sources to build a complete picture",
           "You'll practice timeline reconstruction across platforms",
           "Multi-platform investigation is an advanced skill that sets you apart"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with log correlation to trace attacks across Windows and Linux platforms"
       },
       {
         title: "Module 7 Knowledge Check",
@@ -870,7 +888,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll correlate firewall, DNS, and proxy evidence to build the complete story",
           "You'll reconstruct the attack timeline from network timestamps",
           "This exercise simulates a real multi-source network investigation"
-        ]
+        ],
+        visualCue: "Launch the Network Analyzer with Firewall Manager and SIEM Console for multi-source network investigation"
       },
       {
         title: "Spotting Lateral Movement in Network Logs",
@@ -968,7 +987,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll investigate alerts using the endpoint and network skills from Modules 7-8",
           "You'll classify alerts (true positive or false positive) with evidence",
           "You'll experience realistic time pressure while maintaining quality"
-        ]
+        ],
+        visualCue: "Open the SIEM Console alert queue and work through triage workbench alerts under time pressure"
       },
       {
         title: "Managing False Positives",
@@ -992,7 +1012,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll include key widgets: volume, severity, SLA timers, open investigations",
           "You'll learn how dashboards enable proactive queue management",
           "Operational awareness prevents you from being surprised by SLA breaches"
-        ]
+        ],
+        visualCue: "Use the SIEM Console dashboard view to design your personal shift monitoring layout"
       },
       {
         title: "Module 9 Knowledge Check",
@@ -1055,7 +1076,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll verify understanding actively — not just receive passively",
           "Good handover skills make you immediately valuable to any SOC team"
         ],
-        mentorTip: "First show what a bad handover looks like — then demonstrate the proper way."
+        mentorTip: "First show what a bad handover looks like — then demonstrate the proper way.",
+        visualCue: "Open the Ticketing System and shift handover template for structured documentation practice"
       },
       {
         title: "SLA Management — Meeting Your Deadlines",
@@ -1091,7 +1113,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll use governance structure to prevent prioritization paralysis",
           "You'll learn to keep SLA tracking active even under pressure",
           "Documentation under pressure is a skill that separates professionals from amateurs"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console with Ticketing System for concurrent alert and SLA management under pressure"
       },
       {
         title: "Module 10 Knowledge Check",
@@ -1166,7 +1189,8 @@ export const teachingScripts: TeachingScript[] = [
           "SLA pressure adds realistic time constraints",
           "Your reasoning and documentation are graded alongside accuracy"
         ],
-        mentorTip: "Try this exercise on your own before reviewing the solutions. It's assessment as much as training."
+        mentorTip: "Try this exercise on your own before reviewing the solutions. It's assessment as much as training.",
+        visualCue: "Open the SIEM Console alert pipeline and triage workbench for the 25-alert marathon exercise"
       },
       {
         title: "When to Escalate — Clear Triggers",
@@ -1190,7 +1214,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll prioritize by business impact, not just arrival order",
           "You'll maintain SLA awareness while investigating",
           "Quality cannot degrade just because volume increases"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with Ticketing System to manage concurrent alerts and SLA timers simultaneously"
       },
       {
         title: "Module 11 Knowledge Check — L1 Readiness Gate",
@@ -1253,7 +1278,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn known-good process chains vs suspicious ones",
           "You'll understand that unexpected parent programs are strong attack indicators",
           "Process tree analysis is one of the most satisfying detective skills in SOC work"
-        ]
+        ],
+        visualCue: "Launch the EDR Console with process investigation and process tree visualization"
       },
       {
         title: "Building an Attack Timeline",
@@ -1277,7 +1303,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll justify each decision with both security evidence AND business reasoning",
           "You'll learn that sometimes monitoring is the right choice — even for compromised systems",
           "This decision-making skill is tested in SOC analyst interviews"
-        ]
+        ],
+        visualCue: "Open the EDR Console with containment controls alongside the Business Impact Console for impact-aware decisions"
       },
       {
         title: "How Attackers Survive Reboots — Persistence",
@@ -1363,7 +1390,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll map observed behaviors to specific ATT&CK techniques",
           "You'll see how intelligence can change a 'maybe' into a confident decision",
           "Documentation of enrichment findings strengthens your escalation reports"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with the Attack Chain Simulator for intelligence-enriched IOC investigation"
       },
       {
         title: "Finding Your Detection Blind Spots",
@@ -1375,7 +1403,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify gaps where attacks could succeed undetected",
           "You'll understand how gap analysis drives security improvement priorities",
           "Proactive detection thinking is what advances your career from L1 to L2"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator with MITRE ATT&CK coverage mapping for detection blind spot analysis"
       },
       {
         title: "Module 13 Knowledge Check",
@@ -1449,7 +1478,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll balance competing demands: evidence vs recovery vs communication",
           "You'll learn that communication must be accurate, timely, and audience-appropriate",
           "Documentation during IR becomes the official record — quality matters"
-        ]
+        ],
+        visualCue: "Open the SIEM Console, EDR Console, and Ticketing System for full incident response simulation workflow"
       },
       {
         title: "Communicating with Different Stakeholders",
@@ -1473,7 +1503,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that blameless reviews produce honest improvements",
           "You'll create specific, actionable improvement items",
           "Post-incident reviews are how SOC teams get better over time"
-        ]
+        ],
+        visualCue: "Use the Ticketing System and incident case manager for post-incident review documentation"
       },
       {
         title: "Module 14 Knowledge Check",
@@ -1535,7 +1566,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify mandatory human decision points in each playbook",
           "You'll analyze what could go wrong with unchecked automation",
           "Post-action verification: confirm the automation did what was intended"
-        ]
+        ],
+        visualCue: "Launch the SOAR Platform with playbook automation workflows for hands-on execution"
       },
       {
         title: "When Automation Goes Wrong — Real Examples",
@@ -1621,7 +1653,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that reporting and investigation run in parallel",
           "You'll understand that an on-time incomplete report beats a late perfect one",
           "This exercise prepares you for real regulatory reporting obligations"
-        ]
+        ],
+        visualCue: "Open the GRC Dashboard with CERT-In regulatory timeline tracker for compliance reporting under pressure"
       },
       {
         title: "How Your Daily Work Creates Compliance Evidence",
@@ -1645,7 +1678,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll compile metrics: response times, accuracy rates, SLA compliance",
           "You'll format investigation reports as compliance evidence",
           "You'll see that good daily documentation makes audit preparation easy"
-        ]
+        ],
+        visualCue: "Use the GRC Dashboard with audit evidence repository for generating compliance-ready reports"
       },
       {
         title: "Module 16 Knowledge Check",
@@ -1696,7 +1730,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll execute containment while maintaining user communication",
           "You'll preserve evidence for potential legal action",
           "You'll handle an interruption — because other incidents don't pause for you"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console, SOAR Platform, and Ticketing System for phishing campaign response workflow"
       },
       {
         title: "Scenario 2: Ransomware During Active Phishing",
@@ -1708,7 +1743,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll make individual containment decisions for each affected endpoint",
           "You'll manage SLAs across multiple concurrent incidents",
           "You'll communicate to management while maintaining investigation quality"
-        ]
+        ],
+        visualCue: "Open the EDR Console with containment controls and the SIEM Console for ransomware investigation"
       },
       {
         title: "Scenario 3: Insider Threat Adds Complexity",
@@ -1720,7 +1756,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll determine whether new events are connected to existing incidents",
           "You'll manage regulatory compliance triggers alongside active response",
           "Resource allocation: investigating without neglecting other incidents"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with Identity & Access management for insider threat investigation with IDAM analysis"
       },
       {
         title: "Legal Evidence Request During Active Response",
@@ -1732,7 +1769,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll identify and organize existing evidence efficiently",
           "You'll communicate precisely and factually with legal teams",
           "Multi-tasking under pressure is a core professional analyst skill"
-        ]
+        ],
+        visualCue: "Open the GRC Dashboard for evidence preservation and Ticketing System for legal request management"
       },
       {
         title: "Plot Twist: It's All Connected",
@@ -1744,7 +1782,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll coordinate what was separate incidents into a unified response",
           "You'll update stakeholder communications with revised context",
           "Adaptability under pressure demonstrates professional readiness"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator with SIEM correlation to connect the coordinated attack campaign"
       },
       {
         title: "Brief the Leadership",
@@ -1756,7 +1795,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll deliver a structured briefing: situation → impact → actions → needs → timeline",
           "You'll practice concise communication — 5 minutes maximum",
           "Confident briefing skills accelerate career advancement"
-        ]
+        ],
+        visualCue: "Open the Business Impact Console to prepare executive-level briefing with financial impact data"
       },
       {
         title: "Module 17 Debrief",
@@ -1808,7 +1848,8 @@ export const teachingScripts: TeachingScript[] = [
           "Alert flow matches realistic production volume with escalating pressure",
           "System issues (tool slowness) add realistic operational friction",
           "Independence is the standard — asking for help is treated as escalation"
-        ]
+        ],
+        visualCue: "Launch the full SIEM Console, EDR Console, SOAR Platform, and Ticketing System for 6-hour shift simulation"
       },
       {
         title: "Delivering Your Shift Handover",
@@ -1860,7 +1901,8 @@ export const teachingScripts: TeachingScript[] = [
           "True positive identification requires evidence, not just suspicion",
           "False positive documentation requires business justification",
           "Ambiguous alert handling tests your judgment under uncertainty"
-        ]
+        ],
+        visualCue: "Open the SIEM Console alert pipeline with triage workbench for the 10-alert assessment scenario"
       },
       {
         title: "Scenario 2: Incident Response Under Pressure",
@@ -1872,7 +1914,8 @@ export const teachingScripts: TeachingScript[] = [
           "Scope assessment with incomplete information — a realistic challenge",
           "Business-aware containment decisions demonstrate professional maturity",
           "Communication effectiveness is graded alongside technical skills"
-        ]
+        ],
+        visualCue: "Launch the EDR Console, SIEM Console, and Business Impact Console for IR under pressure assessment"
       },
       {
         title: "Scenario 3: Operational Judgment",
@@ -1884,7 +1927,8 @@ export const teachingScripts: TeachingScript[] = [
           "No single right answer — your reasoning quality is what's evaluated",
           "Pattern recognition across unrelated alerts demonstrates analytical maturity",
           "Adaptability when tools fail shows professional resilience"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with correlation engine and Attack Chain Simulator for operational judgment assessment"
       },
       {
         title: "Your Readiness Scorecard & Development Plan",
