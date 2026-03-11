@@ -96,7 +96,7 @@ export const Header = () => {
               <img
                 src={shadowxlabLogo}
                 alt="SHADOWXLAB"
-                className="h-10 md:h-12 w-auto object-contain transition-all duration-300 group-hover:brightness-110"
+                className="h-12 md:h-14 lg:h-16 w-auto object-contain transition-all duration-300 group-hover:brightness-110 drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]"
               />
             </Link>
 
