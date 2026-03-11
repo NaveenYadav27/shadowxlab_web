@@ -888,7 +888,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll correlate firewall, DNS, and proxy evidence to build the complete story",
           "You'll reconstruct the attack timeline from network timestamps",
           "This exercise simulates a real multi-source network investigation"
-        ]
+        ],
+        visualCue: "Launch the Network Analyzer with Firewall Manager and SIEM Console for multi-source network investigation"
       },
       {
         title: "Spotting Lateral Movement in Network Logs",
