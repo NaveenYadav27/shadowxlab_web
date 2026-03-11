@@ -1848,7 +1848,8 @@ export const teachingScripts: TeachingScript[] = [
           "Alert flow matches realistic production volume with escalating pressure",
           "System issues (tool slowness) add realistic operational friction",
           "Independence is the standard — asking for help is treated as escalation"
-        ]
+        ],
+        visualCue: "Launch the full SIEM Console, EDR Console, SOAR Platform, and Ticketing System for 6-hour shift simulation"
       },
       {
         title: "Delivering Your Shift Handover",
