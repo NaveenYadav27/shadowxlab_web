@@ -8,6 +8,7 @@ import { SOCEnvironmentProvider } from "./simulation/soc/SOCEnvironment";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SOCMentorPanel } from "./components/mentor/SOCMentorPanel";
+import { TeachingWindow } from "./components/mentor/TeachingWindow";
 
 // ─── Public pages (no auth) ───
 import Index from "./pages/Index";
@@ -229,6 +230,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
               <SOCMentorPanel />
+              <TeachingWindow />
             </BrowserRouter>
           </TooltipProvider>
         </SOCEnvironmentProvider>
