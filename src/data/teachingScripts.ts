@@ -482,7 +482,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that low-severity on crown jewels can outrank high-severity on non-critical systems",
           "You'll see how compliance requirements amplify risk",
           "Your prioritization justification is as important as the ranking itself"
-        ]
+        ],
+        visualCue: "Open the Risk Control Engine and Business Impact Console for risk-based prioritization",
+        mentorTip: "Use the Risk Assessment matrix to calculate threat × vulnerability × asset value"
       },
       {
         title: "Zero Trust — A Triage Mindset",
