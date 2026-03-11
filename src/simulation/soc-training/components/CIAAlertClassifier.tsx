@@ -380,7 +380,6 @@ export const CIAAlertClassifier: React.FC = () => {
                       );
                     })}
                     <button
-                      onClick={() => handleClassify(alert.id, answer?.secondary as CIACategory, 'secondary')}
                       disabled={isRevealed}
                       className={cn(
                         'px-3 py-1.5 rounded-md text-xs font-medium border transition-all',
