@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
-import { X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users, MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation } from 'lucide-react';
+import {
+  X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users,
+  MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation,
+  Play, Minimize2, Monitor, Terminal
+} from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
 import { msecTeachingScripts } from '@/data/msecTeachingScripts';
@@ -8,6 +12,58 @@ import { itsmTeachingScripts } from '@/data/itsmTeachingScripts';
 import { linuxTeachingScripts } from '@/data/linuxTeachingScripts';
 import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
+import { detectSimulatorFromText, type TeachingSimulatorKey } from './TeachingSimulatorMapping';
+import { Button } from '@/components/ui/button';
+
+// === Lazy-loaded simulators ===
+// CyberOPS
+const SIEMSimulator = lazy(() => import('@/simulation/cyberops/components/SIEMSimulator').then(m => ({ default: m.SIEMSimulator })));
+const EDRSimulator = lazy(() => import('@/simulation/cyberops/components/EDRSimulator').then(m => ({ default: m.EDRSimulator })));
+const FirewallSimulator = lazy(() => import('@/simulation/cyberops/components/FirewallSimulator').then(m => ({ default: m.FirewallSimulator })));
+const SOARSimulator = lazy(() => import('@/simulation/cyberops/components/SOARSimulator').then(m => ({ default: m.SOARSimulator })));
+const NetworkAnalyzerSimulator = lazy(() => import('@/simulation/cyberops/components/NetworkAnalyzerSimulator').then(m => ({ default: m.NetworkAnalyzerSimulator })));
+const IDSIPSSimulator = lazy(() => import('@/simulation/cyberops/components/IDSIPSSimulator').then(m => ({ default: m.IDSIPSSimulator })));
+const GRCDashboardSimulator = lazy(() => import('@/simulation/cyberops/components/GRCDashboardSimulator').then(m => ({ default: m.GRCDashboardSimulator })));
+const VulnScannerSimulator = lazy(() => import('@/simulation/cyberops/components/VulnScannerSimulator').then(m => ({ default: m.VulnScannerSimulator })));
+const CloudConsoleSimulator = lazy(() => import('@/simulation/cyberops/components/CloudConsoleSimulator').then(m => ({ default: m.CloudConsoleSimulator })));
+const TicketingSimulator = lazy(() => import('@/simulation/cyberops/components/TicketingSimulator').then(m => ({ default: m.TicketingSimulator })));
+const IDAMSimulator = lazy(() => import('@/simulation/cyberops/components/IDAMSimulator').then(m => ({ default: m.IDAMSimulator })));
+const PAMSimulator = lazy(() => import('@/simulation/cyberops/components/PAMSimulator').then(m => ({ default: m.PAMSimulator })));
+const VMManagerSimulator = lazy(() => import('@/simulation/cyberops/components/VMManagerSimulator').then(m => ({ default: m.VMManagerSimulator })));
+// SOC Training
+const EnterpriseAssetInventory = lazy(() => import('@/simulation/soc-training/components/EnterpriseAssetInventory').then(m => ({ default: m.EnterpriseAssetInventory })));
+const BusinessImpactConsole = lazy(() => import('@/simulation/soc-training/components/BusinessImpactConsole').then(m => ({ default: m.BusinessImpactConsole })));
+const SOCRoleSimulator = lazy(() => import('@/simulation/soc-training/components/SOCRoleSimulator').then(m => ({ default: m.SOCRoleSimulator })));
+const AttackChainSimulator = lazy(() => import('@/simulation/soc-training/components/AttackChainSimulator').then(m => ({ default: m.AttackChainSimulator })));
+const LogExplorerTimeline = lazy(() => import('@/simulation/soc-training/components/LogExplorerTimeline').then(m => ({ default: m.LogExplorerTimeline })));
+const DataClassificationEngine = lazy(() => import('@/simulation/soc-training/components/DataClassificationEngine').then(m => ({ default: m.DataClassificationEngine })));
+const RiskControlEngine = lazy(() => import('@/simulation/soc-training/components/RiskControlEngine').then(m => ({ default: m.RiskControlEngine })));
+const EndpointExplorer = lazy(() => import('@/simulation/soc-training/components/EndpointExplorer').then(m => ({ default: m.EndpointExplorer })));
+const NetworkTrafficAnalyzer = lazy(() => import('@/simulation/soc-training/components/NetworkTrafficAnalyzer').then(m => ({ default: m.NetworkTrafficAnalyzer })));
+
+const SIMULATOR_COMPONENTS: Record<TeachingSimulatorKey, React.LazyExoticComponent<React.ComponentType>> = {
+  siem: SIEMSimulator,
+  edr: EDRSimulator,
+  firewall: FirewallSimulator,
+  soar: SOARSimulator,
+  network: NetworkAnalyzerSimulator,
+  ids: IDSIPSSimulator,
+  grc: GRCDashboardSimulator,
+  vuln: VulnScannerSimulator,
+  cloud: CloudConsoleSimulator,
+  ticketing: TicketingSimulator,
+  idam: IDAMSimulator,
+  pam: PAMSimulator,
+  vm: VMManagerSimulator,
+  'asset-inventory': EnterpriseAssetInventory,
+  'business-impact': BusinessImpactConsole,
+  'role-simulator': SOCRoleSimulator,
+  'attack-chain': AttackChainSimulator,
+  'log-explorer': LogExplorerTimeline,
+  'classification': DataClassificationEngine,
+  'risk-control': RiskControlEngine,
+  'endpoint-explorer': EndpointExplorer,
+};
 
 type CourseKey = 'soc' | 'ccna' | 'msec' | 'itsm' | 'linux';
 
@@ -41,64 +97,193 @@ const sectionColors: Record<TeachingSection['type'], string> = {
   closer: 'border-l-emerald-400',
 };
 
-const SectionCard: React.FC<{ section: TeachingSection; index: number; isActive: boolean; onClick: () => void }> = ({ section, index, isActive, onClick }) => (
-  <div
-    onClick={onClick}
-    className={cn(
-      'border-l-4 rounded-r-lg p-4 cursor-pointer transition-all',
-      sectionColors[section.type],
-      isActive ? 'bg-primary/10 border border-primary/30 shadow-md' : 'bg-secondary/30 hover:bg-secondary/50'
-    )}
-  >
-    <div className="flex items-center justify-between mb-2">
-      <div className="flex items-center gap-2">
-        {sectionIcons[section.type]}
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{section.type}</span>
-        <span className="text-xs text-muted-foreground">#{index + 1}</span>
-      </div>
-      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Clock className="w-3 h-3" />
-        {section.duration}
-      </div>
-    </div>
-    <h4 className="text-sm font-bold text-foreground mb-2">{section.title}</h4>
-    
-    {isActive && (
-      <div className="space-y-3 mt-3 animate-in fade-in duration-200">
-        <div className="bg-card/80 rounded-lg p-3 border border-border/30">
-          <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
-          <p className="text-sm text-foreground/90 leading-relaxed">{section.speakerNotes}</p>
-        </div>
-
-        <div>
-          <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Key Points</p>
-          <ul className="space-y-1">
-            {section.keyPoints.map((point, i) => (
-              <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <span className="text-primary mt-0.5">▸</span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {section.mentorTip && (
-          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-2.5 flex items-start gap-2">
-            <Lightbulb className="w-3.5 h-3.5 text-yellow-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-yellow-200/90">{section.mentorTip}</p>
-          </div>
-        )}
-
-        {section.visualCue && (
-          <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg p-2.5 flex items-start gap-2">
-            <Target className="w-3.5 h-3.5 text-cyan-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-cyan-200/90">{section.visualCue}</p>
-          </div>
-        )}
-      </div>
-    )}
+// Simulator loading fallback
+const SimulatorFallback = () => (
+  <div className="flex items-center justify-center py-12">
+    <div className="animate-spin w-6 h-6 border-2 border-cyan-500/30 border-t-cyan-500 rounded-full" />
   </div>
 );
+
+// Live simulator embed panel
+const LiveSimulatorPanel: React.FC<{
+  simulatorKey: TeachingSimulatorKey;
+  label: string;
+  onClose: () => void;
+}> = ({ simulatorKey, label, onClose }) => {
+  const Comp = SIMULATOR_COMPONENTS[simulatorKey];
+  if (!Comp) return null;
+
+  return (
+    <div className="mt-3 rounded-lg border border-cyan-500/20 bg-background/95 overflow-hidden animate-in slide-in-from-top-2 duration-300">
+      <div className="flex items-center gap-2 px-3 py-2 bg-cyan-500/10 border-b border-cyan-500/20">
+        <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+        <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">
+          {label} — Live Environment
+        </span>
+        <span className="ml-auto flex items-center gap-2">
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[8px] font-mono text-emerald-400">ACTIVE</span>
+          </span>
+          <button onClick={onClose} className="p-1 rounded hover:bg-secondary/50 transition-colors">
+            <Minimize2 className="w-3 h-3 text-muted-foreground" />
+          </button>
+        </span>
+      </div>
+      <div className="max-h-[400px] overflow-y-auto p-2">
+        <Suspense fallback={<SimulatorFallback />}>
+          <Comp />
+        </Suspense>
+      </div>
+    </div>
+  );
+};
+
+// Interactive tip/visualCue with live simulator launch
+const InteractiveCue: React.FC<{
+  text: string;
+  type: 'tip' | 'visual';
+  activeSimulator: TeachingSimulatorKey | null;
+  onLaunch: (key: TeachingSimulatorKey, label: string) => void;
+}> = ({ text, type, activeSimulator, onLaunch }) => {
+  const mapping = detectSimulatorFromText(text);
+  const isTip = type === 'tip';
+  const isActive = mapping && activeSimulator === mapping.key;
+
+  return (
+    <div className={cn(
+      'rounded-lg p-2.5',
+      isTip ? 'bg-yellow-500/10 border border-yellow-500/20' : 'bg-cyan-500/10 border border-cyan-500/20'
+    )}>
+      <div className="flex items-start gap-2">
+        {isTip ? (
+          <Lightbulb className="w-3.5 h-3.5 text-yellow-400 mt-0.5 flex-shrink-0" />
+        ) : (
+          <Target className="w-3.5 h-3.5 text-cyan-400 mt-0.5 flex-shrink-0" />
+        )}
+        <div className="flex-1 min-w-0">
+          <p className={cn('text-xs', isTip ? 'text-yellow-200/90' : 'text-cyan-200/90')}>{text}</p>
+          {mapping && (
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                'mt-2 h-6 text-[10px] gap-1.5 font-mono',
+                isActive
+                  ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
+                  : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
+              )}
+              onClick={() => onLaunch(mapping.key, mapping.label)}
+            >
+              {isActive ? (
+                <><Monitor className="w-3 h-3" /> Viewing {mapping.label}</>
+              ) : (
+                <><Play className="w-3 h-3" /> Launch {mapping.label}</>
+              )}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Section card with live simulator support
+const SectionCard: React.FC<{
+  section: TeachingSection;
+  index: number;
+  isActive: boolean;
+  onClick: () => void;
+  activeSimulator: TeachingSimulatorKey | null;
+  onLaunchSimulator: (key: TeachingSimulatorKey, label: string) => void;
+  onCloseSimulator: () => void;
+}> = ({ section, index, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator }) => {
+  // Detect which simulator this section's cues point to
+  const visualMapping = section.visualCue ? detectSimulatorFromText(section.visualCue) : null;
+  const tipMapping = section.mentorTip ? detectSimulatorFromText(section.mentorTip) : null;
+  const sectionSimulatorKey = visualMapping?.key || tipMapping?.key || null;
+  const showingSimulator = isActive && activeSimulator && activeSimulator === sectionSimulatorKey;
+  const simulatorLabel = visualMapping?.label || tipMapping?.label || '';
+
+  return (
+    <div
+      onClick={onClick}
+      className={cn(
+        'border-l-4 rounded-r-lg p-4 cursor-pointer transition-all',
+        sectionColors[section.type],
+        isActive ? 'bg-primary/10 border border-primary/30 shadow-md' : 'bg-secondary/30 hover:bg-secondary/50'
+      )}
+    >
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-2">
+          {sectionIcons[section.type]}
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{section.type}</span>
+          <span className="text-xs text-muted-foreground">#{index + 1}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {(visualMapping || tipMapping) && (
+            <span className="flex items-center gap-1 text-[9px] font-mono text-cyan-400/60 bg-cyan-500/10 px-1.5 py-0.5 rounded">
+              <Monitor className="w-2.5 h-2.5" /> LIVE
+            </span>
+          )}
+          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="w-3 h-3" />
+            {section.duration}
+          </div>
+        </div>
+      </div>
+      <h4 className="text-sm font-bold text-foreground mb-2">{section.title}</h4>
+
+      {isActive && (
+        <div className="space-y-3 mt-3 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
+          <div className="bg-card/80 rounded-lg p-3 border border-border/30">
+            <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
+            <p className="text-sm text-foreground/90 leading-relaxed">{section.speakerNotes}</p>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Key Points</p>
+            <ul className="space-y-1">
+              {section.keyPoints.map((point, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                  <span className="text-primary mt-0.5">▸</span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {section.mentorTip && (
+            <InteractiveCue
+              text={section.mentorTip}
+              type="tip"
+              activeSimulator={activeSimulator}
+              onLaunch={onLaunchSimulator}
+            />
+          )}
+
+          {section.visualCue && (
+            <InteractiveCue
+              text={section.visualCue}
+              type="visual"
+              activeSimulator={activeSimulator}
+              onLaunch={onLaunchSimulator}
+            />
+          )}
+
+          {/* Embedded simulator */}
+          {showingSimulator && activeSimulator && (
+            <LiveSimulatorPanel
+              simulatorKey={activeSimulator}
+              label={simulatorLabel}
+              onClose={onCloseSimulator}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface TeachingWindowProps {
   moduleId?: number;
@@ -113,6 +298,8 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const [selectedCourse, setSelectedCourse] = useState<CourseKey>('soc');
   const [selectedModuleId, setSelectedModuleId] = useState(moduleId || 1);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
+  const [activeSimulator, setActiveSimulator] = useState<TeachingSimulatorKey | null>(null);
+  const [activeSimulatorLabel, setActiveSimulatorLabel] = useState('');
 
   if (!canAccess) return null;
 
@@ -124,19 +311,42 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     const scripts = courseScriptMap[course].scripts;
     if (scripts.length > 0) setSelectedModuleId(scripts[0].moduleId);
     setActiveSectionIndex(0);
+    setActiveSimulator(null);
   };
 
   const handleModuleChange = (id: number) => {
     setSelectedModuleId(id);
     setActiveSectionIndex(0);
+    setActiveSimulator(null);
   };
 
   const handlePrevSection = () => {
-    if (script && activeSectionIndex > 0) setActiveSectionIndex(prev => prev - 1);
+    if (script && activeSectionIndex > 0) {
+      setActiveSectionIndex(prev => prev - 1);
+      setActiveSimulator(null);
+    }
   };
 
   const handleNextSection = () => {
-    if (script && activeSectionIndex < script.sections.length - 1) setActiveSectionIndex(prev => prev + 1);
+    if (script && activeSectionIndex < script.sections.length - 1) {
+      setActiveSectionIndex(prev => prev + 1);
+      setActiveSimulator(null);
+    }
+  };
+
+  const handleLaunchSimulator = (key: TeachingSimulatorKey, label: string) => {
+    if (activeSimulator === key) {
+      setActiveSimulator(null);
+      setActiveSimulatorLabel('');
+    } else {
+      setActiveSimulator(key);
+      setActiveSimulatorLabel(label);
+    }
+  };
+
+  const handleCloseSimulator = () => {
+    setActiveSimulator(null);
+    setActiveSimulatorLabel('');
   };
 
   if (!isOpen) {
@@ -160,11 +370,16 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           <GraduationCap className="w-5 h-5 text-amber-400" />
           <div>
             <p className="text-sm font-bold text-foreground">Teaching Script — Module {selectedModuleId}</p>
-            <p className="text-[10px] text-muted-foreground">Admin-only • Elite Delivery Guide</p>
+            <p className="text-[10px] text-muted-foreground">Admin-only • Live Simulator Integration</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {/* Course selector */}
+          {activeSimulator && (
+            <span className="flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-md border border-cyan-500/20">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              {activeSimulatorLabel}
+            </span>
+          )}
           <select
             value={selectedCourse}
             onChange={e => handleCourseChange(e.target.value as CourseKey)}
@@ -174,7 +389,6 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
               <option key={key} value={key}>{courseScriptMap[key].label}</option>
             ))}
           </select>
-          {/* Module selector */}
           <select
             value={selectedModuleId}
             onChange={e => handleModuleChange(Number(e.target.value))}
@@ -218,21 +432,26 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
             <div className="border-t border-border/30 pt-3">
               <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wider">Section Flow</p>
               <div className="space-y-1">
-                {script.sections.map((section, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setActiveSectionIndex(i)}
-                    className={cn(
-                      'w-full text-left px-2.5 py-1.5 rounded-md text-[11px] flex items-center gap-2 transition-colors',
-                      i === activeSectionIndex
-                        ? 'bg-primary/15 text-primary font-medium'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
-                    )}
-                  >
-                    {sectionIcons[section.type]}
-                    <span className="truncate">{section.title}</span>
-                  </button>
-                ))}
+                {script.sections.map((section, i) => {
+                  const hasSim = !!(section.visualCue && detectSimulatorFromText(section.visualCue)) ||
+                                 !!(section.mentorTip && detectSimulatorFromText(section.mentorTip));
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => { setActiveSectionIndex(i); setActiveSimulator(null); }}
+                      className={cn(
+                        'w-full text-left px-2.5 py-1.5 rounded-md text-[11px] flex items-center gap-2 transition-colors',
+                        i === activeSectionIndex
+                          ? 'bg-primary/15 text-primary font-medium'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+                      )}
+                    >
+                      {sectionIcons[section.type]}
+                      <span className="truncate flex-1">{section.title}</span>
+                      {hasSim && <Monitor className="w-3 h-3 text-cyan-400/60 flex-shrink-0" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -280,6 +499,9 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
                   index={i}
                   isActive={i === activeSectionIndex}
                   onClick={() => setActiveSectionIndex(i)}
+                  activeSimulator={i === activeSectionIndex ? activeSimulator : null}
+                  onLaunchSimulator={handleLaunchSimulator}
+                  onCloseSimulator={handleCloseSimulator}
                 />
               ))}
             </div>
