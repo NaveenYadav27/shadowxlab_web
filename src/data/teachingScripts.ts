@@ -711,7 +711,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that when in doubt, classify upward (alert rather than event)",
           "You'll see that documented reasoning resolves disagreements",
           "This judgment is something you'll refine throughout your entire career"
-        ]
+        ],
+        visualCue: "Use the Log Explorer Timeline and Data Classification Engine for event classification practice"
       },
       {
         title: "Foundation Complete — Module 6 Knowledge Check",
