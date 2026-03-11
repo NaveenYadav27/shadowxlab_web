@@ -380,7 +380,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll see why one data source alone gives an incomplete picture",
           "You'll make more confident triage decisions using multiple evidence sources",
           "This correlation skill is what real SOC investigations look like"
-        ]
+        ],
+        visualCue: "Open the Network Analyzer alongside the Endpoint Explorer for combined evidence analysis"
       },
       {
         title: "Module 3 Knowledge Check",
