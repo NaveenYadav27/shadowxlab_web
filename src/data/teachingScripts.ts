@@ -1756,7 +1756,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll determine whether new events are connected to existing incidents",
           "You'll manage regulatory compliance triggers alongside active response",
           "Resource allocation: investigating without neglecting other incidents"
-        ]
+        ],
+        visualCue: "Use the SIEM Console with Identity & Access management for insider threat investigation with IDAM analysis"
       },
       {
         title: "Legal Evidence Request During Active Response",
