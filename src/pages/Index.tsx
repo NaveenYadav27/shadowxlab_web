@@ -102,6 +102,22 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Student Reviews Strip */}
+      <section className="py-4 border-y border-border/30">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <div className="flex gap-0.5 text-primary">
+              {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-primary" />)}
+            </div>
+            <span>Trusted by cybersecurity professionals</span>
+            <span className="text-border">|</span>
+            <Link to="/reviews" className="text-primary hover:underline">
+              Student Reviews
+            </Link>
+          </div>
+        </div>
+      </section>
+
 
       {/* Platform Capabilities */}
       <section className="py-20 md:py-28">
