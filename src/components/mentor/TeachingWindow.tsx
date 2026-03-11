@@ -2,8 +2,22 @@ import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users, MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
+import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
+import { msecTeachingScripts } from '@/data/msecTeachingScripts';
+import { itsmTeachingScripts } from '@/data/itsmTeachingScripts';
+import { linuxTeachingScripts } from '@/data/linuxTeachingScripts';
 import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
+
+type CourseKey = 'soc' | 'ccna' | 'msec' | 'itsm' | 'linux';
+
+const courseScriptMap: Record<CourseKey, { label: string; scripts: TeachingScript[]; color: string }> = {
+  soc: { label: 'SOC Analyst (1–19)', scripts: teachingScripts, color: 'text-primary' },
+  ccna: { label: 'CCNA Networking (101–115)', scripts: ccnaTeachingScripts, color: 'text-cyan-400' },
+  msec: { label: 'MS Security (201–220)', scripts: msecTeachingScripts, color: 'text-amber-400' },
+  itsm: { label: 'ITSM (401–410)', scripts: itsmTeachingScripts, color: 'text-violet-400' },
+  linux: { label: 'Linux Security (501–510)', scripts: linuxTeachingScripts, color: 'text-emerald-400' },
+};
 
 const sectionIcons: Record<TeachingSection['type'], React.ReactNode> = {
   opener: <Presentation className="w-4 h-4 text-yellow-400" />,
@@ -96,12 +110,21 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const canAccess = isAdmin || isRoot;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<CourseKey>('soc');
   const [selectedModuleId, setSelectedModuleId] = useState(moduleId || 1);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
 
   if (!canAccess) return null;
 
-  const script = teachingScripts.find(s => s.moduleId === selectedModuleId);
+  const allScripts = courseScriptMap[selectedCourse].scripts;
+  const script = allScripts.find(s => s.moduleId === selectedModuleId);
+
+  const handleCourseChange = (course: CourseKey) => {
+    setSelectedCourse(course);
+    const scripts = courseScriptMap[course].scripts;
+    if (scripts.length > 0) setSelectedModuleId(scripts[0].moduleId);
+    setActiveSectionIndex(0);
+  };
 
   const handleModuleChange = (id: number) => {
     setSelectedModuleId(id);
@@ -141,13 +164,23 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* Course selector */}
+          <select
+            value={selectedCourse}
+            onChange={e => handleCourseChange(e.target.value as CourseKey)}
+            className="bg-secondary/50 border border-border/30 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+          >
+            {(Object.keys(courseScriptMap) as CourseKey[]).map(key => (
+              <option key={key} value={key}>{courseScriptMap[key].label}</option>
+            ))}
+          </select>
           {/* Module selector */}
           <select
             value={selectedModuleId}
             onChange={e => handleModuleChange(Number(e.target.value))}
             className="bg-secondary/50 border border-border/30 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/30"
           >
-            {teachingScripts.map(s => (
+            {allScripts.map(s => (
               <option key={s.moduleId} value={s.moduleId}>
                 M{s.moduleId}: {s.moduleTitle}
               </option>
