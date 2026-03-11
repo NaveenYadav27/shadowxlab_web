@@ -1012,7 +1012,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll include key widgets: volume, severity, SLA timers, open investigations",
           "You'll learn how dashboards enable proactive queue management",
           "Operational awareness prevents you from being surprised by SLA breaches"
-        ]
+        ],
+        visualCue: "Use the SIEM Console dashboard view to design your personal shift monitoring layout"
       },
       {
         title: "Module 9 Knowledge Check",
