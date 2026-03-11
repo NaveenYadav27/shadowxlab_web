@@ -148,14 +148,7 @@ const staggerContainer = {
 };
 
 const Reviews = () => {
-  const trustpilotRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<string>("all");
-
-  useEffect(() => {
-    if ((window as any).Trustpilot && trustpilotRef.current) {
-      (window as any).Trustpilot.loadFromElement(trustpilotRef.current);
-    }
-  }, []);
   
   const courses = [...new Set(allReviews.map(r => r.course))];
   

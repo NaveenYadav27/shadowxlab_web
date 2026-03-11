@@ -239,7 +239,7 @@ const Index = () => {
         "name": "SHADOWXLAB",
         "description": "Enterprise Cybersecurity Stability & SOC Readiness Platform. Measure, strengthen, and validate operational resilience across Detection, Response, Identity, Cloud & Governance.",
         "url": "https://shadowxlab.com",
-        "sameAs": ["https://www.trustpilot.com/review/shadowxlab.com"]
+        "sameAs": []
       })}} />
     </div>
   );
