@@ -1303,7 +1303,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll justify each decision with both security evidence AND business reasoning",
           "You'll learn that sometimes monitoring is the right choice — even for compromised systems",
           "This decision-making skill is tested in SOC analyst interviews"
-        ]
+        ],
+        visualCue: "Open the EDR Console with containment controls alongside the Business Impact Console for impact-aware decisions"
       },
       {
         title: "How Attackers Survive Reboots — Persistence",
