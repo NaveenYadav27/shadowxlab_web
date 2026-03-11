@@ -3,7 +3,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { AttackChainSimulator } from '@/simulation/soc-training/components/AttackChainSimulator';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
-import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
+
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE5_KB_TOPICS } from '@/simulation/soc-training/data/module5Data';
 import { modules } from '@/data/modules';
