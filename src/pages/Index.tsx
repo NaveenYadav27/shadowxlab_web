@@ -102,21 +102,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Trust Strip */}
-      <section className="py-4 border-y border-border/30">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
-            <div className="flex gap-0.5 text-primary">
-              {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-primary" />)}
-            </div>
-            <span>Trusted by cybersecurity professionals</span>
-            <span className="text-border">|</span>
-            <a href="https://www.trustpilot.com/review/shadowxlab.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-              Trustpilot Reviews
-            </a>
-          </div>
-        </div>
-      </section>
 
       {/* Platform Capabilities */}
       <section className="py-20 md:py-28">
@@ -254,7 +239,7 @@ const Index = () => {
         "name": "SHADOWXLAB",
         "description": "Enterprise Cybersecurity Stability & SOC Readiness Platform. Measure, strengthen, and validate operational resilience across Detection, Response, Identity, Cloud & Governance.",
         "url": "https://shadowxlab.com",
-        "sameAs": ["https://www.trustpilot.com/review/shadowxlab.com"]
+        "sameAs": []
       })}} />
     </div>
   );

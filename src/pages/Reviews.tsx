@@ -1,5 +1,5 @@
 // SHADOWXLAB - Student Reviews Page
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -148,14 +148,7 @@ const staggerContainer = {
 };
 
 const Reviews = () => {
-  const trustpilotRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<string>("all");
-
-  useEffect(() => {
-    if ((window as any).Trustpilot && trustpilotRef.current) {
-      (window as any).Trustpilot.loadFromElement(trustpilotRef.current);
-    }
-  }, []);
   
   const courses = [...new Set(allReviews.map(r => r.course))];
   
@@ -269,23 +262,6 @@ const Reviews = () => {
         </div>
       </section>
 
-      {/* Trustpilot Widget */}
-      <section className="py-8 border-t border-border/50">
-        <div className="container mx-auto px-4">
-          <div
-            ref={trustpilotRef}
-            className="trustpilot-widget"
-            data-locale="en-US"
-            data-template-id="56278e9abfbbba0bdcd568bc"
-            data-businessunit-id="69918dfacd2640ab9bfd070d"
-            data-style-height="52px"
-            data-style-width="100%"
-            data-token="58ae904a-6fb4-46f1-9572-30c2ad82f2c8"
-          >
-            <a href="https://www.trustpilot.com/review/shadowxlab.com" target="_blank" rel="noopener">Trustpilot</a>
-          </div>
-        </div>
-      </section>
 
       {/* CTA Section */}
       <section className="py-16 bg-secondary/20 border-t border-border/50">
