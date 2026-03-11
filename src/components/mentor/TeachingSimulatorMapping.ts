@@ -21,7 +21,8 @@ const KEYWORD_MAP: [TeachingSimulatorKey, string[], string][] = [
   ['role-simulator', ['role simulator', 'soc role', 'tier responsibilities', 'role-based', 'analyst role'], 'SOC Role Simulator'],
   ['attack-chain', ['attack chain', 'attack surface', 'mitre att', 'kill chain', 'attack cascade'], 'Attack Chain Simulator'],
   ['log-explorer', ['log explorer', 'log timeline', 'log structure', 'log viewer', 'log analysis', 'log format', 'log parsing', 'raw log'], 'Log Explorer Timeline'],
-  ['classification', ['classification', 'data classification', 'cia impact', 'cia analyzer', 'classify'], 'Data Classification Engine'],
+  ['classification', ['data classification', 'classify data'], 'Data Classification Engine'],
+  ['cia-classifier', ['cia impact', 'cia classification', 'cia analyzer', 'cia triad', 'cia framework', 'classify alerts by cia', 'confidentiality integrity availability'], 'CIA Alert Classifier'],
   ['risk-control', ['risk control', 'risk assessment', 'risk matrix', 'risk register'], 'Risk Control Engine'],
   ['endpoint-explorer', ['endpoint explorer', 'endpoint', 'process tree', 'process baseline', 'os comparison'], 'Endpoint Explorer'],
   // CyberOPS simulators
