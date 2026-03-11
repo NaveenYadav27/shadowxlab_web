@@ -341,9 +341,37 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
                 <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Text + Visual Generation</p>
               </div>
             </div>
-            <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-secondary/50 transition-colors">
-              <X className="w-4 h-4 text-muted-foreground" />
-            </button>
+            <div className="flex items-center gap-1">
+              <div className="relative">
+                <button
+                  onClick={() => setShowLangPicker(prev => !prev)}
+                  className="p-1.5 rounded hover:bg-secondary/50 transition-colors flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                  title="Change language"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span className="text-[10px] font-medium uppercase">{language}</span>
+                </button>
+                {showLangPicker && (
+                  <div className="absolute right-0 top-full mt-1 w-52 max-h-64 overflow-y-auto rounded-lg border border-border/50 bg-card shadow-xl z-10">
+                    {LANGUAGES.map(lang => (
+                      <button
+                        key={lang.code}
+                        onClick={() => { setLanguage(lang.code); setShowLangPicker(false); }}
+                        className={cn(
+                          'w-full text-left px-3 py-1.5 text-xs hover:bg-primary/10 transition-colors',
+                          language === lang.code && 'bg-primary/15 text-primary font-medium'
+                        )}
+                      >
+                        {lang.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button onClick={() => setIsOpen(false)} className="p-1 rounded hover:bg-secondary/50 transition-colors">
+                <X className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </div>
           </div>
 
           {/* Messages */}
