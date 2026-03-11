@@ -110,12 +110,21 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const canAccess = isAdmin || isRoot;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<CourseKey>('soc');
   const [selectedModuleId, setSelectedModuleId] = useState(moduleId || 1);
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
 
   if (!canAccess) return null;
 
-  const script = teachingScripts.find(s => s.moduleId === selectedModuleId);
+  const allScripts = courseScriptMap[selectedCourse].scripts;
+  const script = allScripts.find(s => s.moduleId === selectedModuleId);
+
+  const handleCourseChange = (course: CourseKey) => {
+    setSelectedCourse(course);
+    const scripts = courseScriptMap[course].scripts;
+    if (scripts.length > 0) setSelectedModuleId(scripts[0].moduleId);
+    setActiveSectionIndex(0);
+  };
 
   const handleModuleChange = (id: number) => {
     setSelectedModuleId(id);
