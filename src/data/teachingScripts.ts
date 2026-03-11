@@ -800,7 +800,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll compare Windows and Linux investigation — same method, different format",
           "You'll gain confidence investigating either operating system",
           "Cross-platform skills are increasingly essential as enterprises use both"
-        ]
+        ],
+        visualCue: "Open the Log Explorer Timeline for Linux authentication log analysis and investigation"
       },
       {
         title: "Practice: Track an Attack Across Both Platforms",
