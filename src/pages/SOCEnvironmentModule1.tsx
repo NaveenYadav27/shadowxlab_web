@@ -7,7 +7,7 @@ import { SOCRoleSimulator } from '@/simulation/soc-training/components/SOCRoleSi
 import { DataClassificationEngine } from '@/simulation/soc-training/components/DataClassificationEngine';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
 import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInvestigationLab';
-import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
+
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
