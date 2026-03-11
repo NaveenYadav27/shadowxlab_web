@@ -597,7 +597,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that attack techniques cluster — recognizing clusters speeds detection",
           "You'll understand that TTPs (techniques) are more reliable than specific indicators",
           "Pattern recognition is a skill that gets better with every incident you analyze"
-        ]
+        ],
+        visualCue: "Launch the Attack Chain Simulator to match attack patterns to MITRE ATT&CK techniques"
       },
       {
         title: "Module 5 Knowledge Check",
