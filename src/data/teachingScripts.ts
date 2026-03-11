@@ -343,7 +343,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll spot patterns like regular beaconing that suggest attacker communication",
           "Edge cases teach you that not everything suspicious is malicious"
         ],
-        mentorTip: "Include trick scenarios — legitimate traffic that looks suspicious builds analytical discipline."
+        mentorTip: "Include trick scenarios — legitimate traffic that looks suspicious builds analytical discipline.",
+        visualCue: "Launch the Network Analyzer to analyze traffic patterns and protocol baselines"
       },
       {
         title: "Why Network Zones Matter",
