@@ -40,6 +40,7 @@ const DataClassificationEngine = lazy(() => import('@/simulation/soc-training/co
 const RiskControlEngine = lazy(() => import('@/simulation/soc-training/components/RiskControlEngine').then(m => ({ default: m.RiskControlEngine })));
 const EndpointExplorer = lazy(() => import('@/simulation/soc-training/components/EndpointExplorer').then(m => ({ default: m.EndpointExplorer })));
 const NetworkTrafficAnalyzer = lazy(() => import('@/simulation/soc-training/components/NetworkTrafficAnalyzer').then(m => ({ default: m.NetworkTrafficAnalyzer })));
+const CIAAlertClassifier = lazy(() => import('@/simulation/soc-training/components/CIAAlertClassifier').then(m => ({ default: m.CIAAlertClassifier })));
 
 const SIMULATOR_COMPONENTS: Record<TeachingSimulatorKey, React.LazyExoticComponent<React.ComponentType>> = {
   siem: SIEMSimulator,
@@ -63,6 +64,7 @@ const SIMULATOR_COMPONENTS: Record<TeachingSimulatorKey, React.LazyExoticCompone
   'classification': DataClassificationEngine,
   'risk-control': RiskControlEngine,
   'endpoint-explorer': EndpointExplorer,
+  'cia-classifier': CIAAlertClassifier,
 };
 
 type CourseKey = 'soc' | 'ccna' | 'msec' | 'itsm' | 'linux';
