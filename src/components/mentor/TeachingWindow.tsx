@@ -164,13 +164,23 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* Course selector */}
+          <select
+            value={selectedCourse}
+            onChange={e => handleCourseChange(e.target.value as CourseKey)}
+            className="bg-secondary/50 border border-border/30 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+          >
+            {(Object.keys(courseScriptMap) as CourseKey[]).map(key => (
+              <option key={key} value={key}>{courseScriptMap[key].label}</option>
+            ))}
+          </select>
           {/* Module selector */}
           <select
             value={selectedModuleId}
             onChange={e => handleModuleChange(Number(e.target.value))}
             className="bg-secondary/50 border border-border/30 rounded-md px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500/30"
           >
-            {teachingScripts.map(s => (
+            {allScripts.map(s => (
               <option key={s.moduleId} value={s.moduleId}>
                 M{s.moduleId}: {s.moduleTitle}
               </option>
