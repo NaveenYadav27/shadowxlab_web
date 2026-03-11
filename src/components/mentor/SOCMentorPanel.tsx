@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
-import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 
@@ -35,7 +35,13 @@ interface MentorMessage {
   id: string;
   role: 'assistant' | 'user';
   content: string;
-  image?: string; // base64 image data URL
+  image?: string;
+}
+
+interface ConversationTab {
+  id: string;
+  label: string;
+  messages: MentorMessage[];
 }
 
 interface SOCMentorPanelProps {
@@ -43,6 +49,14 @@ interface SOCMentorPanelProps {
   moduleId?: number;
   moduleTitle?: string;
   stage?: string;
+}
+
+function makeWelcomeMessage(): MentorMessage {
+  return {
+    id: '0',
+    role: 'assistant',
+    content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or **generate visual diagrams** for any topic. What would you like to explore?`,
+  };
 }
 
 async function streamMentorChat({
@@ -127,7 +141,8 @@ async function generateVisual({
   return data;
 }
 
-// Sub-component for rendering a single message
+// --- Sub-components ---
+
 const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
   const handleDownload = (imageData: string) => {
     const link = document.createElement('a');
@@ -173,15 +188,53 @@ const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
   );
 };
 
+const TabBar: React.FC<{
+  tabs: ConversationTab[];
+  activeTabId: string;
+  onSelect: (id: string) => void;
+  onAdd: () => void;
+  onClose: (id: string) => void;
+}> = ({ tabs, activeTabId, onSelect, onAdd, onClose }) => (
+  <div className="flex items-center gap-0.5 px-2 py-1 bg-secondary/30 border-b border-border/30 overflow-x-auto scrollbar-none">
+    {tabs.map(tab => (
+      <button
+        key={tab.id}
+        onClick={() => onSelect(tab.id)}
+        className={cn(
+          'flex items-center gap-1 px-2.5 py-1 rounded-t-md text-[11px] font-medium transition-colors whitespace-nowrap min-w-0 max-w-[120px] group',
+          tab.id === activeTabId
+            ? 'bg-card text-foreground border border-border/30 border-b-transparent'
+            : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+        )}
+      >
+        <MessageSquare className="w-3 h-3 flex-shrink-0" />
+        <span className="truncate">{tab.label}</span>
+        {tabs.length > 1 && (
+          <X
+            className="w-3 h-3 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity hover:text-destructive"
+            onClick={e => { e.stopPropagation(); onClose(tab.id); }}
+          />
+        )}
+      </button>
+    ))}
+    <button
+      onClick={onAdd}
+      className="p-1 rounded hover:bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+      title="New topic"
+    >
+      <Plus className="w-3.5 h-3.5" />
+    </button>
+  </div>
+);
+
+// --- Main component ---
+
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<MentorMessage[]>([
-    {
-      id: '0',
-      role: 'assistant',
-      content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or **generate visual diagrams** for any topic. What would you like to explore?`,
-    },
+  const [tabs, setTabs] = useState<ConversationTab[]>([
+    { id: 'general', label: 'General', messages: [makeWelcomeMessage()] },
   ]);
+  const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
   const [language, setLanguage] = useState('en');
   const [showLangPicker, setShowLangPicker] = useState(false);
@@ -189,12 +242,59 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const tabCounter = useRef(1);
+
+  const activeConv = tabs.find(t => t.id === activeConvId) || tabs[0];
+  const messages = activeConv.messages;
+
+  const updateMessages = useCallback((updater: (msgs: MentorMessage[]) => MentorMessage[]) => {
+    setTabs(prev => prev.map(t =>
+      t.id === activeConvId ? { ...t, messages: updater(t.messages) } : t
+    ));
+  }, [activeConvId]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const handleAddTab = useCallback(() => {
+    tabCounter.current += 1;
+    const newId = `topic-${Date.now()}`;
+    const newTab: ConversationTab = {
+      id: newId,
+      label: `Topic ${tabCounter.current}`,
+      messages: [makeWelcomeMessage()],
+    };
+    setTabs(prev => [...prev, newTab]);
+    setActiveConvId(newId);
+  }, []);
+
+  const handleCloseTab = useCallback((tabId: string) => {
+    setTabs(prev => {
+      const next = prev.filter(t => t.id !== tabId);
+      if (next.length === 0) return prev;
+      if (activeConvId === tabId) {
+        setActiveConvId(next[next.length - 1].id);
+      }
+      return next;
+    });
+  }, [activeConvId]);
+
+  // Auto-rename tab based on first user message
+  const autoRenameTab = useCallback((msg: string) => {
+    setTabs(prev => prev.map(t => {
+      if (t.id !== activeConvId) return t;
+      // Only rename if still has default name
+      if (!t.label.startsWith('Topic') && t.label !== 'General') return t;
+      // If the tab only has the welcome message, rename it
+      const userMsgCount = t.messages.filter(m => m.role === 'user').length;
+      if (userMsgCount > 0) return t;
+      const label = msg.length > 20 ? msg.slice(0, 20) + '…' : msg;
+      return { ...t, label };
+    }));
+  }, [activeConvId]);
 
   // Listen for concept-click dispatches from 5W1H panels
   const handleSendRef = useRef<(text?: string) => Promise<void>>();
@@ -214,43 +314,42 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     setInput('');
     setError(null);
     setIsGeneratingVisual(true);
+    autoRenameTab(`🎨 ${topic}`);
 
     const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: `🎨 Generate visual: ${topic}` };
-    setMessages(prev => [...prev, userMsg]);
+    updateMessages(prev => [...prev, userMsg]);
 
-    // Add a loading placeholder
     const loadingId = 'visual-loading-' + Date.now();
-    setMessages(prev => [...prev, { id: loadingId, role: 'assistant', content: '🔄 Generating visual diagram... This may take a few seconds.' }]);
+    updateMessages(prev => [...prev, { id: loadingId, role: 'assistant', content: '🔄 Generating visual diagram... This may take a few seconds.' }]);
 
     try {
       const result = await generateVisual({ concept: topic, moduleTitle, context: activeTab });
 
       if (result.error) {
-        setMessages(prev => prev.map(m => m.id === loadingId
+        updateMessages(prev => prev.map(m => m.id === loadingId
           ? { ...m, content: `⚠️ ${result.error}` }
           : m
         ));
       } else {
-        setMessages(prev => prev.map(m => m.id === loadingId
+        updateMessages(prev => prev.map(m => m.id === loadingId
           ? { ...m, content: result.text || `Here's the visual diagram for **${topic}**:`, image: result.image }
           : m
         ));
       }
     } catch {
-      setMessages(prev => prev.map(m => m.id === loadingId
+      updateMessages(prev => prev.map(m => m.id === loadingId
         ? { ...m, content: '⚠️ Failed to generate visual. Please try again.' }
         : m
       ));
     } finally {
       setIsGeneratingVisual(false);
     }
-  }, [input, isLoading, isGeneratingVisual, moduleTitle, activeTab]);
+  }, [input, isLoading, isGeneratingVisual, moduleTitle, activeTab, updateMessages, autoRenameTab]);
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
     if (!msg || isLoading) return;
 
-    // Auto-detect visual requests and route to visual generator
     const visualPatterns = /^(generate\s+visual|draw|diagram|visuali[sz]e|show\s+me\s+a\s+(diagram|visual|chart|flow)|create\s+(a\s+)?(visual|diagram))/i;
     if (visualPatterns.test(msg)) {
       const concept = msg.replace(visualPatterns, '').trim() || msg;
@@ -260,9 +359,10 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
     setInput('');
     setError(null);
+    autoRenameTab(msg);
 
     const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: msg };
-    setMessages(prev => [...prev, userMsg]);
+    updateMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
     let assistantContent = '';
@@ -272,7 +372,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
     const upsert = (chunk: string) => {
       assistantContent += chunk;
-      setMessages(prev => {
+      updateMessages(prev => {
         const last = prev[prev.length - 1];
         if (last?.role === 'assistant' && last.id.startsWith('stream-')) {
           return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m);
@@ -293,9 +393,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language]);
+  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
 
-  // Keep ref updated for dispatch listener
   useEffect(() => {
     handleSendRef.current = handleSend;
   }, [handleSend]);
@@ -374,6 +473,15 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               </button>
             </div>
           </div>
+
+          {/* Topic Tabs */}
+          <TabBar
+            tabs={tabs}
+            activeTabId={activeConvId}
+            onSelect={setActiveConvId}
+            onAdd={handleAddTab}
+            onClose={handleCloseTab}
+          />
 
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
