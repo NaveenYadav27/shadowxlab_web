@@ -58,6 +58,7 @@ export function getSimulatorCategory(key: TeachingSimulatorKey): SimulatorCatego
   const socTrainingKeys: TeachingSimulatorKey[] = [
     'asset-inventory', 'business-impact', 'role-simulator',
     'attack-chain', 'log-explorer', 'classification', 'risk-control', 'endpoint-explorer',
+    'cia-classifier',
   ];
   return socTrainingKeys.includes(key) ? 'soc-training' : 'cyberops';
 }

@@ -64,6 +64,7 @@ const SIMULATOR_COMPONENTS: Record<TeachingSimulatorKey, React.LazyExoticCompone
   'classification': DataClassificationEngine,
   'risk-control': RiskControlEngine,
   'endpoint-explorer': EndpointExplorer,
+  'cia-classifier': CIAAlertClassifier,
 };
 
 type CourseKey = 'soc' | 'ccna' | 'msec' | 'itsm' | 'linux';
