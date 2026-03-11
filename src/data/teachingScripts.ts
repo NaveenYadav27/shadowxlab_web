@@ -1478,7 +1478,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll balance competing demands: evidence vs recovery vs communication",
           "You'll learn that communication must be accurate, timely, and audience-appropriate",
           "Documentation during IR becomes the official record — quality matters"
-        ]
+        ],
+        visualCue: "Open the SIEM Console, EDR Console, and Ticketing System for full incident response simulation workflow"
       },
       {
         title: "Communicating with Different Stakeholders",
