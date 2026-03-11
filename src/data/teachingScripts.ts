@@ -1278,7 +1278,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn known-good process chains vs suspicious ones",
           "You'll understand that unexpected parent programs are strong attack indicators",
           "Process tree analysis is one of the most satisfying detective skills in SOC work"
-        ]
+        ],
+        visualCue: "Launch the EDR Console with process investigation and process tree visualization"
       },
       {
         title: "Building an Attack Timeline",
