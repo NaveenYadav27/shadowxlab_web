@@ -93,7 +93,6 @@ const SOCEnvironmentModule3: React.FC = () => {
         </div>
       </main>
       <Footer />
-      <SOCMentorPanel activeTab={activeTab} />
     </div>
   );
 };
