@@ -3,7 +3,7 @@ import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
-import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
+
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { ModuleInvestigationLab } from '@/simulation/soc-training/components/ModuleInvestigationLab';
 import { MODULE_TABS } from '@/simulation/soc-training/components/ModuleSimulatorTabs';
@@ -225,7 +225,6 @@ const SOCEnvironmentGeneric: React.FC = () => {
         </div>
       </main>
       <Footer />
-      <SOCMentorPanel activeTab={activeTab} moduleId={moduleId} moduleTitle={mod.title} stage={stage.name} />
     </div>
   );
 };

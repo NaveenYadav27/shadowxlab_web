@@ -3,7 +3,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { NetworkTrafficAnalyzer } from '@/simulation/soc-training/components/NetworkTrafficAnalyzer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
-import { SOCMentorPanel } from '@/components/mentor/SOCMentorPanel';
+
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE3_KB_TOPICS } from '@/simulation/soc-training/data/module3Data';
 import { modules } from '@/data/modules';
@@ -93,7 +93,6 @@ const SOCEnvironmentModule3: React.FC = () => {
         </div>
       </main>
       <Footer />
-      <SOCMentorPanel activeTab={activeTab} />
     </div>
   );
 };
