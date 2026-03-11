@@ -269,23 +269,6 @@ const Reviews = () => {
         </div>
       </section>
 
-      {/* Trustpilot Widget */}
-      <section className="py-8 border-t border-border/50">
-        <div className="container mx-auto px-4">
-          <div
-            ref={trustpilotRef}
-            className="trustpilot-widget"
-            data-locale="en-US"
-            data-template-id="56278e9abfbbba0bdcd568bc"
-            data-businessunit-id="69918dfacd2640ab9bfd070d"
-            data-style-height="52px"
-            data-style-width="100%"
-            data-token="58ae904a-6fb4-46f1-9572-30c2ad82f2c8"
-          >
-            <a href="https://www.trustpilot.com/review/shadowxlab.com" target="_blank" rel="noopener">Trustpilot</a>
-          </div>
-        </div>
-      </section>
 
       {/* CTA Section */}
       <section className="py-16 bg-secondary/20 border-t border-border/50">
