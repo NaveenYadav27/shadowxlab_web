@@ -139,7 +139,9 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn to document your reasoning — 'why this tier' matters as much as 'which tier'",
           "You'll identify which alerts need cross-team coordination",
           "This exercise builds the decision-making muscle you'll use every day as an analyst"
-        ]
+        ],
+        visualCue: "Use the SOC Role Simulator to practice routing alerts to the correct SOC tier",
+        mentorTip: "Open the Ticketing System alongside the role simulator for realistic handover practice"
       },
       {
         title: "Module 1 Knowledge Check",
