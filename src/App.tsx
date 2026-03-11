@@ -100,7 +100,7 @@ const App = () => (
             <BrowserRouter>
               <Routes>
                 {/* ══════ PUBLIC ROUTES ══════ */}
-                <Route path="/" element={<Index />} />
+                <Route path="/" element={<ProtectedRoute><ErrorBoundary><Curriculum /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/about" element={<About />} />
                 <Route path="/bootcamp" element={<Bootcamp />} />
                 <Route path="/demo" element={<Demo />} />

@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Shield, Home, BookOpen, FlaskConical, Wrench,
   Target, BarChart3, Info, User, LogOut, ShieldCheck, ChevronDown,
-  Monitor, Play, GraduationCap
+  Monitor, Play, GraduationCap, LifeBuoy
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,7 @@ const approvedNavItems = [
   { label: "University", path: "/university", icon: GraduationCap },
   { label: "Labs", path: "/labs", icon: FlaskConical },
   { label: "Assessment", path: "/assessment", icon: BarChart3 },
+  { label: "Support", path: "/support", icon: LifeBuoy },
 ];
 
 const adminMoreItems = [

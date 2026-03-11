@@ -33,6 +33,7 @@ const approvedNavItems = [
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
+  { label: "Support", path: "/support" },
 ];
 
 // Admin-only extra pages in More dropdown
