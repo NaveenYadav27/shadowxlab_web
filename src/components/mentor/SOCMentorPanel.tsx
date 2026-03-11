@@ -31,6 +31,7 @@ const LANGUAGES = [
   { code: 'ru', label: 'Русский (Russian)' },
 ];
 
+interface MentorMessage {
   id: string;
   role: 'assistant' | 'user';
   content: string;
