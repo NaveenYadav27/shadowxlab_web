@@ -229,7 +229,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll understand parent-child process relationships",
           "This baseline becomes your reference for every endpoint alert you'll handle"
         ],
-        mentorTip: "Pause and try building your own baseline before watching the solution."
+        mentorTip: "Pause and try building your own baseline before watching the solution.",
+        visualCue: "Launch the Endpoint Explorer with OS comparison mode to build your process baseline"
       },
       {
         title: "How Asset Databases Make You Faster",
