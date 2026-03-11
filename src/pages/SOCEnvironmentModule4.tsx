@@ -33,6 +33,7 @@ const overviewData: ModuleOverviewData = {
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'risk', label: 'Risk-Control Engine', icon: ShieldAlert },
+  { id: 'cia', label: 'CIA Alert Classifier', icon: Shield },
 ];
 
 const SOCEnvironmentModule4: React.FC = () => {
