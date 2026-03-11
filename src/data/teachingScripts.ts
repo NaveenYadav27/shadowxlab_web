@@ -775,7 +775,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll learn that what happened BEFORE and AFTER matters as much as the event itself",
           "You'll discover that the same event at 9 AM vs 3 AM tells very different stories",
           "This is the exact type of investigation you'll do daily as an L1 analyst"
-        ]
+        ],
+        visualCue: "Launch the SIEM Console to investigate Windows event log sequences and detect brute force patterns"
       },
       {
         title: "Linux Authentication Logs",
