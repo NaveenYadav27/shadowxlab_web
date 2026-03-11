@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { RiskControlEngine } from '@/simulation/soc-training/components/RiskControlEngine';
+import { CIAAlertClassifier } from '@/simulation/soc-training/components/CIAAlertClassifier';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
 
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { MODULE4_KB_TOPICS } from '@/simulation/soc-training/data/module4Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { ShieldAlert, BookOpen, Activity, ArrowLeft } from 'lucide-react';
+import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const mod = modules[3];
@@ -32,6 +33,7 @@ const overviewData: ModuleOverviewData = {
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'risk', label: 'Risk-Control Engine', icon: ShieldAlert },
+  { id: 'cia', label: 'CIA Alert Classifier', icon: Shield },
 ];
 
 const SOCEnvironmentModule4: React.FC = () => {
@@ -89,7 +91,7 @@ const SOCEnvironmentModule4: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} /> : <RiskControlEngine />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE4_KB_TOPICS} /> : activeTab === 'cia' ? <CIAAlertClassifier /> : <RiskControlEngine />}
         </div>
       </main>
       <Footer />
