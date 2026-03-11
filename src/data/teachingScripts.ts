@@ -674,7 +674,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll handle edge cases like multi-line logs and encoded data",
           "Parsing speed directly impacts how many alerts you can handle per shift"
         ],
-        mentorTip: "Time yourself. In production, you'll parse hundreds of logs during a single investigation."
+        mentorTip: "Time yourself. In production, you'll parse hundreds of logs during a single investigation.",
+        visualCue: "Open the Log Explorer Timeline to parse raw log entries across syslog, Windows Event, JSON, and CEF formats"
       },
       {
         title: "Which Log Source to Check First",
