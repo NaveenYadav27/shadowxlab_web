@@ -1795,7 +1795,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll deliver a structured briefing: situation → impact → actions → needs → timeline",
           "You'll practice concise communication — 5 minutes maximum",
           "Confident briefing skills accelerate career advancement"
-        ]
+        ],
+        visualCue: "Open the Business Impact Console to prepare executive-level briefing with financial impact data"
       },
       {
         title: "Module 17 Debrief",
