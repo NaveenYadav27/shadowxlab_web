@@ -270,7 +270,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage]);
+  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language]);
 
   // Keep ref updated for dispatch listener
   useEffect(() => {
