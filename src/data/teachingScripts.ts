@@ -1076,7 +1076,8 @@ export const teachingScripts: TeachingScript[] = [
           "You'll verify understanding actively — not just receive passively",
           "Good handover skills make you immediately valuable to any SOC team"
         ],
-        mentorTip: "First show what a bad handover looks like — then demonstrate the proper way."
+        mentorTip: "First show what a bad handover looks like — then demonstrate the proper way.",
+        visualCue: "Open the Ticketing System and shift handover template for structured documentation practice"
       },
       {
         title: "SLA Management — Meeting Your Deadlines",
