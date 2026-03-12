@@ -213,7 +213,7 @@ const InteractiveCue: React.FC<{
   );
 };
 
-// Section card with live simulator support
+// Section card with presentation mode support
 const SectionCard: React.FC<{
   section: TeachingSection;
   index: number;
@@ -222,8 +222,8 @@ const SectionCard: React.FC<{
   activeSimulator: TeachingSimulatorKey | null;
   onLaunchSimulator: (key: TeachingSimulatorKey, label: string) => void;
   onCloseSimulator: () => void;
-}> = ({ section, index, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator }) => {
-  // Detect which simulator this section's cues point to
+  presentationMode: boolean;
+}> = ({ section, index, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator, presentationMode }) => {
   const visualMapping = section.visualCue ? detectSimulatorFromText(section.visualCue) : null;
   const tipMapping = section.mentorTip ? detectSimulatorFromText(section.mentorTip) : null;
   const sectionSimulatorKey = visualMapping?.key || tipMapping?.key || null;
@@ -246,17 +246,19 @@ const SectionCard: React.FC<{
           {sectionIcons[section.type]}
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{section.type}</span>
           <span className="text-xs text-muted-foreground">#{index + 1}</span>
-          <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded", depth.bgColor, depth.color)}>
-            {depth.label}
-          </span>
+          {!presentationMode && (
+            <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded", depth.bgColor, depth.color)}>
+              {depth.label}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
-          {(visualMapping || tipMapping) && (
+          {!presentationMode && (visualMapping || tipMapping) && (
             <span className="flex items-center gap-1 text-[9px] font-mono text-cyan-400/60 bg-cyan-500/10 px-1.5 py-0.5 rounded">
               <Monitor className="w-2.5 h-2.5" /> LIVE
             </span>
           )}
-          {alignment.canIncludeToolDemo && (
+          {!presentationMode && alignment.canIncludeToolDemo && (
             <span className="text-[9px] font-mono text-emerald-400/60 bg-emerald-500/10 px-1.5 py-0.5 rounded">
               DEMO OK
             </span>
@@ -267,33 +269,45 @@ const SectionCard: React.FC<{
           </div>
         </div>
       </div>
-      <h4 className="text-sm font-bold text-foreground mb-2">{section.title}</h4>
+      <h4 className={cn("font-bold text-foreground mb-2", presentationMode ? "text-base" : "text-sm")}>{section.title}</h4>
 
       {isActive && (
         <div className="space-y-3 mt-3 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
-          {/* Pacing & Delivery Guide */}
-          <div className="bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/20">
-            <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider mb-1">🎯 Trainer Pacing Guide</p>
-            <p className="text-xs text-foreground/80">{alignment.pacingGuide}</p>
-            {alignment.deliveryHints.length > 0 && (
-              <div className="mt-1.5 space-y-0.5">
-                {alignment.deliveryHints.map((hint, h) => (
-                  <p key={h} className="text-[10px] text-muted-foreground">{hint}</p>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Pacing & Delivery Guide — hidden in presentation mode */}
+          {!presentationMode && (
+            <div className="bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/20">
+              <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider mb-1">🎯 Trainer Pacing Guide</p>
+              <p className="text-xs text-foreground/80">{alignment.pacingGuide}</p>
+              {alignment.deliveryHints.length > 0 && (
+                <div className="mt-1.5 space-y-0.5">
+                  {alignment.deliveryHints.map((hint, h) => (
+                    <p key={h} className="text-[10px] text-muted-foreground">{hint}</p>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
+          {/* Speaker Notes — always visible, larger in presentation mode */}
           <div className="bg-card/80 rounded-lg p-3 border border-border/30">
-            <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
-            <p className="text-sm text-foreground/90 leading-relaxed">{section.speakerNotes}</p>
+            {!presentationMode && (
+              <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
+            )}
+            <p className={cn(
+              "text-foreground/90 leading-relaxed",
+              presentationMode ? "text-base" : "text-sm"
+            )}>{section.speakerNotes}</p>
           </div>
 
+          {/* Key Points — always visible */}
           <div>
             <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Key Points</p>
             <ul className="space-y-1">
               {section.keyPoints.map((point, i) => (
-                <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
+                <li key={i} className={cn(
+                  "flex items-start gap-2 text-muted-foreground",
+                  presentationMode ? "text-sm" : "text-xs"
+                )}>
                   <span className="text-primary mt-0.5">▸</span>
                   <span>{point}</span>
                 </li>
@@ -301,7 +315,8 @@ const SectionCard: React.FC<{
             </ul>
           </div>
 
-          {section.mentorTip && (
+          {/* Mentor tips & visual cues — hidden in presentation mode */}
+          {!presentationMode && section.mentorTip && (
             <InteractiveCue
               text={section.mentorTip}
               type="tip"
@@ -310,13 +325,36 @@ const SectionCard: React.FC<{
             />
           )}
 
-          {section.visualCue && (
+          {!presentationMode && section.visualCue && (
             <InteractiveCue
               text={section.visualCue}
               type="visual"
               activeSimulator={activeSimulator}
               onLaunch={onLaunchSimulator}
             />
+          )}
+
+          {/* In presentation mode, show simulator launch buttons without tip text */}
+          {presentationMode && sectionSimulatorKey && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-7 text-xs gap-1.5 font-mono',
+                  showingSimulator
+                    ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
+                    : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
+                )}
+                onClick={() => onLaunchSimulator(sectionSimulatorKey, simulatorLabel)}
+              >
+                {showingSimulator ? (
+                  <><Monitor className="w-3 h-3" /> Viewing {simulatorLabel}</>
+                ) : (
+                  <><Play className="w-3 h-3" /> Launch {simulatorLabel}</>
+                )}
+              </Button>
+            </div>
           )}
 
           {/* Embedded simulator */}
@@ -328,10 +366,12 @@ const SectionCard: React.FC<{
             />
           )}
 
-          {/* Transition cue */}
-          <div className="pt-2 border-t border-border/20">
-            <p className="text-[10px] text-muted-foreground italic">→ {alignment.transitionCue}</p>
-          </div>
+          {/* Transition cue — hidden in presentation mode */}
+          {!presentationMode && (
+            <div className="pt-2 border-t border-border/20">
+              <p className="text-[10px] text-muted-foreground italic">→ {alignment.transitionCue}</p>
+            </div>
+          )}
         </div>
       )}
     </div>
