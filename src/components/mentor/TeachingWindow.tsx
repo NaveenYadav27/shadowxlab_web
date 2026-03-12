@@ -501,7 +501,7 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   };
 
   const sectionDurationSec = currentSectionDuration();
-
+  const timerProgress = Math.min((timerSeconds / sectionDurationSec) * 100, 100);
 
 
   if (!isOpen) {
