@@ -7,6 +7,9 @@
 import { module3Deep } from './deepContent/module3';
 import { module4Deep } from './deepContent/module4';
 import { module5to8Deep } from './deepContent/module5to8';
+import { module9to12Deep } from './deepContent/module9to12';
+import { module13to16Deep } from './deepContent/module13to16';
+import { module17to19Deep } from './deepContent/module17to19';
 
 export interface ContentBlock {
   /** Seconds into the section when this block starts */
@@ -30,6 +33,9 @@ export const teachingDeepContent: Record<string, SectionDeepContent> = {
   ...module3Deep,
   ...module4Deep,
   ...module5to8Deep,
+  ...module9to12Deep,
+  ...module13to16Deep,
+  ...module17to19Deep,
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MODULE 0 — Welcome to ShadowXLab
