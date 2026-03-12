@@ -609,24 +609,26 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
         <div className="flex-1 flex overflow-hidden">
           {/* Left: Overview */}
           <div className="w-80 border-r border-border/30 overflow-y-auto p-4 space-y-4 flex-shrink-0">
-            <div className="space-y-3">
-              <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
-                <p className="text-xs font-semibold text-amber-400 mb-1 uppercase tracking-wider">Objective</p>
-                <p className="text-xs text-foreground/80 leading-relaxed">{script.objective}</p>
+            {!presentationMode && (
+              <div className="space-y-3">
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-amber-400 mb-1 uppercase tracking-wider">Objective</p>
+                  <p className="text-xs text-foreground/80 leading-relaxed">{script.objective}</p>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Audience Setup</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{script.audienceSetup}</p>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Prerequisite Check</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{script.prerequisiteCheck}</p>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Duration</p>
+                  <p className="text-xs text-muted-foreground">{script.totalDuration} • {script.sections.length} sections</p>
+                </div>
               </div>
-              <div className="bg-secondary/30 rounded-lg p-3">
-                <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Audience Setup</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{script.audienceSetup}</p>
-              </div>
-              <div className="bg-secondary/30 rounded-lg p-3">
-                <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Prerequisite Check</p>
-                <p className="text-xs text-muted-foreground leading-relaxed">{script.prerequisiteCheck}</p>
-              </div>
-              <div className="bg-secondary/30 rounded-lg p-3">
-                <p className="text-xs font-semibold text-foreground mb-1 uppercase tracking-wider">Duration</p>
-                <p className="text-xs text-muted-foreground">{script.totalDuration} • {script.sections.length} sections</p>
-              </div>
-            </div>
+            )}
 
             <div className="border-t border-border/30 pt-3">
               <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wider">Section Flow</p>
