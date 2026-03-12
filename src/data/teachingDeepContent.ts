@@ -33,6 +33,9 @@ export const teachingDeepContent: Record<string, SectionDeepContent> = {
   ...module3Deep,
   ...module4Deep,
   ...module5to8Deep,
+  ...module9to12Deep,
+  ...module13to16Deep,
+  ...module17to19Deep,
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MODULE 0 — Welcome to ShadowXLab
