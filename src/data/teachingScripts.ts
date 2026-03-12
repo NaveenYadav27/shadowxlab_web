@@ -53,6 +53,20 @@ export const teachingScripts: TeachingScript[] = [
         visualCue: "Show the ShadowXLab Dashboard overview on screen"
       },
       {
+        title: "Mission Context — Entering the SOC Environment",
+        type: "concept",
+        duration: "7 min",
+        speakerNotes: "Imagine this is your first day as a SOC Analyst inside a real company security operations center. Around you, screens display live alerts, network traffic maps, and system health dashboards. SOC teams monitor these alerts, logs, and threats 24/7 — they never stop. ShadowXLab is not just a video course. It is a simulated enterprise security environment designed to help you understand how SOC teams actually operate. Throughout this program, you will learn how to observe system behavior, investigate alerts, and understand attacker activity — the same skills real analysts use every day.",
+        keyPoints: [
+          "Imagine your first day inside a real Security Operations Center",
+          "SOC teams monitor alerts, logs, and threats around the clock",
+          "ShadowXLab simulates the environment where real cybersecurity teams operate",
+          "You will learn to observe, investigate, and understand attacker activity"
+        ],
+        mentorTip: "Set the immersion — ask learners to visualize themselves walking into a SOC for the first time. What would they see? What would they hear?",
+        visualCue: "Show the SIEM Console with live alert feeds to set the operational atmosphere"
+      },
+      {
         title: "Understanding the ShadowXLab Platform",
         type: "concept",
         duration: "15 min",
@@ -118,6 +132,19 @@ export const teachingScripts: TeachingScript[] = [
         ]
       },
       {
+        title: "Understanding Your Learning Journey",
+        type: "concept",
+        duration: "5 min",
+        speakerNotes: "Before we look at the full module roadmap, let me explain how cybersecurity skills develop. They build step by step. This program starts with foundational infrastructure knowledge — systems, networking, and enterprise environments. Then it progresses toward monitoring, logs, threat detection, and security investigations. By the end of this journey, you will understand how SOC analysts detect and investigate cyber threats. Each module builds toward the ability to investigate real security incidents.",
+        keyPoints: [
+          "Cybersecurity skills develop step by step, not all at once",
+          "We start with foundational infrastructure knowledge — systems, networking, environments",
+          "Then progress to monitoring, logs, threat detection, and investigations",
+          "Each module builds toward the ability to investigate real security incidents"
+        ],
+        mentorTip: "Reassure learners — no one is expected to understand everything immediately. The journey is designed to build confidence gradually."
+      },
+      {
         title: "The 19-Module SOC Journey",
         type: "concept",
         duration: "20 min",
@@ -172,11 +199,12 @@ export const teachingScripts: TeachingScript[] = [
         title: "Preparing for Module 1",
         type: "closer",
         duration: "5 min",
-        speakerNotes: "Now that you understand how the platform works and what the journey looks like, we are ready to begin the first technical module. Before defending an organization, we must understand what systems exist inside that organization. So in the next module we will explore enterprise infrastructure, digital assets, and the role of SOC teams in protecting them. Welcome again to ShadowXLab. Let's begin Module 1 — Enterprise Context & SOC Mission.",
+        speakerNotes: "Now that you understand how the platform works and what the journey looks like, we are ready to begin the first technical module. Before defending an organization, we must understand what systems exist inside that organization. So in the next module we will explore enterprise infrastructure, digital assets, and the role of SOC teams in protecting them. ShadowXLab is designed to bridge the gap between cybersecurity theory and real operational security environments. The goal of this platform is to prepare you to understand how cybersecurity operations work in the real world. Welcome again to ShadowXLab. Let's begin Module 1 — Enterprise Context & SOC Mission.",
         keyPoints: [
           "You now understand the ShadowXLab platform and its learning tools",
           "You know how the 19 modules connect as a SOC operations journey",
           "Module 1 will introduce enterprise infrastructure and the SOC mission",
+          "ShadowXLab bridges the gap between cybersecurity theory and real operational environments",
           "You are ready to start your SOC analyst career journey"
         ]
       }
