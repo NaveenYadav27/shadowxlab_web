@@ -53,6 +53,20 @@ export const teachingScripts: TeachingScript[] = [
         visualCue: "Show the ShadowXLab Dashboard overview on screen"
       },
       {
+        title: "Mission Context — Entering the SOC Environment",
+        type: "concept",
+        duration: "7 min",
+        speakerNotes: "Imagine this is your first day as a SOC Analyst inside a real company security operations center. Around you, screens display live alerts, network traffic maps, and system health dashboards. SOC teams monitor these alerts, logs, and threats 24/7 — they never stop. ShadowXLab is not just a video course. It is a simulated enterprise security environment designed to help you understand how SOC teams actually operate. Throughout this program, you will learn how to observe system behavior, investigate alerts, and understand attacker activity — the same skills real analysts use every day.",
+        keyPoints: [
+          "Imagine your first day inside a real Security Operations Center",
+          "SOC teams monitor alerts, logs, and threats around the clock",
+          "ShadowXLab simulates the environment where real cybersecurity teams operate",
+          "You will learn to observe, investigate, and understand attacker activity"
+        ],
+        mentorTip: "Set the immersion — ask learners to visualize themselves walking into a SOC for the first time. What would they see? What would they hear?",
+        visualCue: "Show the SIEM Console with live alert feeds to set the operational atmosphere"
+      },
+      {
         title: "Understanding the ShadowXLab Platform",
         type: "concept",
         duration: "15 min",
