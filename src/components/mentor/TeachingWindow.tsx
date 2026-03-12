@@ -1,9 +1,9 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
 import {
   X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users,
   MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation,
-  Play, Minimize2, Monitor, Terminal, ExternalLink
+  Play, Pause, Minimize2, Monitor, Terminal, ExternalLink, Timer, Eye, EyeOff
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
 import { getTimeAlignment, getDepthLabel } from '@/lib/teachingTimeAlignment';
