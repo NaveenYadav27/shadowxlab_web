@@ -333,8 +333,19 @@ const SectionCard: React.FC<{
               onClose={onCloseSimulator}
             />
           )}
+
+          {/* Transition cue */}
+          {(() => {
+            const a = getTimeAlignment(section);
+            return (
+              <div className="pt-2 border-t border-border/20">
+                <p className="text-[10px] text-muted-foreground italic">→ {a.transitionCue}</p>
+              </div>
+            );
+          })()}
         </div>
       )}
+      {/* Close the IIFE fragment */}
     </div>
   );
 };

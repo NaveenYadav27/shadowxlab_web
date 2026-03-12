@@ -547,6 +547,13 @@ const ModuleDetail = () => {
           </section>
         )}
 
+        {/* Tool Simulator & Real Tool Lab */}
+        <section className="py-8 bg-card/20">
+          <div className="container mx-auto px-4">
+            <ToolSimulatorLab moduleId={moduleId} />
+          </div>
+        </section>
+
         {/* Content Sections — toggled between Concept and AstraNova */}
         <section className="py-16 bg-card/30">
           <div className="container mx-auto px-4">
