@@ -239,32 +239,61 @@ const SectionCard: React.FC<{
         isActive ? 'bg-primary/10 border border-primary/30 shadow-md' : 'bg-secondary/30 hover:bg-secondary/50'
       )}
     >
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          {sectionIcons[section.type]}
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{section.type}</span>
-          <span className="text-xs text-muted-foreground">#{index + 1}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {(visualMapping || tipMapping) && (
-            <span className="flex items-center gap-1 text-[9px] font-mono text-cyan-400/60 bg-cyan-500/10 px-1.5 py-0.5 rounded">
-              <Monitor className="w-2.5 h-2.5" /> LIVE
-            </span>
-          )}
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock className="w-3 h-3" />
-            {section.duration}
-          </div>
-        </div>
-      </div>
-      <h4 className="text-sm font-bold text-foreground mb-2">{section.title}</h4>
+      {(() => {
+        const alignment = getTimeAlignment(section);
+        const depth = getDepthLabel(alignment.depthLevel);
+        return (
+          <>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                {sectionIcons[section.type]}
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{section.type}</span>
+                <span className="text-xs text-muted-foreground">#{index + 1}</span>
+                <span className={cn("text-[9px] font-mono px-1.5 py-0.5 rounded", depth.bgColor, depth.color)}>
+                  {depth.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {(visualMapping || tipMapping) && (
+                  <span className="flex items-center gap-1 text-[9px] font-mono text-cyan-400/60 bg-cyan-500/10 px-1.5 py-0.5 rounded">
+                    <Monitor className="w-2.5 h-2.5" /> LIVE
+                  </span>
+                )}
+                {alignment.canIncludeToolDemo && (
+                  <span className="text-[9px] font-mono text-emerald-400/60 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                    DEMO OK
+                  </span>
+                )}
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <Clock className="w-3 h-3" />
+                  {section.duration}
+                </div>
+              </div>
+            </div>
+            <h4 className="text-sm font-bold text-foreground mb-2">{section.title}</h4>
 
-      {isActive && (
-        <div className="space-y-3 mt-3 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
-          <div className="bg-card/80 rounded-lg p-3 border border-border/30">
-            <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
-            <p className="text-sm text-foreground/90 leading-relaxed">{section.speakerNotes}</p>
-          </div>
+            {isActive && (
+              <div className="space-y-3 mt-3 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
+                {/* Pacing & Delivery Guide */}
+                <div className="bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/20">
+                  <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider mb-1">🎯 Trainer Pacing Guide</p>
+                  <p className="text-xs text-foreground/80">{alignment.pacingGuide}</p>
+                  {alignment.deliveryHints.length > 0 && (
+                    <div className="mt-1.5 space-y-0.5">
+                      {alignment.deliveryHints.map((hint, h) => (
+                        <p key={h} className="text-[10px] text-muted-foreground">{hint}</p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-card/80 rounded-lg p-3 border border-border/30">
+                  <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
+                  <p className="text-sm text-foreground/90 leading-relaxed">{section.speakerNotes}</p>
+                </div>
+          </>
+        );
+      })()}
 
           <div>
             <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Key Points</p>
