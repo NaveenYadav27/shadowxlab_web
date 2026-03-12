@@ -529,6 +529,50 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {/* Presentation Mode Toggle */}
+          <button
+            onClick={() => setPresentationMode(m => !m)}
+            className={cn(
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono transition-colors border",
+              presentationMode
+                ? "bg-primary/20 text-primary border-primary/30"
+                : "bg-secondary/50 text-muted-foreground border-border/30 hover:bg-secondary"
+            )}
+            title={presentationMode ? "Switch to Trainer Mode" : "Switch to Presentation Mode"}
+          >
+            {presentationMode ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+            {presentationMode ? "Presenting" : "Trainer"}
+          </button>
+
+          {/* Section Timer */}
+          <div className="flex items-center gap-1.5 bg-secondary/50 border border-border/30 rounded-md px-2 py-1">
+            <button onClick={toggleTimer} className="p-0.5 rounded hover:bg-secondary transition-colors">
+              {timerRunning ? <Pause className="w-3 h-3 text-amber-400" /> : <Play className="w-3 h-3 text-primary" />}
+            </button>
+            <div className="flex items-center gap-1">
+              <Timer className="w-3 h-3 text-muted-foreground" />
+              <span className={cn(
+                "text-[11px] font-mono min-w-[3rem] text-center",
+                timerProgress > 85 ? "text-red-400" : timerProgress > 60 ? "text-amber-400" : "text-foreground"
+              )}>
+                {formatTime(timerSeconds)} / {formatTime(sectionDurationSec)}
+              </span>
+            </div>
+            <button onClick={resetTimer} className="text-[9px] text-muted-foreground hover:text-foreground px-1">
+              ↻
+            </button>
+            {/* Mini progress bar */}
+            <div className="w-12 h-1 bg-secondary rounded-full overflow-hidden">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-all duration-1000",
+                  timerProgress > 85 ? "bg-red-500" : timerProgress > 60 ? "bg-amber-500" : "bg-primary"
+                )}
+                style={{ width: `${timerProgress}%` }}
+              />
+            </div>
+          </div>
+
           {activeSimulator && (
             <span className="flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-md border border-cyan-500/20">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
