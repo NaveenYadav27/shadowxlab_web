@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import {
   X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users,
   MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation,
-  Play, Minimize2, Monitor, Terminal
+  Play, Minimize2, Monitor, Terminal, ExternalLink
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
