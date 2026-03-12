@@ -34,6 +34,7 @@ import { getRequiredTierForModule, canTierAccessModule } from "@/config/roleTier
 import { ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
 import { AstraNovaModuleToggle } from "@/components/modules/AstraNovaModuleToggle";
 import { AstraNovaContextPanel, moduleZoneMapping } from "@/components/astranova/AstraNovaContextPanel";
+import { ToolSimulatorLab } from "@/components/modules/ToolSimulatorLab";
 
 const ModuleDetail = () => {
   // Portal redirect: if user has a portal role, redirect to their portal KB
