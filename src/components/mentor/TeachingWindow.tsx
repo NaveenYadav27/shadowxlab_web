@@ -6,6 +6,7 @@ import {
   Play, Minimize2, Monitor, Terminal, ExternalLink
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
+import { getTimeAlignment, getDepthLabel } from '@/lib/teachingTimeAlignment';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
 import { msecTeachingScripts } from '@/data/msecTeachingScripts';
 import { itsmTeachingScripts } from '@/data/itsmTeachingScripts';
