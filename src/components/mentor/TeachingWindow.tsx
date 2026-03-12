@@ -656,16 +656,18 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
               </div>
             </div>
 
-            <div className="border-t border-border/30 pt-3 space-y-3">
-              <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
-                <p className="text-xs font-semibold text-green-400 mb-1 uppercase tracking-wider">Closing Challenge</p>
-                <p className="text-xs text-foreground/80 leading-relaxed">{script.closingChallenge}</p>
+            {!presentationMode && (
+              <div className="border-t border-border/30 pt-3 space-y-3">
+                <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-green-400 mb-1 uppercase tracking-wider">Closing Challenge</p>
+                  <p className="text-xs text-foreground/80 leading-relaxed">{script.closingChallenge}</p>
+                </div>
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
+                  <p className="text-xs font-semibold text-blue-400 mb-1 uppercase tracking-wider">Transition</p>
+                  <p className="text-xs text-foreground/80 leading-relaxed">{script.transitionToNext}</p>
+                </div>
               </div>
-              <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3">
-                <p className="text-xs font-semibold text-blue-400 mb-1 uppercase tracking-wider">Transition</p>
-                <p className="text-xs text-foreground/80 leading-relaxed">{script.transitionToNext}</p>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right: Active Section Detail */}
