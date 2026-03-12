@@ -132,6 +132,19 @@ export const teachingScripts: TeachingScript[] = [
         ]
       },
       {
+        title: "Understanding Your Learning Journey",
+        type: "concept",
+        duration: "5 min",
+        speakerNotes: "Before we look at the full module roadmap, let me explain how cybersecurity skills develop. They build step by step. This program starts with foundational infrastructure knowledge — systems, networking, and enterprise environments. Then it progresses toward monitoring, logs, threat detection, and security investigations. By the end of this journey, you will understand how SOC analysts detect and investigate cyber threats. Each module builds toward the ability to investigate real security incidents.",
+        keyPoints: [
+          "Cybersecurity skills develop step by step, not all at once",
+          "We start with foundational infrastructure knowledge — systems, networking, environments",
+          "Then progress to monitoring, logs, threat detection, and investigations",
+          "Each module builds toward the ability to investigate real security incidents"
+        ],
+        mentorTip: "Reassure learners — no one is expected to understand everything immediately. The journey is designed to build confidence gradually."
+      },
+      {
         title: "The 19-Module SOC Journey",
         type: "concept",
         duration: "20 min",
