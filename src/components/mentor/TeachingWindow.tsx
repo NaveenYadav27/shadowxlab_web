@@ -413,21 +413,85 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     setActiveSimulator(null);
   };
 
-  const handlePrevSection = () => {
+  const [presentationMode, setPresentationMode] = useState(false);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Calculate current section duration in seconds
+  const currentSectionDuration = useCallback(() => {
+    if (!script) return 600;
+    const section = script.sections[activeSectionIndex];
+    if (!section) return 600;
+    const match = section.duration.match(/(\d+)/);
+    return (match ? parseInt(match[1], 10) : 10) * 60;
+  }, [script, activeSectionIndex]);
+
+  // Timer effect
+  useEffect(() => {
+    if (timerRunning) {
+      timerRef.current = setInterval(() => {
+        setTimerSeconds(prev => {
+          const maxSec = currentSectionDuration();
+          if (prev + 1 >= maxSec) {
+            // Auto-advance to next section
+            if (script && activeSectionIndex < script.sections.length - 1) {
+              setActiveSectionIndex(ai => ai + 1);
+              setActiveSimulator(null);
+              return 0; // reset timer for next section
+            } else {
+              // Last section — stop timer
+              setTimerRunning(false);
+              return maxSec;
+            }
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    } else if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+    };
+  }, [timerRunning, currentSectionDuration, script, activeSectionIndex]);
+
+  // Reset timer when section changes manually
+  const handlePrevSectionWithTimer = () => {
     if (script && activeSectionIndex > 0) {
       setActiveSectionIndex(prev => prev - 1);
       setActiveSimulator(null);
+      setTimerSeconds(0);
     }
   };
 
-  const handleNextSection = () => {
+  const handleNextSectionWithTimer = () => {
     if (script && activeSectionIndex < script.sections.length - 1) {
       setActiveSectionIndex(prev => prev + 1);
       setActiveSimulator(null);
+      setTimerSeconds(0);
     }
   };
 
-  const handleLaunchSimulator = (key: TeachingSimulatorKey, label: string) => {
+  const toggleTimer = () => {
+    if (!timerRunning) {
+      setTimerRunning(true);
+    } else {
+      setTimerRunning(false);
+    }
+  };
+
+  const resetTimer = () => {
+    setTimerRunning(false);
+    setTimerSeconds(0);
+  };
+
+  const formatTime = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
     if (activeSimulator === key) {
       setActiveSimulator(null);
       setActiveSimulatorLabel('');
