@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import {
   X, ChevronLeft, ChevronRight, BookOpen, Clock, Target, Lightbulb, Users,
   MessageSquare, CheckCircle, ArrowRight, GraduationCap, Presentation,
-  Play, Minimize2, Monitor, Terminal
+  Play, Minimize2, Monitor, Terminal, ExternalLink
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
@@ -115,6 +115,11 @@ const LiveSimulatorPanel: React.FC<{
   const Comp = SIMULATOR_COMPONENTS[simulatorKey];
   if (!Comp) return null;
 
+  const handlePopout = () => {
+    const url = `/simulator-popout?sim=${encodeURIComponent(simulatorKey)}&label=${encodeURIComponent(label)}`;
+    window.open(url, `sim_${simulatorKey}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+  };
+
   return (
     <div className="mt-3 rounded-lg border border-cyan-500/20 bg-background/95 overflow-hidden animate-in slide-in-from-top-2 duration-300">
       <div className="flex items-center gap-2 px-3 py-2 bg-cyan-500/10 border-b border-cyan-500/20">
@@ -127,6 +132,9 @@ const LiveSimulatorPanel: React.FC<{
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-[8px] font-mono text-emerald-400">ACTIVE</span>
           </span>
+          <button onClick={handlePopout} className="p-1 rounded hover:bg-secondary/50 transition-colors" title="Open in new window">
+            <ExternalLink className="w-3 h-3 text-cyan-400" />
+          </button>
           <button onClick={onClose} className="p-1 rounded hover:bg-secondary/50 transition-colors">
             <Minimize2 className="w-3 h-3 text-muted-foreground" />
           </button>
@@ -166,23 +174,37 @@ const InteractiveCue: React.FC<{
         <div className="flex-1 min-w-0">
           <p className={cn('text-xs', isTip ? 'text-yellow-200/90' : 'text-cyan-200/90')}>{text}</p>
           {mapping && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                'mt-2 h-6 text-[10px] gap-1.5 font-mono',
-                isActive
-                  ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
-                  : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
-              )}
-              onClick={() => onLaunch(mapping.key, mapping.label)}
-            >
-              {isActive ? (
-                <><Monitor className="w-3 h-3" /> Viewing {mapping.label}</>
-              ) : (
-                <><Play className="w-3 h-3" /> Launch {mapping.label}</>
-              )}
-            </Button>
+            <div className="flex items-center gap-2 mt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-6 text-[10px] gap-1.5 font-mono',
+                  isActive
+                    ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
+                    : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
+                )}
+                onClick={() => onLaunch(mapping.key, mapping.label)}
+              >
+                {isActive ? (
+                  <><Monitor className="w-3 h-3" /> Viewing {mapping.label}</>
+                ) : (
+                  <><Play className="w-3 h-3" /> Launch {mapping.label}</>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-6 text-[10px] gap-1 font-mono border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                onClick={() => {
+                  const url = `/simulator-popout?sim=${encodeURIComponent(mapping.key)}&label=${encodeURIComponent(mapping.label)}`;
+                  window.open(url, `sim_${mapping.key}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+                }}
+                title="Open in new window"
+              >
+                <ExternalLink className="w-3 h-3" />
+              </Button>
+            </div>
           )}
         </div>
       </div>

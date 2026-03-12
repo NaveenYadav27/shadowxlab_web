@@ -62,6 +62,7 @@ import EnterpriseSim from "./pages/EnterpriseSim";
 import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
 import WallMode from "./pages/WallMode";
+import SimulatorPopout from "./pages/SimulatorPopout";
 import KBAlignmentTool from "./pages/KBAlignmentTool";
 import AstraNovaCompany from "./pages/AstraNovaCompany";
 import AstraNovaSOC from "./pages/AstraNovaSOC";
@@ -130,6 +131,7 @@ const App = () => (
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/verify-email" element={<VerifyEmail />} />
                 <Route path="/auth-error" element={<AuthError />} />
+                <Route path="/simulator-popout" element={<SimulatorPopout />} />
 
                 {/* ══════ AUTHENTICATED ROUTES (login required, any status) ══════ */}
                 <Route path="/dashboard" element={
