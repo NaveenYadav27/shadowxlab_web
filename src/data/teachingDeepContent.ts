@@ -7,6 +7,9 @@
 import { module3Deep } from './deepContent/module3';
 import { module4Deep } from './deepContent/module4';
 import { module5to8Deep } from './deepContent/module5to8';
+import { module9to12Deep } from './deepContent/module9to12';
+import { module13to16Deep } from './deepContent/module13to16';
+import { module17to19Deep } from './deepContent/module17to19';
 
 export interface ContentBlock {
   /** Seconds into the section when this block starts */
