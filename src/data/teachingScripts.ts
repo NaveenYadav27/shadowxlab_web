@@ -28,6 +28,163 @@ export interface TeachingScript {
 
 export const teachingScripts: TeachingScript[] = [
   // ===========================
+  // MODULE 0 — Introduction to ShadowXLab Platform
+  // ===========================
+  {
+    moduleId: 0,
+    moduleTitle: "Welcome to ShadowXLab — Understanding Your SOC Analyst Journey",
+    totalDuration: "2 hours",
+    objective: "By the end of this session you will understand what the ShadowXLab platform is, how this SOC Analyst program works, how the 19 modules connect together, how the Teaching Script, AI Mentor, and Simulators help you learn, and how this platform connects learning with real-world SOC operations.",
+    audienceSetup: "Hello everyone. Welcome to ShadowXLab. Before we begin learning about cyber attacks, logs, alerts, or investigations, I want to take a few minutes to explain the platform you are about to use. Because ShadowXLab is not just a video course. It is designed to feel like entering a real Security Operations Center environment.",
+    prerequisiteCheck: "No prerequisites. This is your very first session. This module prepares you for Module 1: Enterprise Context & SOC Mission.",
+    sections: [
+      {
+        title: "Welcome to ShadowXLab",
+        type: "opener",
+        duration: "10 min",
+        speakerNotes: "Hello everyone. Welcome to ShadowXLab. Before we begin learning about cyber attacks, logs, alerts, or investigations, I want to take a few minutes to explain the platform you are about to use. Because ShadowXLab is not just a video course. It is designed to feel like entering a real Security Operations Center environment. Inside real companies, SOC teams work 24/7 to monitor systems, detect threats, and protect business operations. The goal of this platform is to help you understand how those teams actually work.",
+        keyPoints: [
+          "ShadowXLab is designed to simulate a real SOC environment",
+          "SOC teams work 24/7 to monitor, detect, and protect business operations",
+          "This platform bridges the gap between theory and real-world security work",
+          "You will learn how security operations teams actually function"
+        ],
+        mentorTip: "Set the tone — this is not a lecture, it's an orientation into a professional environment.",
+        visualCue: "Show the ShadowXLab Dashboard overview on screen"
+      },
+      {
+        title: "Understanding the ShadowXLab Platform",
+        type: "concept",
+        duration: "15 min",
+        speakerNotes: "When you open ShadowXLab, you will see several important areas. Each part of the platform supports a different part of your learning journey. The Dashboard gives you an overview of your progress. The Curriculum section organizes all 19 modules. CyberOps connects you to operational tools and scenarios. Labs provide hands-on practice environments. Assessment helps you measure your understanding. And the Knowledge Base serves as your reference library. Instead of jumping directly into tools, we start by understanding the environment we are protecting.",
+        keyPoints: [
+          "Dashboard — your progress overview and learning metrics",
+          "Curriculum — organized access to all 19 SOC modules",
+          "CyberOps — operational tools and real-world scenarios",
+          "Labs, Assessment, and Knowledge Base support hands-on learning"
+        ],
+        visualCue: "Navigate through each platform section: Dashboard → Curriculum → CyberOps → Labs"
+      },
+      {
+        title: "The Teaching Script System",
+        type: "concept",
+        duration: "15 min",
+        speakerNotes: "One unique feature you will see in ShadowXLab is the Teaching Script. This system helps guide both the mentor and the learner through each module. Instead of random slides or disconnected lessons, every module follows a structured flow. You will see sections like Objective, Audience Setup, Concept Explanation, Activities, and Knowledge Checks. This structure ensures that every topic is explained clearly and connected to the bigger picture of SOC operations. Think of the Teaching Script as the roadmap for each investigation journey.",
+        keyPoints: [
+          "Every module follows a structured teaching flow",
+          "Sections include Objective, Concept Explanation, Activities, and Knowledge Checks",
+          "The Teaching Script connects every topic to the bigger SOC picture",
+          "Think of it as the roadmap for each investigation journey"
+        ],
+        mentorTip: "Show a live Teaching Script for any module to demonstrate the structured flow."
+      },
+      {
+        title: "The AI SOC Mentor",
+        type: "concept",
+        duration: "15 min",
+        speakerNotes: "Another powerful feature inside the platform is the AI SOC Mentor. While learning, you may sometimes have questions like: Why did this alert trigger? What does this log event mean? What should an analyst do next? The AI Mentor is designed to assist you when you are exploring these questions. It acts like a virtual SOC mentor, helping guide your thinking and understanding. But remember — the goal is not to depend on the AI. The goal is to develop your own investigative thinking.",
+        keyPoints: [
+          "The AI Mentor assists with questions about alerts, logs, and analyst decisions",
+          "It acts as a virtual SOC mentor guiding your thinking",
+          "The goal is to develop your own investigative thinking, not depend on AI",
+          "Use it to explore concepts and verify your understanding"
+        ],
+        visualCue: "Open the AI SOC Mentor and demonstrate asking a sample question"
+      },
+      {
+        title: "The ShadowXLab Simulator",
+        type: "concept",
+        duration: "15 min",
+        speakerNotes: "One of the most important parts of this program is the SOC simulator environment. Inside the simulator, you will encounter situations similar to what analysts see in real SOC environments. For example: Security alerts, Network activity, Log events, and Investigation scenarios. Instead of simply reading about attacks, you will learn how analysts observe signals and interpret them. The simulator helps you understand how different pieces of information connect together.",
+        keyPoints: [
+          "The simulator recreates real SOC scenarios with alerts, logs, and network activity",
+          "You will practice observing signals and interpreting them like a real analyst",
+          "Different pieces of security information connect together in investigations",
+          "Hands-on simulation builds muscle memory for real-world SOC work"
+        ],
+        mentorTip: "Launch a simulator briefly to show learners what they'll be working with.",
+        visualCue: "Open the SIEM Console simulator and show a sample alert view"
+      },
+      {
+        title: "Real-World Connections",
+        type: "concept",
+        duration: "10 min",
+        speakerNotes: "Throughout the platform you will notice something called Real Enterprise Examples. These examples show how security incidents can happen inside real organizations. For example: A suspicious connection from a server. Unexpected login attempts. Unusual data transfer activity. In these situations, SOC analysts must determine whether the activity is normal or a potential threat. These examples help connect theory with real operational thinking.",
+        keyPoints: [
+          "Real Enterprise Examples show how incidents happen in actual organizations",
+          "You will learn to distinguish normal activity from potential threats",
+          "Examples include suspicious connections, login anomalies, and data exfiltration",
+          "These bridge the gap between classroom theory and SOC operations"
+        ]
+      },
+      {
+        title: "The 19-Module SOC Journey",
+        type: "concept",
+        duration: "20 min",
+        speakerNotes: "This SOC program contains 19 modules. But they are not separate topics. They represent stages of how SOC teams work. You can think of them as a journey. First, we build visibility — we learn about assets, infrastructure, and what systems exist in an enterprise environment. Then we move into detection — we explore alerts, logs, and signals that might indicate suspicious activity. Next comes response — we examine how analysts investigate alerts and respond to incidents. Then we explore automation and governance, which help SOC teams operate efficiently. Finally, we reach operational resilience, where SOC teams strengthen defenses and improve their readiness. By the time you complete all 19 modules, you will understand the complete lifecycle of SOC operations.",
+        keyPoints: [
+          "Stage 1: Visibility — understanding assets, infrastructure, and enterprise systems",
+          "Stage 2: Detection — exploring alerts, logs, and suspicious signals",
+          "Stage 3: Response — investigating alerts and handling incidents",
+          "Stage 4: Automation & Governance → Stage 5: Operational Resilience"
+        ],
+        visualCue: "Show the SOC Curriculum Viewer with all 19 modules organized by operational domain"
+      },
+      {
+        title: "SOC Maturity Model",
+        type: "concept",
+        duration: "15 min",
+        speakerNotes: "Another concept you will see inside the platform is the SOC Maturity Model. This model shows how SOC capabilities develop over time. Level 1 is Visibility — understanding infrastructure and recognizing activity signals. Level 2 is Detection — identifying suspicious patterns and alerts. Level 3 is Response — investigating and handling incidents. Level 4 is Automation and Governance — improving processes and efficiency. Level 5 is Operational Resilience — building strong, adaptive cyber defense operations. Each stage helps you gradually move from basic awareness to advanced security thinking.",
+        keyPoints: [
+          "Level 1: Visibility — recognizing infrastructure and activity signals",
+          "Level 2: Detection — identifying suspicious patterns and alerts",
+          "Level 3: Response — investigating and handling incidents",
+          "Level 4: Automation & Governance — improving processes and efficiency",
+          "Level 5: Operational Resilience — building adaptive cyber defense"
+        ]
+      },
+      {
+        title: "Knowledge Checks and Scenarios",
+        type: "activity",
+        duration: "10 min",
+        speakerNotes: "Throughout the modules you will also encounter investigation scenarios, knowledge checks, and practical questions. These are designed to help you practice thinking like a SOC analyst. Instead of memorizing answers, you will learn to evaluate situations and make decisions.",
+        keyPoints: [
+          "Investigation scenarios test your analytical thinking",
+          "Knowledge checks reinforce key concepts after each section",
+          "Practical questions help you evaluate real situations",
+          "Focus on decision-making, not memorization"
+        ]
+      },
+      {
+        title: "The Most Important Skill — Investigation Thinking",
+        type: "discussion",
+        duration: "10 min",
+        speakerNotes: "If there is one skill you should focus on during this program, it is investigation thinking. SOC analysts constantly ask questions. Why did this alert appear? Is this behavior normal? What other signals confirm this activity? Learning to ask the right questions is what separates great analysts from average ones.",
+        keyPoints: [
+          "Investigation thinking is the most critical SOC analyst skill",
+          "Great analysts constantly ask: Why? Is this normal? What confirms this?",
+          "Asking the right questions separates great analysts from average ones",
+          "Every module in this program builds your investigative mindset"
+        ],
+        mentorTip: "Engage learners — ask them what questions they would ask if they saw an unusual login at 3 AM."
+      },
+      {
+        title: "Preparing for Module 1",
+        type: "closer",
+        duration: "5 min",
+        speakerNotes: "Now that you understand how the platform works and what the journey looks like, we are ready to begin the first technical module. Before defending an organization, we must understand what systems exist inside that organization. So in the next module we will explore enterprise infrastructure, digital assets, and the role of SOC teams in protecting them. Welcome again to ShadowXLab. Let's begin Module 1 — Enterprise Context & SOC Mission.",
+        keyPoints: [
+          "You now understand the ShadowXLab platform and its learning tools",
+          "You know how the 19 modules connect as a SOC operations journey",
+          "Module 1 will introduce enterprise infrastructure and the SOC mission",
+          "You are ready to start your SOC analyst career journey"
+        ]
+      }
+    ],
+    closingChallenge: "Before starting Module 1, explore the ShadowXLab platform on your own. Visit the Dashboard, browse the Curriculum, and open the AI Mentor to ask your first question. Familiarize yourself with the environment you will be learning in.",
+    transitionToNext: "Module 1: Enterprise Context & SOC Mission — understanding what we protect and why SOC teams exist."
+  },
+  // ===========================
   // MODULE 1
   // ===========================
   {
