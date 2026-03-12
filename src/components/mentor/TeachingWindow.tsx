@@ -117,7 +117,7 @@ const LiveSimulatorPanel: React.FC<{
 
   const handlePopout = () => {
     const url = `/simulator-popout?sim=${encodeURIComponent(simulatorKey)}&label=${encodeURIComponent(label)}`;
-    window.open(url, `sim_${simulatorKey}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+    window.open(url, '_blank');
   };
 
   return (
