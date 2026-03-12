@@ -697,10 +697,11 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
                   section={section}
                   index={i}
                   isActive={i === activeSectionIndex}
-                  onClick={() => setActiveSectionIndex(i)}
+                  onClick={() => { setActiveSectionIndex(i); setTimerSeconds(0); }}
                   activeSimulator={i === activeSectionIndex ? activeSimulator : null}
                   onLaunchSimulator={handleLaunchSimulator}
                   onCloseSimulator={handleCloseSimulator}
+                  presentationMode={presentationMode}
                 />
               ))}
             </div>
