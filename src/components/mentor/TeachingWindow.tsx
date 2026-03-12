@@ -6,7 +6,8 @@ import {
   Play, Pause, Minimize2, Monitor, Terminal, ExternalLink, Timer, Eye, EyeOff
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
-import { getTimeAlignment, getDepthLabel } from '@/lib/teachingTimeAlignment';
+import { getTimeAlignment, getDepthLabel, parseDuration } from '@/lib/teachingTimeAlignment';
+import { getDeepContent, type ContentBlock } from '@/data/teachingDeepContent';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
 import { msecTeachingScripts } from '@/data/msecTeachingScripts';
 import { itsmTeachingScripts } from '@/data/itsmTeachingScripts';
@@ -213,17 +214,19 @@ const InteractiveCue: React.FC<{
   );
 };
 
-// Section card with presentation mode support
+// Section card with presentation mode support + deep content timer sync
 const SectionCard: React.FC<{
   section: TeachingSection;
   index: number;
+  moduleId: number;
   isActive: boolean;
   onClick: () => void;
   activeSimulator: TeachingSimulatorKey | null;
   onLaunchSimulator: (key: TeachingSimulatorKey, label: string) => void;
   onCloseSimulator: () => void;
   presentationMode: boolean;
-}> = ({ section, index, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator, presentationMode }) => {
+  timerSeconds: number;
+}> = ({ section, index, moduleId, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator, presentationMode, timerSeconds }) => {
   const visualMapping = section.visualCue ? detectSimulatorFromText(section.visualCue) : null;
   const tipMapping = section.mentorTip ? detectSimulatorFromText(section.mentorTip) : null;
   const sectionSimulatorKey = visualMapping?.key || tipMapping?.key || null;
@@ -231,6 +234,24 @@ const SectionCard: React.FC<{
   const simulatorLabel = visualMapping?.label || tipMapping?.label || '';
   const alignment = getTimeAlignment(section);
   const depth = getDepthLabel(alignment.depthLevel);
+
+  // Get time-synced deep content blocks
+  const durationMinutes = parseDuration(section.duration);
+  const contentBlocks = getDeepContent(moduleId, index, section.speakerNotes, durationMinutes);
+
+  // Find the active content block based on timer
+  const activeBlockIndex = isActive
+    ? contentBlocks.reduce((best, block, i) => (block.startSeconds <= timerSeconds ? i : best), 0)
+    : 0;
+
+  const activeBlockRef = React.useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to active block
+  React.useEffect(() => {
+    if (isActive && activeBlockRef.current) {
+      activeBlockRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [isActive, activeBlockIndex]);
 
   return (
     <div
@@ -288,15 +309,55 @@ const SectionCard: React.FC<{
             </div>
           )}
 
-          {/* Speaker Notes — always visible, larger in presentation mode */}
-          <div className="bg-card/80 rounded-lg p-3 border border-border/30">
+          {/* Deep Content Blocks — time-synced with timer */}
+          <div className="space-y-2">
             {!presentationMode && (
-              <p className="text-xs font-semibold text-primary mb-1 uppercase tracking-wider">Speaker Notes</p>
+              <p className="text-xs font-semibold text-primary uppercase tracking-wider">
+                Teaching Content • {contentBlocks.length} segments
+              </p>
             )}
-            <p className={cn(
-              "text-foreground/90 leading-relaxed",
-              presentationMode ? "text-base" : "text-sm"
-            )}>{section.speakerNotes}</p>
+            {contentBlocks.map((block, bi) => {
+              const isActiveBlock = bi === activeBlockIndex;
+              const isPastBlock = bi < activeBlockIndex;
+              const blockMinSec = Math.floor(block.startSeconds / 60);
+              const blockSecRem = block.startSeconds % 60;
+              const timeLabel = `${blockMinSec}:${blockSecRem.toString().padStart(2, '0')}`;
+
+              return (
+                <div
+                  key={bi}
+                  ref={isActiveBlock ? activeBlockRef : undefined}
+                  className={cn(
+                    'rounded-lg p-3 border transition-all duration-300',
+                    isActiveBlock
+                      ? 'bg-primary/10 border-primary/40 shadow-sm ring-1 ring-primary/20'
+                      : isPastBlock
+                        ? 'bg-secondary/20 border-border/20 opacity-50'
+                        : 'bg-card/60 border-border/20 opacity-70'
+                  )}
+                >
+                  <div className="flex items-center gap-2 mb-1.5">
+                    {isActiveBlock && (
+                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse flex-shrink-0" />
+                    )}
+                    <span className="text-[9px] font-mono text-muted-foreground">{timeLabel}</span>
+                    <span className={cn(
+                      "text-xs font-semibold",
+                      isActiveBlock ? "text-primary" : "text-foreground/70"
+                    )}>
+                      {block.heading}
+                    </span>
+                  </div>
+                  <p className={cn(
+                    "leading-relaxed",
+                    presentationMode ? "text-base" : "text-sm",
+                    isActiveBlock ? "text-foreground" : "text-foreground/60"
+                  )}>
+                    {block.narrative}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
           {/* Key Points — always visible */}
@@ -700,12 +761,14 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
                   key={i}
                   section={section}
                   index={i}
+                  moduleId={selectedModuleId}
                   isActive={i === activeSectionIndex}
                   onClick={() => { setActiveSectionIndex(i); setTimerSeconds(0); }}
                   activeSimulator={i === activeSectionIndex ? activeSimulator : null}
                   onLaunchSimulator={handleLaunchSimulator}
                   onCloseSimulator={handleCloseSimulator}
                   presentationMode={presentationMode}
+                  timerSeconds={i === activeSectionIndex ? timerSeconds : 0}
                 />
               ))}
             </div>
