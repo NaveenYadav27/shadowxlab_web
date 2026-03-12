@@ -62,6 +62,7 @@ import EnterpriseSim from "./pages/EnterpriseSim";
 import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
 import WallMode from "./pages/WallMode";
+import SimulatorPopout from "./pages/SimulatorPopout";
 import KBAlignmentTool from "./pages/KBAlignmentTool";
 import AstraNovaCompany from "./pages/AstraNovaCompany";
 import AstraNovaSOC from "./pages/AstraNovaSOC";
