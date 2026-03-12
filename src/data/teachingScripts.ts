@@ -199,11 +199,12 @@ export const teachingScripts: TeachingScript[] = [
         title: "Preparing for Module 1",
         type: "closer",
         duration: "5 min",
-        speakerNotes: "Now that you understand how the platform works and what the journey looks like, we are ready to begin the first technical module. Before defending an organization, we must understand what systems exist inside that organization. So in the next module we will explore enterprise infrastructure, digital assets, and the role of SOC teams in protecting them. Welcome again to ShadowXLab. Let's begin Module 1 — Enterprise Context & SOC Mission.",
+        speakerNotes: "Now that you understand how the platform works and what the journey looks like, we are ready to begin the first technical module. Before defending an organization, we must understand what systems exist inside that organization. So in the next module we will explore enterprise infrastructure, digital assets, and the role of SOC teams in protecting them. ShadowXLab is designed to bridge the gap between cybersecurity theory and real operational security environments. The goal of this platform is to prepare you to understand how cybersecurity operations work in the real world. Welcome again to ShadowXLab. Let's begin Module 1 — Enterprise Context & SOC Mission.",
         keyPoints: [
           "You now understand the ShadowXLab platform and its learning tools",
           "You know how the 19 modules connect as a SOC operations journey",
           "Module 1 will introduce enterprise infrastructure and the SOC mission",
+          "ShadowXLab bridges the gap between cybersecurity theory and real operational environments",
           "You are ready to start your SOC analyst career journey"
         ]
       }
