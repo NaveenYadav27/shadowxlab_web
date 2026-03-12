@@ -117,7 +117,7 @@ const LiveSimulatorPanel: React.FC<{
 
   const handlePopout = () => {
     const url = `/simulator-popout?sim=${encodeURIComponent(simulatorKey)}&label=${encodeURIComponent(label)}`;
-    window.open(url, `sim_${simulatorKey}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+    window.open(url, '_blank');
   };
 
   return (
@@ -198,9 +198,9 @@ const InteractiveCue: React.FC<{
                 className="h-6 text-[10px] gap-1 font-mono border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
                 onClick={() => {
                   const url = `/simulator-popout?sim=${encodeURIComponent(mapping.key)}&label=${encodeURIComponent(mapping.label)}`;
-                  window.open(url, `sim_${mapping.key}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+                  window.open(url, '_blank');
                 }}
-                title="Open in new window"
+                title="Open in new tab"
               >
                 <ExternalLink className="w-3 h-3" />
               </Button>
