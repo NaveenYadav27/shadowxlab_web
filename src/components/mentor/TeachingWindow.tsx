@@ -393,30 +393,13 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [activeSimulator, setActiveSimulator] = useState<TeachingSimulatorKey | null>(null);
   const [activeSimulatorLabel, setActiveSimulatorLabel] = useState('');
-
-  if (!canAccess) return null;
-
-  const allScripts = courseScriptMap[selectedCourse].scripts;
-  const script = allScripts.find(s => s.moduleId === selectedModuleId);
-
-  const handleCourseChange = (course: CourseKey) => {
-    setSelectedCourse(course);
-    const scripts = courseScriptMap[course].scripts;
-    if (scripts.length > 0) setSelectedModuleId(scripts[0].moduleId);
-    setActiveSectionIndex(0);
-    setActiveSimulator(null);
-  };
-
-  const handleModuleChange = (id: number) => {
-    setSelectedModuleId(id);
-    setActiveSectionIndex(0);
-    setActiveSimulator(null);
-  };
-
   const [presentationMode, setPresentationMode] = useState(false);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const allScripts = courseScriptMap[selectedCourse].scripts;
+  const script = allScripts.find(s => s.moduleId === selectedModuleId);
 
   // Calculate current section duration in seconds
   const currentSectionDuration = useCallback(() => {
@@ -427,20 +410,18 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     return (match ? parseInt(match[1], 10) : 10) * 60;
   }, [script, activeSectionIndex]);
 
-  // Timer effect
+  // Timer effect — auto-advances sections when time runs out
   useEffect(() => {
     if (timerRunning) {
       timerRef.current = setInterval(() => {
         setTimerSeconds(prev => {
           const maxSec = currentSectionDuration();
           if (prev + 1 >= maxSec) {
-            // Auto-advance to next section
             if (script && activeSectionIndex < script.sections.length - 1) {
               setActiveSectionIndex(ai => ai + 1);
               setActiveSimulator(null);
-              return 0; // reset timer for next section
+              return 0;
             } else {
-              // Last section — stop timer
               setTimerRunning(false);
               return maxSec;
             }
@@ -457,8 +438,25 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     };
   }, [timerRunning, currentSectionDuration, script, activeSectionIndex]);
 
-  // Reset timer when section changes manually
-  const handlePrevSectionWithTimer = () => {
+  if (!canAccess) return null;
+
+  const handleCourseChange = (course: CourseKey) => {
+    setSelectedCourse(course);
+    const scripts = courseScriptMap[course].scripts;
+    if (scripts.length > 0) setSelectedModuleId(scripts[0].moduleId);
+    setActiveSectionIndex(0);
+    setActiveSimulator(null);
+    resetTimer();
+  };
+
+  const handleModuleChange = (id: number) => {
+    setSelectedModuleId(id);
+    setActiveSectionIndex(0);
+    setActiveSimulator(null);
+    resetTimer();
+  };
+
+  const handlePrevSection = () => {
     if (script && activeSectionIndex > 0) {
       setActiveSectionIndex(prev => prev - 1);
       setActiveSimulator(null);
@@ -466,7 +464,7 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     }
   };
 
-  const handleNextSectionWithTimer = () => {
+  const handleNextSection = () => {
     if (script && activeSectionIndex < script.sections.length - 1) {
       setActiveSectionIndex(prev => prev + 1);
       setActiveSimulator(null);
@@ -474,13 +472,22 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     }
   };
 
-  const toggleTimer = () => {
-    if (!timerRunning) {
-      setTimerRunning(true);
+  const handleLaunchSimulator = (key: TeachingSimulatorKey, label: string) => {
+    if (activeSimulator === key) {
+      setActiveSimulator(null);
+      setActiveSimulatorLabel('');
     } else {
-      setTimerRunning(false);
+      setActiveSimulator(key);
+      setActiveSimulatorLabel(label);
     }
   };
+
+  const handleCloseSimulator = () => {
+    setActiveSimulator(null);
+    setActiveSimulatorLabel('');
+  };
+
+  const toggleTimer = () => setTimerRunning(r => !r);
 
   const resetTimer = () => {
     setTimerRunning(false);
@@ -492,6 +499,9 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
     const s = sec % 60;
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
+
+  const sectionDurationSec = currentSectionDuration();
+  const timerProgress = Math.min((timerSeconds / sectionDurationSec) * 100, 100);
     if (activeSimulator === key) {
       setActiveSimulator(null);
       setActiveSimulatorLabel('');
