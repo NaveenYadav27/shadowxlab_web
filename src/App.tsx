@@ -131,6 +131,7 @@ const App = () => (
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/verify-email" element={<VerifyEmail />} />
                 <Route path="/auth-error" element={<AuthError />} />
+                <Route path="/simulator-popout" element={<SimulatorPopout />} />
 
                 {/* ══════ AUTHENTICATED ROUTES (login required, any status) ══════ */}
                 <Route path="/dashboard" element={
