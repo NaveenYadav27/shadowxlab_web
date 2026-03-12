@@ -115,6 +115,11 @@ const LiveSimulatorPanel: React.FC<{
   const Comp = SIMULATOR_COMPONENTS[simulatorKey];
   if (!Comp) return null;
 
+  const handlePopout = () => {
+    const url = `/simulator-popout?sim=${encodeURIComponent(simulatorKey)}&label=${encodeURIComponent(label)}`;
+    window.open(url, `sim_${simulatorKey}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+  };
+
   return (
     <div className="mt-3 rounded-lg border border-cyan-500/20 bg-background/95 overflow-hidden animate-in slide-in-from-top-2 duration-300">
       <div className="flex items-center gap-2 px-3 py-2 bg-cyan-500/10 border-b border-cyan-500/20">
@@ -127,6 +132,9 @@ const LiveSimulatorPanel: React.FC<{
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="text-[8px] font-mono text-emerald-400">ACTIVE</span>
           </span>
+          <button onClick={handlePopout} className="p-1 rounded hover:bg-secondary/50 transition-colors" title="Open in new window">
+            <ExternalLink className="w-3 h-3 text-cyan-400" />
+          </button>
           <button onClick={onClose} className="p-1 rounded hover:bg-secondary/50 transition-colors">
             <Minimize2 className="w-3 h-3 text-muted-foreground" />
           </button>
