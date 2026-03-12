@@ -174,23 +174,37 @@ const InteractiveCue: React.FC<{
         <div className="flex-1 min-w-0">
           <p className={cn('text-xs', isTip ? 'text-yellow-200/90' : 'text-cyan-200/90')}>{text}</p>
           {mapping && (
-            <Button
-              variant="outline"
-              size="sm"
-              className={cn(
-                'mt-2 h-6 text-[10px] gap-1.5 font-mono',
-                isActive
-                  ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
-                  : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
-              )}
-              onClick={() => onLaunch(mapping.key, mapping.label)}
-            >
-              {isActive ? (
-                <><Monitor className="w-3 h-3" /> Viewing {mapping.label}</>
-              ) : (
-                <><Play className="w-3 h-3" /> Launch {mapping.label}</>
-              )}
-            </Button>
+            <div className="flex items-center gap-2 mt-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-6 text-[10px] gap-1.5 font-mono',
+                  isActive
+                    ? 'bg-cyan-600 text-white border-cyan-500 hover:bg-cyan-700'
+                    : 'border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10'
+                )}
+                onClick={() => onLaunch(mapping.key, mapping.label)}
+              >
+                {isActive ? (
+                  <><Monitor className="w-3 h-3" /> Viewing {mapping.label}</>
+                ) : (
+                  <><Play className="w-3 h-3" /> Launch {mapping.label}</>
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-6 text-[10px] gap-1 font-mono border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10"
+                onClick={() => {
+                  const url = `/simulator-popout?sim=${encodeURIComponent(mapping.key)}&label=${encodeURIComponent(mapping.label)}`;
+                  window.open(url, `sim_${mapping.key}`, 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');
+                }}
+                title="Open in new window"
+              >
+                <ExternalLink className="w-3 h-3" />
+              </Button>
+            </div>
           )}
         </div>
       </div>
