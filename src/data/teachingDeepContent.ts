@@ -4,6 +4,10 @@
 // with the presentation timer. Content depth matches section duration.
 // ============================================================================
 
+import { module3Deep } from './deepContent/module3';
+import { module4Deep } from './deepContent/module4';
+import { module5to8Deep } from './deepContent/module5to8';
+
 export interface ContentBlock {
   /** Seconds into the section when this block starts */
   startSeconds: number;
@@ -23,6 +27,9 @@ export interface SectionDeepContent {
  * Each entry contains time-aligned content blocks for that section.
  */
 export const teachingDeepContent: Record<string, SectionDeepContent> = {
+  ...module3Deep,
+  ...module4Deep,
+  ...module5to8Deep,
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MODULE 0 — Welcome to ShadowXLab
