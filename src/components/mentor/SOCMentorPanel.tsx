@@ -455,25 +455,25 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [handleSend]);
 
   const quickPrompts = [
-    moduleId && moduleTitle
-      ? `Generate a study plan for Module ${moduleId}: ${moduleTitle}`
+    resolvedModuleId && resolvedModuleTitle
+      ? `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`
       : null,
-    moduleId && moduleTitle
-      ? `What are the key concepts in ${moduleTitle}?`
+    resolvedModuleId && resolvedModuleTitle
+      ? `What are the key concepts in ${resolvedModuleTitle}?`
       : 'Explain the SIEM simulator',
-    moduleId && moduleTitle
+    resolvedModuleId && resolvedModuleTitle
       ? `What skills will I build in this module?`
       : 'How do I investigate alerts?',
-    activeTab && activeTab !== 'knowledge' && activeTab !== 'mentor'
-      ? `Explain the ${activeTab.replace(/-/g, ' ')} tool`
-      : moduleId ? `What labs are in Module ${moduleId}?` : 'What should I focus on first?',
+    resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
+      ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
+      : resolvedModuleId ? `What labs are in Module ${resolvedModuleId}?` : 'What should I focus on first?',
   ].filter(Boolean) as string[];
 
   const visualPrompts = [
-    moduleTitle ? `${moduleTitle} Concept Map` : 'SOC Triage Workflow',
-    moduleTitle ? `${moduleTitle} Learning Path` : 'SIEM Architecture',
+    resolvedModuleTitle ? `${resolvedModuleTitle} Concept Map` : 'SOC Triage Workflow',
+    resolvedModuleTitle ? `${resolvedModuleTitle} Learning Path` : 'SIEM Architecture',
     'Incident Response Lifecycle',
-    moduleTitle ? `${moduleTitle} Architecture` : null,
+    resolvedModuleTitle ? `${resolvedModuleTitle} Architecture` : null,
   ].filter(Boolean) as string[];
 
   const busy = isLoading || isGeneratingVisual;
