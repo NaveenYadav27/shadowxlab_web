@@ -2,7 +2,7 @@ import PptxGenJS from 'pptxgenjs';
 
 const BRAND = {
   title: 'ShadowXLab — AI Mentor',
-  copyright: '© ShadowXLab – Proprietary Training Material. Unauthorized reproduction or distribution is prohibited.',
+  copyright: '© ShadowXLab – Designed by Naveen Kumar Yadav Loya. Proprietary Training Material. Unauthorized reproduction or distribution is prohibited.',
   bgColor: '0D1117',
   bgColorDark: '010409',
   titleColor: '00D4FF',
