@@ -368,7 +368,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     updateMessages(prev => [...prev, { id: loadingId, role: 'assistant', content: '🔄 Generating visual diagram... This may take a few seconds.' }]);
 
     try {
-      const result = await generateVisual({ concept: topic, moduleTitle, context: activeTab });
+      const result = await generateVisual({
+        concept: topic,
+        moduleTitle: resolvedModuleTitle,
+        context: resolvedActiveTab,
+      });
 
       if (result.error) {
         updateMessages(prev => prev.map(m => m.id === loadingId
@@ -389,7 +393,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     } finally {
       setIsGeneratingVisual(false);
     }
-  }, [input, isLoading, isGeneratingVisual, moduleTitle, activeTab, updateMessages, autoRenameTab]);
+  }, [input, isLoading, isGeneratingVisual, resolvedModuleTitle, resolvedActiveTab, updateMessages, autoRenameTab]);
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
