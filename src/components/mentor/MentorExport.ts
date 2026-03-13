@@ -185,6 +185,23 @@ export async function exportToPPT(content: string, title?: string) {
     color: BRAND.accentCyan, bold: true, align: 'center',
   });
 
+  // Designer credentials block
+  titleSlide.addText('Designed by Naveen Kumar Yadav Loya', {
+    x: 0.9, y: 4.3, w: 8.5, h: 0.35,
+    fontSize: 12, fontFace: 'Arial',
+    color: BRAND.textColor, bold: true,
+  });
+  titleSlide.addText('M.Tech, B.Tech | MCP | CSA | CEH | CompTIA Security+', {
+    x: 0.9, y: 4.65, w: 8.5, h: 0.3,
+    fontSize: 10, fontFace: 'Arial',
+    color: BRAND.accentCyan,
+  });
+  titleSlide.addText('Certified Cybersecurity Trainer', {
+    x: 0.9, y: 4.95, w: 8.5, h: 0.3,
+    fontSize: 10, fontFace: 'Arial',
+    color: BRAND.mutedColor, italic: true,
+  });
+
   // Title
   titleSlide.addText(title || 'AI Mentor Response', {
     x: 0.9, y: 1.6, w: 8.5, h: 1.8,
