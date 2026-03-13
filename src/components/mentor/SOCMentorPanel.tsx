@@ -232,7 +232,7 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
             </button>
           </div>
         )}
-        {showExport && (
+        {showExportButtons && (
           <div className="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-border/20">
             <button
               onClick={handleExportPPT}
@@ -252,6 +252,14 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
               {exporting === 'pdf' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
               PDF
             </button>
+          </div>
+        )}
+        {showExportLocked && (
+          <div className="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-border/20">
+            <div className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-md bg-muted/50 text-muted-foreground">
+              <Lock className="w-3 h-3" />
+              <span>PPT/PDF export — Admin authorized users only</span>
+            </div>
           </div>
         )}
       </div>
