@@ -172,6 +172,9 @@ serve(async (req) => {
       if (moduleContext.stage) {
         contextParts.push(`- Stage: ${moduleContext.stage}`);
       }
+      if (moduleContext.pathname) {
+        contextParts.push(`- Route: ${moduleContext.pathname}`);
+      }
 
       if (contextParts.length > 0) {
         systemPrompt += `\n\n## Current Student Context\n${contextParts.join('\n')}`;
