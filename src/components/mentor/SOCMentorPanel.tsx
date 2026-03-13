@@ -193,8 +193,8 @@ const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
     }
   };
 
-  const isStreamingPlaceholder = msg.id.startsWith('stream-') || msg.id.startsWith('visual-loading-');
-  const showExport = msg.role === 'assistant' && msg.id !== '0' && !isStreamingPlaceholder && msg.content.length > 50;
+  const isActivelyStreaming = msg.id.startsWith('visual-loading-');
+  const showExport = msg.role === 'assistant' && msg.id !== '0' && !isActivelyStreaming && msg.content.length > 50;
 
   return (
     <div className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
