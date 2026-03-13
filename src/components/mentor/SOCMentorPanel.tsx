@@ -654,6 +654,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           pageType: pageContext.pageType,
           pageTitle: pageContext.pageTitle,
           pageDescription: pageContext.pageDescription,
+          pathname: pageContext.pathname,
         },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
