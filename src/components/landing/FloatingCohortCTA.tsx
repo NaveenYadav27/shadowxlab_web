@@ -5,10 +5,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { CohortSlots } from "./CohortSlots";
 import { RegionalPricing } from "./RegionalPricing";
 import { SeatReservationForm } from "./SeatReservationForm";
+import { useAccess } from "@/hooks/useAccess";
 
 export const FloatingCohortCTA = () => {
+  const { user } = useAccess();
+
   const [open, setOpen] = useState(false);
   const [selectedCohort, setSelectedCohort] = useState("");
+
+  // Hide for logged-in users
+  if (user) return null;
 
   return (
     <>
