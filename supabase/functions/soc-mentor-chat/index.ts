@@ -172,6 +172,9 @@ serve(async (req) => {
       if (moduleContext.stage) {
         contextParts.push(`- Stage: ${moduleContext.stage}`);
       }
+      if (moduleContext.pathname) {
+        contextParts.push(`- Route: ${moduleContext.pathname}`);
+      }
 
       if (contextParts.length > 0) {
         systemPrompt += `\n\n## Current Student Context\n${contextParts.join('\n')}`;
@@ -183,7 +186,7 @@ serve(async (req) => {
       }
 
       // Page-specific context instructions for non-module pages
-      if (!moduleContext.moduleId && moduleContext.pageType && moduleContext.pageType !== 'general' && moduleContext.pageType !== 'home') {
+      if (!moduleContext.moduleId && moduleContext.pageType && moduleContext.pageType !== 'general') {
         systemPrompt += `\n\nIMPORTANT: You have detected the student is currently on the **${moduleContext.pageTitle}** page (${moduleContext.pageType}). ${moduleContext.pageDescription ? `This page is: ${moduleContext.pageDescription}` : ''} Tailor your responses to this context. If the student asks general questions, relate your answers to what they're currently viewing. Proactively offer guidance relevant to this environment.`;
       }
       

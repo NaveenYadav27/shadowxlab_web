@@ -64,69 +64,125 @@ interface PageContext {
   pageType: string;
   pageTitle: string;
   pageDescription: string;
+  pathname: string;
+}
+
+type RouteContextValue = Omit<PageContext, 'pathname'>;
+
+const ROUTE_CONTEXT_MAP: Record<string, RouteContextValue> = {
+  '/': { pageType: 'home', pageTitle: 'ShadowXLab Platform', pageDescription: 'Enterprise cybersecurity training platform with AI-powered learning.' },
+  '/about': { pageType: 'about', pageTitle: 'About ShadowXLab', pageDescription: 'Learn about the ShadowXLab mission, training philosophy, and platform vision.' },
+  '/bootcamp': { pageType: 'bootcamp', pageTitle: 'SOC Analyst Bootcamp', pageDescription: 'Intensive SOC Analyst training bootcamp program.' },
+  '/demo': { pageType: 'demo', pageTitle: 'Platform Demo', pageDescription: 'Explore the ShadowXLab platform capabilities with a guided demo.' },
+  '/contact': { pageType: 'contact', pageTitle: 'Contact', pageDescription: 'Reach the ShadowXLab team for admissions, support, and collaboration.' },
+  '/enterprise': { pageType: 'enterprise', pageTitle: 'Enterprise Training', pageDescription: 'Enterprise cybersecurity training solutions for teams and organizations.' },
+  '/academic': { pageType: 'academic', pageTitle: 'Academic Programs', pageDescription: 'Academic collaborations and university-aligned cybersecurity training tracks.' },
+  '/platform-overview': { pageType: 'platform-overview', pageTitle: 'Platform Overview', pageDescription: 'End-to-end overview of labs, simulators, curriculum, and learning workflows.' },
+  '/free-intro': { pageType: 'free-intro', pageTitle: 'Free Introduction', pageDescription: 'Free introduction to core cybersecurity concepts and SOC workflows.' },
+  '/free-lab': { pageType: 'free-lab', pageTitle: 'Free Linux Lab', pageDescription: 'Hands-on Linux lab to practice foundational command-line and troubleshooting skills.' },
+  '/live-labs': { pageType: 'live-labs', pageTitle: 'Live Labs', pageDescription: 'Live practical labs for real-world cybersecurity skill development.' },
+  '/mentor': { pageType: 'mentor-page', pageTitle: 'AI Mentor', pageDescription: 'Learn how to use the AI Mentor for guided learning and technical problem solving.' },
+  '/reviews': { pageType: 'reviews', pageTitle: 'Learner Reviews', pageDescription: 'Student testimonials, outcomes, and platform feedback.' },
+  '/soc-analyst-training': { pageType: 'soc-analyst-training', pageTitle: 'SOC Analyst Training', pageDescription: 'Comprehensive SOC Analyst training path from foundations to operations.' },
+  '/cybersecurity-labs': { pageType: 'cybersecurity-labs', pageTitle: 'Cybersecurity Labs', pageDescription: 'Practical labs focused on detection, investigation, and incident response.' },
+  '/incident-response-training': { pageType: 'incident-response-training', pageTitle: 'Incident Response Training', pageDescription: 'Structured incident response training with investigation methodology and workflows.' },
+  '/grc-compliance-training': { pageType: 'grc-compliance-training', pageTitle: 'GRC & Compliance Training', pageDescription: 'Governance, risk, and compliance training aligned to security operations.' },
+  '/cybersecurity-career-roadmap': { pageType: 'career-roadmap', pageTitle: 'Cybersecurity Career Roadmap', pageDescription: 'Role-based roadmap for building cybersecurity career progression.' },
+  '/why-shadowxlab': { pageType: 'why-shadowxlab', pageTitle: 'Why ShadowXLab', pageDescription: 'Platform differentiators, training outcomes, and enterprise-aligned approach.' },
+  '/soc-curriculum': { pageType: 'soc-curriculum', pageTitle: 'SOC Curriculum Viewer', pageDescription: 'Public curriculum explorer with module structure and learning outcomes.' },
+  '/dashboard': { pageType: 'dashboard', pageTitle: 'Student Dashboard', pageDescription: 'Your learning progress, module assignments, and performance overview.' },
+  '/curriculum': { pageType: 'curriculum', pageTitle: 'SOC L1 Curriculum', pageDescription: '19-module SOC Analyst training curriculum — from foundations to operational readiness.' },
+  '/soc-tools': { pageType: 'soc-tools', pageTitle: 'SOC Tools Workspace', pageDescription: 'Interactive SOC tools — SIEM, EDR, NDR, SOAR, Threat Intel, Asset Management, and GRC dashboards.' },
+  '/tool-explorer': { pageType: 'tool-explorer', pageTitle: 'Tool Explorer', pageDescription: 'Explore and learn about cybersecurity tools used in SOC operations.' },
+  '/tool-modules': { pageType: 'tool-modules', pageTitle: 'Tool Modules', pageDescription: 'Scenario-based modules for mastering individual SOC and enterprise security tools.' },
+  '/cyber-range': { pageType: 'cyber-range', pageTitle: 'Cyber Range', pageDescription: 'Practice cybersecurity scenarios in a controlled simulation environment.' },
+  '/labs': { pageType: 'labs', pageTitle: 'Hands-On Labs', pageDescription: 'Interactive cybersecurity labs covering detection, investigation, and response.' },
+  '/assessment': { pageType: 'assessment', pageTitle: 'Assessment Center', pageDescription: 'Test your cybersecurity knowledge and skills with structured assessments.' },
+  '/enterprise-sim': { pageType: 'enterprise-sim', pageTitle: 'Enterprise Simulation', pageDescription: 'Full enterprise security simulation environment.' },
+  '/cyberops': { pageType: 'cyberops', pageTitle: 'CyberOps Training', pageDescription: 'Cisco CyberOps aligned training and exercises.' },
+  '/mentor-guide': { pageType: 'mentor-guide', pageTitle: 'Mentor Guide', pageDescription: 'Learn how to use the AI Mentor effectively for cybersecurity training.' },
+  '/wall': { pageType: 'wall-mode', pageTitle: 'SOC Wall Mode', pageDescription: 'Multi-panel SOC monitoring wall display for real-time operations view.' },
+  '/astranova': { pageType: 'astranova', pageTitle: 'AstraNova Enterprise Simulator', pageDescription: 'Enterprise infrastructure visualization — explore departments, systems, and security architecture of AstraNova Corp.' },
+  '/astranova/soc': { pageType: 'astranova-soc', pageTitle: 'AstraNova SOC Operations', pageDescription: 'SOC Operations Center — investigate alerts, triage incidents, and perform security operations in the AstraNova enterprise.' },
+  '/astranova/network': { pageType: 'astranova-network', pageTitle: 'AstraNova Network Lab', pageDescription: 'Network infrastructure lab — analyze packet flows, routing, and network behavior within AstraNova.' },
+  '/astranova/policies': { pageType: 'astranova-policies', pageTitle: 'AstraNova Security Policies', pageDescription: 'Security policies and governance — review and apply organizational security policies for AstraNova.' },
+  '/university': { pageType: 'university', pageTitle: 'University Cybersecurity Program', pageDescription: '6-day intensive cybersecurity foundation program integrated with AstraNova Enterprise simulation.' },
+  '/university/astranova': { pageType: 'university-astranova', pageTitle: 'University AstraNova Simulation', pageDescription: 'University-specific AstraNova simulation environment for hands-on cybersecurity training.' },
+  '/university-program': { pageType: 'university-program', pageTitle: 'University Program Overview', pageDescription: 'Industry-oriented cybersecurity foundation program overview and enrollment.' },
+  '/profile': { pageType: 'profile', pageTitle: 'Your Profile', pageDescription: 'Manage your account settings and learning preferences.' },
+  '/support': { pageType: 'support', pageTitle: 'Support Center', pageDescription: 'Get help with platform issues and learning questions.' },
+  '/signin': { pageType: 'signin', pageTitle: 'Sign In', pageDescription: 'Sign in to access your learning dashboard, curriculum, and labs.' },
+  '/login': { pageType: 'signin', pageTitle: 'Sign In', pageDescription: 'Sign in to access your learning dashboard, curriculum, and labs.' },
+  '/register': { pageType: 'register', pageTitle: 'Create Account', pageDescription: 'Create your account to access the training platform and learning tools.' },
+  '/forgot-password': { pageType: 'forgot-password', pageTitle: 'Forgot Password', pageDescription: 'Recover account access by resetting your password securely.' },
+  '/set-password': { pageType: 'set-password', pageTitle: 'Set Password', pageDescription: 'Set or reset your account password to continue securely.' },
+  '/verify-email': { pageType: 'verify-email', pageTitle: 'Verify Email', pageDescription: 'Verify your email address to activate secure account access.' },
+  '/auth-error': { pageType: 'auth-error', pageTitle: 'Authentication Error', pageDescription: 'Authentication flow issue detected. Resolve this to continue securely.' },
+};
+
+function normalizePathname(pathname: string): string {
+  const clean = pathname.trim().replace(/\/+$/, '');
+  return clean === '' ? '/' : clean.toLowerCase();
+}
+
+function toPageTitle(pathname: string): string {
+  const segment = pathname.split('/').filter(Boolean).pop();
+  if (!segment) return 'Current Page';
+  return segment
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function detectPageContext(pathname: string): PageContext {
+  const normalizedPath = normalizePathname(pathname);
+  const withPath = (context: RouteContextValue): PageContext => ({ ...context, pathname: normalizedPath });
+
   // SOC Environment modules (hyphenated: 1-6, slash: 7-19)
-  const socMatch = pathname.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
+  const socMatch = normalizedPath.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
   if (socMatch) {
     const id = Number(socMatch[1]);
-    return { moduleId: id, pageType: 'soc-module', pageTitle: '', pageDescription: '' };
+    return withPath({ pageType: 'soc-module', moduleId: id, pageTitle: `SOC Module ${id}`, pageDescription: 'SOC training module with integrated concepts, labs, and simulation context.' });
   }
 
   // Module detail pages
-  const moduleMatch = pathname.match(/\/modules\/(\d+)/i);
+  const moduleMatch = normalizedPath.match(/\/modules\/(\d+)/i);
   if (moduleMatch) {
-    return { moduleId: Number(moduleMatch[1]), pageType: 'module-detail', pageTitle: '', pageDescription: '' };
+    const id = Number(moduleMatch[1]);
+    return withPath({ pageType: 'module-detail', moduleId: id, pageTitle: `Module ${id}`, pageDescription: 'Course module detail page with guided learning flow and practical exercises.' });
   }
 
-  // CCNA modules
-  const ccnaMatch = pathname.match(/\/ccna\/modules\/(\d+)/i);
-  if (ccnaMatch) {
-    return { moduleId: Number(ccnaMatch[1]), pageType: 'ccna-module', pageTitle: 'CCNA Module', pageDescription: '' };
-  }
+  // Course module detail pages
+  const ccnaMatch = normalizedPath.match(/\/ccna\/modules\/(\d+)/i);
+  if (ccnaMatch) return withPath({ pageType: 'ccna-module', moduleId: Number(ccnaMatch[1]), pageTitle: `CCNA Module ${ccnaMatch[1]}`, pageDescription: 'CCNA module focused on network engineering and operations skills.' });
 
-  // Route-based context mapping
-  const routeContextMap: Record<string, PageContext> = {
-    '/astranova': { pageType: 'astranova', pageTitle: 'AstraNova Enterprise Simulator', pageDescription: 'Enterprise infrastructure visualization — explore departments, systems, and security architecture of AstraNova Corp.' },
-    '/astranova/soc': { pageType: 'astranova-soc', pageTitle: 'AstraNova SOC Operations', pageDescription: 'SOC Operations Center — investigate alerts, triage incidents, and perform security operations in the AstraNova enterprise.' },
-    '/astranova/network': { pageType: 'astranova-network', pageTitle: 'AstraNova Network Lab', pageDescription: 'Network infrastructure lab — analyze packet flows, routing, and network behavior within AstraNova.' },
-    '/astranova/policies': { pageType: 'astranova-policies', pageTitle: 'AstraNova Security Policies', pageDescription: 'Security policies and governance — review and apply organizational security policies for AstraNova.' },
-    '/university': { pageType: 'university', pageTitle: 'University Cybersecurity Program', pageDescription: '6-day intensive cybersecurity foundation program integrated with AstraNova Enterprise simulation.' },
-    '/university/astranova': { pageType: 'university-astranova', pageTitle: 'University AstraNova Simulation', pageDescription: 'University-specific AstraNova simulation environment for hands-on cybersecurity training.' },
-    '/university-program': { pageType: 'university-program', pageTitle: 'University Program Overview', pageDescription: 'Industry-oriented cybersecurity foundation program overview and enrollment.' },
-    '/dashboard': { pageType: 'dashboard', pageTitle: 'Student Dashboard', pageDescription: 'Your learning progress, module assignments, and performance overview.' },
-    '/curriculum': { pageType: 'curriculum', pageTitle: 'SOC L1 Curriculum', pageDescription: '19-module SOC Analyst training curriculum — from foundations to operational readiness.' },
-    '/soc-tools': { pageType: 'soc-tools', pageTitle: 'SOC Tools Workspace', pageDescription: 'Interactive SOC tools — SIEM, EDR, NDR, SOAR, Threat Intel, Asset Management, and GRC dashboards.' },
-    '/tool-explorer': { pageType: 'tool-explorer', pageTitle: 'Tool Explorer', pageDescription: 'Explore and learn about cybersecurity tools used in SOC operations.' },
-    '/cyber-range': { pageType: 'cyber-range', pageTitle: 'Cyber Range', pageDescription: 'Practice cybersecurity scenarios in a controlled simulation environment.' },
-    '/labs': { pageType: 'labs', pageTitle: 'Hands-On Labs', pageDescription: 'Interactive cybersecurity labs covering detection, investigation, and response.' },
-    '/assessment': { pageType: 'assessment', pageTitle: 'Assessment Center', pageDescription: 'Test your cybersecurity knowledge and skills with structured assessments.' },
-    '/enterprise-sim': { pageType: 'enterprise-sim', pageTitle: 'Enterprise Simulation', pageDescription: 'Full enterprise security simulation environment.' },
-    '/cyberops': { pageType: 'cyberops', pageTitle: 'CyberOps Training', pageDescription: 'Cisco CyberOps aligned training and exercises.' },
-    '/bootcamp': { pageType: 'bootcamp', pageTitle: 'SOC Analyst Bootcamp', pageDescription: 'Intensive SOC Analyst training bootcamp program.' },
-    '/demo': { pageType: 'demo', pageTitle: 'Platform Demo', pageDescription: 'Explore the ShadowXLab platform capabilities with a guided demo.' },
-    '/profile': { pageType: 'profile', pageTitle: 'Your Profile', pageDescription: 'Manage your account settings and learning preferences.' },
-    '/support': { pageType: 'support', pageTitle: 'Support Center', pageDescription: 'Get help with platform issues and learning questions.' },
-    '/wall': { pageType: 'wall-mode', pageTitle: 'SOC Wall Mode', pageDescription: 'Multi-panel SOC monitoring wall display for real-time operations view.' },
-    '/mentor-guide': { pageType: 'mentor-guide', pageTitle: 'Mentor Guide', pageDescription: 'Learn how to use the AI Mentor effectively for cybersecurity training.' },
-  };
+  const itsmMatch = normalizedPath.match(/\/itsm\/modules\/(\d+)/i);
+  if (itsmMatch) return withPath({ pageType: 'itsm-module', moduleId: Number(itsmMatch[1]), pageTitle: `ITSM Module ${itsmMatch[1]}`, pageDescription: 'IT Service Management module covering service operations, incidents, and governance.' });
 
-  // Portal routes
-  if (pathname.startsWith('/portal/l1')) return { pageType: 'portal-l1', pageTitle: 'SOC L1 Portal', pageDescription: 'SOC Level 1 Analyst operational portal — triage, monitoring, and escalation.' };
-  if (pathname.startsWith('/portal/l2')) return { pageType: 'portal-l2', pageTitle: 'SOC L2 Portal', pageDescription: 'SOC Level 2 Analyst portal — deep investigation and incident analysis.' };
-  if (pathname.startsWith('/portal/l3')) return { pageType: 'portal-l3', pageTitle: 'SOC L3 Portal', pageDescription: 'SOC Level 3 / Threat Hunter portal — advanced threat hunting and architecture.' };
+  const msecMatch = normalizedPath.match(/\/msec\/modules\/(\d+)/i);
+  if (msecMatch) return withPath({ pageType: 'msec-module', moduleId: Number(msecMatch[1]), pageTitle: `MSEC Module ${msecMatch[1]}`, pageDescription: 'Security engineering module with architecture and defensive control design context.' });
 
-  // Admin routes
-  if (pathname.startsWith('/admin')) return { pageType: 'admin', pageTitle: 'Admin Panel', pageDescription: 'Platform administration — user management, enrollments, and analytics.' };
+  const linuxMatch = normalizedPath.match(/\/linux\/modules\/(\d+)/i);
+  if (linuxMatch) return withPath({ pageType: 'linux-module', moduleId: Number(linuxMatch[1]), pageTitle: `Linux Module ${linuxMatch[1]}`, pageDescription: 'Linux module focused on practical administration, troubleshooting, and security operations.' });
 
-  const exact = routeContextMap[pathname];
-  if (exact) return exact;
+  // Prefix-based pages
+  if (normalizedPath.startsWith('/portal/l1')) return withPath({ pageType: 'portal-l1', pageTitle: 'SOC L1 Portal', pageDescription: 'SOC Level 1 Analyst operational portal — triage, monitoring, and escalation.' });
+  if (normalizedPath.startsWith('/portal/l2')) return withPath({ pageType: 'portal-l2', pageTitle: 'SOC L2 Portal', pageDescription: 'SOC Level 2 Analyst portal — deep investigation and incident analysis.' });
+  if (normalizedPath.startsWith('/portal/l3')) return withPath({ pageType: 'portal-l3', pageTitle: 'SOC Level 3 / Threat Hunter Portal', pageDescription: 'SOC Level 3 / Threat Hunter portal — advanced threat hunting and architecture.' });
+  if (normalizedPath.startsWith('/admin')) return withPath({ pageType: 'admin', pageTitle: 'Admin Panel', pageDescription: 'Platform administration — user management, enrollments, and analytics.' });
 
-  // Home page
-  if (pathname === '/') return { pageType: 'home', pageTitle: 'ShadowXLab Platform', pageDescription: 'Enterprise cybersecurity training platform with AI-powered learning.' };
+  const exact = ROUTE_CONTEXT_MAP[normalizedPath];
+  if (exact) return withPath(exact);
 
-  return { pageType: 'general', pageTitle: '', pageDescription: '' };
+  const prefixMatch = Object.entries(ROUTE_CONTEXT_MAP)
+    .filter(([route]) => route !== '/' && normalizedPath.startsWith(`${route}/`))
+    .sort((a, b) => b[0].length - a[0].length)[0];
+  if (prefixMatch) return withPath(prefixMatch[1]);
+
+  return withPath({
+    pageType: 'contextual-page',
+    pageTitle: toPageTitle(normalizedPath),
+    pageDescription: `Current learning context: ${toPageTitle(normalizedPath)} page.`,
+  });
 }
 
 function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string, pageContext?: PageContext): MentorMessage {
@@ -139,7 +195,7 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
     };
   }
 
-  if (pageContext && pageContext.pageType !== 'general' && pageContext.pageType !== 'home') {
+  if (pageContext && pageContext.pageType !== 'general') {
     return {
       id: '0',
       role: 'assistant',
@@ -162,7 +218,7 @@ async function streamMentorChat({
   onError,
 }: {
   messages: { role: string; content: string }[];
-  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string; pageType?: string; pageTitle?: string; pageDescription?: string };
+  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string; pageType?: string; pageTitle?: string; pageDescription?: string; pathname?: string };
   onDelta: (text: string) => void;
   onDone: () => void;
   onError: (msg: string) => void;
@@ -497,8 +553,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   useEffect(() => {
     return onMentorQuery((event) => {
       setIsOpen(true);
+      const mergedQuery = event.context ? `${event.query}\n\nContext: ${event.context}` : event.query;
       setTimeout(() => {
-        handleSendRef.current?.(event.query);
+        handleSendRef.current?.(mergedQuery);
       }, 100);
     });
   }, []);
@@ -565,9 +622,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     setIsLoading(true);
 
     let assistantContent = '';
-    const allMessages = [...messages, userMsg]
+    const contextSystemMessage = {
+      role: 'system',
+      content: `Runtime context (highest priority):\n- Route: ${pageContext.pathname}\n- Page: ${pageContext.pageTitle || pageContext.pageType}\n- Context: ${pageContext.pageDescription || 'General learning context'}\n- Active Tab: ${resolvedActiveTab || 'general'}${resolvedModuleId ? `\n- Module ID: ${resolvedModuleId}` : ''}${resolvedModuleTitle ? `\n- Module Title: ${resolvedModuleTitle}` : ''}\nIf earlier conversation conflicts with this runtime context, prioritize this context.`
+    };
+    const historyMessages = [...messages, userMsg]
       .filter(m => m.id !== '0')
       .map(m => ({ role: m.role, content: m.content }));
+    const allMessages = [contextSystemMessage, ...historyMessages];
 
     const upsert = (chunk: string) => {
       assistantContent += chunk;
@@ -592,6 +654,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           pageType: pageContext.pageType,
           pageTitle: pageContext.pageTitle,
           pageDescription: pageContext.pageDescription,
+          pathname: pageContext.pathname,
         },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
