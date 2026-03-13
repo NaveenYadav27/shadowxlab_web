@@ -440,11 +440,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       if (hasUserMessages) return t;
       return {
         ...t,
-        label: resolvedModuleTitle || 'General',
-        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+        label: resolvedModuleTitle || pageContext.pageTitle || 'General',
+        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
       };
     }));
-  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext]);
 
   useEffect(() => {
     if (scrollRef.current) {
