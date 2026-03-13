@@ -38,9 +38,10 @@ const instructorMaterials = programDays.map(d => ({
 
 export default function University() {
   const { user } = useAuth();
-  const { isEnrolled, loading: enrollLoading } = useCourseEnrollment('university');
+  const { isEnrolledIn, loading: enrollLoading } = useCourseEnrollment();
   const [activeDay, setActiveDay] = useState("1");
   const isAdmin = isRootSuperAdmin(user?.email);
+  const isEnrolled = isEnrolledIn('university' as any);
 
   // Loading
   if (enrollLoading) {

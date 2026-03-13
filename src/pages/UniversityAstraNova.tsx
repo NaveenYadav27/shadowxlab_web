@@ -12,8 +12,9 @@ import AstraNovaCompany from "@/pages/AstraNovaCompany";
 
 export default function UniversityAstraNova() {
   const { user } = useAuth();
-  const { isEnrolled, loading } = useCourseEnrollment('university');
+  const { isEnrolledIn, loading } = useCourseEnrollment();
   const isAdmin = isRootSuperAdmin(user?.email);
+  const isEnrolled = isEnrolledIn('university' as any);
 
   if (!user) {
     return (
