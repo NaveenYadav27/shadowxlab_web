@@ -147,7 +147,7 @@ function addDecorativeElements(slide: PptxGenJS.Slide, color: string) {
 export async function exportToPPT(content: string, title?: string) {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
-  pptx.author = 'ShadowXLab AI Mentor';
+  pptx.author = 'Naveen Kumar Yadav Loya — ShadowXLab';
   pptx.title = title || 'AI Mentor Response';
 
   const sections = parseMarkdownToSlides(content);
