@@ -310,6 +310,18 @@ const TabBar: React.FC<{
 
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const location = useLocation();
+  const { user, isAdmin, role: authRole } = useAuth();
+  
+  // Export is allowed for: root super-admins, admins, bootcamp_students, and students (admin-enrolled users)
+  const canExport = useMemo(() => {
+    if (!user) return false;
+    if (isRootSuperAdmin(user.email)) return true;
+    if (isAdmin) return true;
+    if (authRole === 'bootcamp_student') return true;
+    // 'student' role means admin-enrolled; demo_user does NOT get export
+    if (authRole === 'student') return true;
+    return false;
+  }, [user, isAdmin, authRole]);
   const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
   const resolvedModuleId = moduleId ?? routeModuleId;
   const resolvedModule = useMemo(
