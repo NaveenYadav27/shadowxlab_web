@@ -75,6 +75,7 @@ import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
+import AdminLeadDashboard from "./pages/AdminLeadDashboard";
 
 // ─── Portal (role-isolated) ───
 import { PortalShell } from "./portal/PortalShell";
@@ -209,6 +210,9 @@ const App = () => (
                 } />
                 <Route path="/admin/university-course-assignment" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><AdminUniversityAssignment /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/admin/leads" element={
+                  <ProtectedRoute requireAdmin><ErrorBoundary><AdminLeadDashboard /></ErrorBoundary></ProtectedRoute>
                 } />
                 <Route path="/kb-alignment" element={
                   <ProtectedRoute requireAdmin><ErrorBoundary><KBAlignmentTool /></ErrorBoundary></ProtectedRoute>
