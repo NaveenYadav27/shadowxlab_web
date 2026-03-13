@@ -605,27 +605,74 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     handleSendRef.current = handleSend;
   }, [handleSend]);
 
-  const quickPrompts = [
-    resolvedModuleId && resolvedModuleTitle
-      ? `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`
-      : null,
-    resolvedModuleId && resolvedModuleTitle
-      ? `What are the key concepts in ${resolvedModuleTitle}?`
-      : 'Explain the SIEM simulator',
-    resolvedModuleId && resolvedModuleTitle
-      ? `What skills will I build in this module?`
-      : 'How do I investigate alerts?',
-    resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
-      ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
-      : resolvedModuleId ? `What labs are in Module ${resolvedModuleId}?` : 'What should I focus on first?',
-  ].filter(Boolean) as string[];
+  const quickPrompts = useMemo(() => {
+    if (resolvedModuleId && resolvedModuleTitle) {
+      return [
+        `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`,
+        `What are the key concepts in ${resolvedModuleTitle}?`,
+        `What skills will I build in this module?`,
+        resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
+          ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
+          : `What labs are in Module ${resolvedModuleId}?`,
+      ];
+    }
 
-  const visualPrompts = [
-    resolvedModuleTitle ? `${resolvedModuleTitle} Concept Map` : 'SOC Triage Workflow',
-    resolvedModuleTitle ? `${resolvedModuleTitle} Learning Path` : 'SIEM Architecture',
-    'Incident Response Lifecycle',
-    resolvedModuleTitle ? `${resolvedModuleTitle} Architecture` : null,
-  ].filter(Boolean) as string[];
+    // Page-specific quick prompts
+    const contextPrompts: Record<string, string[]> = {
+      'astranova': ['What is AstraNova Enterprise?', 'Explain the enterprise infrastructure', 'How do departments connect to security?', 'What should I explore first?'],
+      'astranova-soc': ['How does the SOC Operations Center work?', 'Walk me through alert triage in AstraNova', 'What types of incidents can I investigate?', 'Explain the SOC analyst workflow here'],
+      'astranova-network': ['Explain the AstraNova network topology', 'How do VLANs work in this environment?', 'What network tools are available?', 'Analyze a packet flow scenario'],
+      'astranova-policies': ['What security policies apply to AstraNova?', 'Explain data classification policies', 'How does compliance affect SOC operations?', 'What governance frameworks are used?'],
+      'university': ['What does the 6-day program cover?', 'Explain Day 1 concepts', 'How does the AstraNova simulation integrate?', 'What skills will I build in this program?'],
+      'university-astranova': ['How does the university simulation differ?', 'What scenarios are available?', 'Guide me through the first investigation', 'Explain the simulation zones'],
+      'university-program': ['What is the cybersecurity foundation program?', 'Who is this program designed for?', 'What are the prerequisites?', 'How is AstraNova used in the program?'],
+      'dashboard': ['How do I track my progress?', 'What modules should I focus on?', 'Explain my learning metrics', 'What certifications does this prepare me for?'],
+      'curriculum': ['Walk me through the 19-module curriculum', 'What is the learning progression?', 'Which modules are most critical?', 'How long does the full course take?'],
+      'soc-tools': ['Explain the SIEM dashboard', 'How do I use the EDR tool?', 'Walk me through SOAR automation', 'What does the Threat Intel panel show?'],
+      'tool-explorer': ['What tools are available?', 'Compare SIEM vs EDR capabilities', 'Which tools do L1 analysts use most?', 'Explain how tools connect in a SOC'],
+      'cyber-range': ['What scenarios are available?', 'How does the cyber range work?', 'What skills does this develop?', 'Walk me through a scenario'],
+      'labs': ['What labs are available?', 'Which lab should I start with?', 'How are labs scored?', 'Explain the investigation methodology'],
+      'assessment': ['How are assessments structured?', 'What topics are covered?', 'How do I prepare for the assessment?', 'What score do I need to pass?'],
+      'bootcamp': ['What does the bootcamp cover?', 'How long is the bootcamp program?', 'What prerequisites are needed?', 'What career paths does this enable?'],
+      'portal-l1': ['What are my L1 analyst responsibilities?', 'How do I triage alerts effectively?', 'When should I escalate to L2?', 'Explain the shift handover process'],
+      'portal-l2': ['What does L2 investigation involve?', 'How do I perform deep analysis?', 'When should I escalate to L3?', 'Explain evidence correlation techniques'],
+      'portal-l3': ['What advanced hunting techniques should I use?', 'How do I create detection rules?', 'Explain threat modeling approaches', 'What makes a good incident post-mortem?'],
+      'wall-mode': ['How does SOC Wall Mode work?', 'What metrics should I monitor?', 'How do I prioritize multiple alerts?', 'Explain the multi-panel layout'],
+    };
+
+    return contextPrompts[pageContext.pageType] || [
+      'Explain the SIEM simulator',
+      'How do I investigate alerts?',
+      'What should I focus on first?',
+      'Walk me through the SOC analyst workflow',
+    ];
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext.pageType]);
+
+  const visualPrompts = useMemo(() => {
+    if (resolvedModuleId && resolvedModuleTitle) {
+      return [
+        `${resolvedModuleTitle} Concept Map`,
+        `${resolvedModuleTitle} Learning Path`,
+        'Incident Response Lifecycle',
+        `${resolvedModuleTitle} Architecture`,
+      ];
+    }
+
+    const contextVisuals: Record<string, string[]> = {
+      'astranova': ['AstraNova Enterprise Architecture', 'Network Topology Map', 'Department Security Layout'],
+      'astranova-soc': ['SOC Operations Workflow', 'Alert Triage Decision Tree', 'Incident Escalation Flow'],
+      'astranova-network': ['Network Segmentation Diagram', 'VLAN Architecture', 'Packet Flow Visualization'],
+      'soc-tools': ['SIEM Architecture', 'SOC Tool Integration Map', 'SOAR Playbook Flow'],
+      'curriculum': ['SOC L1 Learning Path', '19-Module Progression Map', 'Skills Development Roadmap'],
+      'university': ['6-Day Program Overview', 'Cybersecurity Foundation Map', 'AstraNova Zone Architecture'],
+    };
+
+    return contextVisuals[pageContext.pageType] || [
+      'SOC Triage Workflow',
+      'SIEM Architecture',
+      'Incident Response Lifecycle',
+    ];
+  }, [resolvedModuleId, resolvedModuleTitle, pageContext.pageType]);
 
   const busy = isLoading || isGeneratingVisual;
 
