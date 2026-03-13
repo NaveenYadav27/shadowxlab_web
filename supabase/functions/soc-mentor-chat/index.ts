@@ -154,7 +154,38 @@ serve(async (req) => {
     // Add module context and language to system prompt if provided
     let systemPrompt = SYSTEM_PROMPT;
     if (moduleContext) {
-      systemPrompt += `\n\n## Current Student Context\n- Module: ${moduleContext.moduleId || 'Unknown'} — ${moduleContext.moduleTitle || ''}\n- Active Tab: ${moduleContext.activeTab || 'Knowledge Base'}\n- Stage: ${moduleContext.stage || 'Foundation'}\n\nIMPORTANT: You have detected the student is currently on Module ${moduleContext.moduleId}: ${moduleContext.moduleTitle}. When the student asks for a "study plan" or "plan of action", provide a structured, module-specific learning plan that includes:\n1. Module Overview — what this module covers and why it matters\n2. Key Concepts to Master — list 5-8 critical concepts with brief descriptions\n3. Recommended Learning Sequence — step-by-step order to study the module content\n4. Hands-On Lab Focus Areas — which labs/simulators to prioritize and what to look for\n5. Self-Assessment Checkpoints — questions the student should be able to answer after completing the module\n6. Connection to Next Module — how this module connects to what comes next\nAlways tailor the plan to the specific module context.`;
+      // Build context string based on what's available
+      const contextParts: string[] = [];
+      
+      if (moduleContext.moduleId) {
+        contextParts.push(`- Module: ${moduleContext.moduleId} — ${moduleContext.moduleTitle || ''}`);
+      }
+      if (moduleContext.pageType && moduleContext.pageType !== 'general') {
+        contextParts.push(`- Page: ${moduleContext.pageTitle || moduleContext.pageType}`);
+        if (moduleContext.pageDescription) {
+          contextParts.push(`- Context: ${moduleContext.pageDescription}`);
+        }
+      }
+      if (moduleContext.activeTab) {
+        contextParts.push(`- Active Tab: ${moduleContext.activeTab}`);
+      }
+      if (moduleContext.stage) {
+        contextParts.push(`- Stage: ${moduleContext.stage}`);
+      }
+
+      if (contextParts.length > 0) {
+        systemPrompt += `\n\n## Current Student Context\n${contextParts.join('\n')}`;
+      }
+
+      // Module-specific study plan instructions
+      if (moduleContext.moduleId) {
+        systemPrompt += `\n\nIMPORTANT: You have detected the student is currently on Module ${moduleContext.moduleId}: ${moduleContext.moduleTitle}. When the student asks for a "study plan" or "plan of action", provide a structured, module-specific learning plan that includes:\n1. Module Overview — what this module covers and why it matters\n2. Key Concepts to Master — list 5-8 critical concepts with brief descriptions\n3. Recommended Learning Sequence — step-by-step order to study the module content\n4. Hands-On Lab Focus Areas — which labs/simulators to prioritize and what to look for\n5. Self-Assessment Checkpoints — questions the student should be able to answer after completing the module\n6. Connection to Next Module — how this module connects to what comes next\nAlways tailor the plan to the specific module context.`;
+      }
+
+      // Page-specific context instructions for non-module pages
+      if (!moduleContext.moduleId && moduleContext.pageType && moduleContext.pageType !== 'general' && moduleContext.pageType !== 'home') {
+        systemPrompt += `\n\nIMPORTANT: You have detected the student is currently on the **${moduleContext.pageTitle}** page (${moduleContext.pageType}). ${moduleContext.pageDescription ? `This page is: ${moduleContext.pageDescription}` : ''} Tailor your responses to this context. If the student asks general questions, relate your answers to what they're currently viewing. Proactively offer guidance relevant to this environment.`;
+      }
       
       if (moduleContext.language && moduleContext.language !== 'en') {
         const langNames: Record<string, string> = {
