@@ -587,6 +587,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           activeTab: resolvedActiveTab,
           stage: resolvedStage,
           language,
+          pageType: pageContext.pageType,
+          pageTitle: pageContext.pageTitle,
+          pageDescription: pageContext.pageDescription,
         },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
@@ -596,7 +599,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
+  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, pageContext, updateMessages, autoRenameTab, handleGenerateVisual]);
 
   useEffect(() => {
     handleSendRef.current = handleSend;
