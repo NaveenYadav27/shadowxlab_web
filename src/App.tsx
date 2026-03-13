@@ -75,6 +75,7 @@ import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
 import AdminPanel from "./pages/AdminPanel";
+import AdminLeadDashboard from "./pages/AdminLeadDashboard";
 
 // ─── Portal (role-isolated) ───
 import { PortalShell } from "./portal/PortalShell";
