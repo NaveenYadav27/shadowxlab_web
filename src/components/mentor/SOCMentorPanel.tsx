@@ -197,6 +197,8 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
 
   const isActivelyStreaming = msg.id.startsWith('visual-loading-');
   const showExport = msg.role === 'assistant' && msg.id !== '0' && !isActivelyStreaming && msg.content.length > 50;
+  const showExportLocked = showExport && !canExport;
+  const showExportButtons = showExport && canExport;
 
   return (
     <div className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
