@@ -17,6 +17,7 @@ export const FloatingCohortCTA = () => {
   if (user) return null;
 
   return (
+    <>
       <button
         onClick={() => setOpen(true)}
         className="fixed bottom-20 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-shadow font-display text-sm font-bold animate-pulse hover:animate-none"
