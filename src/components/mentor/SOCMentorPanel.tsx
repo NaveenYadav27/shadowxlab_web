@@ -425,7 +425,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           className="fixed bottom-6 right-6 z-[9999] flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all hover:scale-105 animate-pulse hover:animate-none"
         >
           <Bot className="w-5 h-5" />
-          <span className="text-sm font-medium hidden sm:inline">AI SOC Mentor</span>
+          <span className="text-sm font-medium hidden sm:inline">AI Mentor</span>
           <Sparkles className="w-4 h-4 sm:hidden" />
         </button>
       )}
@@ -438,7 +438,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               <Bot className="w-5 h-5 text-primary" />
               <div>
                 <p className="text-sm font-semibold text-foreground">{MENTOR_PERSONA}</p>
-                <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Text + Visual Generation</p>
+                <p className="text-[10px] text-muted-foreground">AI Mentor — Text + Visual Generation</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
