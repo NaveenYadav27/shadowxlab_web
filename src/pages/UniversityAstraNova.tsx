@@ -1,7 +1,7 @@
 // University AstraNova — Full simulation instance for university program
-// Reuses the main AstraNova infrastructure without simplification
+// Requires university course enrollment (standard LMS access control)
 import { useAuth } from "@/hooks/useAuth";
-import { useUniversityAccess } from "@/hooks/useUniversityAccess";
+import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -12,8 +12,9 @@ import AstraNovaCompany from "@/pages/AstraNovaCompany";
 
 export default function UniversityAstraNova() {
   const { user } = useAuth();
-  const { hasAccess, isLoading } = useUniversityAccess();
+  const { isEnrolledIn, loading } = useCourseEnrollment();
   const isAdmin = isRootSuperAdmin(user?.email);
+  const isEnrolled = isEnrolledIn('university' as any);
 
   if (!user) {
     return (
@@ -32,7 +33,7 @@ export default function UniversityAstraNova() {
     );
   }
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
@@ -44,7 +45,7 @@ export default function UniversityAstraNova() {
     );
   }
 
-  if (!hasAccess && !isAdmin) {
+  if (!isEnrolled && !isAdmin) {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <Header />
@@ -52,7 +53,8 @@ export default function UniversityAstraNova() {
           <div className="text-center p-6 rounded-xl border border-destructive/30 bg-destructive/5 max-w-md">
             <Lock className="w-8 h-8 mx-auto mb-3 text-destructive/60" />
             <h3 className="font-display text-lg font-bold mb-2">Access Restricted</h3>
-            <p className="text-sm text-muted-foreground">This simulation is available only to authorized university students.</p>
+            <p className="text-sm text-muted-foreground mb-4">This simulation is available only to students enrolled in the University Cybersecurity Program.</p>
+            <Link to="/university-program"><Button variant="outline">View Program Overview</Button></Link>
           </div>
         </main>
         <Footer />
