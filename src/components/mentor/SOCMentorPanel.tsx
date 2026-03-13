@@ -622,9 +622,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     setIsLoading(true);
 
     let assistantContent = '';
-    const allMessages = [...messages, userMsg]
+    const contextSystemMessage = {
+      role: 'system',
+      content: `Runtime context (highest priority):\n- Route: ${pageContext.pathname}\n- Page: ${pageContext.pageTitle || pageContext.pageType}\n- Context: ${pageContext.pageDescription || 'General learning context'}\n- Active Tab: ${resolvedActiveTab || 'general'}${resolvedModuleId ? `\n- Module ID: ${resolvedModuleId}` : ''}${resolvedModuleTitle ? `\n- Module Title: ${resolvedModuleTitle}` : ''}\nIf earlier conversation conflicts with this runtime context, prioritize this context.`
+    };
+    const historyMessages = [...messages, userMsg]
       .filter(m => m.id !== '0')
       .map(m => ({ role: m.role, content: m.content }));
+    const allMessages = [contextSystemMessage, ...historyMessages];
 
     const upsert = (chunk: string) => {
       assistantContent += chunk;
