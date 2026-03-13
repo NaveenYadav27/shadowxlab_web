@@ -395,13 +395,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     if (authRole === 'student') return true;
     return false;
   }, [user, isAdmin, authRole]);
-  const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
+  const pageContext = useMemo(() => detectPageContext(location.pathname), [location.pathname]);
+  const routeModuleId = pageContext.moduleId;
   const resolvedModuleId = moduleId ?? routeModuleId;
   const resolvedModule = useMemo(
     () => (resolvedModuleId ? modules.find((m) => m.id === resolvedModuleId) : undefined),
     [resolvedModuleId]
   );
-  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title;
+  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title ?? (pageContext.pageTitle || undefined);
   const resolvedStage = stage ?? resolvedModule?.stage;
   const resolvedActiveTab = activeTab ?? 'knowledge';
 
@@ -409,8 +410,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const [tabs, setTabs] = useState<ConversationTab[]>([
     {
       id: 'general',
-      label: resolvedModuleTitle || 'General',
-      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      label: resolvedModuleTitle || pageContext.pageTitle || 'General',
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
     },
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
