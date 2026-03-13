@@ -458,11 +458,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     const newTab: ConversationTab = {
       id: newId,
       label: `Topic ${tabCounter.current}`,
-      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
     };
     setTabs(prev => [...prev, newTab]);
     setActiveConvId(newId);
-  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext]);
 
   const handleCloseTab = useCallback((tabId: string) => {
     setTabs(prev => {
