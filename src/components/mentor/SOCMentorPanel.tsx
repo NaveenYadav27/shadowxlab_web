@@ -11,7 +11,9 @@ import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
-const MENTOR_PERSONA = 'Naveen Kumar Yadav';
+const MENTOR_PERSONA = 'Naveen Kumar Yadav Loya';
+const MENTOR_CREDENTIALS = 'M.Tech, B.Tech | MCP | CSA | CEH | CompTIA Security+';
+const MENTOR_TITLE = 'Certified Cybersecurity Trainer';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },

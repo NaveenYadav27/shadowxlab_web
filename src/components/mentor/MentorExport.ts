@@ -662,11 +662,14 @@ export function exportToPDF(content: string, title?: string) {
     <div class="badge">ShadowXLab AI Mentor</div>
     <h1>${title || 'AI Mentor Response'}</h1>
     <div class="meta">
-      <span>Mentor: Naveen Kumar Yadav</span>
+      <span>Designed by <strong style="color:#E6EDF3">Naveen Kumar Yadav Loya</strong></span>
+      <span class="dot"></span>
+      <span>M.Tech, B.Tech | MCP | CSA | CEH | CompTIA Security+</span>
+    </div>
+    <div class="meta" style="margin-top:6px;">
+      <span>Certified Cybersecurity Trainer</span>
       <span class="dot"></span>
       <span>${dateStr}</span>
-      <span class="dot"></span>
-      <span>AI-Generated Material</span>
     </div>
     <div class="accent-line"></div>
   </div>
