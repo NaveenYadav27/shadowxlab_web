@@ -407,19 +407,25 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [handleSend]);
 
   const quickPrompts = [
-    'Explain the SIEM simulator',
-    'How do I investigate alerts?',
-    'What should I focus on in this module?',
+    moduleId && moduleTitle
+      ? `Generate a study plan for Module ${moduleId}: ${moduleTitle}`
+      : null,
+    moduleId && moduleTitle
+      ? `What are the key concepts in ${moduleTitle}?`
+      : 'Explain the SIEM simulator',
+    moduleId && moduleTitle
+      ? `What skills will I build in this module?`
+      : 'How do I investigate alerts?',
     activeTab && activeTab !== 'knowledge' && activeTab !== 'mentor'
       ? `Explain the ${activeTab.replace(/-/g, ' ')} tool`
-      : null,
+      : moduleId ? `What labs are in Module ${moduleId}?` : 'What should I focus on first?',
   ].filter(Boolean) as string[];
 
   const visualPrompts = [
-    'SOC Triage Workflow',
-    'SIEM Architecture',
+    moduleTitle ? `${moduleTitle} Concept Map` : 'SOC Triage Workflow',
+    moduleTitle ? `${moduleTitle} Learning Path` : 'SIEM Architecture',
     'Incident Response Lifecycle',
-    moduleTitle ? `${moduleTitle} Overview` : null,
+    moduleTitle ? `${moduleTitle} Architecture` : null,
   ].filter(Boolean) as string[];
 
   const busy = isLoading || isGeneratingVisual;
