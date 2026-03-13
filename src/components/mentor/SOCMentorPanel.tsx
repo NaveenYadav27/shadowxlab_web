@@ -282,6 +282,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [activeConvId]);
 
   useEffect(() => {
+    setTabs(prev => prev.map(t => {
+      if (t.id !== 'general') return t;
+      const hasUserMessages = t.messages.some(m => m.role === 'user');
+      if (hasUserMessages) return t;
+      return {
+        ...t,
+        label: resolvedModuleTitle || 'General',
+        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      };
+    }));
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+
+  useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
