@@ -54,11 +54,12 @@ interface SOCMentorPanelProps {
 }
 
 function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string): MentorMessage {
-  if (moduleId && moduleTitle) {
+  if (moduleId) {
+    const resolvedTitle = moduleTitle || `Module ${moduleId}`;
     return {
       id: '0',
       role: 'assistant',
-      content: `**Module ${moduleId}: ${moduleTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
+      content: `**Module ${moduleId}: ${resolvedTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
     };
   }
   return {
@@ -66,6 +67,13 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
     role: 'assistant',
     content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
+}
+
+function detectModuleFromPath(pathname: string): number | undefined {
+  const match = pathname.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 async function streamMentorChat({
