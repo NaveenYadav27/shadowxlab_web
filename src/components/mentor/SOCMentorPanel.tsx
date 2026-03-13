@@ -621,7 +621,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
             {messages.map(msg => (
-              <ChatMessage key={msg.id} msg={msg} />
+              <ChatMessage key={msg.id} msg={msg} canExport={canExport} />
             ))}
             {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
               <div className="flex justify-start">
