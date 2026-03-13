@@ -195,7 +195,7 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
     };
   }
 
-  if (pageContext && pageContext.pageType !== 'general' && pageContext.pageType !== 'home') {
+  if (pageContext && pageContext.pageType !== 'general') {
     return {
       id: '0',
       role: 'assistant',
