@@ -163,7 +163,7 @@ async function generateVisual({
 
 // --- Sub-components ---
 
-const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
+const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg, canExport }) => {
   const [exporting, setExporting] = useState<'ppt' | 'pdf' | null>(null);
 
   const handleDownload = (imageData: string) => {
