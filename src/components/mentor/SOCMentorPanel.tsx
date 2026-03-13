@@ -2,10 +2,12 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { modules } from '@/data/modules';
-import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 import { exportToPPT, exportToPDF } from './MentorExport';
+import { useAuth } from '@/hooks/useAuth';
+import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
@@ -161,7 +163,7 @@ async function generateVisual({
 
 // --- Sub-components ---
 
-const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
+const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg, canExport }) => {
   const [exporting, setExporting] = useState<'ppt' | 'pdf' | null>(null);
 
   const handleDownload = (imageData: string) => {
@@ -195,6 +197,8 @@ const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
 
   const isActivelyStreaming = msg.id.startsWith('visual-loading-');
   const showExport = msg.role === 'assistant' && msg.id !== '0' && !isActivelyStreaming && msg.content.length > 50;
+  const showExportLocked = showExport && !canExport;
+  const showExportButtons = showExport && canExport;
 
   return (
     <div className={cn('flex', msg.role === 'user' ? 'justify-end' : 'justify-start')}>
@@ -228,7 +232,7 @@ const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
             </button>
           </div>
         )}
-        {showExport && (
+        {showExportButtons && (
           <div className="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-border/20">
             <button
               onClick={handleExportPPT}
@@ -248,6 +252,14 @@ const ChatMessage: React.FC<{ msg: MentorMessage }> = ({ msg }) => {
               {exporting === 'pdf' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
               PDF
             </button>
+          </div>
+        )}
+        {showExportLocked && (
+          <div className="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-border/20">
+            <div className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-md bg-muted/50 text-muted-foreground">
+              <Lock className="w-3 h-3" />
+              <span>PPT/PDF export — Admin authorized users only</span>
+            </div>
           </div>
         )}
       </div>
@@ -298,6 +310,18 @@ const TabBar: React.FC<{
 
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const location = useLocation();
+  const { user, isAdmin, role: authRole } = useAuth();
+  
+  // Export is allowed for: root super-admins, admins, bootcamp_students, and students (admin-enrolled users)
+  const canExport = useMemo(() => {
+    if (!user) return false;
+    if (isRootSuperAdmin(user.email)) return true;
+    if (isAdmin) return true;
+    if (authRole === 'bootcamp_student') return true;
+    // 'student' role means admin-enrolled; demo_user does NOT get export
+    if (authRole === 'student') return true;
+    return false;
+  }, [user, isAdmin, authRole]);
   const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
   const resolvedModuleId = moduleId ?? routeModuleId;
   const resolvedModule = useMemo(
@@ -597,7 +621,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           {/* Messages */}
           <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
             {messages.map(msg => (
-              <ChatMessage key={msg.id} msg={msg} />
+              <ChatMessage key={msg.id} msg={msg} canExport={canExport} />
             ))}
             {isLoading && messages[messages.length - 1]?.role !== 'assistant' && (
               <div className="flex justify-start">
