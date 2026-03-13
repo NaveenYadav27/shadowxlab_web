@@ -227,8 +227,20 @@ const Index = () => {
         </div>
       </section>
 
+      {/* SOC Training Funnel */}
+      <SocTrainingCTA />
+      <CohortSlots />
+      <RegionalPricing />
+      <SeatReservationForm />
+      <DemoSessionRegistration />
+      <SocDemoVideo />
+      <PlatformActivityMetrics />
+
       {/* Curriculum Preview — visible to all */}
       <CurriculumPreview />
+
+      {/* Floating CTA */}
+      <FloatingCohortCTA />
 
       {/* CTA */}
       <section className="py-16 md:py-20 bg-card/30">
