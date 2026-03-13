@@ -2,10 +2,12 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { modules } from '@/data/modules';
-import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 import { exportToPPT, exportToPDF } from './MentorExport';
+import { useAuth } from '@/hooks/useAuth';
+import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
