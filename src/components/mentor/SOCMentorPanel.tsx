@@ -56,7 +56,78 @@ interface SOCMentorPanelProps {
   stage?: string;
 }
 
-function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string): MentorMessage {
+// --- Page context detection for all routes ---
+interface PageContext {
+  moduleId?: number;
+  pageType: string;
+  pageTitle: string;
+  pageDescription: string;
+}
+
+function detectPageContext(pathname: string): PageContext {
+  // SOC Environment modules (hyphenated: 1-6, slash: 7-19)
+  const socMatch = pathname.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
+  if (socMatch) {
+    const id = Number(socMatch[1]);
+    return { moduleId: id, pageType: 'soc-module', pageTitle: '', pageDescription: '' };
+  }
+
+  // Module detail pages
+  const moduleMatch = pathname.match(/\/modules\/(\d+)/i);
+  if (moduleMatch) {
+    return { moduleId: Number(moduleMatch[1]), pageType: 'module-detail', pageTitle: '', pageDescription: '' };
+  }
+
+  // CCNA modules
+  const ccnaMatch = pathname.match(/\/ccna\/modules\/(\d+)/i);
+  if (ccnaMatch) {
+    return { moduleId: Number(ccnaMatch[1]), pageType: 'ccna-module', pageTitle: 'CCNA Module', pageDescription: '' };
+  }
+
+  // Route-based context mapping
+  const routeContextMap: Record<string, PageContext> = {
+    '/astranova': { pageType: 'astranova', pageTitle: 'AstraNova Enterprise Simulator', pageDescription: 'Enterprise infrastructure visualization — explore departments, systems, and security architecture of AstraNova Corp.' },
+    '/astranova/soc': { pageType: 'astranova-soc', pageTitle: 'AstraNova SOC Operations', pageDescription: 'SOC Operations Center — investigate alerts, triage incidents, and perform security operations in the AstraNova enterprise.' },
+    '/astranova/network': { pageType: 'astranova-network', pageTitle: 'AstraNova Network Lab', pageDescription: 'Network infrastructure lab — analyze packet flows, routing, and network behavior within AstraNova.' },
+    '/astranova/policies': { pageType: 'astranova-policies', pageTitle: 'AstraNova Security Policies', pageDescription: 'Security policies and governance — review and apply organizational security policies for AstraNova.' },
+    '/university': { pageType: 'university', pageTitle: 'University Cybersecurity Program', pageDescription: '6-day intensive cybersecurity foundation program integrated with AstraNova Enterprise simulation.' },
+    '/university/astranova': { pageType: 'university-astranova', pageTitle: 'University AstraNova Simulation', pageDescription: 'University-specific AstraNova simulation environment for hands-on cybersecurity training.' },
+    '/university-program': { pageType: 'university-program', pageTitle: 'University Program Overview', pageDescription: 'Industry-oriented cybersecurity foundation program overview and enrollment.' },
+    '/dashboard': { pageType: 'dashboard', pageTitle: 'Student Dashboard', pageDescription: 'Your learning progress, module assignments, and performance overview.' },
+    '/curriculum': { pageType: 'curriculum', pageTitle: 'SOC L1 Curriculum', pageDescription: '19-module SOC Analyst training curriculum — from foundations to operational readiness.' },
+    '/soc-tools': { pageType: 'soc-tools', pageTitle: 'SOC Tools Workspace', pageDescription: 'Interactive SOC tools — SIEM, EDR, NDR, SOAR, Threat Intel, Asset Management, and GRC dashboards.' },
+    '/tool-explorer': { pageType: 'tool-explorer', pageTitle: 'Tool Explorer', pageDescription: 'Explore and learn about cybersecurity tools used in SOC operations.' },
+    '/cyber-range': { pageType: 'cyber-range', pageTitle: 'Cyber Range', pageDescription: 'Practice cybersecurity scenarios in a controlled simulation environment.' },
+    '/labs': { pageType: 'labs', pageTitle: 'Hands-On Labs', pageDescription: 'Interactive cybersecurity labs covering detection, investigation, and response.' },
+    '/assessment': { pageType: 'assessment', pageTitle: 'Assessment Center', pageDescription: 'Test your cybersecurity knowledge and skills with structured assessments.' },
+    '/enterprise-sim': { pageType: 'enterprise-sim', pageTitle: 'Enterprise Simulation', pageDescription: 'Full enterprise security simulation environment.' },
+    '/cyberops': { pageType: 'cyberops', pageTitle: 'CyberOps Training', pageDescription: 'Cisco CyberOps aligned training and exercises.' },
+    '/bootcamp': { pageType: 'bootcamp', pageTitle: 'SOC Analyst Bootcamp', pageDescription: 'Intensive SOC Analyst training bootcamp program.' },
+    '/demo': { pageType: 'demo', pageTitle: 'Platform Demo', pageDescription: 'Explore the ShadowXLab platform capabilities with a guided demo.' },
+    '/profile': { pageType: 'profile', pageTitle: 'Your Profile', pageDescription: 'Manage your account settings and learning preferences.' },
+    '/support': { pageType: 'support', pageTitle: 'Support Center', pageDescription: 'Get help with platform issues and learning questions.' },
+    '/wall': { pageType: 'wall-mode', pageTitle: 'SOC Wall Mode', pageDescription: 'Multi-panel SOC monitoring wall display for real-time operations view.' },
+    '/mentor-guide': { pageType: 'mentor-guide', pageTitle: 'Mentor Guide', pageDescription: 'Learn how to use the AI Mentor effectively for cybersecurity training.' },
+  };
+
+  // Portal routes
+  if (pathname.startsWith('/portal/l1')) return { pageType: 'portal-l1', pageTitle: 'SOC L1 Portal', pageDescription: 'SOC Level 1 Analyst operational portal — triage, monitoring, and escalation.' };
+  if (pathname.startsWith('/portal/l2')) return { pageType: 'portal-l2', pageTitle: 'SOC L2 Portal', pageDescription: 'SOC Level 2 Analyst portal — deep investigation and incident analysis.' };
+  if (pathname.startsWith('/portal/l3')) return { pageType: 'portal-l3', pageTitle: 'SOC L3 Portal', pageDescription: 'SOC Level 3 / Threat Hunter portal — advanced threat hunting and architecture.' };
+
+  // Admin routes
+  if (pathname.startsWith('/admin')) return { pageType: 'admin', pageTitle: 'Admin Panel', pageDescription: 'Platform administration — user management, enrollments, and analytics.' };
+
+  const exact = routeContextMap[pathname];
+  if (exact) return exact;
+
+  // Home page
+  if (pathname === '/') return { pageType: 'home', pageTitle: 'ShadowXLab Platform', pageDescription: 'Enterprise cybersecurity training platform with AI-powered learning.' };
+
+  return { pageType: 'general', pageTitle: '', pageDescription: '' };
+}
+
+function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string, pageContext?: PageContext): MentorMessage {
   if (moduleId) {
     const resolvedTitle = moduleTitle || `Module ${moduleId}`;
     return {
@@ -65,18 +136,20 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
       content: `**Module ${moduleId}: ${resolvedTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
     };
   }
+
+  if (pageContext && pageContext.pageType !== 'general' && pageContext.pageType !== 'home') {
+    return {
+      id: '0',
+      role: 'assistant',
+      content: `**${pageContext.pageTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I've aligned to your current context: *${pageContext.pageDescription}*\n\nAsk me anything about this environment, or I can **generate visual diagrams** on demand. What would you like to explore?`,
+    };
+  }
+
   return {
     id: '0',
     role: 'assistant',
     content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
-}
-
-function detectModuleFromPath(pathname: string): number | undefined {
-  const match = pathname.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
-  if (!match) return undefined;
-  const parsed = Number(match[1]);
-  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 async function streamMentorChat({
@@ -87,7 +160,7 @@ async function streamMentorChat({
   onError,
 }: {
   messages: { role: string; content: string }[];
-  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string };
+  moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string; pageType?: string; pageTitle?: string; pageDescription?: string };
   onDelta: (text: string) => void;
   onDone: () => void;
   onError: (msg: string) => void;
@@ -322,13 +395,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     if (authRole === 'student') return true;
     return false;
   }, [user, isAdmin, authRole]);
-  const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
+  const pageContext = useMemo(() => detectPageContext(location.pathname), [location.pathname]);
+  const routeModuleId = pageContext.moduleId;
   const resolvedModuleId = moduleId ?? routeModuleId;
   const resolvedModule = useMemo(
     () => (resolvedModuleId ? modules.find((m) => m.id === resolvedModuleId) : undefined),
     [resolvedModuleId]
   );
-  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title;
+  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title ?? (pageContext.pageTitle || undefined);
   const resolvedStage = stage ?? resolvedModule?.stage;
   const resolvedActiveTab = activeTab ?? 'knowledge';
 
@@ -336,8 +410,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const [tabs, setTabs] = useState<ConversationTab[]>([
     {
       id: 'general',
-      label: resolvedModuleTitle || 'General',
-      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      label: resolvedModuleTitle || pageContext.pageTitle || 'General',
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
     },
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
@@ -366,11 +440,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       if (hasUserMessages) return t;
       return {
         ...t,
-        label: resolvedModuleTitle || 'General',
-        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+        label: resolvedModuleTitle || pageContext.pageTitle || 'General',
+        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
       };
     }));
-  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -384,11 +458,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     const newTab: ConversationTab = {
       id: newId,
       label: `Topic ${tabCounter.current}`,
-      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext)],
     };
     setTabs(prev => [...prev, newTab]);
     setActiveConvId(newId);
-  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext]);
 
   const handleCloseTab = useCallback((tabId: string) => {
     setTabs(prev => {
@@ -513,6 +587,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
           activeTab: resolvedActiveTab,
           stage: resolvedStage,
           language,
+          pageType: pageContext.pageType,
+          pageTitle: pageContext.pageTitle,
+          pageDescription: pageContext.pageDescription,
         },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
@@ -522,33 +599,80 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
+  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, pageContext, updateMessages, autoRenameTab, handleGenerateVisual]);
 
   useEffect(() => {
     handleSendRef.current = handleSend;
   }, [handleSend]);
 
-  const quickPrompts = [
-    resolvedModuleId && resolvedModuleTitle
-      ? `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`
-      : null,
-    resolvedModuleId && resolvedModuleTitle
-      ? `What are the key concepts in ${resolvedModuleTitle}?`
-      : 'Explain the SIEM simulator',
-    resolvedModuleId && resolvedModuleTitle
-      ? `What skills will I build in this module?`
-      : 'How do I investigate alerts?',
-    resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
-      ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
-      : resolvedModuleId ? `What labs are in Module ${resolvedModuleId}?` : 'What should I focus on first?',
-  ].filter(Boolean) as string[];
+  const quickPrompts = useMemo(() => {
+    if (resolvedModuleId && resolvedModuleTitle) {
+      return [
+        `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`,
+        `What are the key concepts in ${resolvedModuleTitle}?`,
+        `What skills will I build in this module?`,
+        resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
+          ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
+          : `What labs are in Module ${resolvedModuleId}?`,
+      ];
+    }
 
-  const visualPrompts = [
-    resolvedModuleTitle ? `${resolvedModuleTitle} Concept Map` : 'SOC Triage Workflow',
-    resolvedModuleTitle ? `${resolvedModuleTitle} Learning Path` : 'SIEM Architecture',
-    'Incident Response Lifecycle',
-    resolvedModuleTitle ? `${resolvedModuleTitle} Architecture` : null,
-  ].filter(Boolean) as string[];
+    // Page-specific quick prompts
+    const contextPrompts: Record<string, string[]> = {
+      'astranova': ['What is AstraNova Enterprise?', 'Explain the enterprise infrastructure', 'How do departments connect to security?', 'What should I explore first?'],
+      'astranova-soc': ['How does the SOC Operations Center work?', 'Walk me through alert triage in AstraNova', 'What types of incidents can I investigate?', 'Explain the SOC analyst workflow here'],
+      'astranova-network': ['Explain the AstraNova network topology', 'How do VLANs work in this environment?', 'What network tools are available?', 'Analyze a packet flow scenario'],
+      'astranova-policies': ['What security policies apply to AstraNova?', 'Explain data classification policies', 'How does compliance affect SOC operations?', 'What governance frameworks are used?'],
+      'university': ['What does the 6-day program cover?', 'Explain Day 1 concepts', 'How does the AstraNova simulation integrate?', 'What skills will I build in this program?'],
+      'university-astranova': ['How does the university simulation differ?', 'What scenarios are available?', 'Guide me through the first investigation', 'Explain the simulation zones'],
+      'university-program': ['What is the cybersecurity foundation program?', 'Who is this program designed for?', 'What are the prerequisites?', 'How is AstraNova used in the program?'],
+      'dashboard': ['How do I track my progress?', 'What modules should I focus on?', 'Explain my learning metrics', 'What certifications does this prepare me for?'],
+      'curriculum': ['Walk me through the 19-module curriculum', 'What is the learning progression?', 'Which modules are most critical?', 'How long does the full course take?'],
+      'soc-tools': ['Explain the SIEM dashboard', 'How do I use the EDR tool?', 'Walk me through SOAR automation', 'What does the Threat Intel panel show?'],
+      'tool-explorer': ['What tools are available?', 'Compare SIEM vs EDR capabilities', 'Which tools do L1 analysts use most?', 'Explain how tools connect in a SOC'],
+      'cyber-range': ['What scenarios are available?', 'How does the cyber range work?', 'What skills does this develop?', 'Walk me through a scenario'],
+      'labs': ['What labs are available?', 'Which lab should I start with?', 'How are labs scored?', 'Explain the investigation methodology'],
+      'assessment': ['How are assessments structured?', 'What topics are covered?', 'How do I prepare for the assessment?', 'What score do I need to pass?'],
+      'bootcamp': ['What does the bootcamp cover?', 'How long is the bootcamp program?', 'What prerequisites are needed?', 'What career paths does this enable?'],
+      'portal-l1': ['What are my L1 analyst responsibilities?', 'How do I triage alerts effectively?', 'When should I escalate to L2?', 'Explain the shift handover process'],
+      'portal-l2': ['What does L2 investigation involve?', 'How do I perform deep analysis?', 'When should I escalate to L3?', 'Explain evidence correlation techniques'],
+      'portal-l3': ['What advanced hunting techniques should I use?', 'How do I create detection rules?', 'Explain threat modeling approaches', 'What makes a good incident post-mortem?'],
+      'wall-mode': ['How does SOC Wall Mode work?', 'What metrics should I monitor?', 'How do I prioritize multiple alerts?', 'Explain the multi-panel layout'],
+    };
+
+    return contextPrompts[pageContext.pageType] || [
+      'Explain the SIEM simulator',
+      'How do I investigate alerts?',
+      'What should I focus on first?',
+      'Walk me through the SOC analyst workflow',
+    ];
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, pageContext.pageType]);
+
+  const visualPrompts = useMemo(() => {
+    if (resolvedModuleId && resolvedModuleTitle) {
+      return [
+        `${resolvedModuleTitle} Concept Map`,
+        `${resolvedModuleTitle} Learning Path`,
+        'Incident Response Lifecycle',
+        `${resolvedModuleTitle} Architecture`,
+      ];
+    }
+
+    const contextVisuals: Record<string, string[]> = {
+      'astranova': ['AstraNova Enterprise Architecture', 'Network Topology Map', 'Department Security Layout'],
+      'astranova-soc': ['SOC Operations Workflow', 'Alert Triage Decision Tree', 'Incident Escalation Flow'],
+      'astranova-network': ['Network Segmentation Diagram', 'VLAN Architecture', 'Packet Flow Visualization'],
+      'soc-tools': ['SIEM Architecture', 'SOC Tool Integration Map', 'SOAR Playbook Flow'],
+      'curriculum': ['SOC L1 Learning Path', '19-Module Progression Map', 'Skills Development Roadmap'],
+      'university': ['6-Day Program Overview', 'Cybersecurity Foundation Map', 'AstraNova Zone Architecture'],
+    };
+
+    return contextVisuals[pageContext.pageType] || [
+      'SOC Triage Workflow',
+      'SIEM Architecture',
+      'Incident Response Lifecycle',
+    ];
+  }, [resolvedModuleId, resolvedModuleTitle, pageContext.pageType]);
 
   const busy = isLoading || isGeneratingVisual;
 
