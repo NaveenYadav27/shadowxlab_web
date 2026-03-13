@@ -239,7 +239,7 @@ const TabBar: React.FC<{
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [tabs, setTabs] = useState<ConversationTab[]>([
-    { id: 'general', label: 'General', messages: [makeWelcomeMessage()] },
+    { id: 'general', label: moduleTitle || 'General', messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)] },
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
