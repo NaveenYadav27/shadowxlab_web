@@ -438,7 +438,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               <Bot className="w-5 h-5 text-primary" />
               <div>
                 <p className="text-sm font-semibold text-foreground">{MENTOR_PERSONA}</p>
-                <p className="text-[10px] text-muted-foreground">AI SOC Mentor — Text + Visual Generation</p>
+                <p className="text-[10px] text-muted-foreground">AI Mentor — Text + Visual Generation</p>
               </div>
             </div>
             <div className="flex items-center gap-1">

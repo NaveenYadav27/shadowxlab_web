@@ -1,4 +1,4 @@
-// Global event bus for dispatching queries to the AI SOC Mentor
+// Global event bus for dispatching queries to the AI Mentor
 const MENTOR_EVENT = 'mentor-query';
 
 export interface MentorQueryEvent {
