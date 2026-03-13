@@ -475,6 +475,45 @@ export type Database = {
         }
         Relationships: []
       }
+      lead_captures: {
+        Row: {
+          country: string
+          created_at: string
+          email: string
+          experience_level: string | null
+          full_name: string
+          id: string
+          lead_type: string
+          preferred_cohort: string | null
+          source_page: string
+          updated_at: string
+        }
+        Insert: {
+          country?: string
+          created_at?: string
+          email: string
+          experience_level?: string | null
+          full_name: string
+          id?: string
+          lead_type?: string
+          preferred_cohort?: string | null
+          source_page?: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          email?: string
+          experience_level?: string | null
+          full_name?: string
+          id?: string
+          lead_type?: string
+          preferred_cohort?: string | null
+          source_page?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       learning_sessions: {
         Row: {
           course_code: string
