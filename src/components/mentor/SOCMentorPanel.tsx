@@ -433,7 +433,13 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     try {
       await streamMentorChat({
         messages: allMessages,
-        moduleContext: { moduleId, moduleTitle, activeTab, stage, language },
+        moduleContext: {
+          moduleId: resolvedModuleId,
+          moduleTitle: resolvedModuleTitle,
+          activeTab: resolvedActiveTab,
+          stage: resolvedStage,
+          language,
+        },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
         onError: (msg) => { setError(msg); setIsLoading(false); },
@@ -442,7 +448,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
+  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
 
   useEffect(() => {
     handleSendRef.current = handleSend;
