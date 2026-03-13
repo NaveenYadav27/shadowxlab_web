@@ -4,175 +4,376 @@ const BRAND = {
   title: 'ShadowXLab — AI Mentor',
   copyright: '© ShadowXLab – Proprietary Training Material. Unauthorized reproduction or distribution is prohibited.',
   bgColor: '0D1117',
+  bgColorDark: '010409',
   titleColor: '00D4FF',
   textColor: 'E6EDF3',
   mutedColor: '8B949E',
-  accentColor: '1F6FEB',
+  accentBlue: '1F6FEB',
+  accentCyan: '00D4FF',
+  accentRed: 'DA3633',
+  accentGold: 'D29922',
+  accentGreen: '3FB950',
+  accentPurple: '8957E5',
+  cardBg: '161B22',
+  borderColor: '30363D',
 };
 
-/**
- * Parse markdown content into simple slide-friendly blocks.
- * Returns an array of { heading, bullets } objects.
- */
-function parseMarkdownToSlides(markdown: string): { heading: string; bullets: string[] }[] {
+// Slide section accent colors — cycles through for visual variety
+const SECTION_COLORS = [
+  BRAND.accentCyan,
+  BRAND.accentBlue,
+  BRAND.accentGold,
+  BRAND.accentGreen,
+  BRAND.accentPurple,
+  BRAND.accentRed,
+];
+
+// Numbered icon circles for bullets
+const BULLET_ICONS = ['▸', '◆', '●', '■', '◎', '▶'];
+
+interface ParsedSlide {
+  heading: string;
+  bullets: string[];
+  type: 'intro' | 'concept' | 'list' | 'steps' | 'summary';
+}
+
+function detectSlideType(heading: string, bullets: string[]): ParsedSlide['type'] {
+  const h = heading.toLowerCase();
+  if (h.includes('overview') || h.includes('introduction') || h.includes('what')) return 'intro';
+  if (h.includes('step') || h.includes('sequence') || h.includes('procedure') || h.includes('how')) return 'steps';
+  if (h.includes('summary') || h.includes('recap') || h.includes('conclusion') || h.includes('checkpoint')) return 'summary';
+  if (h.includes('concept') || h.includes('key') || h.includes('principle')) return 'concept';
+  return 'list';
+}
+
+function parseMarkdownToSlides(markdown: string): ParsedSlide[] {
   const lines = markdown.split('\n').filter(l => l.trim());
-  const slides: { heading: string; bullets: string[] }[] = [];
+  const slides: ParsedSlide[] = [];
   let current: { heading: string; bullets: string[] } | null = null;
 
   for (const line of lines) {
     const trimmed = line.trim();
-
-    // Heading detection
     const headingMatch = trimmed.match(/^#{1,3}\s+(.+)/);
     if (headingMatch) {
       if (current && (current.heading || current.bullets.length)) {
-        slides.push(current);
+        slides.push({ ...current, type: detectSlideType(current.heading, current.bullets) });
       }
       current = { heading: headingMatch[1].replace(/\*\*/g, ''), bullets: [] };
       continue;
     }
-
-    // Bold line as sub-heading → treat as bullet
     const boldMatch = trimmed.match(/^\*\*(.+?)\*\*$/);
     if (boldMatch && !current) {
       current = { heading: boldMatch[1], bullets: [] };
       continue;
     }
-
-    // Bullet or numbered list
     const bulletMatch = trimmed.match(/^[-*•]\s+(.+)/);
     const numberedMatch = trimmed.match(/^\d+[.)]\s+(.+)/);
     const text = bulletMatch?.[1] || numberedMatch?.[1] || trimmed;
-
-    if (!current) {
-      current = { heading: '', bullets: [] };
-    }
-    // Clean markdown formatting
+    if (!current) current = { heading: '', bullets: [] };
     const clean = text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').replace(/`(.+?)`/g, '$1');
-    if (clean.length > 0) {
-      current.bullets.push(clean);
-    }
+    if (clean.length > 0) current.bullets.push(clean);
   }
   if (current && (current.heading || current.bullets.length)) {
-    slides.push(current);
+    slides.push({ ...current, type: detectSlideType(current.heading, current.bullets) });
   }
 
-  // If everything ended up in one slide with too many bullets, chunk it
-  const result: { heading: string; bullets: string[] }[] = [];
+  // Chunk large slides
+  const result: ParsedSlide[] = [];
   for (const slide of slides) {
-    if (slide.bullets.length <= 8) {
+    if (slide.bullets.length <= 6) {
       result.push(slide);
     } else {
-      const chunks = chunkArray(slide.bullets, 6);
+      const chunks = chunkArray(slide.bullets, 5);
       chunks.forEach((chunk, i) => {
         result.push({
           heading: chunks.length > 1 ? `${slide.heading}${i > 0 ? ` (cont.)` : ''}` : slide.heading,
           bullets: chunk,
+          type: slide.type,
         });
       });
     }
   }
-
-  return result.length > 0 ? result : [{ heading: 'AI Mentor Response', bullets: [markdown.replace(/[#*`]/g, '').slice(0, 300)] }];
+  return result.length > 0 ? result : [{ heading: 'AI Mentor Response', bullets: [markdown.replace(/[#*`]/g, '').slice(0, 300)], type: 'list' }];
 }
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const result: T[][] = [];
-  for (let i = 0; i < arr.length; i += size) {
-    result.push(arr.slice(i, i + size));
-  }
+  for (let i = 0; i < arr.length; i += size) result.push(arr.slice(i, i + size));
   return result;
 }
 
-/**
- * Generate and download a branded PPT from a mentor response.
- */
+function addSlideFooter(slide: PptxGenJS.Slide, slideNum: number, totalSlides: number) {
+  // Bottom gradient bar
+  slide.addShape('rect' as any, {
+    x: 0, y: 7.0, w: 13.34, h: 0.5,
+    fill: { color: BRAND.cardBg },
+  });
+  // Progress indicator
+  const progress = slideNum / totalSlides;
+  slide.addShape('rect' as any, {
+    x: 0, y: 7.0, w: 13.34 * progress, h: 0.04,
+    fill: { color: BRAND.accentCyan },
+  });
+  slide.addText(BRAND.copyright, {
+    x: 0.5, y: 7.05, w: 9, h: 0.35,
+    fontSize: 7, fontFace: 'Arial',
+    color: BRAND.mutedColor,
+  });
+  slide.addText(`${slideNum} / ${totalSlides}`, {
+    x: 10.5, y: 7.05, w: 2.5, h: 0.35,
+    fontSize: 8, fontFace: 'Arial',
+    color: BRAND.mutedColor, align: 'right',
+  });
+}
+
+function addDecorativeElements(slide: PptxGenJS.Slide, color: string) {
+  // Top-right decorative circle (large, faded)
+  slide.addShape('ellipse' as any, {
+    x: 11.0, y: -1.5, w: 4.0, h: 4.0,
+    fill: { color, transparency: 92 },
+  });
+  // Small accent dot
+  slide.addShape('ellipse' as any, {
+    x: 12.2, y: 0.3, w: 0.15, h: 0.15,
+    fill: { color },
+  });
+  // Top accent line
+  slide.addShape('rect' as any, {
+    x: 0, y: 0, w: 13.34, h: 0.04,
+    fill: { color },
+  });
+}
+
 export async function exportToPPT(content: string, title?: string) {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
   pptx.author = 'ShadowXLab AI Mentor';
   pptx.title = title || 'AI Mentor Response';
 
-  // Title slide
+  const sections = parseMarkdownToSlides(content);
+  const totalSlides = sections.length + 2; // +title +closing
+
+  // ━━━ TITLE SLIDE ━━━
   const titleSlide = pptx.addSlide();
-  titleSlide.background = { color: BRAND.bgColor };
-  titleSlide.addText(title || 'AI Mentor Response', {
-    x: 0.8, y: 1.5, w: 11.5, h: 1.5,
-    fontSize: 36, fontFace: 'Arial',
-    color: BRAND.titleColor, bold: true,
+  titleSlide.background = { color: BRAND.bgColorDark };
+
+  // Large decorative gradient circle
+  titleSlide.addShape('ellipse' as any, {
+    x: 8.5, y: -2.0, w: 8.0, h: 8.0,
+    fill: { color: BRAND.accentBlue, transparency: 88 },
   });
-  titleSlide.addText(BRAND.title, {
-    x: 0.8, y: 3.2, w: 11.5, h: 0.5,
-    fontSize: 16, fontFace: 'Arial',
-    color: BRAND.mutedColor,
-  });
-  titleSlide.addText(`Generated: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`, {
-    x: 0.8, y: 3.8, w: 11.5, h: 0.4,
-    fontSize: 12, fontFace: 'Arial',
-    color: BRAND.mutedColor,
-  });
-  titleSlide.addText(BRAND.copyright, {
-    x: 0.5, y: 6.8, w: 12, h: 0.3,
-    fontSize: 8, fontFace: 'Arial',
-    color: BRAND.mutedColor, align: 'center',
+  titleSlide.addShape('ellipse' as any, {
+    x: 9.5, y: -1.0, w: 5.0, h: 5.0,
+    fill: { color: BRAND.accentCyan, transparency: 90 },
   });
 
-  // Content slides
-  const sections = parseMarkdownToSlides(content);
-  for (const section of sections) {
+  // Left accent bar
+  titleSlide.addShape('rect' as any, {
+    x: 0.6, y: 1.5, w: 0.06, h: 2.5,
+    fill: { color: BRAND.accentCyan },
+  });
+
+  // Brand badge
+  titleSlide.addShape('roundRect' as any, {
+    x: 0.9, y: 1.0, w: 2.6, h: 0.35,
+    fill: { color: BRAND.accentCyan, transparency: 85 },
+    rectRadius: 0.05,
+  });
+  titleSlide.addText('SHADOWXLAB AI MENTOR', {
+    x: 0.9, y: 1.0, w: 2.6, h: 0.35,
+    fontSize: 9, fontFace: 'Arial',
+    color: BRAND.accentCyan, bold: true, align: 'center',
+  });
+
+  // Title
+  titleSlide.addText(title || 'AI Mentor Response', {
+    x: 0.9, y: 1.6, w: 8.5, h: 1.8,
+    fontSize: 38, fontFace: 'Arial',
+    color: BRAND.textColor, bold: true, lineSpacing: 44,
+  });
+
+  // Subtitle
+  titleSlide.addText('AI-Generated Learning Material', {
+    x: 0.9, y: 3.6, w: 8.5, h: 0.5,
+    fontSize: 18, fontFace: 'Arial',
+    color: BRAND.accentCyan,
+  });
+
+  // Metadata line
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  titleSlide.addText(`Mentor: Naveen Kumar Yadav  ·  ${dateStr}  ·  ${sections.length} sections`, {
+    x: 0.9, y: 4.3, w: 8.5, h: 0.4,
+    fontSize: 11, fontFace: 'Arial',
+    color: BRAND.mutedColor,
+  });
+
+  // Separator line
+  titleSlide.addShape('rect' as any, {
+    x: 0.9, y: 5.0, w: 4.0, h: 0.02,
+    fill: { color: BRAND.borderColor },
+  });
+
+  // Table of contents preview
+  const tocText = sections.slice(0, 5).map((s, i) => `${i + 1}. ${s.heading || 'Content'}`).join('\n');
+  titleSlide.addText(tocText, {
+    x: 0.9, y: 5.2, w: 6.0, h: 1.5,
+    fontSize: 10, fontFace: 'Arial',
+    color: BRAND.mutedColor, lineSpacing: 18,
+  });
+
+  addSlideFooter(titleSlide, 1, totalSlides);
+
+  // ━━━ CONTENT SLIDES ━━━
+  sections.forEach((section, idx) => {
     const slide = pptx.addSlide();
     slide.background = { color: BRAND.bgColor };
+    const sectionColor = SECTION_COLORS[idx % SECTION_COLORS.length];
 
-    // Accent bar
-    slide.addShape(pptx.ShapeType.rect, {
-      x: 0, y: 0, w: 0.08, h: 7.5,
-      fill: { color: BRAND.accentColor },
+    addDecorativeElements(slide, sectionColor);
+
+    // Section number badge
+    slide.addShape('roundRect' as any, {
+      x: 0.5, y: 0.3, w: 0.6, h: 0.5,
+      fill: { color: sectionColor, transparency: 80 },
+      rectRadius: 0.08,
+    });
+    slide.addText(`${String(idx + 1).padStart(2, '0')}`, {
+      x: 0.5, y: 0.3, w: 0.6, h: 0.5,
+      fontSize: 16, fontFace: 'Arial',
+      color: sectionColor, bold: true, align: 'center', valign: 'middle',
     });
 
     // Heading
     if (section.heading) {
       slide.addText(section.heading, {
-        x: 0.6, y: 0.3, w: 12, h: 0.7,
+        x: 1.3, y: 0.25, w: 10.5, h: 0.6,
         fontSize: 24, fontFace: 'Arial',
-        color: BRAND.titleColor, bold: true,
+        color: BRAND.textColor, bold: true,
+      });
+      // Underline accent
+      slide.addShape('rect' as any, {
+        x: 1.3, y: 0.9, w: 2.0, h: 0.03,
+        fill: { color: sectionColor },
       });
     }
 
-    // Bullets
-    if (section.bullets.length > 0) {
-      const bulletRows = section.bullets.map(b => ({
+    // Content — different layouts based on type
+    const contentY = section.heading ? 1.2 : 0.5;
+
+    if (section.type === 'steps' && section.bullets.length <= 6) {
+      // Numbered step cards
+      section.bullets.forEach((bullet, bi) => {
+        const cardY = contentY + bi * 0.9;
+        // Card background
+        slide.addShape('roundRect' as any, {
+          x: 0.6, y: cardY, w: 12.0, h: 0.75,
+          fill: { color: BRAND.cardBg },
+          rectRadius: 0.06,
+        });
+        // Step number circle
+        slide.addShape('ellipse' as any, {
+          x: 0.8, y: cardY + 0.12, w: 0.5, h: 0.5,
+          fill: { color: sectionColor, transparency: 75 },
+        });
+        slide.addText(`${bi + 1}`, {
+          x: 0.8, y: cardY + 0.12, w: 0.5, h: 0.5,
+          fontSize: 14, fontFace: 'Arial',
+          color: sectionColor, bold: true, align: 'center', valign: 'middle',
+        });
+        // Step text
+        slide.addText(bullet, {
+          x: 1.5, y: cardY + 0.05, w: 10.8, h: 0.65,
+          fontSize: 14, fontFace: 'Arial',
+          color: BRAND.textColor, valign: 'middle',
+        });
+      });
+    } else if (section.type === 'concept' && section.bullets.length <= 4) {
+      // 2-column concept cards
+      section.bullets.forEach((bullet, bi) => {
+        const col = bi % 2;
+        const row = Math.floor(bi / 2);
+        const cx = 0.5 + col * 6.2;
+        const cy = contentY + row * 2.4;
+        // Card
+        slide.addShape('roundRect' as any, {
+          x: cx, y: cy, w: 5.9, h: 2.1,
+          fill: { color: BRAND.cardBg },
+          rectRadius: 0.08,
+          line: { color: sectionColor, width: 0.5, transparency: 70 },
+        });
+        // Icon indicator
+        slide.addText(BULLET_ICONS[bi % BULLET_ICONS.length], {
+          x: cx + 0.3, y: cy + 0.2, w: 0.5, h: 0.5,
+          fontSize: 18, color: sectionColor,
+        });
+        // Text
+        slide.addText(bullet, {
+          x: cx + 0.3, y: cy + 0.7, w: 5.3, h: 1.2,
+          fontSize: 13, fontFace: 'Arial',
+          color: BRAND.textColor, valign: 'top', lineSpacing: 20,
+        });
+      });
+    } else {
+      // Standard bullet list with accent markers
+      const bulletRows = section.bullets.map((b, bi) => ({
         text: b,
         options: {
-          fontSize: 16,
-          fontFace: 'Arial',
+          fontSize: 15,
+          fontFace: 'Arial' as const,
           color: BRAND.textColor,
-          bullet: { code: '2022', color: BRAND.titleColor },
-          lineSpacing: 28,
-          paraSpaceAfter: 6,
+          bullet: { code: '25B8', color: SECTION_COLORS[(idx + bi) % SECTION_COLORS.length] },
+          lineSpacing: 30,
+          paraSpaceAfter: 8,
         },
       }));
-
       slide.addText(bulletRows as PptxGenJS.TextProps[], {
-        x: 0.6, y: section.heading ? 1.2 : 0.5, w: 11.8, h: 5.5,
+        x: 0.8, y: contentY, w: 11.5, h: 5.5,
         valign: 'top',
       });
     }
 
-    // Footer
-    slide.addText(BRAND.copyright, {
-      x: 0.5, y: 6.8, w: 12, h: 0.3,
-      fontSize: 8, fontFace: 'Arial',
-      color: BRAND.mutedColor, align: 'center',
-    });
-  }
+    addSlideFooter(slide, idx + 2, totalSlides);
+  });
+
+  // ━━━ CLOSING SLIDE ━━━
+  const closingSlide = pptx.addSlide();
+  closingSlide.background = { color: BRAND.bgColorDark };
+
+  closingSlide.addShape('ellipse' as any, {
+    x: -2.0, y: 2.0, w: 7.0, h: 7.0,
+    fill: { color: BRAND.accentBlue, transparency: 90 },
+  });
+  closingSlide.addShape('ellipse' as any, {
+    x: 8.0, y: -1.0, w: 6.0, h: 6.0,
+    fill: { color: BRAND.accentCyan, transparency: 92 },
+  });
+
+  closingSlide.addText('Thank You', {
+    x: 0, y: 2.0, w: 13.34, h: 1.2,
+    fontSize: 44, fontFace: 'Arial',
+    color: BRAND.textColor, bold: true, align: 'center',
+  });
+  closingSlide.addText('Generated by ShadowXLab AI Mentor\nMentor: Naveen Kumar Yadav', {
+    x: 0, y: 3.5, w: 13.34, h: 1.0,
+    fontSize: 14, fontFace: 'Arial',
+    color: BRAND.mutedColor, align: 'center', lineSpacing: 22,
+  });
+  closingSlide.addText('Radhe Radhe Jai Shyama Sundar', {
+    x: 0, y: 4.8, w: 13.34, h: 0.5,
+    fontSize: 13, fontFace: 'Arial',
+    color: BRAND.accentGold, italic: true, align: 'center',
+  });
+
+  addSlideFooter(closingSlide, totalSlides, totalSlides);
 
   const fileName = `mentor-${(title || 'response').replace(/[^a-zA-Z0-9]/g, '-').slice(0, 40)}-${Date.now()}.pptx`;
   await pptx.writeFile({ fileName });
 }
 
-/**
- * Export mentor response as a styled PDF via browser print.
- */
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//  PDF EXPORT — Magazine-style layout
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 export function exportToPDF(content: string, title?: string) {
   const htmlContent = markdownToHtml(content);
   const printWindow = window.open('', '_blank');
@@ -181,95 +382,300 @@ export function exportToPDF(content: string, title?: string) {
     return;
   }
 
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
   printWindow.document.write(`<!DOCTYPE html>
 <html>
 <head>
   <title>${title || 'AI Mentor Response'}</title>
   <style>
-    @page { size: A4; margin: 20mm; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    @page { size: A4; margin: 16mm; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', Arial, sans-serif;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
       background: #0D1117; color: #E6EDF3;
-      padding: 40px; line-height: 1.7;
+      line-height: 1.8; font-size: 13px;
     }
-    .header {
-      border-bottom: 2px solid #1F6FEB;
-      padding-bottom: 16px; margin-bottom: 24px;
+
+    /* ─── Cover Header ─── */
+    .cover {
+      position: relative;
+      padding: 48px 40px 40px;
+      margin-bottom: 32px;
+      background: linear-gradient(135deg, #0D1117 0%, #161B22 50%, #0D1117 100%);
+      border-radius: 16px;
+      border: 1px solid #30363D;
+      overflow: hidden;
     }
-    .header h1 { color: #00D4FF; font-size: 28px; margin-bottom: 4px; }
-    .header .meta { color: #8B949E; font-size: 12px; }
-    .content h1, .content h2, .content h3 {
-      color: #00D4FF; margin: 20px 0 8px 0;
+    .cover::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+      border-radius: 50%;
     }
-    .content h1 { font-size: 22px; }
-    .content h2 { font-size: 18px; }
-    .content h3 { font-size: 16px; }
-    .content p { margin-bottom: 12px; font-size: 14px; }
-    .content ul, .content ol {
-      margin: 8px 0 12px 24px; font-size: 14px;
+    .cover::after {
+      content: '';
+      position: absolute;
+      bottom: -40px; left: -40px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(31,111,235,0.1) 0%, transparent 70%);
+      border-radius: 50%;
     }
-    .content li { margin-bottom: 6px; }
-    .content strong { color: #58A6FF; }
+    .cover .badge {
+      display: inline-block;
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.25);
+      color: #00D4FF;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .cover h1 {
+      color: #E6EDF3;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cover .meta {
+      color: #8B949E;
+      font-size: 11px;
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .cover .meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cover .meta .dot {
+      width: 4px; height: 4px;
+      background: #30363D;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .cover .accent-line {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, #00D4FF, #1F6FEB);
+      border-radius: 2px;
+      margin: 16px 0 0;
+    }
+
+    /* ─── Content Sections ─── */
+    .content { padding: 0 8px; }
+
+    .content h1 {
+      color: #00D4FF;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 36px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid rgba(0,212,255,0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .content h1::before {
+      content: '◆';
+      color: #00D4FF;
+      font-size: 10px;
+    }
+
+    .content h2 {
+      color: #58A6FF;
+      font-size: 18px;
+      font-weight: 600;
+      margin: 28px 0 10px;
+      padding-left: 14px;
+      border-left: 3px solid #1F6FEB;
+    }
+
+    .content h3 {
+      color: #D29922;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 20px 0 8px;
+    }
+
+    .content p {
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #C9D1D9;
+    }
+
+    .content ul {
+      margin: 10px 0 16px 0;
+      padding: 0;
+      list-style: none;
+    }
+    .content ul li {
+      position: relative;
+      padding: 8px 12px 8px 28px;
+      margin-bottom: 4px;
+      background: rgba(22,27,34,0.6);
+      border-radius: 8px;
+      border-left: 3px solid #1F6FEB;
+      font-size: 13px;
+    }
+    .content ul li::before {
+      content: '▸';
+      position: absolute;
+      left: 10px;
+      color: #00D4FF;
+      font-weight: bold;
+    }
+
+    .content ol {
+      margin: 10px 0 16px 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step-counter;
+    }
+    .content ol li {
+      counter-increment: step-counter;
+      position: relative;
+      padding: 10px 12px 10px 44px;
+      margin-bottom: 8px;
+      background: rgba(22,27,34,0.6);
+      border-radius: 10px;
+      border: 1px solid #30363D;
+    }
+    .content ol li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 10px; top: 8px;
+      width: 24px; height: 24px;
+      background: rgba(0,212,255,0.12);
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 50%;
+      color: #00D4FF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .content strong { color: #58A6FF; font-weight: 600; }
+    .content em { color: #D29922; font-style: italic; }
+
     .content code {
-      background: #161B22; color: #79C0FF;
-      padding: 2px 6px; border-radius: 4px; font-size: 13px;
+      background: #1A1F2B;
+      color: #79C0FF;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      border: 1px solid #30363D;
     }
     .content pre {
-      background: #161B22; padding: 16px;
-      border-radius: 8px; overflow-x: auto;
-      margin: 12px 0; font-size: 13px;
+      background: #161B22;
+      padding: 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid #30363D;
+      position: relative;
     }
-    .content pre code { background: none; padding: 0; }
+    .content pre::before {
+      content: 'CODE';
+      position: absolute;
+      top: 8px; right: 12px;
+      font-size: 9px;
+      color: #484F58;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      font-size: 12px; color: #C9D1D9;
+    }
+
+    /* ─── Callout boxes ─── */
+    .callout {
+      background: rgba(0,212,255,0.05);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+    .callout.warning {
+      background: rgba(210,153,34,0.05);
+      border-color: rgba(210,153,34,0.2);
+    }
+
+    /* ─── Footer ─── */
     .footer {
+      margin-top: 48px;
+      padding: 20px;
       border-top: 1px solid #30363D;
-      margin-top: 32px; padding-top: 12px;
-      color: #8B949E; font-size: 10px; text-align: center;
+      text-align: center;
+      color: #8B949E;
+      font-size: 9px;
     }
+    .footer .closing {
+      color: #D29922;
+      font-style: italic;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
     @media print {
       body { background: #0D1117 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .cover { break-after: page; }
     }
   </style>
 </head>
 <body>
-  <div class="header">
+  <div class="cover">
+    <div class="badge">ShadowXLab AI Mentor</div>
     <h1>${title || 'AI Mentor Response'}</h1>
-    <div class="meta">ShadowXLab AI Mentor — ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+    <div class="meta">
+      <span>Mentor: Naveen Kumar Yadav</span>
+      <span class="dot"></span>
+      <span>${dateStr}</span>
+      <span class="dot"></span>
+      <span>AI-Generated Material</span>
+    </div>
+    <div class="accent-line"></div>
   </div>
   <div class="content">${htmlContent}</div>
-  <div class="footer">${BRAND.copyright}</div>
+  <div class="footer">
+    <div class="closing">Radhe Radhe Jai Shyama Sundar</div>
+    ${BRAND.copyright}
+  </div>
 </body>
 </html>`);
   printWindow.document.close();
-  setTimeout(() => {
-    printWindow.print();
-  }, 500);
+  setTimeout(() => printWindow.print(), 600);
 }
 
-/** Simple markdown → HTML converter for PDF export. */
 function markdownToHtml(md: string): string {
   let html = md
-    // Code blocks
     .replace(/```[\w]*\n([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
-    // Inline code
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    // Headers
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    // Bold
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    // Italic
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    // Unordered list items
     .replace(/^[-*•] (.+)$/gm, '<li>$1</li>')
-    // Numbered list items
-    .replace(/^\d+[.)]\s+(.+)$/gm, '<li>$1</li>');
+    .replace(/^\d+[.)]\s+(.+)$/gm, '<li class="ordered">$1</li>');
 
-  // Wrap consecutive <li> in <ul>
   html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+  html = html.replace(/((?:<li class="ordered">.*<\/li>\n?)+)/g, (match) => {
+    return '<ol>' + match.replace(/ class="ordered"/g, '') + '</ol>';
+  });
 
-  // Paragraphs: wrap remaining lines
   html = html.split('\n').map(line => {
     const trimmed = line.trim();
     if (!trimmed) return '';
