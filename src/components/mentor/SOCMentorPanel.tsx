@@ -553,8 +553,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   useEffect(() => {
     return onMentorQuery((event) => {
       setIsOpen(true);
+      const mergedQuery = event.context ? `${event.query}\n\nContext: ${event.context}` : event.query;
       setTimeout(() => {
-        handleSendRef.current?.(event.query);
+        handleSendRef.current?.(mergedQuery);
       }, 100);
     });
   }, []);
