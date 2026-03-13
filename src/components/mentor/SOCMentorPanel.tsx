@@ -247,14 +247,25 @@ const TabBar: React.FC<{
 // --- Main component ---
 
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
+  const location = useLocation();
+  const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
+  const resolvedModuleId = moduleId ?? routeModuleId;
+  const resolvedModule = useMemo(
+    () => (resolvedModuleId ? modules.find((m) => m.id === resolvedModuleId) : undefined),
+    [resolvedModuleId]
+  );
+  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title;
+  const resolvedStage = stage ?? resolvedModule?.stage;
+  const resolvedActiveTab = activeTab ?? 'knowledge';
+
   const [isOpen, setIsOpen] = useState(false);
   const [tabs, setTabs] = useState<ConversationTab[]>([
-    { id: 'general', label: moduleTitle || 'General', messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)] },
+    {
+      id: 'general',
+      label: resolvedModuleTitle || 'General',
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+    },
   ]);
-  const [activeConvId, setActiveConvId] = useState('general');
-  const [input, setInput] = useState('');
-  const [language, setLanguage] = useState('en');
-  const [showLangPicker, setShowLangPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
