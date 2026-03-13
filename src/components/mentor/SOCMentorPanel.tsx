@@ -51,11 +51,18 @@ interface SOCMentorPanelProps {
   stage?: string;
 }
 
-function makeWelcomeMessage(): MentorMessage {
+function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string): MentorMessage {
+  if (moduleId && moduleTitle) {
+    return {
+      id: '0',
+      role: 'assistant',
+      content: `**Module ${moduleId}: ${moduleTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
+    };
+  }
   return {
     id: '0',
     role: 'assistant',
-    content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or **generate visual diagrams** for any topic. What would you like to explore?`,
+    content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
 }
 
