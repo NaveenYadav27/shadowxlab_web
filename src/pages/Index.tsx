@@ -11,6 +11,14 @@ import {
 import heroBg from "@/assets/hero-cybersecurity.jpg";
 import { CurriculumPreview } from "@/components/sections/CurriculumPreview";
 import { FoundationModulesOverview } from "@/components/sections/FoundationModulesOverview";
+import { SocTrainingCTA } from "@/components/landing/SocTrainingCTA";
+import { CohortSlots } from "@/components/landing/CohortSlots";
+import { RegionalPricing } from "@/components/landing/RegionalPricing";
+import { SeatReservationForm } from "@/components/landing/SeatReservationForm";
+import { DemoSessionRegistration } from "@/components/landing/DemoSessionRegistration";
+import { SocDemoVideo } from "@/components/landing/SocDemoVideo";
+import { PlatformActivityMetrics } from "@/components/landing/PlatformActivityMetrics";
+import { FloatingCohortCTA } from "@/components/landing/FloatingCohortCTA";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
