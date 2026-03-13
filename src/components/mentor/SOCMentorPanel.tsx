@@ -272,7 +272,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     const newTab: ConversationTab = {
       id: newId,
       label: `Topic ${tabCounter.current}`,
-      messages: [makeWelcomeMessage()],
+      messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)],
     };
     setTabs(prev => [...prev, newTab]);
     setActiveConvId(newId);
