@@ -51,11 +51,18 @@ interface SOCMentorPanelProps {
   stage?: string;
 }
 
-function makeWelcomeMessage(): MentorMessage {
+function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string): MentorMessage {
+  if (moduleId && moduleTitle) {
+    return {
+      id: '0',
+      role: 'assistant',
+      content: `**Module ${moduleId}: ${moduleTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
+    };
+  }
   return {
     id: '0',
     role: 'assistant',
-    content: `Welcome to your SOC shift. I'm **${MENTOR_PERSONA}**, your senior analyst mentor. I can explain any simulator, walk you through investigation labs, break down cybersecurity concepts, or **generate visual diagrams** for any topic. What would you like to explore?`,
+    content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
 }
 
@@ -232,7 +239,7 @@ const TabBar: React.FC<{
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [tabs, setTabs] = useState<ConversationTab[]>([
-    { id: 'general', label: 'General', messages: [makeWelcomeMessage()] },
+    { id: 'general', label: moduleTitle || 'General', messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)] },
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
@@ -265,7 +272,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     const newTab: ConversationTab = {
       id: newId,
       label: `Topic ${tabCounter.current}`,
-      messages: [makeWelcomeMessage()],
+      messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)],
     };
     setTabs(prev => [...prev, newTab]);
     setActiveConvId(newId);
@@ -400,19 +407,25 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [handleSend]);
 
   const quickPrompts = [
-    'Explain the SIEM simulator',
-    'How do I investigate alerts?',
-    'What should I focus on in this module?',
+    moduleId && moduleTitle
+      ? `Generate a study plan for Module ${moduleId}: ${moduleTitle}`
+      : null,
+    moduleId && moduleTitle
+      ? `What are the key concepts in ${moduleTitle}?`
+      : 'Explain the SIEM simulator',
+    moduleId && moduleTitle
+      ? `What skills will I build in this module?`
+      : 'How do I investigate alerts?',
     activeTab && activeTab !== 'knowledge' && activeTab !== 'mentor'
       ? `Explain the ${activeTab.replace(/-/g, ' ')} tool`
-      : null,
+      : moduleId ? `What labs are in Module ${moduleId}?` : 'What should I focus on first?',
   ].filter(Boolean) as string[];
 
   const visualPrompts = [
-    'SOC Triage Workflow',
-    'SIEM Architecture',
+    moduleTitle ? `${moduleTitle} Concept Map` : 'SOC Triage Workflow',
+    moduleTitle ? `${moduleTitle} Learning Path` : 'SIEM Architecture',
     'Incident Response Lifecycle',
-    moduleTitle ? `${moduleTitle} Overview` : null,
+    moduleTitle ? `${moduleTitle} Architecture` : null,
   ].filter(Boolean) as string[];
 
   const busy = isLoading || isGeneratingVisual;

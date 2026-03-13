@@ -154,7 +154,7 @@ serve(async (req) => {
     // Add module context and language to system prompt if provided
     let systemPrompt = SYSTEM_PROMPT;
     if (moduleContext) {
-      systemPrompt += `\n\n## Current Student Context\n- Module: ${moduleContext.moduleId || 'Unknown'} — ${moduleContext.moduleTitle || ''}\n- Active Tab: ${moduleContext.activeTab || 'Knowledge Base'}\n- Stage: ${moduleContext.stage || 'Foundation'}`;
+      systemPrompt += `\n\n## Current Student Context\n- Module: ${moduleContext.moduleId || 'Unknown'} — ${moduleContext.moduleTitle || ''}\n- Active Tab: ${moduleContext.activeTab || 'Knowledge Base'}\n- Stage: ${moduleContext.stage || 'Foundation'}\n\nIMPORTANT: You have detected the student is currently on Module ${moduleContext.moduleId}: ${moduleContext.moduleTitle}. When the student asks for a "study plan" or "plan of action", provide a structured, module-specific learning plan that includes:\n1. Module Overview — what this module covers and why it matters\n2. Key Concepts to Master — list 5-8 critical concepts with brief descriptions\n3. Recommended Learning Sequence — step-by-step order to study the module content\n4. Hands-On Lab Focus Areas — which labs/simulators to prioritize and what to look for\n5. Self-Assessment Checkpoints — questions the student should be able to answer after completing the module\n6. Connection to Next Module — how this module connects to what comes next\nAlways tailor the plan to the specific module context.`;
       
       if (moduleContext.language && moduleContext.language !== 'en') {
         const langNames: Record<string, string> = {
