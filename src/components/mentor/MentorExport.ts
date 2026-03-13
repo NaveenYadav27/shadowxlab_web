@@ -218,9 +218,9 @@ export async function exportToPPT(content: string, title?: string) {
 
   // Metadata line
   const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  titleSlide.addText(`Mentor: Naveen Kumar Yadav  ·  ${dateStr}  ·  ${sections.length} sections`, {
-    x: 0.9, y: 4.3, w: 8.5, h: 0.4,
-    fontSize: 11, fontFace: 'Arial',
+  titleSlide.addText(`${dateStr}  ·  ${sections.length} sections`, {
+    x: 0.9, y: 5.3, w: 8.5, h: 0.3,
+    fontSize: 10, fontFace: 'Arial',
     color: BRAND.mutedColor,
   });
 
