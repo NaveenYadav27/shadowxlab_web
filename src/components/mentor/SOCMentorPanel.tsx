@@ -1,5 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { modules } from '@/data/modules';
 import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
@@ -52,11 +54,12 @@ interface SOCMentorPanelProps {
 }
 
 function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?: string): MentorMessage {
-  if (moduleId && moduleTitle) {
+  if (moduleId) {
+    const resolvedTitle = moduleTitle || `Module ${moduleId}`;
     return {
       id: '0',
       role: 'assistant',
-      content: `**Module ${moduleId}: ${moduleTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
+      content: `**Module ${moduleId}: ${resolvedTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, your AI Mentor. I've identified your current learning context. Click **"Generate Study Plan"** below or ask me anything about this module — concepts, labs, tools, or investigations.`,
     };
   }
   return {
@@ -64,6 +67,13 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
     role: 'assistant',
     content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
+}
+
+function detectModuleFromPath(pathname: string): number | undefined {
+  const match = pathname.match(/\/soc-environment\/module(?:-|\/)(\d+)/i);
+  if (!match) return undefined;
+  const parsed = Number(match[1]);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 async function streamMentorChat({
@@ -237,9 +247,24 @@ const TabBar: React.FC<{
 // --- Main component ---
 
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
+  const location = useLocation();
+  const routeModuleId = useMemo(() => detectModuleFromPath(location.pathname), [location.pathname]);
+  const resolvedModuleId = moduleId ?? routeModuleId;
+  const resolvedModule = useMemo(
+    () => (resolvedModuleId ? modules.find((m) => m.id === resolvedModuleId) : undefined),
+    [resolvedModuleId]
+  );
+  const resolvedModuleTitle = moduleTitle ?? resolvedModule?.title;
+  const resolvedStage = stage ?? resolvedModule?.stage;
+  const resolvedActiveTab = activeTab ?? 'knowledge';
+
   const [isOpen, setIsOpen] = useState(false);
   const [tabs, setTabs] = useState<ConversationTab[]>([
-    { id: 'general', label: moduleTitle || 'General', messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)] },
+    {
+      id: 'general',
+      label: resolvedModuleTitle || 'General',
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+    },
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
@@ -261,6 +286,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [activeConvId]);
 
   useEffect(() => {
+    setTabs(prev => prev.map(t => {
+      if (t.id !== 'general') return t;
+      const hasUserMessages = t.messages.some(m => m.role === 'user');
+      if (hasUserMessages) return t;
+      return {
+        ...t,
+        label: resolvedModuleTitle || 'General',
+        messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
+      };
+    }));
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
+
+  useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
@@ -272,11 +310,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     const newTab: ConversationTab = {
       id: newId,
       label: `Topic ${tabCounter.current}`,
-      messages: [makeWelcomeMessage(moduleId, moduleTitle, activeTab)],
+      messages: [makeWelcomeMessage(resolvedModuleId, resolvedModuleTitle, resolvedActiveTab)],
     };
     setTabs(prev => [...prev, newTab]);
     setActiveConvId(newId);
-  }, []);
+  }, [resolvedModuleId, resolvedModuleTitle, resolvedActiveTab]);
 
   const handleCloseTab = useCallback((tabId: string) => {
     setTabs(prev => {
@@ -330,7 +368,11 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     updateMessages(prev => [...prev, { id: loadingId, role: 'assistant', content: '🔄 Generating visual diagram... This may take a few seconds.' }]);
 
     try {
-      const result = await generateVisual({ concept: topic, moduleTitle, context: activeTab });
+      const result = await generateVisual({
+        concept: topic,
+        moduleTitle: resolvedModuleTitle,
+        context: resolvedActiveTab,
+      });
 
       if (result.error) {
         updateMessages(prev => prev.map(m => m.id === loadingId
@@ -351,7 +393,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     } finally {
       setIsGeneratingVisual(false);
     }
-  }, [input, isLoading, isGeneratingVisual, moduleTitle, activeTab, updateMessages, autoRenameTab]);
+  }, [input, isLoading, isGeneratingVisual, resolvedModuleTitle, resolvedActiveTab, updateMessages, autoRenameTab]);
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
@@ -391,7 +433,13 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
     try {
       await streamMentorChat({
         messages: allMessages,
-        moduleContext: { moduleId, moduleTitle, activeTab, stage, language },
+        moduleContext: {
+          moduleId: resolvedModuleId,
+          moduleTitle: resolvedModuleTitle,
+          activeTab: resolvedActiveTab,
+          stage: resolvedStage,
+          language,
+        },
         onDelta: upsert,
         onDone: () => setIsLoading(false),
         onError: (msg) => { setError(msg); setIsLoading(false); },
@@ -400,32 +448,32 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, moduleId, moduleTitle, activeTab, stage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
+  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, updateMessages, autoRenameTab, handleGenerateVisual]);
 
   useEffect(() => {
     handleSendRef.current = handleSend;
   }, [handleSend]);
 
   const quickPrompts = [
-    moduleId && moduleTitle
-      ? `Generate a study plan for Module ${moduleId}: ${moduleTitle}`
+    resolvedModuleId && resolvedModuleTitle
+      ? `Generate a study plan for Module ${resolvedModuleId}: ${resolvedModuleTitle}`
       : null,
-    moduleId && moduleTitle
-      ? `What are the key concepts in ${moduleTitle}?`
+    resolvedModuleId && resolvedModuleTitle
+      ? `What are the key concepts in ${resolvedModuleTitle}?`
       : 'Explain the SIEM simulator',
-    moduleId && moduleTitle
+    resolvedModuleId && resolvedModuleTitle
       ? `What skills will I build in this module?`
       : 'How do I investigate alerts?',
-    activeTab && activeTab !== 'knowledge' && activeTab !== 'mentor'
-      ? `Explain the ${activeTab.replace(/-/g, ' ')} tool`
-      : moduleId ? `What labs are in Module ${moduleId}?` : 'What should I focus on first?',
+    resolvedActiveTab && resolvedActiveTab !== 'knowledge' && resolvedActiveTab !== 'mentor'
+      ? `Explain the ${resolvedActiveTab.replace(/-/g, ' ')} tool`
+      : resolvedModuleId ? `What labs are in Module ${resolvedModuleId}?` : 'What should I focus on first?',
   ].filter(Boolean) as string[];
 
   const visualPrompts = [
-    moduleTitle ? `${moduleTitle} Concept Map` : 'SOC Triage Workflow',
-    moduleTitle ? `${moduleTitle} Learning Path` : 'SIEM Architecture',
+    resolvedModuleTitle ? `${resolvedModuleTitle} Concept Map` : 'SOC Triage Workflow',
+    resolvedModuleTitle ? `${resolvedModuleTitle} Learning Path` : 'SIEM Architecture',
     'Incident Response Lifecycle',
-    moduleTitle ? `${moduleTitle} Architecture` : null,
+    resolvedModuleTitle ? `${resolvedModuleTitle} Architecture` : null,
   ].filter(Boolean) as string[];
 
   const busy = isLoading || isGeneratingVisual;
