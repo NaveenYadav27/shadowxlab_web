@@ -186,7 +186,7 @@ serve(async (req) => {
       }
 
       // Page-specific context instructions for non-module pages
-      if (!moduleContext.moduleId && moduleContext.pageType && moduleContext.pageType !== 'general' && moduleContext.pageType !== 'home') {
+      if (!moduleContext.moduleId && moduleContext.pageType && moduleContext.pageType !== 'general') {
         systemPrompt += `\n\nIMPORTANT: You have detected the student is currently on the **${moduleContext.pageTitle}** page (${moduleContext.pageType}). ${moduleContext.pageDescription ? `This page is: ${moduleContext.pageDescription}` : ''} Tailor your responses to this context. If the student asks general questions, relate your answers to what they're currently viewing. Proactively offer guidance relevant to this environment.`;
       }
       
