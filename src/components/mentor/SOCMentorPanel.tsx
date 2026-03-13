@@ -11,7 +11,9 @@ import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
 const VISUAL_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-visual`;
-const MENTOR_PERSONA = 'Naveen Kumar Yadav';
+const MENTOR_PERSONA = 'Naveen Kumar Yadav Loya';
+const MENTOR_CREDENTIALS = 'M.Tech, B.Tech | MCP | CSA | CEH | CompTIA Security+';
+const MENTOR_TITLE = 'Certified Cybersecurity Trainer';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -141,14 +143,14 @@ function makeWelcomeMessage(moduleId?: number, moduleTitle?: string, activeTab?:
     return {
       id: '0',
       role: 'assistant',
-      content: `**${pageContext.pageTitle}** detected.\n\nI'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I've aligned to your current context: *${pageContext.pageDescription}*\n\nAsk me anything about this environment, or I can **generate visual diagrams** on demand. What would you like to explore?`,
+      content: `**${pageContext.pageTitle}** detected.\n\nI'm **${MENTOR_PERSONA}** — *${MENTOR_CREDENTIALS}* · ${MENTOR_TITLE}.\n\nI've aligned to your current context: *${pageContext.pageDescription}*\n\nAsk me anything about this environment, or I can **generate visual diagrams** on demand. What would you like to explore?`,
     };
   }
 
   return {
     id: '0',
     role: 'assistant',
-    content: `Welcome. I'm **${MENTOR_PERSONA}**, the ShadowXLab AI Mentor. I can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
+    content: `Welcome. I'm **${MENTOR_PERSONA}** — *${MENTOR_CREDENTIALS}* · ${MENTOR_TITLE}.\n\nI can guide you through any science, engineering, technology, or cybersecurity concept. I also **generate visual diagrams** on demand. What would you like to explore?`,
   };
 }
 
