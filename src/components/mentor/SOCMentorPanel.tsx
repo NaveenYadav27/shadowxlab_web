@@ -665,20 +665,23 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
-    if (!msg || isLoading) return;
+    const currentImage = attachedImage;
+    if ((!msg && !currentImage) || isLoading) return;
 
     const visualPatterns = /^(generate\s+visual|draw|diagram|visuali[sz]e|show\s+me\s+a\s+(diagram|visual|chart|flow)|create\s+(a\s+)?(visual|diagram))/i;
-    if (visualPatterns.test(msg)) {
+    if (msg && !currentImage && visualPatterns.test(msg)) {
       const concept = msg.replace(visualPatterns, '').trim() || msg;
       handleGenerateVisual(concept);
       return;
     }
 
     setInput('');
+    setAttachedImage(null);
     setError(null);
-    autoRenameTab(msg);
+    const displayMsg = msg || 'Analyze this screenshot';
+    autoRenameTab(currentImage ? '📷 ' + displayMsg.slice(0, 18) : displayMsg);
 
-    const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: msg };
+    const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: displayMsg, attachedImage: currentImage || undefined };
     updateMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
@@ -687,9 +690,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       role: 'system',
       content: `Runtime context (highest priority):\n- Route: ${pageContext.pathname}\n- Page: ${pageContext.pageTitle || pageContext.pageType}\n- Context: ${pageContext.pageDescription || 'General learning context'}\n- Active Tab: ${resolvedActiveTab || 'general'}${resolvedModuleId ? `\n- Module ID: ${resolvedModuleId}` : ''}${resolvedModuleTitle ? `\n- Module Title: ${resolvedModuleTitle}` : ''}\nIf earlier conversation conflicts with this runtime context, prioritize this context.`
     };
+    // Build history messages — convert attached images to multimodal format
     const historyMessages = [...messages, userMsg]
       .filter(m => m.id !== '0')
-      .map(m => ({ role: m.role, content: m.content }));
+      .map(m => {
+        if (m.attachedImage) {
+          // Multimodal message with image
+          const contentParts: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
+          if (m.content) contentParts.push({ type: 'text', text: m.content });
+          contentParts.push({ type: 'image_url', image_url: { url: m.attachedImage } });
+          return { role: m.role, content: contentParts };
+        }
+        return { role: m.role, content: m.content };
+      });
     const allMessages = [contextSystemMessage, ...historyMessages];
 
     const upsert = (chunk: string) => {
