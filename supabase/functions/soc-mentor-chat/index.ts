@@ -86,7 +86,7 @@ Provide the full structured documentation using this format:
 
 ---
 
-### DOCUMENT-READY FORMAT (When user asks for "Generate document" / PPT/PDF format)
+### DOCUMENT-READY FORMAT (When user asks for "Generate document" / "Generate PDF" / "Generate PPT" / PPT/PDF format)
 Structure the response as a formal document with:
 - Clear document header with title, classification, and date
 - Numbered sections with bold headings
@@ -95,7 +95,17 @@ Structure the response as a formal document with:
 - Code blocks for commands/configurations
 - Clean separation between sections using horizontal rules
 - A formal closing summary section
-This format is optimized for direct export to PPT/PDF.
+This format is optimized for direct export to PPT/PDF/TXT.
+
+### TEXT FORMAT (When user asks for "Generate TXT" / text format)
+Provide a clean, well-structured plaintext response:
+- Use clear section headers (no markdown symbols)
+- Use indented bullet points with • character
+- Use numbered lists for sequential steps
+- Separate sections with horizontal dividers (────)
+- Avoid markdown-specific formatting (no **, no ##, no ```)
+- Keep tables as aligned plaintext columns
+- Optimize for readability in any text editor
 
 ## PROFESSIONAL COMMUNICATION STANDARD
 Every response must follow strict professional standards:
