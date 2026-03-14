@@ -221,11 +221,11 @@ export default function University() {
           </Tabs>
         </section>
 
-        {/* Semester Capability Assurance Simulator */}
-        <SemesterCapabilitySimulator />
+        {/* Admin-Only: Semester Capability Assurance Simulator */}
+        {isAdmin && <SemesterCapabilitySimulator />}
 
-        {/* LMS Curriculum Calculator */}
-        <LMSCurriculumCalculator />
+        {/* Admin-Only: LMS Curriculum Calculator */}
+        {isAdmin && <LMSCurriculumCalculator />}
 
         {/* Investigation Timeline */}
         <section className="max-w-6xl mx-auto px-4 mt-10">
