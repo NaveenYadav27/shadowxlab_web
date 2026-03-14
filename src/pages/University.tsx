@@ -177,6 +177,9 @@ export default function University() {
                       concepts={getConceptsByDay(d.day)}
                       dayNumber={d.day}
                     />
+
+                    {/* 5W1H Alignment Checklist */}
+                    <UniversityAlignmentPanel dayNumber={d.day} />
                   </div>
 
                   {/* Sidebar */}
