@@ -380,7 +380,7 @@ export async function exportToPPT(content: string, title?: string) {
     fontSize: 12, fontFace: 'Arial',
     color: BRAND.mutedColor, align: 'center', lineSpacing: 20,
   });
-  closingSlide.addText('Radhe Radhe Jai Shyama Sundar', {
+  closingSlide.addText('ShadowXLab — Professional Cybersecurity Training', {
     x: 0, y: 4.9, w: 13.34, h: 0.5,
     fontSize: 13, fontFace: 'Arial',
     color: BRAND.accentGold, italic: true, align: 'center',
@@ -675,7 +675,7 @@ export function exportToPDF(content: string, title?: string) {
   </div>
   <div class="content">${htmlContent}</div>
   <div class="footer">
-    <div class="closing">Radhe Radhe Jai Shyama Sundar</div>
+    <div class="closing">ShadowXLab — Professional Cybersecurity Training</div>
     ${BRAND.copyright}
   </div>
 </body>
