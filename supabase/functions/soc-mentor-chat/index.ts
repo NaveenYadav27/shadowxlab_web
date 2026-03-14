@@ -103,7 +103,7 @@ Provide a clean, well-structured plaintext response:
 - Use indented bullet points with • character
 - Use numbered lists for sequential steps
 - Separate sections with horizontal dividers (────)
-- Avoid markdown-specific formatting (no **, no ##, no ```)
+- Avoid markdown-specific formatting (no **, no ##, no triple backticks)
 - Keep tables as aligned plaintext columns
 - Optimize for readability in any text editor
 
