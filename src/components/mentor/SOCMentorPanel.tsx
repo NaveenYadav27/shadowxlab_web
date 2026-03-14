@@ -947,12 +947,45 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
           {/* Input */}
           <div className="px-3 py-2 border-t border-border/30">
+            {/* Image preview */}
+            {attachedImage && (
+              <div className="mb-2 relative inline-block">
+                <img
+                  src={attachedImage}
+                  alt="Attached screenshot"
+                  className="max-h-24 rounded-md border border-border/30"
+                />
+                <button
+                  onClick={() => setAttachedImage(null)}
+                  className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80"
+                  title="Remove image"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <div className="flex items-center gap-2">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept="image/*"
+                className="hidden"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={busy}
+                title="Upload screenshot"
+                className="p-2 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors disabled:opacity-40"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
               <input
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                placeholder="Ask about concepts or request visuals..."
+                onPaste={handlePaste}
+                placeholder={attachedImage ? "Describe what to analyze..." : "Ask about concepts, paste screenshots..."}
                 disabled={busy}
                 className="flex-1 bg-secondary/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 disabled:opacity-50"
               />
@@ -966,14 +999,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               </button>
               <button
                 onClick={() => handleSend()}
-                disabled={!input.trim() || busy}
+                disabled={(!input.trim() && !attachedImage) || busy}
                 className="p-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 transition-colors disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1 text-center">
-              Press Enter to chat · Click <ImageIcon className="w-2.5 h-2.5 inline" /> to generate visual diagrams
+              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals
             </p>
           </div>
         </div>
