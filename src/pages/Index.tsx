@@ -6,7 +6,9 @@ import { Footer } from "@/components/layout/Footer";
 import { 
   Shield, ChevronRight, Star, Building2, GraduationCap, Users,
   Activity, AlertTriangle, Gauge, BarChart3, TrendingUp, FileCheck,
-  CheckCircle, ArrowRight
+  CheckCircle, ArrowRight, Eye, Network, Target, Lock, Bug, Scale,
+  Fingerprint, Code, Globe, Layers, Flame, CloudCog, HardDrive,
+  Server, FileText, Radio,
 } from "lucide-react";
 import heroBg from "@/assets/hero-cybersecurity.jpg";
 import { CurriculumPreview } from "@/components/sections/CurriculumPreview";
