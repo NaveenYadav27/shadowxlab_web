@@ -15,10 +15,9 @@ import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
-import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
 import { UniversityAlignmentPanel } from "@/components/university/UniversityAlignmentPanel";
-import { SemesterCapabilitySimulator } from "@/components/university/SemesterCapabilitySimulator";
+import { Switch } from "@/components/ui/switch";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight, ArrowLeft,
@@ -408,11 +407,41 @@ export default function University() {
           </section>
         )}
 
-        {/* Admin-Only: Semester Capability Assurance Simulator */}
-        {isAdmin && <SemesterCapabilitySimulator />}
-
-        {/* Admin-Only: LMS Curriculum Calculator */}
-        {isAdmin && <LMSCurriculumCalculator />}
+        {/* Admin-Only: Quick Access Switches */}
+        {isAdmin && (
+          <section className="max-w-5xl mx-auto px-4 mt-10">
+            <Card className="border-primary/20 bg-card/80">
+              <CardContent className="p-6">
+                <h3 className="font-display text-sm font-bold mb-4 flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-primary" />
+                  Admin Tools
+                </h3>
+                <div className="space-y-4">
+                  <Link to="/university/lms" className="flex items-center justify-between p-3 rounded-lg border border-border/30 hover:border-primary/30 hover:bg-primary/5 transition-all group">
+                    <div>
+                      <p className="text-sm font-medium">LMS Curriculum Calculator</p>
+                      <p className="text-xs text-muted-foreground">6-day schedule, CSV export, concept tracking</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted-foreground">Open</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  </Link>
+                  <Link to="/university/semester" className="flex items-center justify-between p-3 rounded-lg border border-border/30 hover:border-primary/30 hover:bg-primary/5 transition-all group">
+                    <div>
+                      <p className="text-sm font-medium">Semester Capability Simulator</p>
+                      <p className="text-xs text-muted-foreground">RQI tracking, career pathways, compliance mapping</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-muted-foreground">Open</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </div>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        )}
 
         {/* Investigation Timeline */}
         <section className="max-w-6xl mx-auto px-4 mt-10">

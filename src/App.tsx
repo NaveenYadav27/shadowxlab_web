@@ -71,6 +71,8 @@ import AstraNovaPolices from "./pages/AstraNovaPolices";
 import UniversityProgram from "./pages/UniversityProgram";
 import University from "./pages/University";
 import UniversityAstraNova from "./pages/UniversityAstraNova";
+import UniversityLMS from "./pages/UniversityLMS";
+import UniversitySemester from "./pages/UniversitySemester";
 import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
@@ -207,6 +209,12 @@ const App = () => (
                 } />
                 <Route path="/university/astranova" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><UniversityAstraNova /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/university/lms" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><UniversityLMS /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/university/semester" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><UniversitySemester /></ErrorBoundary></ProtectedRoute>
                 } />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
