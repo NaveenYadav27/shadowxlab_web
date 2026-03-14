@@ -15,10 +15,9 @@ import { useCourseEnrollment } from "@/hooks/useCourseEnrollment";
 import { isRootSuperAdmin } from "@/lib/rootAccess";
 import { UniversityConceptEngine } from "@/components/university/UniversityConceptEngine";
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
-import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
 import { UniversityAlignmentPanel } from "@/components/university/UniversityAlignmentPanel";
-import { SemesterCapabilitySimulator } from "@/components/university/SemesterCapabilitySimulator";
+import { Switch } from "@/components/ui/switch";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
   GraduationCap, Shield, Network, Users, Monitor, Eye, Lock, ArrowRight, ArrowLeft,
