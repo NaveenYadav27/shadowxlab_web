@@ -16,6 +16,7 @@ import { UniversityConceptEngine } from "@/components/university/UniversityConce
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
 import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
+import { UniversityAlignmentPanel } from "@/components/university/UniversityAlignmentPanel";
 import { SemesterCapabilitySimulator } from "@/components/university/SemesterCapabilitySimulator";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
@@ -176,6 +177,9 @@ export default function University() {
                       concepts={getConceptsByDay(d.day)}
                       dayNumber={d.day}
                     />
+
+                    {/* 5W1H Alignment Checklist */}
+                    <UniversityAlignmentPanel dayNumber={d.day} />
                   </div>
 
                   {/* Sidebar */}
