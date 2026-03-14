@@ -210,6 +210,12 @@ const App = () => (
                 <Route path="/university/astranova" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><UniversityAstraNova /></ErrorBoundary></ProtectedRoute>
                 } />
+                <Route path="/university/lms" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><UniversityLMS /></ErrorBoundary></ProtectedRoute>
+                } />
+                <Route path="/university/semester" element={
+                  <ProtectedRoute requireApproved><ErrorBoundary><UniversitySemester /></ErrorBoundary></ProtectedRoute>
+                } />
 
                 {/* ══════ ADMIN ROUTES ══════ */}
                 <Route path="/admin" element={
