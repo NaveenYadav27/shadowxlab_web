@@ -221,6 +221,9 @@ export default function University() {
           </Tabs>
         </section>
 
+        {/* Semester Capability Assurance Simulator */}
+        <SemesterCapabilitySimulator />
+
         {/* LMS Curriculum Calculator */}
         <LMSCurriculumCalculator />
 
