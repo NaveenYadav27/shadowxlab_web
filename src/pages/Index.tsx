@@ -128,6 +128,69 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Cybersecurity Capability Units Grid */}
+      <section className="py-16 md:py-20">
+        <div className="container mx-auto px-4">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-80px" }} variants={stagger}>
+            <motion.div variants={fadeInUp} className="text-center mb-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-medium mb-4">
+                <Target className="w-3.5 h-3.5" />
+                Cybersecurity Capability Units
+              </div>
+              <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">
+                Cybersecurity Career <span className="text-primary">Roadmap</span>
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
+                18 capability domains — from SOC operations to security architecture. Each maps to industry frameworks, tools, and certifications.
+              </p>
+            </motion.div>
+            <motion.div variants={fadeInUp} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-6xl mx-auto">
+              {[
+                { icon: HardDrive, title: "IT Infrastructure Security", desc: "Endpoint hardening, patch management, baseline configuration", color: "text-teal-400", frameworks: ["NIST CSF 2.0", "CIS Controls v8"] },
+                { icon: Network, title: "Network Monitoring & Defense", desc: "Firewall, IDS/IPS, network segmentation, traffic analysis", color: "text-sky-400", frameworks: ["NIST CSF 2.0", "NIST SP 800-41"] },
+                { icon: Users, title: "Identity & Access Management", desc: "Authentication, authorization, privileged access, MFA", color: "text-blue-400", frameworks: ["NIST SP 800-63", "CIS Controls v8"] },
+                { icon: Code, title: "Secure SDLC", desc: "Secure coding, SAST/DAST, code review, DevSecOps", color: "text-emerald-400", frameworks: ["OWASP SAMM", "NIST SP 800-218"] },
+                { icon: CloudCog, title: "Cloud Security Controls", desc: "Cloud security posture, IAM, encryption, compliance", color: "text-cyan-400", frameworks: ["CSA CCM v4", "ISO/IEC 27017"] },
+                { icon: AlertTriangle, title: "Incident Handling", desc: "Detection, containment, eradication, recovery", color: "text-rose-400", frameworks: ["NIST SP 800-61", "ISO/IEC 27035"] },
+                { icon: Fingerprint, title: "Digital Forensics & Evidence", desc: "Evidence collection, chain of custody, forensic analysis", color: "text-amber-400", frameworks: ["ISO/IEC 27037", "NIST SP 800-86"] },
+                { icon: Scale, title: "Risk Assessment", desc: "Threat modeling, vulnerability assessment, risk quantification", color: "text-orange-400", frameworks: ["NIST RMF", "ISO/IEC 27005"] },
+                { icon: FileText, title: "Governance & Controls", desc: "Policy, compliance, audit, control frameworks", color: "text-violet-400", frameworks: ["NIST CSF 2.0", "COBIT 2019"] },
+                { icon: Lock, title: "Privacy Engineering", desc: "Data protection, consent management, DPDP compliance", color: "text-pink-400", frameworks: ["ISO/IEC 27701", "DPDP Act 2023"] },
+                { icon: Activity, title: "Digital & Operational Resilience", desc: "Business continuity, disaster recovery, resilience testing", color: "text-lime-400", frameworks: ["ISO 22301", "NIST SP 800-34"] },
+                { icon: Target, title: "Threat Intelligence", desc: "Threat data collection, adversary tracking, CTI", color: "text-red-400", frameworks: ["MITRE ATT&CK", "STIX/TAXII"] },
+                { icon: Bug, title: "Vulnerability Management", desc: "Scanning, prioritization, remediation, VAPT", color: "text-yellow-400", frameworks: ["CIS Controls v8", "OWASP Testing Guide"] },
+                { icon: Eye, title: "SOC Operations", desc: "SIEM, log analysis, alert triage, threat hunting, L1–L3", color: "text-teal-300", frameworks: ["NIST CSF 2.0", "MITRE ATT&CK"] },
+                { icon: Globe, title: "Application Security", desc: "OWASP Top 10, secure code review, threat modeling", color: "text-indigo-400", frameworks: ["OWASP ASVS", "NIST SP 800-53"] },
+                { icon: Layers, title: "Security Architecture", desc: "Defense-in-depth, zero trust, security frameworks", color: "text-fuchsia-400", frameworks: ["SABSA", "NIST SP 800-160"] },
+                { icon: GraduationCap, title: "Security Awareness & Training", desc: "Phishing simulation, culture building, human risk", color: "text-green-400", frameworks: ["NIST SP 800-50", "SANS SAT"] },
+                { icon: Flame, title: "Malware Analysis & RE", desc: "Static/dynamic analysis, sandboxing, reverse engineering", color: "text-red-500", frameworks: ["MITRE ATT&CK", "YARA Rules"] },
+              ].map(({ icon: Icon, title, desc, color, frameworks }) => (
+                <Link key={title} to="/university" className="group">
+                  <div className="h-full p-4 rounded-xl border border-border/50 bg-card/50 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+                    <div className="flex items-start gap-2.5 mb-2">
+                      <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${color}`} />
+                      <h3 className="font-display text-xs font-bold leading-tight">{title}</h3>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed mb-3">{desc}</p>
+                    <div className="flex flex-wrap gap-1">
+                      {frameworks.map((fw) => (
+                        <span key={fw} className="text-[8px] px-1.5 py-0.5 rounded bg-primary/10 text-primary/80 font-mono">{fw}</span>
+                      ))}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </motion.div>
+            <motion.div variants={fadeInUp} className="text-center mt-8">
+              <Link to="/university">
+                <Button variant="outline" className="gap-2 text-sm">
+                  Explore Full Roadmap <ArrowRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Platform Capabilities */}
       <section className="py-20 md:py-28">
