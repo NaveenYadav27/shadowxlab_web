@@ -17,6 +17,7 @@ import { UniversityConceptEngine } from "@/components/university/UniversityConce
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
 import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
 import { UniversityAlignmentPanel } from "@/components/university/UniversityAlignmentPanel";
+import { CybersecurityCareerRoadmap } from "@/components/university/CybersecurityCareerRoadmap";
 import { Switch } from "@/components/ui/switch";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
@@ -407,7 +408,9 @@ export default function University() {
           </section>
         )}
 
-        {/* Admin-Only: Quick Access Switches */}
+        {/* Cybersecurity Career Roadmap */}
+        <CybersecurityCareerRoadmap />
+
         {isAdmin && (
           <section className="max-w-5xl mx-auto px-4 mt-10">
             <Card className="border-primary/20 bg-card/80">
