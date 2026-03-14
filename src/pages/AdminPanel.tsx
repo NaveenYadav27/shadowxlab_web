@@ -768,6 +768,27 @@ const AdminPanel = () => {
                       </Badge>
                     )}
                   </div>
+
+                  <Separator />
+
+                  {/* AI Mentor Access */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold flex items-center gap-1.5">
+                      <Bot className="w-4 h-4 text-primary" /> AI Mentor Access
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Enable or disable the AI Mentor for this student. Admins always have access.
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        checked={mentorAccessMap[u.user_id] ?? false}
+                        onCheckedChange={(val) => handleToggleMentor(u.user_id, val)}
+                      />
+                      <Badge variant={mentorAccessMap[u.user_id] ? "default" : "secondary"} className="text-xs">
+                        {mentorAccessMap[u.user_id] ? "Enabled" : "Disabled"}
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
               )}
 
