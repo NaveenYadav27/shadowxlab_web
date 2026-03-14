@@ -445,16 +445,15 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const { user, isAdmin, role: authRole } = useAuth();
   const { hasAccess: mentorAccess, loading: mentorAccessLoading } = useAIMentorAccess();
   
-  // Export is allowed for: root super-admins, admins, bootcamp_students, and students (admin-enrolled users)
+  // Export is allowed for: root super-admins, admins, and any user with AI mentor access enabled
   const canExport = useMemo(() => {
     if (!user) return false;
     if (isRootSuperAdmin(user.email)) return true;
     if (isAdmin) return true;
-    if (authRole === 'bootcamp_student') return true;
-    // 'student' role means admin-enrolled; demo_user does NOT get export
-    if (authRole === 'student') return true;
+    // Any user with AI mentor access enabled can export
+    if (mentorAccess) return true;
     return false;
-  }, [user, isAdmin, authRole]);
+  }, [user, isAdmin, mentorAccess]);
   const pageContext = useMemo(() => detectPageContext(location.pathname), [location.pathname]);
   const routeModuleId = pageContext.moduleId;
   const resolvedModuleId = moduleId ?? routeModuleId;

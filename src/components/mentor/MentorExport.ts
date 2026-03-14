@@ -675,7 +675,7 @@ export function exportToPDF(content: string, title?: string) {
   </div>
   <div class="content">${htmlContent}</div>
   <div class="footer">
-    <div class="closing">Radhe Radhe Jai Shyama Sundar</div>
+    <div class="closing">ShadowXLab — Professional Cybersecurity Training</div>
     ${BRAND.copyright}
   </div>
 </body>
