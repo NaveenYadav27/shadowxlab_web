@@ -71,6 +71,8 @@ import AstraNovaPolices from "./pages/AstraNovaPolices";
 import UniversityProgram from "./pages/UniversityProgram";
 import University from "./pages/University";
 import UniversityAstraNova from "./pages/UniversityAstraNova";
+import UniversityLMS from "./pages/UniversityLMS";
+import UniversitySemester from "./pages/UniversitySemester";
 import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 
 // ─── Admin pages ───
