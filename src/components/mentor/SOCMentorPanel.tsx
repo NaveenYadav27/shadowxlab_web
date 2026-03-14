@@ -342,6 +342,16 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
     }
   };
 
+  const handleExportTXT = () => {
+    setExporting('txt');
+    try {
+      const title = extractCleanTitle(msg.content);
+      exportToTXT(msg.content, title);
+    } finally {
+      setExporting(null);
+    }
+  };
+
   const isActivelyStreaming = msg.id.startsWith('visual-loading-');
   const showExport = msg.role === 'assistant' && msg.id !== '0' && !isActivelyStreaming && msg.content.length > 50;
   const showExportLocked = showExport && !canExport;
