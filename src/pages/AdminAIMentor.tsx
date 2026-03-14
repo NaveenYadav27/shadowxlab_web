@@ -129,7 +129,7 @@ const AdminAIMentor = () => {
           </Card>
           <Card className="border-primary/20">
             <CardContent className="pt-6 text-center">
-              <div className="text-3xl font-bold text-green-500">{enabledCount}</div>
+              <div className="text-3xl font-bold text-primary">{enabledCount}</div>
               <div className="text-sm text-muted-foreground">Mentor Enabled</div>
             </CardContent>
           </Card>
