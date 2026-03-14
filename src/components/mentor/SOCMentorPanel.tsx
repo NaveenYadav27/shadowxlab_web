@@ -1008,7 +1008,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               </button>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1 text-center">
-              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals
+              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload{isAdmin && <> · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals</>}
             </p>
           </div>
         </div>
