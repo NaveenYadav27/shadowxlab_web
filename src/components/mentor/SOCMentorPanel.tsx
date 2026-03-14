@@ -421,6 +421,15 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
               {exporting === 'pdf' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
               PDF
             </button>
+            <button
+              onClick={handleExportTXT}
+              disabled={exporting === 'txt'}
+              className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-md bg-muted/30 text-muted-foreground hover:bg-muted/50 transition-colors disabled:opacity-50"
+              title="Download as Text File"
+            >
+              {exporting === 'txt' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
+              TXT
+            </button>
           </div>
         )}
         {showExportLocked && (
