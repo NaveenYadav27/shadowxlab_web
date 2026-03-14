@@ -924,8 +924,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
             </div>
           )}
 
-          {/* Quick prompts — visual */}
-          {messages.length <= 2 && !busy && (
+          {/* Quick prompts — visual (admin only) */}
+          {isAdmin && messages.length <= 2 && !busy && (
             <div className="px-4 pb-2">
               <p className="text-[10px] text-muted-foreground mb-1 font-medium uppercase tracking-wider flex items-center gap-1">
                 <ImageIcon className="w-3 h-3" /> Generate a Visual
