@@ -44,6 +44,7 @@ interface MentorMessage {
   role: 'assistant' | 'user';
   content: string;
   image?: string;
+  attachedImage?: string; // base64 data URL for user-uploaded screenshots
 }
 
 interface ConversationTab {
