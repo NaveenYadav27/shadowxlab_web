@@ -408,7 +408,9 @@ export default function University() {
           </section>
         )}
 
-        {/* Admin-Only: Quick Access Switches */}
+        {/* Cybersecurity Career Roadmap */}
+        <CybersecurityCareerRoadmap />
+
         {isAdmin && (
           <section className="max-w-5xl mx-auto px-4 mt-10">
             <Card className="border-primary/20 bg-card/80">
