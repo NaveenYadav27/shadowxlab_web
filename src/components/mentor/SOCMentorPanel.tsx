@@ -924,8 +924,8 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
             </div>
           )}
 
-          {/* Quick prompts — visual */}
-          {messages.length <= 2 && !busy && (
+          {/* Quick prompts — visual (admin only) */}
+          {isAdmin && messages.length <= 2 && !busy && (
             <div className="px-4 pb-2">
               <p className="text-[10px] text-muted-foreground mb-1 font-medium uppercase tracking-wider flex items-center gap-1">
                 <ImageIcon className="w-3 h-3" /> Generate a Visual
@@ -989,14 +989,16 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
                 disabled={busy}
                 className="flex-1 bg-secondary/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 disabled:opacity-50"
               />
-              <button
-                onClick={() => handleGenerateVisual()}
-                disabled={!input.trim() || busy}
-                title="Generate visual diagram"
-                className="p-2 rounded-lg bg-accent/20 text-accent-foreground hover:bg-accent/30 transition-colors disabled:opacity-40"
-              >
-                {isGeneratingVisual ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => handleGenerateVisual()}
+                  disabled={!input.trim() || busy}
+                  title="Generate visual diagram"
+                  className="p-2 rounded-lg bg-accent/20 text-accent-foreground hover:bg-accent/30 transition-colors disabled:opacity-40"
+                >
+                  {isGeneratingVisual ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                </button>
+              )}
               <button
                 onClick={() => handleSend()}
                 disabled={(!input.trim() && !attachedImage) || busy}
@@ -1006,7 +1008,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               </button>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1 text-center">
-              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals
+              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload{isAdmin && <> · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals</>}
             </p>
           </div>
         </div>
