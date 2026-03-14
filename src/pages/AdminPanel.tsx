@@ -28,16 +28,18 @@ import { linuxModules } from "@/data/linuxModules";
 import { courses, getActiveCourses, type CourseCode } from "@/data/courses";
 import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
 import { assignAnalystTier, removeAnalystTier, ANALYST_TIER_OPTIONS, type AnalystTier } from "@/hooks/useAnalystRole";
+import { toggleAIMentorForUser } from "@/hooks/useAIMentorAccess";
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   CheckCircle2, XCircle,
   FileText, BookOpen, GraduationCap, Search,
   Trash2, UserX, UserCheck, BarChart3, Activity,
-  Eye, ChevronDown, ChevronUp, ShieldAlert, KeyRound
+  Eye, ChevronDown, ChevronUp, ShieldAlert, KeyRound, Bot
 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 
 interface UserProfile {
   user_id: string;
@@ -172,6 +174,9 @@ const AdminPanel = () => {
   // Default course map per user
   const [defaultCourseMap, setDefaultCourseMap] = useState<Record<string, string | null>>({});
 
+  // AI Mentor access map per user
+  const [mentorAccessMap, setMentorAccessMap] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (!loading && roleFetched && !isAdmin) {
       navigate("/");
@@ -187,8 +192,26 @@ const AdminPanel = () => {
 
   const fetchAllData = async () => {
     setIsLoading(true);
-    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers(), fetchDefaultCourses()]);
+    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers(), fetchDefaultCourses(), fetchMentorAccess()]);
     setIsLoading(false);
+  };
+
+  const fetchMentorAccess = async () => {
+    const { data } = await supabase.from('ai_mentor_access').select('user_id, is_enabled');
+    const map: Record<string, boolean> = {};
+    (data || []).forEach((d: any) => { map[d.user_id] = d.is_enabled; });
+    setMentorAccessMap(map);
+  };
+
+  const handleToggleMentor = async (userId: string, enabled: boolean) => {
+    if (!user) return;
+    const result = await toggleAIMentorForUser(userId, enabled, user.id);
+    if (result.success) {
+      setMentorAccessMap(prev => ({ ...prev, [userId]: enabled }));
+      toast({ title: enabled ? "AI Mentor Enabled" : "AI Mentor Disabled" });
+    } else {
+      toast({ title: "Error", description: result.error, variant: "destructive" });
+    }
   };
 
   const fetchAnalystTiers = async () => {
@@ -744,6 +767,27 @@ const AdminPanel = () => {
                         Default: {activeCourses.find(c => c.code === defaultCourseMap[u.user_id])?.name || defaultCourseMap[u.user_id]}
                       </Badge>
                     )}
+                  </div>
+
+                  <Separator />
+
+                  {/* AI Mentor Access */}
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold flex items-center gap-1.5">
+                      <Bot className="w-4 h-4 text-primary" /> AI Mentor Access
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      Enable or disable the AI Mentor for this student. Admins always have access.
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        checked={mentorAccessMap[u.user_id] ?? false}
+                        onCheckedChange={(val) => handleToggleMentor(u.user_id, val)}
+                      />
+                      <Badge variant={mentorAccessMap[u.user_id] ? "default" : "secondary"} className="text-xs">
+                        {mentorAccessMap[u.user_id] ? "Enabled" : "Disabled"}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
               )}

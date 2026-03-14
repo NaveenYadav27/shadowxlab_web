@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 import { exportToPPT, exportToPDF } from './MentorExport';
 import { useAuth } from '@/hooks/useAuth';
+import { useAIMentorAccess } from '@/hooks/useAIMentorAccess';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
@@ -442,6 +443,7 @@ const TabBar: React.FC<{
 export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, moduleId, moduleTitle, stage }) => {
   const location = useLocation();
   const { user, isAdmin, role: authRole } = useAuth();
+  const { hasAccess: mentorAccess, loading: mentorAccessLoading } = useAIMentorAccess();
   
   // Export is allowed for: root super-admins, admins, bootcamp_students, and students (admin-enrolled users)
   const canExport = useMemo(() => {
@@ -740,6 +742,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   }, [resolvedModuleId, resolvedModuleTitle, pageContext.pageType]);
 
   const busy = isLoading || isGeneratingVisual;
+
+  // Gate: don't render if access not granted (and finished loading)
+  if (!mentorAccessLoading && !mentorAccess) return null;
 
   return (
     <>
