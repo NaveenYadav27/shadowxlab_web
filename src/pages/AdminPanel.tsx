@@ -28,12 +28,13 @@ import { linuxModules } from "@/data/linuxModules";
 import { courses, getActiveCourses, type CourseCode } from "@/data/courses";
 import { assignModuleToUser, removeModuleFromUser } from "@/hooks/useModuleAssignment";
 import { assignAnalystTier, removeAnalystTier, ANALYST_TIER_OPTIONS, type AnalystTier } from "@/hooks/useAnalystRole";
+import { toggleAIMentorForUser } from "@/hooks/useAIMentorAccess";
 import { 
   UserPlus, Users, Shield, RefreshCw, Send, 
   CheckCircle2, XCircle,
   FileText, BookOpen, GraduationCap, Search,
   Trash2, UserX, UserCheck, BarChart3, Activity,
-  Eye, ChevronDown, ChevronUp, ShieldAlert, KeyRound
+  Eye, ChevronDown, ChevronUp, ShieldAlert, KeyRound, Bot
 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
