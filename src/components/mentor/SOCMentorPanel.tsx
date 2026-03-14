@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 import { exportToPPT, exportToPDF } from './MentorExport';
 import { useAuth } from '@/hooks/useAuth';
+import { useAIMentorAccess } from '@/hooks/useAIMentorAccess';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/soc-mentor-chat`;
