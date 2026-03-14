@@ -147,6 +147,11 @@ serve(async (req) => {
   try {
     const { messages, moduleContext } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+
+    // Messages may contain multimodal content (text + images).
+    // The AI gateway accepts OpenAI-compatible format:
+    // { role: "user", content: [{ type: "text", text: "..." }, { type: "image_url", image_url: { url: "data:..." } }] }
+    // We pass them through as-is.
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
