@@ -743,6 +743,9 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
   const busy = isLoading || isGeneratingVisual;
 
+  // Gate: don't render if access not granted (and finished loading)
+  if (!mentorAccessLoading && !mentorAccess) return null;
+
   return (
     <>
       {!isOpen && (
