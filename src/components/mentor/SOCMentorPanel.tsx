@@ -989,14 +989,16 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
                 disabled={busy}
                 className="flex-1 bg-secondary/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 disabled:opacity-50"
               />
-              <button
-                onClick={() => handleGenerateVisual()}
-                disabled={!input.trim() || busy}
-                title="Generate visual diagram"
-                className="p-2 rounded-lg bg-accent/20 text-accent-foreground hover:bg-accent/30 transition-colors disabled:opacity-40"
-              >
-                {isGeneratingVisual ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={() => handleGenerateVisual()}
+                  disabled={!input.trim() || busy}
+                  title="Generate visual diagram"
+                  className="p-2 rounded-lg bg-accent/20 text-accent-foreground hover:bg-accent/30 transition-colors disabled:opacity-40"
+                >
+                  {isGeneratingVisual ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+                </button>
+              )}
               <button
                 onClick={() => handleSend()}
                 disabled={(!input.trim() && !attachedImage) || busy}
