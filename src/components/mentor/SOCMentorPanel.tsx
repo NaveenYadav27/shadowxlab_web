@@ -444,9 +444,6 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   const location = useLocation();
   const { user, isAdmin, role: authRole } = useAuth();
   const { hasAccess: mentorAccess, loading: mentorAccessLoading } = useAIMentorAccess();
-
-  // If mentor access is not granted (and not admin/root), don't render
-  if (!mentorAccessLoading && !mentorAccess) return null;
   
   // Export is allowed for: root super-admins, admins, bootcamp_students, and students (admin-enrolled users)
   const canExport = useMemo(() => {
