@@ -174,6 +174,9 @@ const AdminPanel = () => {
   // Default course map per user
   const [defaultCourseMap, setDefaultCourseMap] = useState<Record<string, string | null>>({});
 
+  // AI Mentor access map per user
+  const [mentorAccessMap, setMentorAccessMap] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (!loading && roleFetched && !isAdmin) {
       navigate("/");
