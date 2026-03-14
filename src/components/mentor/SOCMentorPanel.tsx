@@ -360,7 +360,19 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </div>
         ) : (
-          <p>{msg.content}</p>
+          <>
+            {msg.attachedImage && (
+              <div className="mb-2">
+                <img
+                  src={msg.attachedImage}
+                  alt="Uploaded screenshot"
+                  className="rounded-md border border-border/30 max-w-full max-h-48 cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => window.open(msg.attachedImage, '_blank')}
+                />
+              </div>
+            )}
+            <p>{msg.content}</p>
+          </>
         )}
         {msg.image && (
           <div className="mt-2 relative group">
