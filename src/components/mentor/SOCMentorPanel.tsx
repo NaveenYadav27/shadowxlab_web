@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { modules } from '@/data/modules';
-import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock } from 'lucide-react';
+import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock, Paperclip, XCircle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
 import { exportToPPT, exportToPDF } from './MentorExport';
@@ -44,6 +44,7 @@ interface MentorMessage {
   role: 'assistant' | 'user';
   content: string;
   image?: string;
+  attachedImage?: string; // base64 data URL for user-uploaded screenshots
 }
 
 interface ConversationTab {
@@ -218,7 +219,7 @@ async function streamMentorChat({
   onDone,
   onError,
 }: {
-  messages: { role: string; content: string }[];
+  messages: { role: string; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }[];
   moduleContext?: { moduleId?: number; moduleTitle?: string; activeTab?: string; stage?: string; language?: string; pageType?: string; pageTitle?: string; pageDescription?: string; pathname?: string };
   onDelta: (text: string) => void;
   onDone: () => void;
@@ -359,7 +360,19 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
             <ReactMarkdown>{msg.content}</ReactMarkdown>
           </div>
         ) : (
-          <p>{msg.content}</p>
+          <>
+            {msg.attachedImage && (
+              <div className="mb-2">
+                <img
+                  src={msg.attachedImage}
+                  alt="Uploaded screenshot"
+                  className="rounded-md border border-border/30 max-w-full max-h-48 cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => window.open(msg.attachedImage, '_blank')}
+                />
+              </div>
+            )}
+            <p>{msg.content}</p>
+          </>
         )}
         {msg.image && (
           <div className="mt-2 relative group">
@@ -489,13 +502,46 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [language, setLanguage] = useState('en');
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const tabCounter = useRef(1);
+
+  // Image paste/upload helpers
+  const handleImageFile = useCallback((file: File) => {
+    if (!file.type.startsWith('image/')) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image must be under 5MB');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setAttachedImage(reader.result as string);
+    reader.readAsDataURL(file);
+  }, []);
+
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith('image/')) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (file) handleImageFile(file);
+        return;
+      }
+    }
+  }, [handleImageFile]);
+
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleImageFile(file);
+    if (e.target) e.target.value = '';
+  }, [handleImageFile]);
 
   const activeConv = tabs.find(t => t.id === activeConvId) || tabs[0];
   const messages = activeConv.messages;
@@ -619,20 +665,23 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
   const handleSend = useCallback(async (text?: string) => {
     const msg = (text || input).trim();
-    if (!msg || isLoading) return;
+    const currentImage = attachedImage;
+    if ((!msg && !currentImage) || isLoading) return;
 
     const visualPatterns = /^(generate\s+visual|draw|diagram|visuali[sz]e|show\s+me\s+a\s+(diagram|visual|chart|flow)|create\s+(a\s+)?(visual|diagram))/i;
-    if (visualPatterns.test(msg)) {
+    if (msg && !currentImage && visualPatterns.test(msg)) {
       const concept = msg.replace(visualPatterns, '').trim() || msg;
       handleGenerateVisual(concept);
       return;
     }
 
     setInput('');
+    setAttachedImage(null);
     setError(null);
-    autoRenameTab(msg);
+    const displayMsg = msg || 'Analyze this screenshot';
+    autoRenameTab(currentImage ? '📷 ' + displayMsg.slice(0, 18) : displayMsg);
 
-    const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: msg };
+    const userMsg: MentorMessage = { id: Date.now().toString(), role: 'user', content: displayMsg, attachedImage: currentImage || undefined };
     updateMessages(prev => [...prev, userMsg]);
     setIsLoading(true);
 
@@ -641,9 +690,19 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       role: 'system',
       content: `Runtime context (highest priority):\n- Route: ${pageContext.pathname}\n- Page: ${pageContext.pageTitle || pageContext.pageType}\n- Context: ${pageContext.pageDescription || 'General learning context'}\n- Active Tab: ${resolvedActiveTab || 'general'}${resolvedModuleId ? `\n- Module ID: ${resolvedModuleId}` : ''}${resolvedModuleTitle ? `\n- Module Title: ${resolvedModuleTitle}` : ''}\nIf earlier conversation conflicts with this runtime context, prioritize this context.`
     };
+    // Build history messages — convert attached images to multimodal format
     const historyMessages = [...messages, userMsg]
       .filter(m => m.id !== '0')
-      .map(m => ({ role: m.role, content: m.content }));
+      .map(m => {
+        if (m.attachedImage) {
+          // Multimodal message with image
+          const contentParts: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
+          if (m.content) contentParts.push({ type: 'text', text: m.content });
+          contentParts.push({ type: 'image_url', image_url: { url: m.attachedImage } });
+          return { role: m.role, content: contentParts };
+        }
+        return { role: m.role, content: m.content };
+      });
     const allMessages = [contextSystemMessage, ...historyMessages];
 
     const upsert = (chunk: string) => {
@@ -679,7 +738,7 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
       setError('Connection failed. Please try again.');
       setIsLoading(false);
     }
-  }, [input, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, pageContext, updateMessages, autoRenameTab, handleGenerateVisual]);
+  }, [input, attachedImage, isLoading, messages, resolvedModuleId, resolvedModuleTitle, resolvedActiveTab, resolvedStage, language, pageContext, updateMessages, autoRenameTab, handleGenerateVisual]);
 
   useEffect(() => {
     handleSendRef.current = handleSend;
@@ -888,12 +947,45 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
 
           {/* Input */}
           <div className="px-3 py-2 border-t border-border/30">
+            {/* Image preview */}
+            {attachedImage && (
+              <div className="mb-2 relative inline-block">
+                <img
+                  src={attachedImage}
+                  alt="Attached screenshot"
+                  className="max-h-24 rounded-md border border-border/30"
+                />
+                <button
+                  onClick={() => setAttachedImage(null)}
+                  className="absolute -top-1.5 -right-1.5 p-0.5 rounded-full bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80"
+                  title="Remove image"
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <div className="flex items-center gap-2">
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileSelect}
+                accept="image/*"
+                className="hidden"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                disabled={busy}
+                title="Upload screenshot"
+                className="p-2 rounded-lg bg-secondary/50 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors disabled:opacity-40"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
               <input
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                placeholder="Ask about concepts or request visuals..."
+                onPaste={handlePaste}
+                placeholder={attachedImage ? "Describe what to analyze..." : "Ask about concepts, paste screenshots..."}
                 disabled={busy}
                 className="flex-1 bg-secondary/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 disabled:opacity-50"
               />
@@ -907,14 +999,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
               </button>
               <button
                 onClick={() => handleSend()}
-                disabled={!input.trim() || busy}
+                disabled={(!input.trim() && !attachedImage) || busy}
                 className="p-2 rounded-lg bg-primary/20 text-primary hover:bg-primary/30 transition-colors disabled:opacity-40"
               >
                 <Send className="w-4 h-4" />
               </button>
             </div>
             <p className="text-[9px] text-muted-foreground mt-1 text-center">
-              Press Enter to chat · Click <ImageIcon className="w-2.5 h-2.5 inline" /> to generate visual diagrams
+              Paste screenshots (Ctrl+V) · <Paperclip className="w-2.5 h-2.5 inline" /> Upload · <ImageIcon className="w-2.5 h-2.5 inline" /> Generate visuals
             </p>
           </div>
         </div>
