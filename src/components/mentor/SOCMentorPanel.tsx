@@ -5,7 +5,7 @@ import { modules } from '@/data/modules';
 import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock, Paperclip, XCircle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
-import { exportToPPT, exportToPDF } from './MentorExport';
+import { exportToPPT, exportToPDF, exportToTXT } from './MentorExport';
 import { useAuth } from '@/hooks/useAuth';
 import { useAIMentorAccess } from '@/hooks/useAIMentorAccess';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
