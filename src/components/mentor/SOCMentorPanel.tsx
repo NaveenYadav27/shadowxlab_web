@@ -5,7 +5,7 @@ import { modules } from '@/data/modules';
 import { X, Send, Bot, Loader2, AlertCircle, Sparkles, Image as ImageIcon, Download, Globe, Plus, MessageSquare, FileText, Presentation, Lock, Paperclip, XCircle } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { onMentorQuery } from '@/hooks/useMentorDispatch';
-import { exportToPPT, exportToPDF } from './MentorExport';
+import { exportToPPT, exportToPDF, exportToTXT } from './MentorExport';
 import { useAuth } from '@/hooks/useAuth';
 import { useAIMentorAccess } from '@/hooks/useAIMentorAccess';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
@@ -297,7 +297,7 @@ async function generateVisual({
 // --- Sub-components ---
 
 const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg, canExport }) => {
-  const [exporting, setExporting] = useState<'ppt' | 'pdf' | null>(null);
+  const [exporting, setExporting] = useState<'ppt' | 'pdf' | 'txt' | null>(null);
 
   const handleDownload = (imageData: string) => {
     const link = document.createElement('a');
@@ -337,6 +337,16 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
     try {
       const title = extractCleanTitle(msg.content);
       exportToPDF(msg.content, title);
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handleExportTXT = () => {
+    setExporting('txt');
+    try {
+      const title = extractCleanTitle(msg.content);
+      exportToTXT(msg.content, title);
     } finally {
       setExporting(null);
     }
@@ -411,13 +421,22 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
               {exporting === 'pdf' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
               PDF
             </button>
+            <button
+              onClick={handleExportTXT}
+              disabled={exporting === 'txt'}
+              className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-md bg-muted/30 text-muted-foreground hover:bg-muted/50 transition-colors disabled:opacity-50"
+              title="Download as Text File"
+            >
+              {exporting === 'txt' ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileText className="w-3 h-3" />}
+              TXT
+            </button>
           </div>
         )}
         {showExportLocked && (
           <div className="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-border/20">
             <div className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-md bg-muted/50 text-muted-foreground">
               <Lock className="w-3 h-3" />
-              <span>PPT/PDF export — Admin authorized users only</span>
+              <span>PPT/PDF/TXT export — Admin authorized users only</span>
             </div>
           </div>
         )}
