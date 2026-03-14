@@ -502,12 +502,14 @@ export const SOCMentorPanel: React.FC<SOCMentorPanelProps> = ({ activeTab, modul
   ]);
   const [activeConvId, setActiveConvId] = useState('general');
   const [input, setInput] = useState('');
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [language, setLanguage] = useState('en');
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isGeneratingVisual, setIsGeneratingVisual] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const tabCounter = useRef(1);
 
   const activeConv = tabs.find(t => t.id === activeConvId) || tabs[0];
