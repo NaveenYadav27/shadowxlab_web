@@ -192,8 +192,26 @@ const AdminPanel = () => {
 
   const fetchAllData = async () => {
     setIsLoading(true);
-    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers(), fetchDefaultCourses()]);
+    await Promise.all([fetchUsers(), fetchAuditLogs(), fetchModuleAssignments(), fetchAnalystTiers(), fetchDefaultCourses(), fetchMentorAccess()]);
     setIsLoading(false);
+  };
+
+  const fetchMentorAccess = async () => {
+    const { data } = await supabase.from('ai_mentor_access').select('user_id, is_enabled');
+    const map: Record<string, boolean> = {};
+    (data || []).forEach((d: any) => { map[d.user_id] = d.is_enabled; });
+    setMentorAccessMap(map);
+  };
+
+  const handleToggleMentor = async (userId: string, enabled: boolean) => {
+    if (!user) return;
+    const result = await toggleAIMentorForUser(userId, enabled, user.id);
+    if (result.success) {
+      setMentorAccessMap(prev => ({ ...prev, [userId]: enabled }));
+      toast({ title: enabled ? "AI Mentor Enabled" : "AI Mentor Disabled" });
+    } else {
+      toast({ title: "Error", description: result.error, variant: "destructive" });
+    }
   };
 
   const fetchAnalystTiers = async () => {
