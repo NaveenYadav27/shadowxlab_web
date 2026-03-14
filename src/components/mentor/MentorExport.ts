@@ -388,7 +388,8 @@ export async function exportToPPT(content: string, title?: string) {
 
   addSlideFooter(closingSlide, totalSlides, totalSlides);
 
-  const fileName = `mentor-${(title || 'response').replace(/[^a-zA-Z0-9]/g, '-').slice(0, 40)}-${Date.now()}.pptx`;
+  const cleanTitle = (title || 'response').replace(/jai\s*shri\s*ram|radhe\s*radhe|jai\s*shyama?\s*sundar/gi, '').trim();
+  const fileName = `ShadowXLab-${(cleanTitle || 'response').replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').slice(0, 50)}-${Date.now()}.pptx`;
   await pptx.writeFile({ fileName });
 }
 

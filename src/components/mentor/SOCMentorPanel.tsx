@@ -305,10 +305,24 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
     link.click();
   };
 
+  const extractCleanTitle = (content: string): string => {
+    const skipPhrases = /jai\s*shri\s*ram|radhe\s*radhe|jai\s*shyama?\s*sundar/i;
+    const boldMatches = content.match(/\*\*(.+?)\*\*/g);
+    if (boldMatches) {
+      for (const m of boldMatches) {
+        const text = m.replace(/\*\*/g, '').trim();
+        if (text.length > 3 && !skipPhrases.test(text)) return text;
+      }
+    }
+    const headingMatch = content.match(/^#{1,3}\s+(.+)/m);
+    if (headingMatch && !skipPhrases.test(headingMatch[1])) return headingMatch[1].trim();
+    return 'AI Mentor Response';
+  };
+
   const handleExportPPT = async () => {
     setExporting('ppt');
     try {
-      const title = msg.content.match(/\*\*(.+?)\*\*/)?.[1] || 'AI Mentor Response';
+      const title = extractCleanTitle(msg.content);
       await exportToPPT(msg.content, title);
     } catch (e) {
       console.error('PPT export failed:', e);
@@ -320,7 +334,7 @@ const ChatMessage: React.FC<{ msg: MentorMessage; canExport: boolean }> = ({ msg
   const handleExportPDF = () => {
     setExporting('pdf');
     try {
-      const title = msg.content.match(/\*\*(.+?)\*\*/)?.[1] || 'AI Mentor Response';
+      const title = extractCleanTitle(msg.content);
       exportToPDF(msg.content, title);
     } finally {
       setExporting(null);
