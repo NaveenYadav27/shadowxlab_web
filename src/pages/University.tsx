@@ -16,6 +16,7 @@ import { UniversityConceptEngine } from "@/components/university/UniversityConce
 import { UniversityProgressDashboard } from "@/components/university/UniversityProgressDashboard";
 import { LMSCurriculumCalculator } from "@/components/university/LMSCurriculumCalculator";
 import { ConceptPPTDownloader } from "@/components/university/ConceptPPTDownloader";
+import { UniversityAlignmentPanel } from "@/components/university/UniversityAlignmentPanel";
 import { SemesterCapabilitySimulator } from "@/components/university/SemesterCapabilitySimulator";
 import { getConceptsByDay } from "@/data/universityProgramContent";
 import {
