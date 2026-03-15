@@ -1049,6 +1049,8 @@ const AdminPanel = () => {
                         <SelectTrigger className="w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Status</SelectItem>
+                          <SelectItem value="subscribed">Subscribed</SelectItem>
+                          <SelectItem value="registered">Registered</SelectItem>
                           <SelectItem value="enrolled">Enrolled</SelectItem>
                           <SelectItem value="verified">Verified</SelectItem>
                           <SelectItem value="demo">In Demo</SelectItem>
