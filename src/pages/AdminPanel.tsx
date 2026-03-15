@@ -966,6 +966,82 @@ const AdminPanel = () => {
                 <PageAccessManager userId={u.user_id} adminId={user.id} />
               )}
 
+              {/* ASSIGNMENT TAB — Move user to Subscribed by enrolling in courses */}
+              {detailTab === "assignment" && (
+                <div className="space-y-4">
+                  <div className="p-3 rounded-lg bg-muted/30 border border-border">
+                    <div className="flex items-center gap-2 mb-1">
+                      <GraduationCap className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-semibold">Current Status</span>
+                    </div>
+                    <div className="text-xs mt-1">
+                      {isSubscribedUser(u) ? (
+                        <Badge className="bg-success">Subscribed — Has active course enrollments</Badge>
+                      ) : isDemoUser(u) ? (
+                        <Badge variant="secondary">Demo User — Approved but no active enrollments</Badge>
+                      ) : (
+                        <Badge variant="outline">Registered — Not yet approved</Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isSubscribedUser(u) && (
+                    <div className="p-3 rounded-lg border border-primary/30 bg-primary/5">
+                      <div className="text-sm font-semibold mb-1">Promote to Subscribed</div>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Once the student has paid, enroll them in courses below to move them to the Subscribed category.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">Enroll in Courses</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Enrolling in at least one course will move this user to the Subscribed category.
+                    </p>
+                    <div className="space-y-2">
+                      {activeCourses.map(course => {
+                        const isEnrolled = u.enrollments.some(e => e.course_code === course.code && e.is_active);
+                        return (
+                          <label
+                            key={course.code}
+                            className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                              isEnrolled ? 'bg-primary/10 border-primary' : 'border-border hover:bg-muted/50'
+                            }`}
+                          >
+                            <Checkbox
+                              checked={isEnrolled}
+                              disabled={enrollingCourse}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  handleEnrollInCourse(u.user_id, course.code);
+                                } else {
+                                  handleUnenrollFromCourse(u.user_id, course.code);
+                                }
+                              }}
+                            />
+                            <div className="flex-1">
+                              <div className="font-medium text-sm">{course.name}</div>
+                              <div className="text-xs text-muted-foreground">{course.moduleCount} modules • {course.estimatedHours}h</div>
+                            </div>
+                            {isEnrolled && <Badge className="bg-success text-xs">Active</Badge>}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {u.enrollments.filter(e => e.is_active).length > 0 && (
+                    <div className="p-3 rounded-lg bg-success/10 border border-success/30">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-success" />
+                        <span className="text-sm font-medium text-success">User is Subscribed with {u.enrollments.filter(e => e.is_active).length} active course(s)</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* MENTOR TAB */}
               {detailTab === "mentor" && (
                 <div className="space-y-4">
