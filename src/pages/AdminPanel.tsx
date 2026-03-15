@@ -638,7 +638,7 @@ const AdminPanel = () => {
 
           {/* Tab Navigation */}
           <div className="flex gap-1 border-b">
-            {(["overview", "courses", "modules", "access", "mentor"] as const).map(tab => (
+             {(["overview", "courses", "modules", "access", "assignment", "mentor"] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setDetailTab(tab)}
@@ -646,7 +646,7 @@ const AdminPanel = () => {
                   detailTab === tab ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {tab === "overview" ? "Overview" : tab === "courses" ? "Courses" : tab === "modules" ? "Modules" : tab === "access" ? "Access" : "Mentor"}
+                {tab === "overview" ? "Overview" : tab === "courses" ? "Courses" : tab === "modules" ? "Modules" : tab === "access" ? "Access" : tab === "assignment" ? "Assignment" : "Mentor"}
               </button>
             ))}
           </div>
