@@ -1023,6 +1023,9 @@ const AdminPanel = () => {
                         <CardTitle className="flex items-center gap-2">
                           <Users className="w-5 h-5 text-primary" />
                           All Users ({filteredUsers.length})
+                          <span className="text-sm font-normal text-muted-foreground ml-2">
+                            {subscribedUsers.length} subscribed · {registeredUsers.length} registered
+                          </span>
                         </CardTitle>
                         <CardDescription>Click any user row to manage their access, courses, and modules</CardDescription>
                       </div>
