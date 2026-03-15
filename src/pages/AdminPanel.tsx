@@ -368,7 +368,7 @@ const AdminPanel = () => {
     return (
       u.invitation?.status === "accepted" ||
       u.invitation?.status === "pending" ||
-      u.profile?.status === "approved" as any
+      u.profile?.status === "approved"
     );
   };
 
