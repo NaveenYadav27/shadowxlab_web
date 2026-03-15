@@ -989,11 +989,12 @@ const AdminPanel = () => {
           </div>
 
           <Tabs defaultValue="users" className="space-y-6">
-            <TabsList className="grid w-full max-w-4xl grid-cols-6">
+            <TabsList className="grid w-full max-w-5xl grid-cols-7">
               <TabsTrigger value="users">Users</TabsTrigger>
               <TabsTrigger value="reports">Reports</TabsTrigger>
               <TabsTrigger value="create">Invite</TabsTrigger>
               <TabsTrigger value="support">Support</TabsTrigger>
+              <TabsTrigger value="traffic">Traffic</TabsTrigger>
               <TabsTrigger value="visitors">Visitors</TabsTrigger>
               <TabsTrigger value="audit">Audit</TabsTrigger>
             </TabsList>
