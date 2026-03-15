@@ -1150,6 +1150,7 @@ const AdminPanel = () => {
                         <SelectContent>
                           <SelectItem value="all">All Status</SelectItem>
                           <SelectItem value="subscribed">Subscribed</SelectItem>
+                          <SelectItem value="demo_users">Demo Users</SelectItem>
                           <SelectItem value="registered">Registered</SelectItem>
                           <SelectItem value="enrolled">Enrolled</SelectItem>
                           <SelectItem value="verified">Verified</SelectItem>
