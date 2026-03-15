@@ -1173,7 +1173,7 @@ const AdminPanel = () => {
                         <div className="flex items-center gap-2 mb-3">
                           <UserCheck className="w-5 h-5 text-success" />
                           <h3 className="font-display text-lg font-semibold">Subscribed Users ({subscribedUsers.length})</h3>
-                          <span className="text-xs text-muted-foreground ml-1">Admin-approved, enrolled, or invited</span>
+                          <span className="text-xs text-muted-foreground ml-1">Active course enrollments (paid users)</span>
                         </div>
                         {subscribedUsers.length === 0 ? (
                           <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No subscribed users match your filters.</div>
