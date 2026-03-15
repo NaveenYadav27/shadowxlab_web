@@ -354,13 +354,25 @@ const AdminPanel = () => {
     setLearningSessions(data || []);
   };
 
-  // Determine if a user is "subscribed" (admin-approved / enrolled)
+  // 3-tier user segmentation:
+  // Subscribed = has active course enrollments (paid users)
+  // Demo Users = approved/invited but no active enrollments (approved, not yet paid)
+  // Registered = not approved or invited at all
   const isSubscribedUser = (u: EnrichedUser) => {
+    return u.enrollments.some(e => e.is_active);
+  };
+
+  const isDemoUser = (u: EnrichedUser) => {
+    if (isSubscribedUser(u)) return false;
     return (
-      u.enrollments.some(e => e.is_active) ||
       u.invitation?.status === "accepted" ||
-      u.invitation?.status === "pending"
+      u.invitation?.status === "pending" ||
+      u.profile?.status === "approved" as any
     );
+  };
+
+  const isRegisteredUser = (u: EnrichedUser) => {
+    return !isSubscribedUser(u) && !isDemoUser(u);
   };
 
   const filteredUsers = useMemo(() => {
