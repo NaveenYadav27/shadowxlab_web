@@ -201,16 +201,16 @@ const App = () => (
                 } />
 
                 {/* ══════ ASTRANOVA SIMULATOR ══════ */}
-                <Route path="/astranova" element={<ErrorBoundary><AstraNovaCompany /></ErrorBoundary>} />
-                <Route path="/astranova/soc" element={<ErrorBoundary><AstraNovaSOC /></ErrorBoundary>} />
-                <Route path="/astranova/network" element={<ErrorBoundary><AstraNovaNetwork /></ErrorBoundary>} />
+                <Route path="/astranova" element={<PageGuard pageKey="astranova-company"><ErrorBoundary><AstraNovaCompany /></ErrorBoundary></PageGuard>} />
+                <Route path="/astranova/soc" element={<PageGuard pageKey="astranova-soc"><ErrorBoundary><AstraNovaSOC /></ErrorBoundary></PageGuard>} />
+                <Route path="/astranova/network" element={<PageGuard pageKey="astranova-network"><ErrorBoundary><AstraNovaNetwork /></ErrorBoundary></PageGuard>} />
                 <Route path="/astranova/policies" element={<ErrorBoundary><AstraNovaPolices /></ErrorBoundary>} />
                 <Route path="/university-program" element={<ErrorBoundary><UniversityProgram /></ErrorBoundary>} />
                 <Route path="/university" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><University /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="university"><ErrorBoundary><University /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/university/astranova" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><UniversityAstraNova /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="university-astranova"><ErrorBoundary><UniversityAstraNova /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/university/lms" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><UniversityLMS /></ErrorBoundary></ProtectedRoute>
