@@ -1246,6 +1246,62 @@ const AdminPanel = () => {
 
                       <Separator />
 
+                      {/* Demo Users (approved but not yet enrolled/paid) */}
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <Eye className="w-5 h-5 text-warning" />
+                          <h3 className="font-display text-lg font-semibold">Demo Users ({demoUsers.length})</h3>
+                          <span className="text-xs text-muted-foreground ml-1">Approved but not yet enrolled in courses</span>
+                        </div>
+                        {demoUsers.length === 0 ? (
+                          <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No demo users match your filters.</div>
+                        ) : (
+                          <div className="overflow-x-auto border border-border rounded-lg">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>User</TableHead>
+                                  <TableHead>SSID</TableHead>
+                                  <TableHead>Status</TableHead>
+                                  <TableHead>Joined</TableHead>
+                                  <TableHead>Assign</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {demoUsers.map((u) => (
+                                  <TableRow
+                                    key={u.user_id}
+                                    className="cursor-pointer hover:bg-primary/5"
+                                    onClick={() => { setDetailUser(u); setDetailTab("assignment"); }}
+                                  >
+                                    <TableCell>
+                                      <div className="flex flex-col">
+                                        <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
+                                        <span className="text-xs text-muted-foreground">{u.email}</span>
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
+                                    </TableCell>
+                                    <TableCell>{getStatusBadge(u)}</TableCell>
+                                    <TableCell className="text-xs text-muted-foreground">
+                                      {u.profile?.created_at ? new Date(u.profile.created_at).toLocaleDateString() : "—"}
+                                    </TableCell>
+                                    <TableCell>
+                                      <Button variant="outline" size="sm" className="text-xs" onClick={(e) => { e.stopPropagation(); setDetailUser(u); setDetailTab("assignment"); }}>
+                                        <GraduationCap className="w-3 h-3 mr-1" /> Assign
+                                      </Button>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        )}
+                      </div>
+
+                      <Separator />
+
                       {/* Registered Users (not yet approved/enrolled) */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
