@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SOCMentorPanel } from "./components/mentor/SOCMentorPanel";
 import { TeachingWindow } from "./components/mentor/TeachingWindow";
+import { PageTracker } from "./components/tracking/PageTracker";
 
 // ─── Public pages (no auth) ───
 import Index from "./pages/Index";
@@ -251,6 +252,7 @@ const App = () => (
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <PageTracker />
               <SOCMentorPanel />
               <TeachingWindow />
             </BrowserRouter>
