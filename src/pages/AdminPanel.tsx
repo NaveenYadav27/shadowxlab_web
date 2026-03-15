@@ -50,6 +50,7 @@ interface UserProfile {
   registration_country: string | null;
   is_blocked: boolean;
   created_at: string;
+  status: string;
 }
 
 interface VisitorFeedback {
