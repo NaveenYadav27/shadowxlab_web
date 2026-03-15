@@ -1317,6 +1317,18 @@ const AdminPanel = () => {
               <AdminSupportDashboard />
             </TabsContent>
 
+            {/* Platform Traffic Tab */}
+            <TabsContent value="traffic">
+              <div className="border border-primary/20 rounded-xl p-6 bg-card/80 backdrop-blur">
+                <h2 className="text-lg font-bold flex items-center gap-2 mb-1">
+                  <BarChart3 className="w-5 h-5 text-primary" />
+                  Platform Traffic Analytics
+                </h2>
+                <p className="text-sm text-muted-foreground mb-6">Track all page views and visitor sessions across ShadowXLab</p>
+                <PlatformTrafficDashboard />
+              </div>
+            </TabsContent>
+
             {/* Visitors Tab */}
             <TabsContent value="visitors">
               <Card className="border-primary/20 bg-card/80 backdrop-blur">
