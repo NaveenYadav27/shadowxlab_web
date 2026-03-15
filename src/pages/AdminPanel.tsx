@@ -394,15 +394,17 @@ const AdminPanel = () => {
         if (statusFilter === "verified" && !u.profile?.email_verified) return false;
         if (statusFilter === "demo" && !u.demoAccess?.demo_start_time) return false;
         if (statusFilter === "enrolled" && u.enrollments.filter(e => e.is_active).length === 0) return false;
-        if (statusFilter === "registered" && isSubscribedUser(u)) return false;
+        if (statusFilter === "registered" && !isRegisteredUser(u)) return false;
         if (statusFilter === "subscribed" && !isSubscribedUser(u)) return false;
+        if (statusFilter === "demo_users" && !isDemoUser(u)) return false;
       }
       return true;
     });
   }, [users, searchQuery, courseFilter, statusFilter]);
 
   const subscribedUsers = useMemo(() => filteredUsers.filter(isSubscribedUser), [filteredUsers]);
-  const registeredUsers = useMemo(() => filteredUsers.filter(u => !isSubscribedUser(u)), [filteredUsers]);
+  const demoUsers = useMemo(() => filteredUsers.filter(isDemoUser), [filteredUsers]);
+  const registeredUsers = useMemo(() => filteredUsers.filter(isRegisteredUser), [filteredUsers]);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
