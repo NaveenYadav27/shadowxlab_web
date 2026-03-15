@@ -50,6 +50,7 @@ interface UserProfile {
   registration_country: string | null;
   is_blocked: boolean;
   created_at: string;
+  status: string;
 }
 
 interface VisitorFeedback {
@@ -145,7 +146,7 @@ const AdminPanel = () => {
 
   // User detail drawer
   const [detailUser, setDetailUser] = useState<EnrichedUser | null>(null);
-  const [detailTab, setDetailTab] = useState<"overview" | "courses" | "modules" | "access" | "mentor">("overview");
+  const [detailTab, setDetailTab] = useState<"overview" | "courses" | "modules" | "access" | "assignment" | "mentor">("overview");
   const [expandedCourseModules, setExpandedCourseModules] = useState<string[]>([]);
 
   // Create student form
@@ -354,13 +355,25 @@ const AdminPanel = () => {
     setLearningSessions(data || []);
   };
 
-  // Determine if a user is "subscribed" (admin-approved / enrolled)
+  // 3-tier user segmentation:
+  // Subscribed = has active course enrollments (paid users)
+  // Demo Users = approved/invited but no active enrollments (approved, not yet paid)
+  // Registered = not approved or invited at all
   const isSubscribedUser = (u: EnrichedUser) => {
+    return u.enrollments.some(e => e.is_active);
+  };
+
+  const isDemoUser = (u: EnrichedUser) => {
+    if (isSubscribedUser(u)) return false;
     return (
-      u.enrollments.some(e => e.is_active) ||
       u.invitation?.status === "accepted" ||
-      u.invitation?.status === "pending"
+      u.invitation?.status === "pending" ||
+      u.profile?.status === "approved"
     );
+  };
+
+  const isRegisteredUser = (u: EnrichedUser) => {
+    return !isSubscribedUser(u) && !isDemoUser(u);
   };
 
   const filteredUsers = useMemo(() => {
@@ -381,15 +394,17 @@ const AdminPanel = () => {
         if (statusFilter === "verified" && !u.profile?.email_verified) return false;
         if (statusFilter === "demo" && !u.demoAccess?.demo_start_time) return false;
         if (statusFilter === "enrolled" && u.enrollments.filter(e => e.is_active).length === 0) return false;
-        if (statusFilter === "registered" && isSubscribedUser(u)) return false;
+        if (statusFilter === "registered" && !isRegisteredUser(u)) return false;
         if (statusFilter === "subscribed" && !isSubscribedUser(u)) return false;
+        if (statusFilter === "demo_users" && !isDemoUser(u)) return false;
       }
       return true;
     });
   }, [users, searchQuery, courseFilter, statusFilter]);
 
   const subscribedUsers = useMemo(() => filteredUsers.filter(isSubscribedUser), [filteredUsers]);
-  const registeredUsers = useMemo(() => filteredUsers.filter(u => !isSubscribedUser(u)), [filteredUsers]);
+  const demoUsers = useMemo(() => filteredUsers.filter(isDemoUser), [filteredUsers]);
+  const registeredUsers = useMemo(() => filteredUsers.filter(isRegisteredUser), [filteredUsers]);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -623,7 +638,7 @@ const AdminPanel = () => {
 
           {/* Tab Navigation */}
           <div className="flex gap-1 border-b">
-            {(["overview", "courses", "modules", "access", "mentor"] as const).map(tab => (
+             {(["overview", "courses", "modules", "access", "assignment", "mentor"] as const).map(tab => (
               <button
                 key={tab}
                 onClick={() => setDetailTab(tab)}
@@ -631,7 +646,7 @@ const AdminPanel = () => {
                   detailTab === tab ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {tab === "overview" ? "Overview" : tab === "courses" ? "Courses" : tab === "modules" ? "Modules" : tab === "access" ? "Access" : "Mentor"}
+                {tab === "overview" ? "Overview" : tab === "courses" ? "Courses" : tab === "modules" ? "Modules" : tab === "access" ? "Access" : tab === "assignment" ? "Assignment" : "Mentor"}
               </button>
             ))}
           </div>
@@ -951,6 +966,82 @@ const AdminPanel = () => {
                 <PageAccessManager userId={u.user_id} adminId={user.id} />
               )}
 
+              {/* ASSIGNMENT TAB — Move user to Subscribed by enrolling in courses */}
+              {detailTab === "assignment" && (
+                <div className="space-y-4">
+                  <div className="p-3 rounded-lg bg-muted/30 border border-border">
+                    <div className="flex items-center gap-2 mb-1">
+                      <GraduationCap className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-semibold">Current Status</span>
+                    </div>
+                    <div className="text-xs mt-1">
+                      {isSubscribedUser(u) ? (
+                        <Badge className="bg-success">Subscribed — Has active course enrollments</Badge>
+                      ) : isDemoUser(u) ? (
+                        <Badge variant="secondary">Demo User — Approved but no active enrollments</Badge>
+                      ) : (
+                        <Badge variant="outline">Registered — Not yet approved</Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isSubscribedUser(u) && (
+                    <div className="p-3 rounded-lg border border-primary/30 bg-primary/5">
+                      <div className="text-sm font-semibold mb-1">Promote to Subscribed</div>
+                      <p className="text-xs text-muted-foreground mb-3">
+                        Once the student has paid, enroll them in courses below to move them to the Subscribed category.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label className="text-sm font-semibold">Enroll in Courses</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Enrolling in at least one course will move this user to the Subscribed category.
+                    </p>
+                    <div className="space-y-2">
+                      {activeCourses.map(course => {
+                        const isEnrolled = u.enrollments.some(e => e.course_code === course.code && e.is_active);
+                        return (
+                          <label
+                            key={course.code}
+                            className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                              isEnrolled ? 'bg-primary/10 border-primary' : 'border-border hover:bg-muted/50'
+                            }`}
+                          >
+                            <Checkbox
+                              checked={isEnrolled}
+                              disabled={enrollingCourse}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  handleEnrollInCourse(u.user_id, course.code);
+                                } else {
+                                  handleUnenrollFromCourse(u.user_id, course.code);
+                                }
+                              }}
+                            />
+                            <div className="flex-1">
+                              <div className="font-medium text-sm">{course.name}</div>
+                              <div className="text-xs text-muted-foreground">{course.moduleCount} modules • {course.estimatedHours}h</div>
+                            </div>
+                            {isEnrolled && <Badge className="bg-success text-xs">Active</Badge>}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {u.enrollments.filter(e => e.is_active).length > 0 && (
+                    <div className="p-3 rounded-lg bg-success/10 border border-success/30">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-success" />
+                        <span className="text-sm font-medium text-success">User is Subscribed with {u.enrollments.filter(e => e.is_active).length} active course(s)</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* MENTOR TAB */}
               {detailTab === "mentor" && (
                 <div className="space-y-4">
@@ -1030,7 +1121,7 @@ const AdminPanel = () => {
                           <Users className="w-5 h-5 text-primary" />
                           All Users ({filteredUsers.length})
                           <span className="text-sm font-normal text-muted-foreground ml-2">
-                            {subscribedUsers.length} subscribed · {registeredUsers.length} registered
+                            {subscribedUsers.length} subscribed · {demoUsers.length} demo · {registeredUsers.length} registered
                           </span>
                         </CardTitle>
                         <CardDescription>Click any user row to manage their access, courses, and modules</CardDescription>
@@ -1059,6 +1150,7 @@ const AdminPanel = () => {
                         <SelectContent>
                           <SelectItem value="all">All Status</SelectItem>
                           <SelectItem value="subscribed">Subscribed</SelectItem>
+                          <SelectItem value="demo_users">Demo Users</SelectItem>
                           <SelectItem value="registered">Registered</SelectItem>
                           <SelectItem value="enrolled">Enrolled</SelectItem>
                           <SelectItem value="verified">Verified</SelectItem>
@@ -1081,7 +1173,7 @@ const AdminPanel = () => {
                         <div className="flex items-center gap-2 mb-3">
                           <UserCheck className="w-5 h-5 text-success" />
                           <h3 className="font-display text-lg font-semibold">Subscribed Users ({subscribedUsers.length})</h3>
-                          <span className="text-xs text-muted-foreground ml-1">Admin-approved, enrolled, or invited</span>
+                          <span className="text-xs text-muted-foreground ml-1">Active course enrollments (paid users)</span>
                         </div>
                         {subscribedUsers.length === 0 ? (
                           <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No subscribed users match your filters.</div>
@@ -1154,12 +1246,68 @@ const AdminPanel = () => {
 
                       <Separator />
 
+                      {/* Demo Users (approved but not yet enrolled/paid) */}
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <Eye className="w-5 h-5 text-warning" />
+                          <h3 className="font-display text-lg font-semibold">Demo Users ({demoUsers.length})</h3>
+                          <span className="text-xs text-muted-foreground ml-1">Approved but not yet enrolled in courses</span>
+                        </div>
+                        {demoUsers.length === 0 ? (
+                          <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No demo users match your filters.</div>
+                        ) : (
+                          <div className="overflow-x-auto border border-border rounded-lg">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>User</TableHead>
+                                  <TableHead>SSID</TableHead>
+                                  <TableHead>Status</TableHead>
+                                  <TableHead>Joined</TableHead>
+                                  <TableHead>Assign</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {demoUsers.map((u) => (
+                                  <TableRow
+                                    key={u.user_id}
+                                    className="cursor-pointer hover:bg-primary/5"
+                                    onClick={() => { setDetailUser(u); setDetailTab("assignment"); }}
+                                  >
+                                    <TableCell>
+                                      <div className="flex flex-col">
+                                        <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
+                                        <span className="text-xs text-muted-foreground">{u.email}</span>
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
+                                    </TableCell>
+                                    <TableCell>{getStatusBadge(u)}</TableCell>
+                                    <TableCell className="text-xs text-muted-foreground">
+                                      {u.profile?.created_at ? new Date(u.profile.created_at).toLocaleDateString() : "—"}
+                                    </TableCell>
+                                    <TableCell>
+                                      <Button variant="outline" size="sm" className="text-xs" onClick={(e) => { e.stopPropagation(); setDetailUser(u); setDetailTab("assignment"); }}>
+                                        <GraduationCap className="w-3 h-3 mr-1" /> Assign
+                                      </Button>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        )}
+                      </div>
+
+                      <Separator />
+
                       {/* Registered Users (not yet approved/enrolled) */}
                       <div>
                         <div className="flex items-center gap-2 mb-3">
                           <Users className="w-5 h-5 text-muted-foreground" />
                           <h3 className="font-display text-lg font-semibold">Registered Users ({registeredUsers.length})</h3>
-                          <span className="text-xs text-muted-foreground ml-1">Signed up but not yet approved or enrolled</span>
+                          <span className="text-xs text-muted-foreground ml-1">Signed up but not yet approved — restrict to public pages only</span>
                         </div>
                         {registeredUsers.length === 0 ? (
                           <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No registered-only users match your filters.</div>
