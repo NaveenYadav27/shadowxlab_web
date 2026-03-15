@@ -252,6 +252,7 @@ const App = () => (
                 {/* Catch-all */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              <PageTracker />
               <SOCMentorPanel />
               <TeachingWindow />
             </BrowserRouter>

@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import AdminSupportDashboard from "@/components/support/AdminSupportDashboard";
 import { AstraNovaVisitorAnalytics } from "@/components/astranova/AstraNovaVisitorAnalytics";
+import { PlatformTrafficDashboard } from "@/components/admin/PlatformTrafficDashboard";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
