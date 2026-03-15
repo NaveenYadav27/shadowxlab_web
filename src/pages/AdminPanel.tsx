@@ -353,6 +353,15 @@ const AdminPanel = () => {
     setLearningSessions(data || []);
   };
 
+  // Determine if a user is "subscribed" (admin-approved / enrolled)
+  const isSubscribedUser = (u: EnrichedUser) => {
+    return (
+      u.enrollments.some(e => e.is_active) ||
+      u.invitation?.status === "accepted" ||
+      u.invitation?.status === "pending"
+    );
+  };
+
   const filteredUsers = useMemo(() => {
     return users.filter(u => {
       if (searchQuery) {
@@ -371,10 +380,15 @@ const AdminPanel = () => {
         if (statusFilter === "verified" && !u.profile?.email_verified) return false;
         if (statusFilter === "demo" && !u.demoAccess?.demo_start_time) return false;
         if (statusFilter === "enrolled" && u.enrollments.filter(e => e.is_active).length === 0) return false;
+        if (statusFilter === "registered" && isSubscribedUser(u)) return false;
+        if (statusFilter === "subscribed" && !isSubscribedUser(u)) return false;
       }
       return true;
     });
   }, [users, searchQuery, courseFilter, statusFilter]);
+
+  const subscribedUsers = useMemo(() => filteredUsers.filter(isSubscribedUser), [filteredUsers]);
+  const registeredUsers = useMemo(() => filteredUsers.filter(u => !isSubscribedUser(u)), [filteredUsers]);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
