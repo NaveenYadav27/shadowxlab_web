@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SimulationProvider } from "./simulation/state/SimulationContext";
 import { SOCEnvironmentProvider } from "./simulation/soc/SOCEnvironment";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
+import { PageGuard } from "./components/auth/PageGuard";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SOCMentorPanel } from "./components/mentor/SOCMentorPanel";
 import { TeachingWindow } from "./components/mentor/TeachingWindow";
