@@ -141,60 +141,60 @@ const App = () => (
 
                 {/* ══════ AUTHENTICATED ROUTES (login required, any status) ══════ */}
                 <Route path="/dashboard" element={
-                  <ProtectedRoute><ErrorBoundary><Dashboard /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute><PageGuard pageKey="dashboard"><ErrorBoundary><Dashboard /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/curriculum" element={
-                  <ErrorBoundary><Curriculum /></ErrorBoundary>
+                  <PageGuard pageKey="curriculum"><ErrorBoundary><Curriculum /></ErrorBoundary></PageGuard>
                 } />
                 <Route path="/profile" element={
-                  <ProtectedRoute><ErrorBoundary><Profile /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute><PageGuard pageKey="profile"><ErrorBoundary><Profile /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/support" element={
-                  <ProtectedRoute><ErrorBoundary><Support /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute><PageGuard pageKey="support"><ErrorBoundary><Support /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
 
-                {/* ══════ APPROVED ROUTES (login + approved status) ══════ */}
+                {/* ══════ APPROVED ROUTES (login + approved status + page access) ══════ */}
                 <Route path="/modules/:id" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><ModuleDetail /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><ModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/ccna/modules/:id" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><CCNAModuleDetail /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><CCNAModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/itsm/modules/:id" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><ITSMModuleDetail /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><ITSMModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/msec/modules/:id" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><MSECModuleDetail /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><MSECModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/linux/modules/:id" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><LinuxModuleDetail /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><LinuxModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/cyber-range" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><CyberRange /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="cyber-range"><ErrorBoundary><CyberRange /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/labs" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><Labs /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="live-labs"><ErrorBoundary><Labs /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/assessment" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><Assessment /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="assessment"><ErrorBoundary><Assessment /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/cyberops" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><CyberOPS /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="cyberops"><ErrorBoundary><CyberOPS /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/soc-tools" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><SOCTools /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="soc-tools"><ErrorBoundary><SOCTools /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/tool-explorer" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><ToolExplorer /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="tool-explorer"><ErrorBoundary><ToolExplorer /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/enterprise-sim" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><EnterpriseSim /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="enterprise-sim"><ErrorBoundary><EnterpriseSim /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/mentor-guide" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><MentorGuide /></ErrorBoundary></ProtectedRoute>
                 } />
                 <Route path="/tool-modules" element={
-                  <ProtectedRoute requireApproved><ErrorBoundary><ToolModules /></ErrorBoundary></ProtectedRoute>
+                  <ProtectedRoute requireApproved><PageGuard pageKey="tool-modules"><ErrorBoundary><ToolModules /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/wall" element={
                   <ProtectedRoute requireApproved><WallMode /></ProtectedRoute>
