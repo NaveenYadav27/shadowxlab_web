@@ -146,7 +146,7 @@ const AdminPanel = () => {
 
   // User detail drawer
   const [detailUser, setDetailUser] = useState<EnrichedUser | null>(null);
-  const [detailTab, setDetailTab] = useState<"overview" | "courses" | "modules" | "access" | "mentor">("overview");
+  const [detailTab, setDetailTab] = useState<"overview" | "courses" | "modules" | "access" | "assignment" | "mentor">("overview");
   const [expandedCourseModules, setExpandedCourseModules] = useState<string[]>([]);
 
   // Create student form
