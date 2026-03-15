@@ -353,6 +353,15 @@ const AdminPanel = () => {
     setLearningSessions(data || []);
   };
 
+  // Determine if a user is "subscribed" (admin-approved / enrolled)
+  const isSubscribedUser = (u: EnrichedUser) => {
+    return (
+      u.enrollments.some(e => e.is_active) ||
+      u.invitation?.status === "accepted" ||
+      u.invitation?.status === "pending"
+    );
+  };
+
   const filteredUsers = useMemo(() => {
     return users.filter(u => {
       if (searchQuery) {
@@ -371,10 +380,15 @@ const AdminPanel = () => {
         if (statusFilter === "verified" && !u.profile?.email_verified) return false;
         if (statusFilter === "demo" && !u.demoAccess?.demo_start_time) return false;
         if (statusFilter === "enrolled" && u.enrollments.filter(e => e.is_active).length === 0) return false;
+        if (statusFilter === "registered" && isSubscribedUser(u)) return false;
+        if (statusFilter === "subscribed" && !isSubscribedUser(u)) return false;
       }
       return true;
     });
   }, [users, searchQuery, courseFilter, statusFilter]);
+
+  const subscribedUsers = useMemo(() => filteredUsers.filter(isSubscribedUser), [filteredUsers]);
+  const registeredUsers = useMemo(() => filteredUsers.filter(u => !isSubscribedUser(u)), [filteredUsers]);
 
   const handleCreateStudent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1009,6 +1023,9 @@ const AdminPanel = () => {
                         <CardTitle className="flex items-center gap-2">
                           <Users className="w-5 h-5 text-primary" />
                           All Users ({filteredUsers.length})
+                          <span className="text-sm font-normal text-muted-foreground ml-2">
+                            {subscribedUsers.length} subscribed · {registeredUsers.length} registered
+                          </span>
                         </CardTitle>
                         <CardDescription>Click any user row to manage their access, courses, and modules</CardDescription>
                       </div>
@@ -1035,6 +1052,8 @@ const AdminPanel = () => {
                         <SelectTrigger className="w-[150px]"><SelectValue placeholder="Status" /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">All Status</SelectItem>
+                          <SelectItem value="subscribed">Subscribed</SelectItem>
+                          <SelectItem value="registered">Registered</SelectItem>
                           <SelectItem value="enrolled">Enrolled</SelectItem>
                           <SelectItem value="verified">Verified</SelectItem>
                           <SelectItem value="demo">In Demo</SelectItem>
@@ -1044,75 +1063,145 @@ const AdminPanel = () => {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-8">
                   {isLoading ? (
                     <div className="text-center py-8 text-muted-foreground">Loading...</div>
                   ) : filteredUsers.length === 0 ? (
                     <div className="text-center py-8 text-muted-foreground">No users match your filters.</div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>User</TableHead>
-                            <TableHead>SSID</TableHead>
-                            <TableHead>Courses</TableHead>
-                            <TableHead>Progress</TableHead>
-                            <TableHead>Status</TableHead>
-                            <TableHead>Hours</TableHead>
-                            <TableHead>Manage</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {filteredUsers.map((u) => {
-                            const progressSummary = getUserProgressSummary(u);
-                            return (
-                              <TableRow
-                                key={u.user_id}
-                                className="cursor-pointer hover:bg-primary/5"
-                                onClick={() => { setDetailUser(u); setDetailTab("overview"); }}
-                              >
-                                <TableCell>
-                                  <div className="flex flex-col">
-                                    <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
-                                    <span className="text-xs text-muted-foreground">{u.email}</span>
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex flex-wrap gap-1">
-                                    {u.enrollments.filter(e => e.is_active).length === 0 ? (
-                                      <span className="text-xs text-muted-foreground">None</span>
-                                    ) : (
-                                      u.enrollments.filter(e => e.is_active).map(e => (
-                                        <Badge key={e.course_code} variant="secondary" className="text-xs">{e.course_code.toUpperCase()}</Badge>
-                                      ))
-                                    )}
-                                  </div>
-                                </TableCell>
-                                <TableCell>
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
-                                      <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progressSummary.percentage}%` }} />
-                                    </div>
-                                    <span className="text-xs text-muted-foreground">{progressSummary.percentage}%</span>
-                                  </div>
-                                </TableCell>
-                                <TableCell>{getStatusBadge(u)}</TableCell>
-                                <TableCell className="text-xs text-muted-foreground">{getUserLearningHours(u.user_id)}h</TableCell>
-                                <TableCell>
-                                  <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setDetailUser(u); setDetailTab("overview"); }}>
-                                    <Eye className="w-4 h-4" />
-                                  </Button>
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </div>
+                    <>
+                      {/* Subscribed / Admin-Approved Users */}
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <UserCheck className="w-5 h-5 text-success" />
+                          <h3 className="font-display text-lg font-semibold">Subscribed Users ({subscribedUsers.length})</h3>
+                          <span className="text-xs text-muted-foreground ml-1">Admin-approved, enrolled, or invited</span>
+                        </div>
+                        {subscribedUsers.length === 0 ? (
+                          <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No subscribed users match your filters.</div>
+                        ) : (
+                          <div className="overflow-x-auto border border-border rounded-lg">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>User</TableHead>
+                                  <TableHead>SSID</TableHead>
+                                  <TableHead>Courses</TableHead>
+                                  <TableHead>Progress</TableHead>
+                                  <TableHead>Status</TableHead>
+                                  <TableHead>Hours</TableHead>
+                                  <TableHead>Manage</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {subscribedUsers.map((u) => {
+                                  const progressSummary = getUserProgressSummary(u);
+                                  return (
+                                    <TableRow
+                                      key={u.user_id}
+                                      className="cursor-pointer hover:bg-primary/5"
+                                      onClick={() => { setDetailUser(u); setDetailTab("overview"); }}
+                                    >
+                                      <TableCell>
+                                        <div className="flex flex-col">
+                                          <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
+                                          <span className="text-xs text-muted-foreground">{u.email}</span>
+                                        </div>
+                                      </TableCell>
+                                      <TableCell>
+                                        <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
+                                      </TableCell>
+                                      <TableCell>
+                                        <div className="flex flex-wrap gap-1">
+                                          {u.enrollments.filter(e => e.is_active).length === 0 ? (
+                                            <span className="text-xs text-muted-foreground">None</span>
+                                          ) : (
+                                            u.enrollments.filter(e => e.is_active).map(e => (
+                                              <Badge key={e.course_code} variant="secondary" className="text-xs">{e.course_code.toUpperCase()}</Badge>
+                                            ))
+                                          )}
+                                        </div>
+                                      </TableCell>
+                                      <TableCell>
+                                        <div className="flex items-center gap-2">
+                                          <div className="w-16 h-2 bg-muted rounded-full overflow-hidden">
+                                            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${progressSummary.percentage}%` }} />
+                                          </div>
+                                          <span className="text-xs text-muted-foreground">{progressSummary.percentage}%</span>
+                                        </div>
+                                      </TableCell>
+                                      <TableCell>{getStatusBadge(u)}</TableCell>
+                                      <TableCell className="text-xs text-muted-foreground">{getUserLearningHours(u.user_id)}h</TableCell>
+                                      <TableCell>
+                                        <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setDetailUser(u); setDetailTab("overview"); }}>
+                                          <Eye className="w-4 h-4" />
+                                        </Button>
+                                      </TableCell>
+                                    </TableRow>
+                                  );
+                                })}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        )}
+                      </div>
+
+                      <Separator />
+
+                      {/* Registered Users (not yet approved/enrolled) */}
+                      <div>
+                        <div className="flex items-center gap-2 mb-3">
+                          <Users className="w-5 h-5 text-muted-foreground" />
+                          <h3 className="font-display text-lg font-semibold">Registered Users ({registeredUsers.length})</h3>
+                          <span className="text-xs text-muted-foreground ml-1">Signed up but not yet approved or enrolled</span>
+                        </div>
+                        {registeredUsers.length === 0 ? (
+                          <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No registered-only users match your filters.</div>
+                        ) : (
+                          <div className="overflow-x-auto border border-border rounded-lg">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>User</TableHead>
+                                  <TableHead>SSID</TableHead>
+                                  <TableHead>Status</TableHead>
+                                  <TableHead>Joined</TableHead>
+                                  <TableHead>Manage</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {registeredUsers.map((u) => (
+                                  <TableRow
+                                    key={u.user_id}
+                                    className="cursor-pointer hover:bg-primary/5"
+                                    onClick={() => { setDetailUser(u); setDetailTab("overview"); }}
+                                  >
+                                    <TableCell>
+                                      <div className="flex flex-col">
+                                        <span className="font-medium text-sm">{u.profile?.display_name || "—"}</span>
+                                        <span className="text-xs text-muted-foreground">{u.email}</span>
+                                      </div>
+                                    </TableCell>
+                                    <TableCell>
+                                      <Badge variant="outline" className="font-mono text-xs">{u.ssid}</Badge>
+                                    </TableCell>
+                                    <TableCell>{getStatusBadge(u)}</TableCell>
+                                    <TableCell className="text-xs text-muted-foreground">
+                                      {u.profile?.created_at ? new Date(u.profile.created_at).toLocaleDateString() : "—"}
+                                    </TableCell>
+                                    <TableCell>
+                                      <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); setDetailUser(u); setDetailTab("overview"); }}>
+                                        <Eye className="w-4 h-4" />
+                                      </Button>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        )}
+                      </div>
+                    </>
                   )}
                 </CardContent>
               </Card>
