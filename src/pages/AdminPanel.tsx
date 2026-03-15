@@ -946,6 +946,11 @@ const AdminPanel = () => {
                 </div>
               )}
 
+              {/* ACCESS TAB */}
+              {detailTab === "access" && user && (
+                <PageAccessManager userId={u.user_id} adminId={user.id} />
+              )}
+
               {/* MENTOR TAB */}
               {detailTab === "mentor" && (
                 <div className="space-y-4">
