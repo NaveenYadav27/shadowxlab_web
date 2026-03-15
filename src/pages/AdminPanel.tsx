@@ -1307,7 +1307,7 @@ const AdminPanel = () => {
                         <div className="flex items-center gap-2 mb-3">
                           <Users className="w-5 h-5 text-muted-foreground" />
                           <h3 className="font-display text-lg font-semibold">Registered Users ({registeredUsers.length})</h3>
-                          <span className="text-xs text-muted-foreground ml-1">Signed up but not yet approved or enrolled</span>
+                          <span className="text-xs text-muted-foreground ml-1">Signed up but not yet approved — restrict to public pages only</span>
                         </div>
                         {registeredUsers.length === 0 ? (
                           <div className="text-center py-4 text-muted-foreground text-sm border border-dashed border-border rounded-lg">No registered-only users match your filters.</div>
