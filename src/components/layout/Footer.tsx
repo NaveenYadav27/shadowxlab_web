@@ -38,6 +38,11 @@ export const Footer = () => {
               <li><Link to="/curriculum" className="hover:text-primary transition-colors">All Courses</Link></li>
               <li><Link to="/labs" className="hover:text-primary transition-colors">Labs</Link></li>
               <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
+              <li>
+                <a href="https://shadowxlab.academy/careers" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                  Cybersecurity Career Roadmap
+                </a>
+              </li>
             </ul>
           </div>
 
