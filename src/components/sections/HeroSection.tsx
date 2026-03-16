@@ -49,7 +49,7 @@ export const HeroSection = () => {
           >
             Cybersecurity Career Roadmap
             <ArrowRight className="w-4 h-4" />
-          </h1>
+          </a>
 
           {/* Tagline */}
           <p className="text-xl md:text-2xl text-muted-foreground mb-4 animate-fade-in-up animation-delay-200 font-display tracking-wider">
