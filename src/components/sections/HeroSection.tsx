@@ -40,6 +40,17 @@ export const HeroSection = () => {
             <span className="text-foreground">From Absolute Zero</span>
           </h1>
 
+          {/* Career Roadmap Link */}
+          <a
+            href="https://shadowxlab.academy/careers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-sm font-medium mb-4 animate-fade-in-up animation-delay-150"
+          >
+            Cybersecurity Career Roadmap
+            <ArrowRight className="w-4 h-4" />
+          </h1>
+
           {/* Tagline */}
           <p className="text-xl md:text-2xl text-muted-foreground mb-4 animate-fade-in-up animation-delay-200 font-display tracking-wider">
             <span className="text-primary">Empower</span> • <span className="text-primary">Illuminate</span> • <span className="text-primary">Uphold</span>
