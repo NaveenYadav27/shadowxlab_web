@@ -572,7 +572,14 @@ export function HomepageCapabilityGrid() {
               Cybersecurity Capability Units
             </div>
             <h2 className="font-display text-2xl md:text-3xl font-bold mb-3">
-              Cybersecurity Career <span className="text-primary">Roadmap</span>
+              <a
+                href="https://shadowxlab.academy/careers"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-primary/80 transition-colors"
+              >
+                Cybersecurity Career <span className="text-primary">Roadmap</span>
+              </a>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto text-sm">
               {CAPABILITIES.length} capability domains — click any unit to explore career opportunities, required skills, certifications, and live job listings.
