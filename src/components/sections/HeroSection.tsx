@@ -41,15 +41,17 @@ export const HeroSection = () => {
           </h1>
 
           {/* Career Roadmap Link */}
-          <a
-            href="https://shadowxlab.academy/careers"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-all text-sm text-primary font-medium mb-4 animate-fade-in-up animation-delay-150"
-          >
-            🛡️ Cybersecurity Career Roadmap
-            <ArrowRight className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex justify-center mb-4 animate-fade-in-up animation-delay-150">
+            <a
+              href="https://shadowxlab.academy/careers"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-primary/30 bg-primary/10 hover:bg-primary/20 hover:border-primary/50 transition-all text-sm text-primary font-semibold"
+            >
+              🛡️ Cybersecurity Career Roadmap
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
 
           {/* Tagline */}
           <p className="text-xl md:text-2xl text-muted-foreground mb-4 animate-fade-in-up animation-delay-200 font-display tracking-wider">
