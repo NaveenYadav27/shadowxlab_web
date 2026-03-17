@@ -530,7 +530,8 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [activeSimulator, setActiveSimulator] = useState<TeachingSimulatorKey | null>(null);
   const [activeSimulatorLabel, setActiveSimulatorLabel] = useState('');
-  const [presentationMode, setPresentationMode] = useState(false);
+  const [publicationMode, setPublicationMode] = useState<PublicationMode>('trainer');
+  const presentationMode = publicationMode === 'courseware';
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
