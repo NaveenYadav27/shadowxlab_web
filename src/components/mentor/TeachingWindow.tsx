@@ -6,6 +6,7 @@ import {
   Play, Pause, Minimize2, Monitor, Terminal, ExternalLink, Timer, Eye, EyeOff
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
+import { dispatchMentorQuery } from '@/hooks/useMentorDispatch';
 import { getTimeAlignment, getDepthLabel, parseDuration } from '@/lib/teachingTimeAlignment';
 import { getDeepContent, type ContentBlock } from '@/data/teachingDeepContent';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
@@ -214,7 +215,16 @@ const InteractiveCue: React.FC<{
   );
 };
 
-// Section card with presentation mode support + deep content timer sync
+// Helper: Extract concise bullet points from a narrative block
+function extractConcisePoints(narrative: string): string[] {
+  const sentences = narrative.split(/\.\s+/).filter(s => s.trim().length > 15);
+  // Pick key sentences — first, a middle insight, and last takeaway
+  if (sentences.length <= 3) return sentences.map(s => s.trim().replace(/\.$/, ''));
+  const picks = [sentences[0], sentences[Math.floor(sentences.length / 2)], sentences[sentences.length - 1]];
+  return picks.map(s => s.trim().replace(/\.$/, ''));
+}
+
+// Section card with concise, tiered content matching AI Mentor style
 const SectionCard: React.FC<{
   section: TeachingSection;
   index: number;
@@ -227,6 +237,7 @@ const SectionCard: React.FC<{
   presentationMode: boolean;
   timerSeconds: number;
 }> = ({ section, index, moduleId, isActive, onClick, activeSimulator, onLaunchSimulator, onCloseSimulator, presentationMode, timerSeconds }) => {
+  const [expandedBlocks, setExpandedBlocks] = useState<Set<number>>(new Set());
   const visualMapping = section.visualCue ? detectSimulatorFromText(section.visualCue) : null;
   const tipMapping = section.mentorTip ? detectSimulatorFromText(section.mentorTip) : null;
   const sectionSimulatorKey = visualMapping?.key || tipMapping?.key || null;
@@ -245,6 +256,23 @@ const SectionCard: React.FC<{
     : 0;
 
   const activeBlockRef = React.useRef<HTMLDivElement>(null);
+
+  const toggleExpand = (blockIndex: number) => {
+    setExpandedBlocks(prev => {
+      const next = new Set(prev);
+      if (next.has(blockIndex)) next.delete(blockIndex);
+      else next.add(blockIndex);
+      return next;
+    });
+  };
+
+  // Ask AI Mentor about a concept from this section
+  const askMentor = (topic: string) => {
+    dispatchMentorQuery(
+      `Explain: ${topic}`,
+      `Teaching Module ${moduleId} — ${section.title}`
+    );
+  };
 
   // Auto-scroll to active block
   React.useEffect(() => {
@@ -279,11 +307,6 @@ const SectionCard: React.FC<{
               <Monitor className="w-2.5 h-2.5" /> LIVE
             </span>
           )}
-          {!presentationMode && alignment.canIncludeToolDemo && (
-            <span className="text-[9px] font-mono text-emerald-400/60 bg-emerald-500/10 px-1.5 py-0.5 rounded">
-              DEMO OK
-            </span>
-          )}
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="w-3 h-3" />
             {section.duration}
@@ -294,31 +317,32 @@ const SectionCard: React.FC<{
 
       {isActive && (
         <div className="space-y-3 mt-3 animate-in fade-in duration-200" onClick={e => e.stopPropagation()}>
-          {/* Pacing & Delivery Guide — hidden in presentation mode */}
-          {!presentationMode && (
-            <div className="bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/20">
-              <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider mb-1">🎯 Trainer Pacing Guide</p>
-              <p className="text-xs text-foreground/80">{alignment.pacingGuide}</p>
-              {alignment.deliveryHints.length > 0 && (
-                <div className="mt-1.5 space-y-0.5">
-                  {alignment.deliveryHints.map((hint, h) => (
-                    <p key={h} className="text-[10px] text-muted-foreground">{hint}</p>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
 
-          {/* Deep Content Blocks — time-synced with timer */}
+          {/* Key Points — shown FIRST (concise, like AI Mentor initial response) */}
+          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+            <p className="text-[10px] font-semibold text-primary uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Target className="w-3 h-3" /> Key Takeaways
+            </p>
+            <ul className="space-y-1.5">
+              {section.keyPoints.map((point, i) => (
+                <li key={i} className={cn(
+                  "flex items-start gap-2",
+                  presentationMode ? "text-sm text-foreground" : "text-xs text-foreground/85"
+                )}>
+                  <span className="text-primary mt-0.5 flex-shrink-0">▸</span>
+                  <span className="leading-relaxed">{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Concise Content Blocks — show heading + 3 bullet summary, expand for full narrative */}
           <div className="space-y-2">
-            {!presentationMode && (
-              <p className="text-xs font-semibold text-primary uppercase tracking-wider">
-                Teaching Content • {contentBlocks.length} segments
-              </p>
-            )}
             {contentBlocks.map((block, bi) => {
               const isActiveBlock = bi === activeBlockIndex;
               const isPastBlock = bi < activeBlockIndex;
+              const isExpanded = expandedBlocks.has(bi);
+              const concisePoints = extractConcisePoints(block.narrative);
               const blockMinSec = Math.floor(block.startSeconds / 60);
               const blockSecRem = block.startSeconds % 60;
               const timeLabel = `${blockMinSec}:${blockSecRem.toString().padStart(2, '0')}`;
@@ -328,7 +352,7 @@ const SectionCard: React.FC<{
                   key={bi}
                   ref={isActiveBlock ? activeBlockRef : undefined}
                   className={cn(
-                    'rounded-lg p-3 border transition-all duration-300',
+                    'rounded-lg border transition-all duration-300',
                     isActiveBlock
                       ? 'bg-primary/10 border-primary/40 shadow-sm ring-1 ring-primary/20'
                       : isPastBlock
@@ -336,45 +360,92 @@ const SectionCard: React.FC<{
                         : 'bg-card/60 border-border/20 opacity-70'
                   )}
                 >
-                  <div className="flex items-center gap-2 mb-1.5">
+                  {/* Block header */}
+                  <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
                     {isActiveBlock && (
                       <span className="w-2 h-2 rounded-full bg-primary animate-pulse flex-shrink-0" />
                     )}
                     <span className="text-[9px] font-mono text-muted-foreground">{timeLabel}</span>
                     <span className={cn(
-                      "text-xs font-semibold",
+                      "text-xs font-semibold flex-1",
                       isActiveBlock ? "text-primary" : "text-foreground/70"
                     )}>
                       {block.heading}
                     </span>
+                    {/* Ask AI Mentor button */}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); askMentor(block.heading); }}
+                      className="flex items-center gap-1 text-[9px] font-mono text-amber-400/70 hover:text-amber-400 bg-amber-500/10 hover:bg-amber-500/15 px-1.5 py-0.5 rounded transition-colors"
+                      title="Ask AI Mentor about this concept"
+                    >
+                      <MessageSquare className="w-2.5 h-2.5" />
+                      Ask Mentor
+                    </button>
                   </div>
-                  <p className={cn(
-                    "leading-relaxed",
-                    presentationMode ? "text-base" : "text-sm",
-                    isActiveBlock ? "text-foreground" : "text-foreground/60"
-                  )}>
-                    {block.narrative}
-                  </p>
+
+                  {/* Concise bullet summary (always visible) */}
+                  <div className="px-3 pb-2">
+                    <ul className="space-y-1">
+                      {concisePoints.map((pt, pi) => (
+                        <li key={pi} className={cn(
+                          "flex items-start gap-1.5",
+                          presentationMode ? "text-sm" : "text-[11px]",
+                          isActiveBlock ? "text-foreground/90" : "text-foreground/60"
+                        )}>
+                          <span className="text-muted-foreground mt-0.5 flex-shrink-0">•</span>
+                          <span className="leading-relaxed">{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Expand toggle for full narrative */}
+                  {!presentationMode && (
+                    <div className="px-3 pb-2.5">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); toggleExpand(bi); }}
+                        className={cn(
+                          "text-[10px] font-mono flex items-center gap-1 transition-colors",
+                          isExpanded ? "text-primary" : "text-muted-foreground/60 hover:text-primary/80"
+                        )}
+                      >
+                        <BookOpen className="w-3 h-3" />
+                        {isExpanded ? 'Collapse detail' : 'Explain in depth'}
+                      </button>
+                      {isExpanded && (
+                        <p className={cn(
+                          "mt-2 leading-relaxed text-foreground/75 border-l-2 border-primary/20 pl-3",
+                          presentationMode ? "text-base" : "text-xs"
+                        )}>
+                          {block.narrative}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* In presentation mode, show full narrative for active block only */}
+                  {presentationMode && isActiveBlock && (
+                    <div className="px-3 pb-3">
+                      <p className="text-base leading-relaxed text-foreground">
+                        {block.narrative}
+                      </p>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
 
-          {/* Key Points — always visible */}
-          <div>
-            <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wider">Key Points</p>
-            <ul className="space-y-1">
-              {section.keyPoints.map((point, i) => (
-                <li key={i} className={cn(
-                  "flex items-start gap-2 text-muted-foreground",
-                  presentationMode ? "text-sm" : "text-xs"
-                )}>
-                  <span className="text-primary mt-0.5">▸</span>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Pacing guide — compact, hidden in presentation mode */}
+          {!presentationMode && (
+            <div className="flex items-start gap-2 bg-amber-500/5 rounded-lg p-2.5 border border-amber-500/20">
+              <Lightbulb className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider mb-0.5">Pacing</p>
+                <p className="text-[11px] text-foreground/70">{alignment.pacingGuide}</p>
+              </div>
+            </div>
+          )}
 
           {/* Mentor tips & visual cues — hidden in presentation mode */}
           {!presentationMode && section.mentorTip && (
