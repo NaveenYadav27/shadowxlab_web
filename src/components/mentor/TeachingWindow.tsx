@@ -17,6 +17,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { detectSimulatorFromText, type TeachingSimulatorKey } from './TeachingSimulatorMapping';
 import { Button } from '@/components/ui/button';
+import { PublicationModeSwitcher, type PublicationMode } from './teaching/PublicationModes';
+import { ChapterMarkers } from './teaching/ChapterMarkers';
+import { CoursewareSlideView } from './teaching/CoursewareSlideView';
+import { TeleprompterView } from './teaching/TeleprompterView';
+import { ExportStoryboard } from './teaching/ExportStoryboard';
 
 // === Lazy-loaded simulators ===
 // CyberOPS
@@ -525,7 +530,8 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
   const [activeSectionIndex, setActiveSectionIndex] = useState(0);
   const [activeSimulator, setActiveSimulator] = useState<TeachingSimulatorKey | null>(null);
   const [activeSimulatorLabel, setActiveSimulatorLabel] = useState('');
-  const [presentationMode, setPresentationMode] = useState(false);
+  const [publicationMode, setPublicationMode] = useState<PublicationMode>('trainer');
+  const presentationMode = publicationMode === 'courseware';
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -661,20 +667,8 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {/* Presentation Mode Toggle */}
-          <button
-            onClick={() => setPresentationMode(m => !m)}
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono transition-colors border",
-              presentationMode
-                ? "bg-primary/20 text-primary border-primary/30"
-                : "bg-secondary/50 text-muted-foreground border-border/30 hover:bg-secondary"
-            )}
-            title={presentationMode ? "Switch to Trainer Mode" : "Switch to Presentation Mode"}
-          >
-            {presentationMode ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-            {presentationMode ? "Presenting" : "Trainer"}
-          </button>
+          {/* Publication Mode Switcher */}
+          <PublicationModeSwitcher activeMode={publicationMode} onModeChange={setPublicationMode} />
 
           {/* Section Timer */}
           <div className="flex items-center gap-1.5 bg-secondary/50 border border-border/30 rounded-md px-2 py-1">
@@ -737,11 +731,33 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
         </div>
       </div>
 
-      {script && (
+      {script && (publicationMode === 'courseware') && (
+        <CoursewareSlideView
+          section={script.sections[activeSectionIndex]}
+          sectionIndex={activeSectionIndex}
+          moduleId={selectedModuleId}
+          moduleTitle={script.moduleTitle}
+          totalSections={script.sections.length}
+          onNext={handleNextSection}
+          onPrev={handlePrevSection}
+        />
+      )}
+
+      {script && (publicationMode === 'teleprompter') && (
+        <TeleprompterView
+          section={script.sections[activeSectionIndex]}
+          sectionIndex={activeSectionIndex}
+          moduleId={selectedModuleId}
+          totalSections={script.sections.length}
+          onNext={handleNextSection}
+        />
+      )}
+
+      {script && (publicationMode === 'trainer' || publicationMode === 'youtube') && (
         <div className="flex-1 flex overflow-hidden">
           {/* Left: Overview */}
           <div className="w-80 border-r border-border/30 overflow-y-auto p-4 space-y-4 flex-shrink-0">
-            {!presentationMode && (
+            {publicationMode === 'trainer' && (
               <div className="space-y-3">
                 <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
                   <p className="text-xs font-semibold text-amber-400 mb-1 uppercase tracking-wider">Objective</p>
@@ -762,33 +778,45 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
               </div>
             )}
 
-            <div className="border-t border-border/30 pt-3">
-              <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wider">Section Flow</p>
-              <div className="space-y-1">
-                {script.sections.map((section, i) => {
-                  const hasSim = !!(section.visualCue && detectSimulatorFromText(section.visualCue)) ||
-                                 !!(section.mentorTip && detectSimulatorFromText(section.mentorTip));
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => { setActiveSectionIndex(i); setActiveSimulator(null); }}
-                      className={cn(
-                        'w-full text-left px-2.5 py-1.5 rounded-md text-[11px] flex items-center gap-2 transition-colors',
-                        i === activeSectionIndex
-                          ? 'bg-primary/15 text-primary font-medium'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
-                      )}
-                    >
-                      {sectionIcons[section.type]}
-                      <span className="truncate flex-1">{section.title}</span>
-                      {hasSim && <Monitor className="w-3 h-3 text-cyan-400/60 flex-shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* YouTube Mode: Chapter Markers */}
+            {publicationMode === 'youtube' && (
+              <ChapterMarkers
+                sections={script.sections}
+                activeSectionIndex={activeSectionIndex}
+                onJumpTo={(i) => { setActiveSectionIndex(i); setActiveSimulator(null); setTimerSeconds(0); }}
+                moduleTitle={script.moduleTitle}
+              />
+            )}
 
-            {!presentationMode && (
+            {publicationMode !== 'youtube' && (
+              <div className="border-t border-border/30 pt-3">
+                <p className="text-xs font-semibold text-foreground mb-2 uppercase tracking-wider">Section Flow</p>
+                <div className="space-y-1">
+                  {script.sections.map((section, i) => {
+                    const hasSim = !!(section.visualCue && detectSimulatorFromText(section.visualCue)) ||
+                                   !!(section.mentorTip && detectSimulatorFromText(section.mentorTip));
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => { setActiveSectionIndex(i); setActiveSimulator(null); }}
+                        className={cn(
+                          'w-full text-left px-2.5 py-1.5 rounded-md text-[11px] flex items-center gap-2 transition-colors',
+                          i === activeSectionIndex
+                            ? 'bg-primary/15 text-primary font-medium'
+                            : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+                        )}
+                      >
+                        {sectionIcons[section.type]}
+                        <span className="truncate flex-1">{section.title}</span>
+                        {hasSim && <Monitor className="w-3 h-3 text-cyan-400/60 flex-shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {publicationMode === 'trainer' && (
               <div className="border-t border-border/30 pt-3 space-y-3">
                 <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3">
                   <p className="text-xs font-semibold text-green-400 mb-1 uppercase tracking-wider">Closing Challenge</p>
@@ -798,6 +826,13 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
                   <p className="text-xs font-semibold text-blue-400 mb-1 uppercase tracking-wider">Transition</p>
                   <p className="text-xs text-foreground/80 leading-relaxed">{script.transitionToNext}</p>
                 </div>
+              </div>
+            )}
+
+            {/* YouTube Mode: Export Storyboard */}
+            {publicationMode === 'youtube' && (
+              <div className="border-t border-border/30 pt-3">
+                <ExportStoryboard script={script} moduleId={selectedModuleId} />
               </div>
             )}
           </div>
