@@ -667,20 +667,8 @@ export const TeachingWindow: React.FC<TeachingWindowProps> = ({ moduleId }) => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {/* Presentation Mode Toggle */}
-          <button
-            onClick={() => setPresentationMode(m => !m)}
-            className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-mono transition-colors border",
-              presentationMode
-                ? "bg-primary/20 text-primary border-primary/30"
-                : "bg-secondary/50 text-muted-foreground border-border/30 hover:bg-secondary"
-            )}
-            title={presentationMode ? "Switch to Trainer Mode" : "Switch to Presentation Mode"}
-          >
-            {presentationMode ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-            {presentationMode ? "Presenting" : "Trainer"}
-          </button>
+          {/* Publication Mode Switcher */}
+          <PublicationModeSwitcher activeMode={publicationMode} onModeChange={setPublicationMode} />
 
           {/* Section Timer */}
           <div className="flex items-center gap-1.5 bg-secondary/50 border border-border/30 rounded-md px-2 py-1">
