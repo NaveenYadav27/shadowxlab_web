@@ -17,6 +17,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { detectSimulatorFromText, type TeachingSimulatorKey } from './TeachingSimulatorMapping';
 import { Button } from '@/components/ui/button';
+import { PublicationModeSwitcher, type PublicationMode } from './teaching/PublicationModes';
+import { ChapterMarkers } from './teaching/ChapterMarkers';
+import { CoursewareSlideView } from './teaching/CoursewareSlideView';
+import { TeleprompterView } from './teaching/TeleprompterView';
+import { ExportStoryboard } from './teaching/ExportStoryboard';
 
 // === Lazy-loaded simulators ===
 // CyberOPS
