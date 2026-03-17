@@ -268,7 +268,6 @@ const SectionCard: React.FC<{
 
   // Ask AI Mentor about a concept from this section
   const askMentor = (topic: string) => {
-    const { dispatchMentorQuery } = require('@/hooks/useMentorDispatch');
     dispatchMentorQuery(
       `Explain: ${topic}`,
       `Teaching Module ${moduleId} — ${section.title}`
