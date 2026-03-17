@@ -6,6 +6,7 @@ import {
   Play, Pause, Minimize2, Monitor, Terminal, ExternalLink, Timer, Eye, EyeOff
 } from 'lucide-react';
 import { teachingScripts, type TeachingScript, type TeachingSection } from '@/data/teachingScripts';
+import { dispatchMentorQuery } from '@/hooks/useMentorDispatch';
 import { getTimeAlignment, getDepthLabel, parseDuration } from '@/lib/teachingTimeAlignment';
 import { getDeepContent, type ContentBlock } from '@/data/teachingDeepContent';
 import { ccnaTeachingScripts } from '@/data/ccnaTeachingScripts';
