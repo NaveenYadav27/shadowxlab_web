@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {
     alias: {
+      "@eops": path.resolve(__dirname, "./src/simulation/enterprise-ops"),
       "@": path.resolve(__dirname, "./src"),
     },
   },
