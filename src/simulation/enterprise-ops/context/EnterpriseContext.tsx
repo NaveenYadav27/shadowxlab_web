@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { Environment, ITSMRole, GRCRole, Incident, ChangeRequest, Risk, AuditFinding, Vulnerability, ComplianceCase, VendorRisk, ConfigurationItem, ITSMMetrics, GRCMetrics } from '@eops/types/enterprise';
 import { LiveAlert } from '@eops/engine/alertEngine';
-import { generateDynamicData } from '@eops/engine/dynamicData';
+import { getOrRefreshData } from '@eops/engine/dynamicData';
 
 interface EnterpriseContextType {
   currentEnvironment: Environment;
