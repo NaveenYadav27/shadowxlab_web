@@ -50,12 +50,9 @@ export function RoleSwitcher() {
         </div>
       </SelectTrigger>
       <SelectContent>
-        {roleConfig.map(({ role, label, icon }) => (
-          <SelectItem key={role} value={role}>
-            <div className="flex items-center gap-2">
-              {icon}
-              <span className="text-xs">{label}</span>
-            </div>
+        {roleConfig.map(({ role, label }) => (
+          <SelectItem key={role} value={role} className="text-xs">
+            {label}
           </SelectItem>
         ))}
       </SelectContent>
