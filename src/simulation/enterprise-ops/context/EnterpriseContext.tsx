@@ -58,7 +58,7 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
   const [alerts, setAlerts] = useState<LiveAlert[]>([]);
   const [dataGeneratedAt] = useState(new Date().toISOString());
 
-  const dynamicData = generateDynamicData();
+  const dynamicData = getOrRefreshData();
 
   const [incidents, setIncidents] = useState(dynamicData.incidents);
   const [changeRequests] = useState(dynamicData.changeRequests);
