@@ -34,8 +34,12 @@ export function PortalNavigationProvider({ children }: { children: React.ReactNo
     setActiveGuideId(null);
   }, []);
 
-  const navigateTo = useCallback((view: string) => {
-    setActiveView(view);
+  const navigateTo = useCallback((view: string | { module: string; environment?: string }) => {
+    if (typeof view === 'string') {
+      setActiveView(view);
+    } else {
+      setActiveView(view.module);
+    }
   }, []);
 
   const showGuide = useCallback((guideId: string) => {

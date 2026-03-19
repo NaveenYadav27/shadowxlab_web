@@ -465,7 +465,7 @@ export function hasCapability(role: string, capability: keyof RolePermission['ca
   return rolePermissions[role as UserRole]?.capabilities[capability] ?? false;
 }
 
-export function getVisibleModules(role: UserRole, isAdmin?: boolean): string[] {
+export function getVisibleModules(role: string, isAdmin?: boolean): string[] {
   if (isAdmin) {
     // Return all modules across both environments
     const allModules = new Set<string>();
