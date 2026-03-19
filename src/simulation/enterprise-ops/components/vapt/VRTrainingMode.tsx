@@ -8,7 +8,11 @@ import { TrainingStep } from '@eops/types/vulnerable-item';
 import { CMDBImpactPanel } from './CMDBImpactPanel';
 import { CheckCircle, Circle, BookOpen, ChevronRight, Lightbulb, Target, AlertTriangle, ArrowRight, Shield, ClipboardList } from 'lucide-react';
 
-export function VRTrainingMode() {
+interface VRTrainingModeProps {
+  onNavigate?: (tab: string, viId?: string) => void;
+}
+
+export function VRTrainingMode({ onNavigate }: VRTrainingModeProps) {
   const scenario = paymentAPIScenario;
   const [steps, setSteps] = useState<TrainingStep[]>(scenario.trainingSteps);
   const [activeStep, setActiveStep] = useState(0);
