@@ -30,7 +30,7 @@ interface EnterpriseContextType {
   dataGeneratedAt: string;
   resetPortal: () => void;
   acknowledgeIncident: (id: string) => void;
-  resolveIncident: (id: string, notes: string) => void;
+  resolveIncident: (id: string, notes?: string) => void;
   escalateItem: (type: string, id: string) => void;
   approveChange: (id: string) => void;
   rejectChange: (id: string) => void;
