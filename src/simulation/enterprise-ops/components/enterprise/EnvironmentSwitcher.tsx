@@ -7,52 +7,48 @@ import { Server, Shield, ShieldAlert, Eye } from 'lucide-react';
 export function EnvironmentSwitcher() {
   const { currentEnvironment, setCurrentEnvironment } = useEnterprise();
 
-  const environments: { id: Environment; label: string; icon: React.ReactNode; color: string; activeClass: string }[] = [
+  const environments: { id: Environment; label: string; icon: React.ReactNode; activeClass: string }[] = [
     { 
       id: 'itsm', 
       label: 'ITSM', 
-      icon: <Server className="w-4 h-4" />,
-      color: 'info',
-      activeClass: 'bg-info/20 text-info border border-info/30',
+      icon: <Server className="w-3.5 h-3.5" />,
+      activeClass: 'bg-info/15 text-info border-info/40',
     },
     { 
       id: 'grc', 
       label: 'GRC', 
-      icon: <Shield className="w-4 h-4" />,
-      color: 'success',
-      activeClass: 'bg-success/20 text-success border border-success/30',
+      icon: <Shield className="w-3.5 h-3.5" />,
+      activeClass: 'bg-success/15 text-success border-success/40',
     },
     { 
       id: 'vapt', 
       label: 'VAPT', 
-      icon: <ShieldAlert className="w-4 h-4" />,
-      color: 'warning',
-      activeClass: 'bg-warning/20 text-warning border border-warning/30',
+      icon: <ShieldAlert className="w-3.5 h-3.5" />,
+      activeClass: 'bg-warning/15 text-warning border-warning/40',
     },
     { 
       id: 'soc', 
       label: 'SOC', 
-      icon: <Eye className="w-4 h-4" />,
-      color: 'critical',
-      activeClass: 'bg-critical/20 text-critical border border-critical/30',
+      icon: <Eye className="w-3.5 h-3.5" />,
+      activeClass: 'bg-destructive/15 text-destructive border-destructive/40',
     },
   ];
 
   return (
-    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+    <div className="flex items-center gap-0.5 p-0.5 bg-muted/60 rounded-md border border-border/50">
       {environments.map((env) => (
         <button
           key={env.id}
           onClick={() => setCurrentEnvironment(env.id)}
           className={cn(
-            "flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all",
+            "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold tracking-wide transition-all border",
             currentEnvironment === env.id
-              ? `${env.activeClass} shadow-sm`
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              ? env.activeClass
+              : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted"
           )}
         >
           {env.icon}
-          <span className="hidden md:inline">{env.label}</span>
+          <span>{env.label}</span>
         </button>
       ))}
     </div>

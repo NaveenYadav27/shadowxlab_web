@@ -122,12 +122,12 @@ export function EnterpriseLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="eops-root min-h-screen bg-background font-sans">
       <EnterpriseHeader />
 
       <div className="flex">
         <SidebarNav activeView={activeView} onViewChange={setActiveView} />
-        <main className={cn("flex-1 p-6 overflow-auto", isGuideOpen && "mr-[420px]")}>
+        <main className={cn("flex-1 p-5 overflow-auto min-w-0", isGuideOpen && "mr-[420px]")}>
           {renderContent()}
         </main>
       </div>
