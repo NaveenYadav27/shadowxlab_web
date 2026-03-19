@@ -16,7 +16,10 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: true,
   userEmail: 'admin@orionfs.com',
   userName: 'Admin User',
+  user: { email: 'admin@orionfs.com', name: 'Admin User' },
   logout: () => {},
+  signOut: () => {},
+  trackActivity: () => {},
 });
 
 export function useAuthContext() {
