@@ -54,7 +54,223 @@ export const companyInfo = {
   founded: '2008',
   revenue: '₹2,400 Cr',
   regulators: ['RBI', 'SEBI', 'IRDAI'],
+  ceo: 'Vikram Mehta',
+  ciso: 'Robert Martinez',
+  cto: 'Priya Sharma',
+  cfo: 'Anand Kapoor',
+  coo: 'Deepa Ranganathan',
+  officeLocations: ['Mumbai (HQ)', 'Pune (DR Site)', 'Bengaluru (Dev Center)', 'Singapore (APAC)'],
+  certifications: ['ISO 27001:2022', 'SOC 2 Type II', 'PCI-DSS v4.0', 'ISO 22301'],
+  insuranceCoverage: '₹500 Cr Cyber Liability',
 };
+
+export interface Department {
+  id: string;
+  name: string;
+  head: string;
+  headTitle: string;
+  headcount: number;
+  description: string;
+  keyFunctions: string[];
+  tools: string[];
+  location: string;
+  budgetAllocation: string;
+}
+
+export const departments: Department[] = [
+  {
+    id: 'dept-it',
+    name: 'IT Operations',
+    head: 'Rajesh Kumar',
+    headTitle: 'VP, IT Operations',
+    headcount: 180,
+    description: 'Manages all IT infrastructure, service delivery, and end-user computing across all offices.',
+    keyFunctions: ['Service Desk (L1/L2/L3)', 'Infrastructure Management', 'Database Administration', 'Network Operations', 'Change & Release Management'],
+    tools: ['ServiceNow', 'SolarWinds', 'Ansible', 'Terraform', 'Jira'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹85 Cr',
+  },
+  {
+    id: 'dept-security',
+    name: 'Information Security',
+    head: 'Robert Martinez',
+    headTitle: 'CISO',
+    headcount: 45,
+    description: '24/7 Security Operations Center with threat detection, incident response, and vulnerability management.',
+    keyFunctions: ['SOC Operations (24/7)', 'Threat Intelligence', 'Vulnerability Management', 'Penetration Testing', 'Security Architecture'],
+    tools: ['Splunk SIEM', 'CrowdStrike Falcon', 'Palo Alto Cortex XSOAR', 'CyberArk', 'Qualys VMDR'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹120 Cr',
+  },
+  {
+    id: 'dept-grc',
+    name: 'Governance, Risk & Compliance',
+    head: 'Jennifer Park',
+    headTitle: 'VP, GRC',
+    headcount: 28,
+    description: 'Enterprise risk management, regulatory compliance, internal audit coordination, and policy governance.',
+    keyFunctions: ['Enterprise Risk Management', 'Regulatory Compliance', 'Policy Governance', 'Third-Party Risk Management', 'Audit Coordination'],
+    tools: ['ServiceNow GRC', 'OneTrust', 'AuditBoard', 'RSA Archer', 'MetricStream'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹35 Cr',
+  },
+  {
+    id: 'dept-engineering',
+    name: 'Software Engineering',
+    head: 'Priya Sharma',
+    headTitle: 'CTO',
+    headcount: 320,
+    description: 'Core product development, API platform, mobile apps, and DevSecOps pipeline management.',
+    keyFunctions: ['Product Development', 'API Platform', 'Mobile Engineering', 'DevSecOps', 'Quality Assurance'],
+    tools: ['Azure DevOps', 'GitHub Enterprise', 'Jenkins', 'SonarQube', 'Kubernetes'],
+    location: 'Bengaluru Dev Center',
+    budgetAllocation: '₹280 Cr',
+  },
+  {
+    id: 'dept-finance',
+    name: 'Finance & Treasury',
+    head: 'Anand Kapoor',
+    headTitle: 'CFO',
+    headcount: 95,
+    description: 'Financial reporting, treasury operations, regulatory financial compliance, and investor relations.',
+    keyFunctions: ['Financial Reporting', 'Treasury Operations', 'Regulatory Filing (RBI/SEBI)', 'Tax Compliance', 'Investor Relations'],
+    tools: ['Oracle Financials', 'Bloomberg Terminal', 'SAP', 'Tableau', 'Power BI'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹45 Cr',
+  },
+  {
+    id: 'dept-hr',
+    name: 'Human Resources',
+    head: 'Meera Iyer',
+    headTitle: 'CHRO',
+    headcount: 42,
+    description: 'Talent acquisition, employee lifecycle management, learning & development, and HR compliance.',
+    keyFunctions: ['Talent Acquisition', 'Employee Relations', 'Learning & Development', 'Compensation & Benefits', 'HR Compliance'],
+    tools: ['Workday', 'LinkedIn Recruiter', 'Cornerstone LMS', 'SAP SuccessFactors'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹28 Cr',
+  },
+  {
+    id: 'dept-legal',
+    name: 'Legal & Compliance',
+    head: 'Arun Nair',
+    headTitle: 'General Counsel',
+    headcount: 18,
+    description: 'Corporate legal affairs, contract management, regulatory liaison, and data protection advisory.',
+    keyFunctions: ['Corporate Legal', 'Contract Management', 'Regulatory Liaison', 'Data Privacy (DPO)', 'Litigation Management'],
+    tools: ['Thomson Reuters', 'DocuSign', 'Relativity', 'ContractPodAi'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹15 Cr',
+  },
+  {
+    id: 'dept-operations',
+    name: 'Business Operations',
+    head: 'Deepa Ranganathan',
+    headTitle: 'COO',
+    headcount: 210,
+    description: 'Customer operations, transaction processing, trade settlement, and business continuity planning.',
+    keyFunctions: ['Customer Operations', 'Trade Settlement', 'Payment Processing', 'Business Continuity', 'Process Optimization'],
+    tools: ['Temenos T24', 'FIS Clearing', 'Salesforce', 'ServiceNow CSM'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹95 Cr',
+  },
+  {
+    id: 'dept-cloud',
+    name: 'Cloud & Platform Engineering',
+    head: 'Sanjay Patel',
+    headTitle: 'VP, Cloud Engineering',
+    headcount: 65,
+    description: 'Multi-cloud infrastructure, container orchestration, SRE practices, and platform reliability.',
+    keyFunctions: ['Cloud Architecture (Azure/AWS)', 'Container Orchestration', 'Site Reliability Engineering', 'Cost Optimization', 'Infrastructure as Code'],
+    tools: ['Azure', 'AWS', 'Terraform', 'Kubernetes', 'Datadog', 'PagerDuty'],
+    location: 'Bengaluru Dev Center',
+    budgetAllocation: '₹110 Cr',
+  },
+  {
+    id: 'dept-internal-audit',
+    name: 'Internal Audit',
+    head: 'David Thompson',
+    headTitle: 'Chief Audit Executive',
+    headcount: 12,
+    description: 'Independent assurance on internal controls, IT general controls, and regulatory compliance effectiveness.',
+    keyFunctions: ['IT General Controls Audit', 'SOX Compliance Testing', 'Operational Audit', 'Fraud Investigation', 'Continuous Monitoring'],
+    tools: ['AuditBoard', 'TeamMate+', 'ACL Analytics', 'Galvanize'],
+    location: 'Mumbai HQ',
+    budgetAllocation: '₹8 Cr',
+  },
+];
+
+export interface LeadershipMember {
+  name: string;
+  title: string;
+  department: string;
+  bio: string;
+  certifications: string[];
+  yearsAtOrion: number;
+}
+
+export const leadershipTeam: LeadershipMember[] = [
+  {
+    name: 'Vikram Mehta', title: 'Chief Executive Officer', department: 'Executive',
+    bio: 'Former Managing Director at Deutsche Bank India. 22 years in financial services with deep expertise in digital transformation and regulatory strategy.',
+    certifications: ['CFA', 'MBA (IIM-A)'], yearsAtOrion: 8,
+  },
+  {
+    name: 'Robert Martinez', title: 'Chief Information Security Officer', department: 'Information Security',
+    bio: 'Ex-CISO at HDFC Securities. Built Orion\'s SOC from ground up. Leads the organization\'s cybersecurity strategy across all business units.',
+    certifications: ['CISSP', 'CISM', 'CRISC', 'CCISO'], yearsAtOrion: 6,
+  },
+  {
+    name: 'Priya Sharma', title: 'Chief Technology Officer', department: 'Software Engineering',
+    bio: 'Previously VP Engineering at Razorpay. Drives the cloud-native transformation and API-first architecture strategy.',
+    certifications: ['AWS Solutions Architect Pro', 'TOGAF'], yearsAtOrion: 4,
+  },
+  {
+    name: 'Anand Kapoor', title: 'Chief Financial Officer', department: 'Finance & Treasury',
+    bio: 'Chartered Accountant with 18 years in BFSI sector. Manages ₹2,400 Cr revenue operations and regulatory financial reporting.',
+    certifications: ['CA', 'CMA', 'ACCA'], yearsAtOrion: 7,
+  },
+  {
+    name: 'Deepa Ranganathan', title: 'Chief Operating Officer', department: 'Business Operations',
+    bio: 'Operations transformation leader with background at Infosys BPM. Oversees customer operations and business continuity.',
+    certifications: ['PMP', 'Six Sigma Black Belt', 'ITIL 4 MP'], yearsAtOrion: 5,
+  },
+  {
+    name: 'Jennifer Park', title: 'VP, Governance Risk & Compliance', department: 'GRC',
+    bio: 'Former Big4 risk advisory partner. Established Orion\'s integrated GRC framework aligned with ISO 27001 and NIST CSF.',
+    certifications: ['CISA', 'CRISC', 'ISO 27001 LA', 'GRCP'], yearsAtOrion: 4,
+  },
+  {
+    name: 'Arun Nair', title: 'General Counsel & DPO', department: 'Legal & Compliance',
+    bio: 'Corporate lawyer specializing in fintech regulation, data protection law, and cross-border compliance.',
+    certifications: ['LLB (NLU Delhi)', 'CIPP/E', 'CIPM'], yearsAtOrion: 3,
+  },
+  {
+    name: 'Sanjay Patel', title: 'VP, Cloud & Platform Engineering', department: 'Cloud & Platform Engineering',
+    bio: 'Cloud architect who led Orion\'s hybrid cloud migration. Manages Azure and AWS footprint across 4 regions.',
+    certifications: ['Azure Solutions Architect Expert', 'AWS DevOps Pro', 'CKA'], yearsAtOrion: 3,
+  },
+];
+
+export interface KeyContact {
+  name: string;
+  role: string;
+  team: string;
+  phone: string;
+  email: string;
+  onCall: boolean;
+}
+
+export const keyContacts: KeyContact[] = [
+  { name: 'SOC Watch Commander', role: 'Shift Lead', team: 'SOC Operations', phone: 'Ext. 5001', email: 'soc@orionfs.com', onCall: true },
+  { name: 'Major Incident Manager', role: 'Incident Commander', team: 'IT Operations', phone: 'Ext. 5010', email: 'mir@orionfs.com', onCall: true },
+  { name: 'Change Advisory Board', role: 'CAB Secretary', team: 'Change Management', phone: 'Ext. 5020', email: 'cab@orionfs.com', onCall: false },
+  { name: 'Data Protection Officer', role: 'DPO', team: 'Legal & Compliance', phone: 'Ext. 5030', email: 'dpo@orionfs.com', onCall: false },
+  { name: 'BCM Coordinator', role: 'BCP Lead', team: 'Business Operations', phone: 'Ext. 5040', email: 'bcm@orionfs.com', onCall: true },
+  { name: 'Vendor Risk Manager', role: 'TPRM Lead', team: 'GRC', phone: 'Ext. 5050', email: 'tprm@orionfs.com', onCall: false },
+  { name: 'IT Help Desk', role: 'Service Desk', team: 'IT Operations', phone: 'Ext. 1000', email: 'helpdesk@orionfs.com', onCall: true },
+  { name: 'Physical Security', role: 'Security Manager', team: 'Facilities', phone: 'Ext. 9999', email: 'security@orionfs.com', onCall: true },
+];
 
 export const networkZones: NetworkZone[] = [
   {
