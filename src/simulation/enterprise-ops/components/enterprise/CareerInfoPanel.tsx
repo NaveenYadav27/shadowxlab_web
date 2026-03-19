@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CareerRole } from '@/data/careerData';
+import { CareerRole } from '@eops/data/careerData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { VendorLinkBadge, TermTooltip } from '@/components/enterprise/TermTooltip';
