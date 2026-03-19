@@ -87,7 +87,7 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const refreshData = useCallback(() => {
-    const fresh = generateDynamicData();
+    const fresh = getOrRefreshData();
     setIncidents(fresh.incidents);
     setRisks(fresh.risks);
     setAuditFindings(fresh.auditFindings);
