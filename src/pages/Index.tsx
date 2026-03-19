@@ -106,6 +106,11 @@ const Index = () => {
                   Explore CyberOPS
                 </Button>
               </Link>
+              <Link to="/enterprise-ops">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto border-accent/30 px-8 py-6 text-base text-accent-foreground hover:bg-accent/10">
+                  Enterprise OPS
+                </Button>
+              </Link>
             </motion.div>
           </motion.div>
         </div>
