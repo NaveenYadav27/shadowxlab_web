@@ -72,6 +72,7 @@ const ROUTE_TO_PAGE_KEY: Record<string, PageKey> = {
   '/tool-modules': 'tool-modules',
   '/tool-explorer': 'tool-explorer',
   '/enterprise-sim': 'enterprise-sim',
+  '/enterprise-ops': 'enterprise-ops',
   '/cyber-range': 'cyber-range',
   '/astranova-company': 'astranova-company',
   '/astranova-soc': 'astranova-soc',
