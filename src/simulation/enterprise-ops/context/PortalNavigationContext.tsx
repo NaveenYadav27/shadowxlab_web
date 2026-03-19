@@ -34,11 +34,19 @@ export function PortalNavigationProvider({ children }: { children: React.ReactNo
     setActiveGuideId(null);
   }, []);
 
+  const navigateTo = useCallback((view: string) => {
+    setActiveView(view);
+  }, []);
+
+  const showGuide = useCallback((guideId: string) => {
+    openGuide(guideId);
+  }, [openGuide]);
+
   return (
     <PortalNavigationContext.Provider value={{
-      activeView, setActiveView,
+      activeView, setActiveView, navigateTo,
       isGuideOpen, activeGuideId,
-      openGuide, closeGuide,
+      openGuide, showGuide, closeGuide,
     }}>
       {children}
     </PortalNavigationContext.Provider>

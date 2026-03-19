@@ -21,6 +21,8 @@ const badgeVariants = cva(
         p2: "border-transparent bg-orange-500/15 text-orange-600 border-orange-500/30",
         p3: "border-transparent bg-yellow-500/15 text-yellow-700 border-yellow-500/30",
         p4: "border-transparent bg-muted text-muted-foreground",
+        grc: "border-transparent bg-emerald-500/15 text-emerald-600 border-emerald-500/30",
+        itsm: "border-transparent bg-blue-500/15 text-blue-600 border-blue-500/30",
       },
     },
     defaultVariants: {
