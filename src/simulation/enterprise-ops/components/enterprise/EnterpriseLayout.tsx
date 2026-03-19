@@ -1,34 +1,34 @@
 import React, { useEffect } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { usePortalNavigation } from '@/context/PortalNavigationContext';
-import { getVisibleModules } from '@/config/rolePermissions';
-import { EnterpriseHeader } from '@/components/enterprise/EnterpriseHeader';
-import { SidebarNav } from '@/components/enterprise/SidebarNav';
-import { GuidedWalkthroughPanel } from '@/components/enterprise/GuidedWalkthrough';
-import { ITSMDashboard } from '@/components/itsm/ITSMDashboard';
-import { GRCDashboard } from '@/components/grc/GRCDashboard';
-import { IncidentModule } from '@/components/itsm/IncidentModule';
-import { ChangeModule } from '@/components/itsm/ChangeModule';
-import { RequestModule } from '@/components/itsm/RequestModule';
-import { RiskModule } from '@/components/grc/RiskModule';
-import { AuditModule } from '@/components/grc/AuditModule';
-import { ComplianceModule } from '@/components/grc/ComplianceModule';
-import { PrivacyModule } from '@/components/grc/PrivacyModule';
-import { InteractiveLabs } from '@/components/enterprise/InteractiveLabs';
-import { VulnerabilityModule } from '@/components/itsm/VulnerabilityModule';
-import { ITSMCourse } from '@/components/course/ITSMCourse';
-import { GRCCourse } from '@/components/course/GRCCourse';
-import { VRCourse } from '@/components/course/VRCourse';
-import { CMDBModule } from '@/components/itsm/CMDBModule';
-import { VendorModule } from '@/components/grc/VendorModule';
-import { RoleExplorer } from '@/components/enterprise/RoleExplorer';
-import { CompanyPortal } from '@/components/company/CompanyPortal';
-import { SOCOperations } from '@/components/company/SOCOperations';
-import { PoliciesPage } from '@/components/company/PoliciesPage';
-import { NetworkLab } from '@/components/company/NetworkLab';
-import { VAPTDashboard } from '@/components/vapt/VAPTDashboard';
-import { VulnerabilityResponseModule } from '@/components/vapt/VulnerabilityResponseModule';
-import { SOCDashboard } from '@/components/soc/SOCDashboard';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
+import { getVisibleModules } from '@eops/config/rolePermissions';
+import { EnterpriseHeader } from '@eops/components/enterprise/EnterpriseHeader';
+import { SidebarNav } from '@eops/components/enterprise/SidebarNav';
+import { GuidedWalkthroughPanel } from '@eops/components/enterprise/GuidedWalkthrough';
+import { ITSMDashboard } from '@eops/components/itsm/ITSMDashboard';
+import { GRCDashboard } from '@eops/components/grc/GRCDashboard';
+import { IncidentModule } from '@eops/components/itsm/IncidentModule';
+import { ChangeModule } from '@eops/components/itsm/ChangeModule';
+import { RequestModule } from '@eops/components/itsm/RequestModule';
+import { RiskModule } from '@eops/components/grc/RiskModule';
+import { AuditModule } from '@eops/components/grc/AuditModule';
+import { ComplianceModule } from '@eops/components/grc/ComplianceModule';
+import { PrivacyModule } from '@eops/components/grc/PrivacyModule';
+import { InteractiveLabs } from '@eops/components/enterprise/InteractiveLabs';
+import { VulnerabilityModule } from '@eops/components/itsm/VulnerabilityModule';
+import { ITSMCourse } from '@eops/components/course/ITSMCourse';
+import { GRCCourse } from '@eops/components/course/GRCCourse';
+import { VRCourse } from '@eops/components/course/VRCourse';
+import { CMDBModule } from '@eops/components/itsm/CMDBModule';
+import { VendorModule } from '@eops/components/grc/VendorModule';
+import { RoleExplorer } from '@eops/components/enterprise/RoleExplorer';
+import { CompanyPortal } from '@eops/components/company/CompanyPortal';
+import { SOCOperations } from '@eops/components/company/SOCOperations';
+import { PoliciesPage } from '@eops/components/company/PoliciesPage';
+import { NetworkLab } from '@eops/components/company/NetworkLab';
+import { VAPTDashboard } from '@eops/components/vapt/VAPTDashboard';
+import { VulnerabilityResponseModule } from '@eops/components/vapt/VulnerabilityResponseModule';
+import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle } from 'lucide-react';
 
@@ -38,7 +38,6 @@ export function EnterpriseLayout() {
 
   const visibleModules = getVisibleModules(currentRole, isSuperAdmin);
 
-  // Auto-switch environment when navigating to env-specific modules
   useEffect(() => {
     const itsmViews = ['incidents', 'changes', 'requests', 'cmdb'];
     const grcViews = ['risks', 'audits', 'compliance', 'privacy', 'vendors'];
@@ -53,20 +52,16 @@ export function EnterpriseLayout() {
   }, [activeView, currentEnvironment, setCurrentEnvironment]);
 
   const renderContent = () => {
-    // Company Portal pages - always accessible
     if (activeView === 'company-portal') return <CompanyPortal />;
     if (activeView === 'soc-operations') return <SOCOperations />;
     if (activeView === 'policies') return <PoliciesPage />;
     if (activeView === 'network-lab') return <NetworkLab />;
-
-    // Learning sections - always accessible
     if (activeView === 'itsm-course') return <ITSMCourse />;
     if (activeView === 'grc-course') return <GRCCourse />;
     if (activeView === 'vr-course') return <VRCourse />;
     if (activeView === 'labs') return <InteractiveLabs />;
     if (activeView === 'role-explorer') return <RoleExplorer />;
 
-    // VAPT Environment
     if (currentEnvironment === 'vapt') {
       switch (activeView) {
         case 'dashboard': return <VAPTDashboard />;
@@ -77,7 +72,6 @@ export function EnterpriseLayout() {
       }
     }
 
-    // SOC Environment
     if (currentEnvironment === 'soc') {
       switch (activeView) {
         case 'dashboard': return <SOCDashboard />;
@@ -86,7 +80,6 @@ export function EnterpriseLayout() {
       }
     }
 
-    // Check if user has access to this module
     if (!visibleModules.includes(activeView) && activeView !== 'dashboard') {
       return (
         <div className="flex items-center justify-center h-[60vh]">
@@ -101,7 +94,6 @@ export function EnterpriseLayout() {
       );
     }
 
-    // ITSM Modules
     if (currentEnvironment === 'itsm') {
       switch (activeView) {
         case 'dashboard': return <ITSMDashboard />;
@@ -114,7 +106,6 @@ export function EnterpriseLayout() {
       }
     }
 
-    // GRC Modules
     if (currentEnvironment === 'grc') {
       switch (activeView) {
         case 'dashboard': return <GRCDashboard />;
@@ -130,6 +121,8 @@ export function EnterpriseLayout() {
     return <ITSMDashboard />;
   };
 
+  const cn = (...classes: (string | boolean | undefined)[]) => classes.filter(Boolean).join(' ');
+
   return (
     <div className="min-h-screen bg-background">
       <EnterpriseHeader />
@@ -141,9 +134,9 @@ export function EnterpriseLayout() {
       )}
 
       {showPressureSignals && !escalationBanner && (
-        <div className="bg-critical/10 border-b border-critical/20 px-4 py-2 flex items-center justify-center gap-2 text-sm">
-          <AlertTriangle className="w-4 h-4 text-critical" />
-          <span className="text-critical font-medium">Elevated Risk Posture</span>
+        <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-2 flex items-center justify-center gap-2 text-sm">
+          <AlertTriangle className="w-4 h-4 text-destructive" />
+          <span className="text-destructive font-medium">Elevated Risk Posture</span>
           <span className="text-muted-foreground">— Overdue items and critical findings require attention</span>
         </div>
       )}
@@ -155,14 +148,9 @@ export function EnterpriseLayout() {
         </main>
       </div>
 
-      {/* Guided Walkthrough Panel */}
       {isGuideOpen && activeGuideId && (
         <GuidedWalkthroughPanel guideId={activeGuideId} onClose={closeGuide} />
       )}
     </div>
   );
-}
-
-function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(' ');
 }

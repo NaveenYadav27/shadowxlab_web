@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { hasCapability } from '@/config/rolePermissions';
-import { DataTable, RecordIdCell, StateCell } from '@/components/enterprise/DataTable';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { hasCapability } from '@eops/config/rolePermissions';
+import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AuditFinding } from '@/types/enterprise';
+import { AuditFinding } from '@eops/types/enterprise';
 import { 
   Scale, 
   CheckCircle, 

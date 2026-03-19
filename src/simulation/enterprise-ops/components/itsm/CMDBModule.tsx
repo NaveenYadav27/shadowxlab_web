@@ -1,8 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { networkZones } from '@/data/companyData';
-import { assetRecords, calculateAssetMetrics } from '@/data/assetData';
-import { AssetRecord, AssetLifecycleStage } from '@/types/asset';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { networkZones } from '@eops/data/companyData';
+import { assetRecords, calculateAssetMetrics } from '@eops/data/assetData';
+import { AssetRecord, AssetLifecycleStage } from '@eops/types/asset';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';

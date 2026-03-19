@@ -13,7 +13,7 @@ import {
   User,
   ITSMMetrics,
   GRCMetrics
-} from '@/types/enterprise';
+} from '@eops/types/enterprise';
 
 // Users across the organization
 export const users: User[] = [

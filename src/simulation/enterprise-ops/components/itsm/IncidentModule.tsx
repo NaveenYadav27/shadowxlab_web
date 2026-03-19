@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { hasCapability } from '@/config/rolePermissions';
-import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@/components/enterprise/DataTable';
-import { ContextHelp } from '@/components/enterprise/ContextHelp';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { hasCapability } from '@eops/config/rolePermissions';
+import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@eops/components/enterprise/DataTable';
+import { ContextHelp } from '@eops/components/enterprise/ContextHelp';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Incident } from '@/types/enterprise';
+import { Incident } from '@eops/types/enterprise';
 import { 
   AlertTriangle, 
   Plus, 

@@ -4,7 +4,7 @@
 import {
   Incident, ChangeRequest, Risk, AuditFinding, Vulnerability,
   ComplianceCase, VendorRisk, ConfigurationItem, ITSMMetrics, GRCMetrics
-} from '@/types/enterprise';
+} from '@eops/types/enterprise';
 import {
   incidents as baseIncidents,
   changeRequests as baseChanges,
@@ -17,7 +17,7 @@ import {
   initialITSMMetrics,
   initialGRCMetrics,
   users
-} from '@/data/mockData';
+} from '@eops/data/mockData';
 
 const STORAGE_KEY = 'sxl_dynamic_data';
 const HISTORY_KEY = 'sxl_data_history';

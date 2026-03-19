@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { hasCapability } from '@/config/rolePermissions';
-import { DataTable, RecordIdCell, StateCell } from '@/components/enterprise/DataTable';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { hasCapability } from '@eops/config/rolePermissions';
+import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Risk } from '@/types/enterprise';
+import { Risk } from '@eops/types/enterprise';
 import { 
   AlertTriangle, 
   Shield,
