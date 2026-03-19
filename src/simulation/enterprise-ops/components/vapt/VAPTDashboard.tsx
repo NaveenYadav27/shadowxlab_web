@@ -20,7 +20,11 @@ const severityColors: Record<string, string> = {
   low: 'bg-muted/50 border-border text-muted-foreground',
 };
 
-export function VAPTDashboard() {
+interface VAPTDashboardProps {
+  onDrillDown?: (filter: { tab?: string; priority?: string; status?: string }) => void;
+}
+
+export function VAPTDashboard({ onDrillDown }: VAPTDashboardProps) {
   const { vulnerabilities, configurationItems } = useEnterprise();
 
   const activeVulns = vulnerabilities.filter(v => v.status !== 'closed' && v.status !== 'remediated');
