@@ -39,6 +39,7 @@ export const ASSIGNABLE_PAGES = [
 
   // Simulations & Content
   { key: 'enterprise-sim', label: 'Enterprise Simulation', category: 'Simulations' },
+  { key: 'enterprise-ops', label: 'Enterprise OPS', category: 'Simulations' },
   { key: 'cyber-range', label: 'Cyber Range', category: 'Simulations' },
   { key: 'astranova-company', label: 'AstraNova Company Map', category: 'Simulations' },
   { key: 'astranova-soc', label: 'AstraNova SOC Center', category: 'Simulations' },
@@ -71,6 +72,7 @@ const ROUTE_TO_PAGE_KEY: Record<string, PageKey> = {
   '/tool-modules': 'tool-modules',
   '/tool-explorer': 'tool-explorer',
   '/enterprise-sim': 'enterprise-sim',
+  '/enterprise-ops': 'enterprise-ops',
   '/cyber-range': 'cyber-range',
   '/astranova-company': 'astranova-company',
   '/astranova-soc': 'astranova-soc',
