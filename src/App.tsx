@@ -61,6 +61,7 @@ import CyberOPS from "./pages/CyberOPS";
 import SOCTools from "./pages/SOCTools";
 import ToolExplorer from "./pages/ToolExplorer";
 import EnterpriseSim from "./pages/EnterpriseSim";
+import EnterpriseOps from "./pages/EnterpriseOps";
 import MentorGuide from "./pages/MentorGuide";
 import ToolModules from "./pages/ToolModules";
 import WallMode from "./pages/WallMode";
@@ -189,6 +190,9 @@ const App = () => (
                 } />
                 <Route path="/enterprise-sim" element={
                   <ProtectedRoute requireApproved><PageGuard pageKey="enterprise-sim"><ErrorBoundary><EnterpriseSim /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
+                <Route path="/enterprise-ops" element={
+                  <ProtectedRoute requireApproved><PageGuard pageKey="enterprise-ops"><ErrorBoundary><EnterpriseOps /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/mentor-guide" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><MentorGuide /></ErrorBoundary></ProtectedRoute>
