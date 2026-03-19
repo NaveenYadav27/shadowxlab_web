@@ -112,16 +112,66 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const remediateVulnerability = useCallback((id: string) => {
-    setVulnerabilities(prev => prev.map(v => v.id === id ? { ...v, state: 'remediated' as any } : v));
+    setVulnerabilities(prev => prev.map(v => v.id === id ? { ...v, status: 'remediated' as any, remediatedAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : v));
   }, []);
 
   const createIncidentFromVuln = useCallback((vulnId: string) => {
-    console.log(`Created incident from vulnerability ${vulnId}`);
-  }, []);
+    const vuln = vulnerabilities.find(v => v.id === vulnId);
+    if (!vuln) return;
+    const incNum = `INC${String(incidents.length + 1).padStart(7, '0')}`;
+    const newInc: Incident = {
+      id: `inc-vr-${Date.now()}`,
+      number: incNum,
+      shortDescription: `Security Incident: ${vuln.cveId} on ${vuln.asset}`,
+      description: `Auto-generated from Vulnerability Response.\n\nCVE: ${vuln.cveId}\nAsset: ${vuln.asset}\nSeverity: ${vuln.severity}\nCVSS/Risk Score: ${vuln.riskScore}\nBusiness Service: ${vuln.businessService}`,
+      state: 'new',
+      priority: vuln.severity === 'critical' ? 1 : vuln.severity === 'high' ? 2 : 3,
+      urgency: vuln.severity as any,
+      impact: vuln.severity as any,
+      assignedTo: vuln.assignedTo,
+      assignmentGroup: 'Security Operations',
+      caller: 'Vulnerability Response Module',
+      category: 'Security',
+      subcategory: 'Vulnerability',
+      configurationItem: vuln.asset,
+      businessService: vuln.businessService,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      slaBreached: false,
+    };
+    setIncidents(prev => [newInc, ...prev]);
+    setVulnerabilities(prev => prev.map(v => v.id === vulnId ? { ...v, linkedIncident: incNum, status: 'in_progress' as any, updatedAt: new Date().toISOString() } : v));
+  }, [vulnerabilities, incidents.length]);
 
   const createChangeFromVuln = useCallback((vulnId: string) => {
-    console.log(`Created change from vulnerability ${vulnId}`);
-  }, []);
+    const vuln = vulnerabilities.find(v => v.id === vulnId);
+    if (!vuln) return;
+    const chgNum = `CHG${String(changeRequests.length + 1).padStart(7, '0')}`;
+    const now = new Date();
+    const newChg: ChangeRequest = {
+      id: `chg-vr-${Date.now()}`,
+      number: chgNum,
+      shortDescription: `Patch deployment: ${vuln.cveId} on ${vuln.asset}`,
+      description: `Emergency patch for ${vuln.cveId} (${vuln.severity}) on ${vuln.asset}.\nBusiness Service: ${vuln.businessService}\nRisk Score: ${vuln.riskScore}`,
+      type: vuln.severity === 'critical' ? 'emergency' : 'normal',
+      state: 'assess',
+      risk: vuln.severity === 'critical' || vuln.severity === 'high' ? 'high' : 'moderate',
+      impact: vuln.severity === 'critical' ? 'high' : 'medium',
+      requestedBy: 'Vulnerability Response Module',
+      assignedTo: vuln.assignedTo,
+      assignmentGroup: 'Security Operations',
+      startDate: now.toISOString(),
+      endDate: new Date(now.getTime() + 7 * 86400000).toISOString(),
+      configurationItems: [vuln.asset],
+      approvalStatus: 'pending',
+      cabRequired: vuln.severity === 'critical',
+      backoutPlan: `Rollback patch on ${vuln.asset}, restore from last known-good snapshot`,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString(),
+    };
+    setChangeRequests(prev => [newChg, ...prev]);
+    setVulnerabilities(prev => prev.map(v => v.id === vulnId ? { ...v, linkedChangeRequest: chgNum, updatedAt: new Date().toISOString() } : v));
+  }, [vulnerabilities, changeRequests.length]);
 
   const escalateItem = useCallback((type: string, id: string) => {
     console.log(`Escalated ${type} ${id}`);
