@@ -1,10 +1,16 @@
 import React from 'react';
+import { vrCourse } from '@eops/data/vrCourseData';
+import { CourseViewer } from '@eops/components/course/CourseViewer';
+import { ShieldAlert } from 'lucide-react';
 
 export function VRCourse() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Vulnerability Response Course</h1>
-      <p className="text-muted-foreground">ServiceNow VR training modules — coming soon.</p>
-    </div>
+    <CourseViewer
+      title="Vulnerability Response Course"
+      subtitle="ServiceNow VR Training Curriculum"
+      accentColor="warning"
+      icon={<ShieldAlert className="w-5 h-5 text-warning" />}
+      modules={vrCourse}
+    />
   );
 }
