@@ -23,6 +23,12 @@ export function VRTrainingMode({ onNavigate }: VRTrainingModeProps) {
 
   const completeStep = (idx: number) => {
     setSteps(prev => prev.map((s, i) => i === idx ? { ...s, completed: true } : s));
+    // Navigate to relevant tab based on step
+    if (onNavigate) {
+      if (idx === 0) onNavigate('vulnerable-items', 'vi-006');
+      else if (idx === 1) onNavigate('cmdb');
+      else if (idx === 3) onNavigate('vr-module');
+    }
     if (idx < steps.length - 1) {
       setActiveStep(idx + 1);
     }
