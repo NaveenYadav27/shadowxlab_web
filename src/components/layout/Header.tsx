@@ -31,6 +31,7 @@ const approvedNavItems = [
   { label: "AstraNova", path: "/astranova" },
   { label: "University", path: "/university" },
   { label: "CyberOPS", path: "/cyberops" },
+  { label: "Enterprise OPS", path: "/enterprise-ops" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
   { label: "Support", path: "/support" },
