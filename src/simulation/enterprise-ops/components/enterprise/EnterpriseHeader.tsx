@@ -68,7 +68,7 @@ export function EnterpriseHeader() {
       <div className="flex items-center justify-between px-6 py-3">
         <div className="flex items-center gap-6">
           <button onClick={() => navigate('/')} className="flex items-center gap-3 hover:opacity-80 transition-opacity cursor-pointer">
-            <div className="h-9 w-9 rounded-lg bg-primary/20 flex items-center justify-center text-primary font-bold text-sm">SX</div>
+            <img src={shadowxLabLogo} alt="ShadowX Lab" className="h-9 w-9 rounded-lg object-cover" />
             <div className="flex flex-col">
               <span className="text-xs text-muted-foreground">
                 {currentEnvironment === 'itsm' ? 'ServiceNow ITSM Core' : 'GRC Control Room'}
