@@ -169,6 +169,7 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
       approveChange, rejectChange,
       acceptRisk, mitigateRisk, closeAuditFinding,
       acknowledgeVulnerability, patchVulnerability,
+      remediateVulnerability, createIncidentFromVuln, createChangeFromVuln,
     }}>
       {children}
     </EnterpriseContext.Provider>

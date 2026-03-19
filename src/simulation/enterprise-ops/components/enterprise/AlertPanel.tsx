@@ -57,7 +57,7 @@ export function AlertPanel({ alerts, onMarkRead, onMarkAllRead, onDismiss }: Ale
     e.stopPropagation();
     onMarkRead(alert.id);
     const module = getModuleForAlert(alert.category);
-    navigateTo({ module });
+    navigateTo(module);
   };
 
   const handleOpenGuide = (alert: LiveAlert, e: React.MouseEvent) => {

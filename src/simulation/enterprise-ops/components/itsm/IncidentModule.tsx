@@ -27,8 +27,8 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { usePortalNavigation } from '@/context/PortalNavigationContext';
-import { GuideButton } from '@/components/enterprise/GuidedWalkthrough';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
+import { GuideButton } from '@eops/components/enterprise/GuidedWalkthrough';
 
 export function IncidentModule() {
   const { incidents, currentRole, resolveIncident, escalateItem, isSuperAdmin } = useEnterprise();

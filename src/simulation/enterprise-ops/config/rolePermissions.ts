@@ -1,5 +1,5 @@
 // Role-based permissions and access control configuration
-import { ITSMRole, GRCRole, UserRole } from '@/types/enterprise';
+import { ITSMRole, GRCRole, UserRole } from '@eops/types/enterprise';
 
 export interface RolePermission {
   role: UserRole;
