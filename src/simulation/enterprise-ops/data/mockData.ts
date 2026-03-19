@@ -446,7 +446,7 @@ export const configurationItems: ConfigurationItem[] = [
   {
     id: 'ci8',
     name: 'AZURE-AKS-PROD',
-    class: 'cloud',
+    class: 'service',
     status: 'operational',
     businessService: 'Cloud Platform',
     supportGroup: 'Cloud Platform Engineering',
