@@ -3,9 +3,11 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 interface PortalNavigationContextType {
   activeView: string;
   setActiveView: (view: string) => void;
+  navigateTo: (view: string) => void;
   isGuideOpen: boolean;
   activeGuideId: string | null;
   openGuide: (guideId: string) => void;
+  showGuide: (guideId: string) => void;
   closeGuide: () => void;
 }
 
