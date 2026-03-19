@@ -100,6 +100,20 @@
   }
 }
 
+/* Enterprise Ops portal — use Inter for ALL text, not Orbitron */
+.eops-root h1, .eops-root h2, .eops-root h3,
+.eops-root h4, .eops-root h5, .eops-root h6 {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.eops-root {
+  --eops-header-h: 40px;
+}
+
+.eops-root .eops-sidebar {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
 @layer components {
   /* Cyber Grid Background */
   .cyber-grid {
