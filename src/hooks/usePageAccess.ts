@@ -39,6 +39,7 @@ export const ASSIGNABLE_PAGES = [
 
   // Simulations & Content
   { key: 'enterprise-sim', label: 'Enterprise Simulation', category: 'Simulations' },
+  { key: 'enterprise-ops', label: 'Enterprise OPS', category: 'Simulations' },
   { key: 'cyber-range', label: 'Cyber Range', category: 'Simulations' },
   { key: 'astranova-company', label: 'AstraNova Company Map', category: 'Simulations' },
   { key: 'astranova-soc', label: 'AstraNova SOC Center', category: 'Simulations' },
