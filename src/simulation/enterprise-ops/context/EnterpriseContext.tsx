@@ -106,8 +106,20 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
     setIncidents(prev => prev.map(i => i.id === id ? { ...i, state: 'in_progress' as any } : i));
   }, []);
 
-  const resolveIncident = useCallback((id: string, notes: string) => {
-    setIncidents(prev => prev.map(i => i.id === id ? { ...i, state: 'resolved' as any, resolutionNotes: notes } : i));
+  const resolveIncident = useCallback((id: string, notes?: string) => {
+    setIncidents(prev => prev.map(i => i.id === id ? { ...i, state: 'resolved' as any, resolutionNotes: notes || '' } : i));
+  }, []);
+
+  const remediateVulnerability = useCallback((id: string) => {
+    setVulnerabilities(prev => prev.map(v => v.id === id ? { ...v, state: 'remediated' as any } : v));
+  }, []);
+
+  const createIncidentFromVuln = useCallback((vulnId: string) => {
+    console.log(`Created incident from vulnerability ${vulnId}`);
+  }, []);
+
+  const createChangeFromVuln = useCallback((vulnId: string) => {
+    console.log(`Created change from vulnerability ${vulnId}`);
   }, []);
 
   const escalateItem = useCallback((type: string, id: string) => {
