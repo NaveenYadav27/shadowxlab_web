@@ -21,17 +21,9 @@ export function UserMenu() {
   const { user, isAdmin, signOut, trackActivity } = useAuthContext();
 
   const handleSignOut = async () => {
-    await trackActivity('sign_out');
-    const { error } = await signOut();
-    if (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to sign out',
-        variant: 'destructive',
-      });
-    } else {
-      navigate('/auth');
-    }
+    trackActivity('sign_out');
+    signOut();
+    navigate('/auth');
   };
 
   const getInitials = () => {
