@@ -8,7 +8,7 @@ import { UserMenu } from '@eops/components/enterprise/UserMenu';
 import { AlertPanel } from '@eops/components/enterprise/AlertPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertTriangle, Clock, RefreshCw, RotateCcw } from 'lucide-react';
+import { RefreshCw, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import shadowxLabLogo from '@/assets/shadowxlab-logo.png';
@@ -28,7 +28,7 @@ export function EnterpriseHeader() {
   const navigate = useNavigate();
   const { isAdmin } = useAuthContext();
   const { 
-    currentEnvironment, escalationBanner, showPressureSignals, 
+    currentEnvironment, showPressureSignals, 
     grcMetrics, itsmMetrics,
     alerts, markAlertRead, markAllAlertsRead, dismissAlert,
     refreshData, dataGeneratedAt, resetPortal
@@ -41,25 +41,32 @@ export function EnterpriseHeader() {
     setTimeout(() => setResetting(false), 500);
   };
 
+  const envLabel = {
+    itsm: 'ServiceNow ITSM Core',
+    grc: 'GRC Control Room',
+    vapt: 'VAPT Operations',
+    soc: 'SOC Operations',
+  }[currentEnvironment];
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       {/* Pressure signals banner */}
       {showPressureSignals && (
-        <div className="flex items-center gap-4 px-6 py-1.5 bg-destructive/5 border-b border-destructive/20 text-xs">
+        <div className="flex items-center gap-3 px-5 py-1 bg-destructive/5 border-b border-destructive/15 text-[11px]">
           <div className="flex items-center gap-2 text-destructive">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
             </span>
             <span className="font-semibold">Regulatory SLA at risk</span>
           </div>
           {grcMetrics.overdueItems > 0 && (
-            <Badge variant="warning" className="text-[10px] px-2 py-0 h-5 font-medium">
+            <Badge variant="warning" className="text-[10px] px-1.5 py-0 h-[18px] font-medium">
               {grcMetrics.overdueItems} overdue items
             </Badge>
           )}
           {itsmMetrics.slasAtRisk > 2 && (
-            <Badge variant="critical" className="text-[10px] px-2 py-0 h-5 font-medium">
+            <Badge variant="critical" className="text-[10px] px-1.5 py-0 h-[18px] font-medium">
               {itsmMetrics.slasAtRisk} SLAs at risk
             </Badge>
           )}
@@ -67,27 +74,25 @@ export function EnterpriseHeader() {
       )}
       
       {/* Main header bar */}
-      <div className="flex items-center justify-between px-4 py-2">
+      <div className="flex items-center justify-between px-4 h-10">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/')} className="flex items-center gap-2.5 hover:opacity-80 transition-opacity cursor-pointer">
-            <img src={shadowxLabLogo} alt="ShadowX Lab" className="h-7 w-7 rounded object-cover" />
-            <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {currentEnvironment === 'itsm' ? 'ServiceNow ITSM Core' : 
-               currentEnvironment === 'grc' ? 'GRC Control Room' :
-               currentEnvironment === 'vapt' ? 'VAPT Operations' : 'SOC Operations'}
+          <button onClick={() => navigate('/')} className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer">
+            <img src={shadowxLabLogo} alt="ShadowX Lab" className="h-6 w-6 rounded-sm object-cover" />
+            <span className="text-[11px] text-muted-foreground whitespace-nowrap font-medium">
+              {envLabel}
             </span>
           </button>
           <EnvironmentSwitcher />
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <RoleSwitcher />
           
-          {/* Data freshness indicator */}
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="hidden lg:inline">Data: {formatDistanceToNow(new Date(dataGeneratedAt), { addSuffix: true })}</span>
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={refreshData} title="Refresh data">
-              <RefreshCw className="w-3.5 h-3.5" />
+          {/* Data freshness */}
+          <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <span className="hidden xl:inline">Data: {formatDistanceToNow(new Date(dataGeneratedAt), { addSuffix: true })}</span>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={refreshData} title="Refresh data">
+              <RefreshCw className="w-3 h-3" />
             </Button>
           </div>
 
@@ -95,8 +100,8 @@ export function EnterpriseHeader() {
           {isAdmin && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" title="Reset Portal">
-                  <RotateCcw className={cn("w-3.5 h-3.5", resetting && "animate-spin")} />
+                <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive hover:text-destructive" title="Reset Portal">
+                  <RotateCcw className={cn("w-3 h-3", resetting && "animate-spin")} />
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -116,7 +121,6 @@ export function EnterpriseHeader() {
             </AlertDialog>
           )}
           
-          {/* Live Alert Panel */}
           <AlertPanel
             alerts={alerts}
             onMarkRead={markAlertRead}
@@ -126,12 +130,12 @@ export function EnterpriseHeader() {
 
           <UserMenu />
 
-          <div className="pl-3 border-l border-border flex items-center gap-3">
-            <div>
-              <div className="text-[10px] text-muted-foreground uppercase tracking-wider">Organization</div>
-              <div className="text-xs font-medium text-foreground">Orion Financial Services</div>
+          <div className="pl-2.5 border-l border-border flex items-center gap-2.5">
+            <div className="leading-none">
+              <div className="text-[10px] text-muted-foreground">Organization</div>
+              <div className="text-[12px] font-semibold text-foreground">Orion Financial Services</div>
             </div>
-            <Badge variant="outline" className="text-[10px] px-2 py-0 h-5 border-success/40 text-success bg-success/10">
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-[18px] border-success/40 text-success bg-success/10 font-medium">
               Bridge Active
             </Badge>
           </div>

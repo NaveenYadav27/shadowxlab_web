@@ -94,106 +94,91 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
   };
 
   const envLabelMap: Record<string, { label: string; color: string }> = {
-    itsm: { label: 'ITSM Core', color: 'text-info' },
-    grc: { label: 'GRC Control Room', color: 'text-success' },
-    vapt: { label: 'VAPT / Vulnerability Response', color: 'text-warning' },
-    soc: { label: 'Security Operations Center', color: 'text-critical' },
+    itsm: { label: 'ITSM CORE', color: 'text-info' },
+    grc: { label: 'GRC CONTROL ROOM', color: 'text-success' },
+    vapt: { label: 'VAPT OPERATIONS', color: 'text-warning' },
+    soc: { label: 'SOC CENTER', color: 'text-destructive' },
   };
 
   const envInfo = envLabelMap[currentEnvironment];
 
   return (
-    <aside className="w-56 border-r border-border bg-sidebar h-[calc(100vh-57px)] sticky top-[57px] overflow-y-auto">
-      <nav className="p-3 space-y-1">
-        {/* Role Info */}
-        <div className="px-3 py-3 mb-2 bg-sidebar-accent/30 rounded-lg">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Current Role
-          </span>
-          <p className="text-sm font-semibold text-foreground mt-1">
+    <aside className="eops-sidebar w-[200px] min-w-[200px] border-r border-border bg-sidebar h-[calc(100vh-var(--eops-header-h,49px))] sticky top-[var(--eops-header-h,49px)] overflow-y-auto scrollbar-hide">
+      <nav className="py-3 space-y-0.5">
+        {/* Role Info — prominent, no card wrapper */}
+        <div className="px-4 pb-3 mb-1 border-b border-sidebar-border">
+          <p className="text-sm font-semibold text-foreground leading-tight">
             {rolePermission.displayName}
           </p>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            {rolePermission.description.slice(0, 50)}...
+          <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+            {rolePermission.description.slice(0, 55)}...
           </p>
         </div>
 
         {/* Company Portal Section */}
-        <div className="pb-3 mb-1 border-b border-sidebar-border">
-          <div className="px-3 py-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-              Company Portal
-            </span>
-          </div>
+        <div className="pb-2 mb-1 border-b border-sidebar-border">
+          <SectionLabel color="text-primary">Company Portal</SectionLabel>
           
-          <NavButton id="company-portal" label="Overview" icon={<Building2 className="w-4 h-4" />}
+          <SidebarItem id="company-portal" label="Overview" icon={<Building2 className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} />
-          <NavButton id="soc-operations" label="SOC Operations" icon={<Eye className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} badge={<span className="w-2 h-2 rounded-full bg-success animate-pulse" />} />
-          <NavButton id="network-lab" label="Network Lab" icon={<Network className="w-4 h-4" />}
+          <SidebarItem id="soc-operations" label="SOC Operations" icon={<Eye className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<span className="w-2 h-2 rounded-full bg-success animate-pulse" />} />
+          <SidebarItem id="network-lab" label="Network Lab" icon={<Network className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} />
-          <NavButton id="policies" label="Policies" icon={<FileText className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} badgeText="12" />
+          <SidebarItem id="policies" label="Policies" icon={<FileText className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">12</Badge>} />
         </div>
 
-        {/* Environment Label */}
-        <div className="px-3 py-2 mb-1">
-          <span className={cn("text-xs font-semibold uppercase tracking-wider", envInfo.color)}>
-            {envInfo.label}
-          </span>
-        </div>
+        {/* Environment Module Section */}
+        <div className="pb-2 mb-1 border-b border-sidebar-border">
+          <SectionLabel color={envInfo.color}>{envInfo.label}</SectionLabel>
 
-        {/* Nav Items */}
-        {filteredModules.map(item => {
-          const badge = getBadge(item.id);
-          return (
-            <button
-              key={item.id}
-              onClick={() => onViewChange(item.id)}
-              className={cn(
-                "w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                activeView === item.id
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
-              )}
-            >
-              <span className="flex items-center gap-3">
-                {item.icon}
-                {item.label}
-              </span>
-              {badge !== undefined && badge > 0 && (
-                <Badge variant="critical" className="text-xs h-5 px-1.5">
-                  {badge}
-                </Badge>
-              )}
-            </button>
-          );
-        })}
+          {filteredModules.map(item => {
+            const badge = getBadge(item.id);
+            return (
+              <SidebarItem
+                key={item.id}
+                id={item.id}
+                label={item.label}
+                icon={item.icon}
+                active={activeView}
+                onClick={onViewChange}
+                trailing={badge !== undefined && badge > 0 ? (
+                  <Badge variant="critical" className="text-[10px] h-4 px-1.5 leading-none font-semibold">
+                    {badge}
+                  </Badge>
+                ) : undefined}
+              />
+            );
+          })}
+        </div>
 
         {/* Learning Section */}
-        <div className="pt-4 mt-4 border-t border-sidebar-border">
-          <div className="px-3 py-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Learning
-            </span>
-          </div>
+        <div className="pb-2">
+          <SectionLabel color="text-muted-foreground">Learning</SectionLabel>
           
-          <NavButton id="itsm-course" label="ITSM Course" icon={<GraduationCap className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} activeColor="info" badgeText="6 modules" />
-          <NavButton id="grc-course" label="GRC Course" icon={<Shield className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} activeColor="success" badgeText="5 modules" />
-          <NavButton id="vr-course" label="VR Course" icon={<ShieldAlert className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} activeColor="critical" badgeText="6 modules" />
-          <NavButton id="labs" label="Quick Labs" icon={<BookOpen className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} activeColor="primary"
-            badge={<Sparkles className="w-3 h-3 text-warning" />} />
-          <NavButton id="role-explorer" label="Role Explorer" icon={<GraduationCap className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} activeColor="warning" badgeText="New" />
+          <SidebarItem id="itsm-course" label="ITSM Course" icon={<GraduationCap className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">6 modules</Badge>} />
+          <SidebarItem id="grc-course" label="GRC Course" icon={<Shield className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">5 modules</Badge>} />
+          <SidebarItem id="vr-course" label="VR Course" icon={<ShieldAlert className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">6 modules</Badge>} />
+          <SidebarItem id="labs" label="Quick Labs" icon={<BookOpen className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Sparkles className="w-3 h-3 text-warning" />} />
+          <SidebarItem id="role-explorer" label="Role Explorer" icon={<GraduationCap className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-primary border-primary/30">New</Badge>} />
         </div>
 
         {/* Settings */}
-        <div className="pt-4 mt-4 border-t border-sidebar-border">
-          <NavButton id="settings" label="Settings" icon={<Settings className="w-4 h-4" />}
+        <div className="pt-1 border-t border-sidebar-border">
+          <SidebarItem id="settings" label="Settings" icon={<Settings className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} />
         </div>
       </nav>
@@ -201,37 +186,38 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
   );
 }
 
-function NavButton({ 
-  id, label, icon, active, onClick, activeColor, badge, badgeText 
+function SectionLabel({ children, color }: { children: React.ReactNode; color: string }) {
+  return (
+    <div className="px-4 py-1.5">
+      <span className={cn("text-[10px] font-bold uppercase tracking-widest", color)}>
+        {children}
+      </span>
+    </div>
+  );
+}
+
+function SidebarItem({ 
+  id, label, icon, active, onClick, trailing 
 }: { 
   id: string; label: string; icon: React.ReactNode; 
   active: string; onClick: (id: string) => void;
-  activeColor?: string; badge?: React.ReactNode; badgeText?: string;
+  trailing?: React.ReactNode;
 }) {
-  const colorMap: Record<string, string> = {
-    info: 'bg-info/20 text-info',
-    success: 'bg-success/20 text-success',
-    critical: 'bg-critical/20 text-critical',
-    warning: 'bg-warning/20 text-warning',
-    primary: 'bg-primary/20 text-primary',
-  };
+  const isActive = active === id;
 
   return (
     <button
       onClick={() => onClick(id)}
       className={cn(
-        "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-        active === id
-          ? activeColor ? colorMap[activeColor] : "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+        "w-full flex items-center gap-2.5 px-4 py-1.5 text-[13px] font-medium transition-colors border-l-2",
+        isActive
+          ? "border-l-primary bg-primary/10 text-foreground"
+          : "border-l-transparent text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/40"
       )}
     >
-      {icon}
-      <span className="flex-1 text-left">{label}</span>
-      {badge && <span className="ml-auto">{badge}</span>}
-      {badgeText && !badge && (
-        <Badge variant="outline" className="ml-auto text-[10px] py-0 px-1.5">{badgeText}</Badge>
-      )}
+      <span className={cn("shrink-0", isActive && "text-primary")}>{icon}</span>
+      <span className="flex-1 text-left truncate">{label}</span>
+      {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
     </button>
   );
 }
