@@ -1,7 +1,7 @@
 // ServiceNow Vulnerability Response (VR) Course Data
 // Aligned with ServiceNow VR Training Curriculum
 
-import { Module } from '@/data/itsmCourseData';
+import { Module } from '@eops/data/itsmCourseData';
 
 export const vrCourse: Module[] = [
   {

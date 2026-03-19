@@ -1,6 +1,6 @@
 import React from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { ITSMRole, GRCRole } from '@/types/enterprise';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { ITSMRole, GRCRole } from '@eops/types/enterprise';
 import { cn } from '@/lib/utils';
 import {
   Select,

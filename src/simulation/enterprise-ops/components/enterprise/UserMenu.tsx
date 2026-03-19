@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuthContext } from '@eops/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

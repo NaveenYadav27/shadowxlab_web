@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { useAuthContext } from '@/context/AuthContext';
-import { EnvironmentSwitcher } from './EnvironmentSwitcher';
-import { RoleSwitcher } from './RoleSwitcher';
-import { UserMenu } from './UserMenu';
-import { AlertPanel } from './AlertPanel';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { useAuthContext } from '@eops/context/AuthContext';
+import { EnvironmentSwitcher } from '@eops/components/enterprise/EnvironmentSwitcher';
+import { RoleSwitcher } from '@eops/components/enterprise/RoleSwitcher';
+import { UserMenu } from '@eops/components/enterprise/UserMenu';
+import { AlertPanel } from '@eops/components/enterprise/AlertPanel';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, RefreshCw, RotateCcw } from 'lucide-react';

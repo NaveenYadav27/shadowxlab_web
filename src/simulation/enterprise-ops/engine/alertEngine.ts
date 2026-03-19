@@ -1,7 +1,7 @@
 // Live Alert Engine - Generates realistic operational alerts
 // Timed background events + consequence-driven alerts from user inaction
 
-import { Incident, Vulnerability } from '@/types/enterprise';
+import { Incident, Vulnerability } from '@eops/types/enterprise';
 
 export type AlertSeverity = 'critical' | 'high' | 'medium' | 'info';
 export type AlertCategory = 'incident' | 'vulnerability' | 'sla' | 'compliance' | 'change' | 'system';

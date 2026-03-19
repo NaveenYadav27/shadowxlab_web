@@ -1,7 +1,7 @@
 // Deep CMDB Asset Database — Orion Financial Services
 // Full ServiceNow HAM/ITAM simulation with lifecycle tracking
 
-import { AssetRecord, AssetMetrics } from '@/types/asset';
+import { AssetRecord, AssetMetrics } from '@eops/types/asset';
 
 export const assetRecords: AssetRecord[] = [
   // === SERVERS ===
