@@ -5,7 +5,10 @@ interface AuthContextType {
   isAuthenticated: boolean;
   userEmail: string | null;
   userName: string | null;
+  user: { email: string; name: string } | null;
   logout: () => void;
+  signOut: () => void;
+  trackActivity: (activity: string) => void;
 }
 
 const AuthContext = createContext<AuthContextType>({
