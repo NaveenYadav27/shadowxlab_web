@@ -62,7 +62,7 @@ export function EnterpriseProvider({ children }: { children: React.ReactNode }) 
   const dynamicData = getOrRefreshData();
 
   const [incidents, setIncidents] = useState(dynamicData.incidents);
-  const [changeRequests] = useState(dynamicData.changeRequests);
+  const [changeRequests, setChangeRequests] = useState(dynamicData.changeRequests);
   const [risks, setRisks] = useState(dynamicData.risks);
   const [auditFindings, setAuditFindings] = useState(dynamicData.auditFindings);
   const [vulnerabilities, setVulnerabilities] = useState(dynamicData.vulnerabilities);
