@@ -479,7 +479,7 @@ export const configurationItems: ConfigurationItem[] = [
     id: 'ci10',
     name: 'MAIL-RELAY-02',
     class: 'server',
-    status: 'degraded',
+    status: 'maintenance',
     businessService: 'Email Services',
     supportGroup: 'Messaging Team',
     owner: 'IT Operations',
