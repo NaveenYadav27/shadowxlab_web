@@ -17,6 +17,9 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "paths": {
+      "@eops/*": [
+        "./src/simulation/enterprise-ops/*"
+      ],
       "@/*": [
         "./src/*"
       ]
