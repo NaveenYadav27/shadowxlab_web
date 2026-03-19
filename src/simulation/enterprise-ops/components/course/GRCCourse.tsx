@@ -1,10 +1,16 @@
 import React from 'react';
+import { grcCourse } from '@eops/data/grcCourseData';
+import { CourseViewer } from '@eops/components/course/CourseViewer';
+import { Shield } from 'lucide-react';
 
 export function GRCCourse() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">GRC Course</h1>
-      <p className="text-muted-foreground">GRC professional training modules — coming soon.</p>
-    </div>
+    <CourseViewer
+      title="GRC Course"
+      subtitle="Enterprise GRC Professional Training"
+      accentColor="success"
+      icon={<Shield className="w-5 h-5 text-success" />}
+      modules={grcCourse}
+    />
   );
 }

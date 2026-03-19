@@ -1,10 +1,16 @@
 import React from 'react';
+import { itsmCourse } from '@eops/data/itsmCourseData';
+import { CourseViewer } from '@eops/components/course/CourseViewer';
+import { GraduationCap } from 'lucide-react';
 
 export function ITSMCourse() {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">ITSM Course</h1>
-      <p className="text-muted-foreground">ServiceNow ITSM training modules — coming soon.</p>
-    </div>
+    <CourseViewer
+      title="ITSM Course"
+      subtitle="ITIL V5 — Incident Management Training · 20 Hours"
+      accentColor="info"
+      icon={<GraduationCap className="w-5 h-5 text-info" />}
+      modules={itsmCourse}
+    />
   );
 }
