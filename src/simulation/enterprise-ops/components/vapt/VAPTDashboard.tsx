@@ -20,7 +20,11 @@ const severityColors: Record<string, string> = {
   low: 'bg-muted/50 border-border text-muted-foreground',
 };
 
-export function VAPTDashboard() {
+interface VAPTDashboardProps {
+  onDrillDown?: (filter: { tab?: string; priority?: string; status?: string }) => void;
+}
+
+export function VAPTDashboard({ onDrillDown }: VAPTDashboardProps) {
   const { vulnerabilities, configurationItems } = useEnterprise();
 
   const activeVulns = vulnerabilities.filter(v => v.status !== 'closed' && v.status !== 'remediated');
@@ -79,18 +83,34 @@ export function VAPTDashboard() {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12 gap-3">
-        <MetricCard title="Active Vulns" value={activeVulns.length} variant="warning" />
-        <MetricCard title="Critical" value={criticalCount} variant="critical" />
-        <MetricCard title="High" value={highCount} variant="warning" />
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vulnerable-items' })}>
+          <MetricCard title="Active Vulns" value={activeVulns.length} variant="warning" />
+        </div>
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vulnerable-items', priority: 'Critical' })}>
+          <MetricCard title="Critical" value={criticalCount} variant="critical" />
+        </div>
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vulnerable-items', priority: 'High' })}>
+          <MetricCard title="High" value={highCount} variant="warning" />
+        </div>
         <MetricCard title="Medium" value={mediumCount} variant="default" />
-        <MetricCard title="Remediated" value={remediatedCount} variant="default" trend="down" trendValue="↓" />
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vulnerable-items', status: 'Resolved' })}>
+          <MetricCard title="Remediated" value={remediatedCount} variant="default" trend="down" trendValue="↓" />
+        </div>
         <MetricCard title="SLA Breached" value={slaBreachedVR} variant={slaBreachedVR > 0 ? 'critical' : 'default'} />
         <MetricCard title="Avg CVSS" value={avgRiskScore} variant="warning" />
-        <MetricCard title="Affected Assets" value={affectedAssets.size} variant="default" />
-        <MetricCard title="Vuln Groups" value={groups.length} variant="default" />
-        <MetricCard title="Open Tasks" value={openTasks} variant={openTasks > 3 ? 'warning' : 'default'} />
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'cmdb' })}>
+          <MetricCard title="Affected Assets" value={affectedAssets.size} variant="default" />
+        </div>
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vr-module' })}>
+          <MetricCard title="Vuln Groups" value={groups.length} variant="default" />
+        </div>
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vr-module' })}>
+          <MetricCard title="Open Tasks" value={openTasks} variant={openTasks > 3 ? 'warning' : 'default'} />
+        </div>
         <MetricCard title="Exceptions" value={exceptions.length} variant="default" />
-        <MetricCard title="Critical Groups" value={groups.filter(g => g.priority === 'Critical').length} variant="critical" />
+        <div className="cursor-pointer" onClick={() => onDrillDown?.({ tab: 'vulnerable-items', priority: 'Critical' })}>
+          <MetricCard title="Critical Groups" value={groups.filter(g => g.priority === 'Critical').length} variant="critical" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
