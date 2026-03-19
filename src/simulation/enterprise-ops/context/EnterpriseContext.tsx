@@ -37,7 +37,9 @@ interface EnterpriseContextType {
   acceptRisk: (id: string, justification: string) => void;
   mitigateRisk: (id: string) => void;
   closeAuditFinding: (id: string) => void;
-  acknowledgeVulnerability: (id: string) => void;
+  remediateVulnerability: (id: string) => void;
+  createIncidentFromVuln: (vulnId: string) => void;
+  createChangeFromVuln: (vulnId: string) => void;
   patchVulnerability: (id: string) => void;
 }
 
