@@ -29,11 +29,11 @@ import { NetworkLab } from '@eops/components/company/NetworkLab';
 import { VAPTDashboard } from '@eops/components/vapt/VAPTDashboard';
 import { VulnerabilityResponseModule } from '@eops/components/vapt/VulnerabilityResponseModule';
 import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
-import { Badge } from '@/components/ui/badge';
 import { AlertTriangle } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function EnterpriseLayout() {
-  const { currentEnvironment, currentRole, escalationBanner, showPressureSignals, isSuperAdmin, setCurrentEnvironment } = useEnterprise();
+  const { currentEnvironment, currentRole, isSuperAdmin, setCurrentEnvironment } = useEnterprise();
   const { activeView, setActiveView, isGuideOpen, activeGuideId, closeGuide } = usePortalNavigation();
 
   const visibleModules = getVisibleModules(currentRole, isSuperAdmin);
@@ -121,25 +121,9 @@ export function EnterpriseLayout() {
     return <ITSMDashboard />;
   };
 
-  const cn = (...classes: (string | boolean | undefined)[]) => classes.filter(Boolean).join(' ');
-
   return (
     <div className="min-h-screen bg-background">
       <EnterpriseHeader />
-      
-      {escalationBanner && (
-        <div className="bg-warning text-warning-foreground px-4 py-2 text-center text-sm font-medium animate-pulse">
-          {escalationBanner}
-        </div>
-      )}
-
-      {showPressureSignals && !escalationBanner && (
-        <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-2 flex items-center justify-center gap-2 text-sm">
-          <AlertTriangle className="w-4 h-4 text-destructive" />
-          <span className="text-destructive font-medium">Elevated Risk Posture</span>
-          <span className="text-muted-foreground">— Overdue items and critical findings require attention</span>
-        </div>
-      )}
 
       <div className="flex">
         <SidebarNav activeView={activeView} onViewChange={setActiveView} />
