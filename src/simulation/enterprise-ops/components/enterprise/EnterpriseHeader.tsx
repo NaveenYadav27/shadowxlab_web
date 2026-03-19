@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, RefreshCw, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
-// Logo uses text fallback — no image asset needed
+import shadowxLabLogo from '@/assets/shadowxlab-logo.png';
 import {
   AlertDialog,
   AlertDialogAction,
