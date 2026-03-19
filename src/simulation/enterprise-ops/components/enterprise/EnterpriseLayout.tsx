@@ -26,8 +26,7 @@ import { CompanyPortal } from '@eops/components/company/CompanyPortal';
 import { SOCOperations } from '@eops/components/company/SOCOperations';
 import { PoliciesPage } from '@eops/components/company/PoliciesPage';
 import { NetworkLab } from '@eops/components/company/NetworkLab';
-import { VAPTDashboard } from '@eops/components/vapt/VAPTDashboard';
-import { VulnerabilityResponseModule } from '@eops/components/vapt/VulnerabilityResponseModule';
+import { VRHub } from '@eops/components/vapt/VRHub';
 import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -63,13 +62,7 @@ export function EnterpriseLayout() {
     if (activeView === 'role-explorer') return <RoleExplorer />;
 
     if (currentEnvironment === 'vapt') {
-      switch (activeView) {
-        case 'dashboard': return <VAPTDashboard />;
-        case 'vulnerabilities': return <VulnerabilityModule />;
-        case 'vuln-response': return <VulnerabilityResponseModule />;
-        case 'cmdb': return <CMDBModule />;
-        default: return <VAPTDashboard />;
-      }
+      return <VRHub />;
     }
 
     if (currentEnvironment === 'soc') {
