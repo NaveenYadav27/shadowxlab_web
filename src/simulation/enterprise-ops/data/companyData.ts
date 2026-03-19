@@ -20,17 +20,40 @@ export interface NetworkNode {
   details?: string;
 }
 
+export interface PolicyClause {
+  id: string;
+  title: string;
+  content: string;
+  controlRef?: string;
+}
+
+export interface ComplianceMapping {
+  framework: string;
+  controlId: string;
+  controlName: string;
+}
+
 export interface PolicyDocument {
   id: string;
   title: string;
   category: 'security' | 'it' | 'compliance' | 'privacy' | 'hr' | 'business';
   version: string;
   lastUpdated: string;
+  nextReview: string;
   owner: string;
+  approver: string;
+  applicability: string[];
   status: 'active' | 'draft' | 'under_review' | 'retired';
   summary: string;
   sections: string[];
+  clauses: PolicyClause[];
+  complianceMappings: ComplianceMapping[];
+  penalties: string[];
+  relatedPolicies: string[];
   framework?: string;
+  acknowledgmentRate?: number;
+  lastAuditDate?: string;
+  exceptions?: number;
 }
 
 export interface SOCMetric {
