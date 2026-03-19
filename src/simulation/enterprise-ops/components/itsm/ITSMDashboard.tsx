@@ -1,13 +1,13 @@
 import React from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { MetricCard, ProgressMetric } from '@/components/enterprise/MetricCard';
-import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@/components/enterprise/DataTable';
-import { ContextHelp } from '@/components/enterprise/ContextHelp';
-import { SmartText, TermTooltip } from '@/components/enterprise/TermTooltip';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { MetricCard, ProgressMetric } from '@eops/components/enterprise/MetricCard';
+import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@eops/components/enterprise/DataTable';
+import { ContextHelp } from '@eops/components/enterprise/ContextHelp';
+import { SmartText, TermTooltip } from '@eops/components/enterprise/TermTooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Incident, ChangeRequest } from '@/types/enterprise';
+import { Incident, ChangeRequest } from '@eops/types/enterprise';
 import { 
   AlertTriangle, Clock, CheckCircle, Server, GitBranch,
   TrendingUp, ArrowRight, RefreshCw, ShieldAlert

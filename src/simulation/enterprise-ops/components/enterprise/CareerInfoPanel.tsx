@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { CareerRole } from '@/data/careerData';
+import { CareerRole } from '@eops/data/careerData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { VendorLinkBadge, TermTooltip } from '@/components/enterprise/TermTooltip';
+import { VendorLinkBadge, TermTooltip } from '@eops/components/enterprise/TermTooltip';
 import {
   Briefcase, Sparkles, Award, Wrench, ExternalLink,
   BookOpen, ChevronDown, ChevronUp, TrendingUp, GraduationCap

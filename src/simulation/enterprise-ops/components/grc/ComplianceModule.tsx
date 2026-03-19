@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { complianceCases } from '@/data/mockData';
-import { DataTable, RecordIdCell, StateCell } from '@/components/enterprise/DataTable';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { complianceCases } from '@eops/data/mockData';
+import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ComplianceCase } from '@/types/enterprise';
+import { ComplianceCase } from '@eops/types/enterprise';
 import { 
   FileWarning, 
   AlertTriangle,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { guidedWalkthroughs, GuidedWalkthrough, GuideStep } from '@/data/guideData';
-import { usePortalNavigation } from '@/context/PortalNavigationContext';
+import { guidedWalkthroughs, GuidedWalkthrough, GuideStep } from '@eops/data/guideData';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

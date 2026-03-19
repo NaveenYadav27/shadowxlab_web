@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { glossaryTerms, vendorLinks } from '@/engine/glossary';
+import { glossaryTerms, vendorLinks } from '@eops/engine/glossary';
 import { cn } from '@/lib/utils';
 import { ExternalLink, BookOpen } from 'lucide-react';
 

@@ -1,7 +1,7 @@
 // ITIL V5 – Change & Problem Management Training Course Data
 // Aligned with official curriculum: 40 Hours (10 Days × 4 Hours), 20 Modules
 
-import { Module } from '@/data/itsmCourseData';
+import { Module } from '@eops/data/itsmCourseData';
 
 export const changeProblemCourse: Module[] = [
   // ═══════════════════════════════════════════

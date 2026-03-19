@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

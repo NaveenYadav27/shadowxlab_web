@@ -1,7 +1,7 @@
 import React from 'react';
-import { LiveAlert } from '@/engine/alertEngine';
-import { usePortalNavigation } from '@/context/PortalNavigationContext';
-import { getGuideForAlert, getModuleForAlert } from '@/data/guideData';
+import { LiveAlert } from '@eops/engine/alertEngine';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
+import { getGuideForAlert, getModuleForAlert } from '@eops/data/guideData';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -57,7 +57,7 @@ export function AlertPanel({ alerts, onMarkRead, onMarkAllRead, onDismiss }: Ale
     e.stopPropagation();
     onMarkRead(alert.id);
     const module = getModuleForAlert(alert.category);
-    navigateTo({ module });
+    navigateTo(module);
   };
 
   const handleOpenGuide = (alert: LiveAlert, e: React.MouseEvent) => {

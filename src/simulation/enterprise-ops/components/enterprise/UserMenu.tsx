@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuthContext } from '@/context/AuthContext';
+import { useAuthContext } from '@eops/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -21,17 +21,9 @@ export function UserMenu() {
   const { user, isAdmin, signOut, trackActivity } = useAuthContext();
 
   const handleSignOut = async () => {
-    await trackActivity('sign_out');
-    const { error } = await signOut();
-    if (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to sign out',
-        variant: 'destructive',
-      });
-    } else {
-      navigate('/auth');
-    }
+    trackActivity('sign_out');
+    signOut();
+    navigate('/auth');
   };
 
   const getInitials = () => {

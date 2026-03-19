@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { MetricCard } from '@/components/enterprise/MetricCard';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { MetricCard } from '@eops/components/enterprise/MetricCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { SmartText, TermTooltip } from '@/components/enterprise/TermTooltip';
+import { SmartText, TermTooltip } from '@eops/components/enterprise/TermTooltip';
 import { cn } from '@/lib/utils';
-import { autoGroupVulnerabilities, generateRemediationTasks, generateSampleExceptions } from '@/engine/vulnerabilityResponseEngine';
-import { calculateSLADeadline, getSLAStatus, getSLATimeRemaining } from '@/types/vulnerability-response';
+import { autoGroupVulnerabilities, generateRemediationTasks, generateSampleExceptions } from '@eops/engine/vulnerabilityResponseEngine';
+import { calculateSLADeadline, getSLAStatus, getSLATimeRemaining } from '@eops/types/vulnerability-response';
 import {
   Target, ShieldAlert, Bug, Activity, Server, AlertTriangle,
   CheckCircle, Clock, TrendingDown, BarChart3, Layers, Zap,

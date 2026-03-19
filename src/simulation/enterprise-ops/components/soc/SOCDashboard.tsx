@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { socMetrics, socTools, threatFeeds, recentSOCEvents, networkZones } from '@/data/companyData';
-import { SmartText, TermTooltip, VendorLinkBadge } from '@/components/enterprise/TermTooltip';
-import { MetricCard } from '@/components/enterprise/MetricCard';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { socMetrics, socTools, threatFeeds, recentSOCEvents, networkZones } from '@eops/data/companyData';
+import { SmartText, TermTooltip, VendorLinkBadge } from '@eops/components/enterprise/TermTooltip';
+import { MetricCard } from '@eops/components/enterprise/MetricCard';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';

@@ -1,6 +1,6 @@
 import React from 'react';
-import { useEnterprise } from '@/context/EnterpriseContext';
-import { Environment } from '@/types/enterprise';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { Environment } from '@eops/types/enterprise';
 import { cn } from '@/lib/utils';
 import { Server, Shield, ShieldAlert, Eye } from 'lucide-react';
 

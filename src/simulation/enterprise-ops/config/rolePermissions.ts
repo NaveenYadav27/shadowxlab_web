@@ -1,5 +1,5 @@
 // Role-based permissions and access control configuration
-import { ITSMRole, GRCRole, UserRole } from '@/types/enterprise';
+import { ITSMRole, GRCRole, UserRole } from '@eops/types/enterprise';
 
 export interface RolePermission {
   role: UserRole;
@@ -456,16 +456,16 @@ export const rolePermissions: Record<UserRole, RolePermission> = {
   },
 };
 
-export function getPermission(role: UserRole): RolePermission {
-  return rolePermissions[role];
+export function getPermission(role: string): RolePermission {
+  return rolePermissions[role as UserRole];
 }
 
-export function hasCapability(role: UserRole, capability: keyof RolePermission['capabilities'], isAdmin?: boolean): boolean {
+export function hasCapability(role: string, capability: keyof RolePermission['capabilities'], isAdmin?: boolean): boolean {
   if (isAdmin) return true;
-  return rolePermissions[role]?.capabilities[capability] ?? false;
+  return rolePermissions[role as UserRole]?.capabilities[capability] ?? false;
 }
 
-export function getVisibleModules(role: UserRole, isAdmin?: boolean): string[] {
+export function getVisibleModules(role: string, isAdmin?: boolean): string[] {
   if (isAdmin) {
     // Return all modules across both environments
     const allModules = new Set<string>();

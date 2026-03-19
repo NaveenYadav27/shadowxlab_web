@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { careerRoles, CareerRole } from '@/data/careerData';
-import { CareerInfoPanel } from '@/components/enterprise/CareerInfoPanel';
-import { VendorLinkBadge, TermTooltip } from '@/components/enterprise/TermTooltip';
-import { vendorLinks } from '@/engine/glossary';
+import { careerRoles, CareerRole } from '@eops/data/careerData';
+import { CareerInfoPanel } from '@eops/components/enterprise/CareerInfoPanel';
+import { VendorLinkBadge, TermTooltip } from '@eops/components/enterprise/TermTooltip';
+import { vendorLinks } from '@eops/engine/glossary';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';

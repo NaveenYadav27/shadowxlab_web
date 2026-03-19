@@ -1,6 +1,6 @@
 import React from 'react';
-import { companyInfo, networkZones } from '@/data/companyData';
-import { SmartText, TermTooltip, VendorLinkBadge } from '@/components/enterprise/TermTooltip';
+import { companyInfo, networkZones } from '@eops/data/companyData';
+import { SmartText, TermTooltip, VendorLinkBadge } from '@eops/components/enterprise/TermTooltip';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
