@@ -48,6 +48,7 @@ const adminExtraNavItems = [
   { label: "Tool Modules", path: "/tool-modules" },
   { label: "SOC Tools", path: "/soc-tools" },
   { label: "Enterprise Sim", path: "/enterprise-sim" },
+  { label: "Enterprise Ops", path: "/enterprise-ops" },
   { label: "Wall Mode", path: "/wall" },
   { label: "── Pages ──", path: "", divider: true },
   { label: "Mentor Guide", path: "/mentor-guide" },
