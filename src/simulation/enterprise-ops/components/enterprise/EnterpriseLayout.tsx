@@ -62,13 +62,7 @@ export function EnterpriseLayout() {
     if (activeView === 'role-explorer') return <RoleExplorer />;
 
     if (currentEnvironment === 'vapt') {
-      switch (activeView) {
-        case 'dashboard': return <VAPTDashboard />;
-        case 'vulnerabilities': return <VulnerabilityModule />;
-        case 'vuln-response': return <VulnerabilityResponseModule />;
-        case 'cmdb': return <CMDBModule />;
-        default: return <VAPTDashboard />;
-      }
+      return <VRHub />;
     }
 
     if (currentEnvironment === 'soc') {
