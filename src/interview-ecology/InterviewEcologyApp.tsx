@@ -12,6 +12,7 @@ import {
   Skull, Eye, Crosshair, MessageSquare, ThumbsUp, History
 } from 'lucide-react';
 import { UserLevel, QuestionCategory, getRandomQuestion, InterviewQuestion, questionBank } from '@/interview-ecology/data/questionBank';
+import StageInterview from '@/interview-ecology/components/StageInterview';
 import { Scenario, getScenarioForLevel } from '@/interview-ecology/data/scenarioBank';
 import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
 import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
