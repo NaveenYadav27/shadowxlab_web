@@ -71,7 +71,7 @@ const InterviewEcologyApp = () => {
 // ─────── HOME DASHBOARD ───────
 const HomeDashboard = ({ profile, onNavigate, onReset }: {
   profile: SkillProfile;
-  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory') => void;
+  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages') => void;
   onReset: () => void;
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<UserLevel>(profile.level);
