@@ -12,6 +12,7 @@ import {
   Skull, Eye, Crosshair, MessageSquare, ThumbsUp, History
 } from 'lucide-react';
 import { UserLevel, QuestionCategory, getRandomQuestion, InterviewQuestion, questionBank } from '@/interview-ecology/data/questionBank';
+import StageInterview from '@/interview-ecology/components/StageInterview';
 import { Scenario, getScenarioForLevel } from '@/interview-ecology/data/scenarioBank';
 import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
 import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
@@ -42,7 +43,7 @@ const addToMemory = (record: AnswerRecord) => {
 // ─────── MAIN APP ───────
 const InterviewEcologyApp = () => {
   const [profile, setProfile] = useState<SkillProfile>(loadProfile);
-  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages'>('home');
 
   const handleProfileUpdate = useCallback((updated: SkillProfile) => {
     setProfile(updated);
@@ -61,6 +62,7 @@ const InterviewEcologyApp = () => {
         {activeView === 'mock' && <MockInterview key="mock" profile={profile} onUpdate={handleProfileUpdate} onBack={() => setActiveView('home')} />}
         {activeView === 'progress' && <ProgressTracker key="progress" profile={profile} onBack={() => setActiveView('home')} />}
         {activeView === 'memory' && <AnswerMemory key="memory" onBack={() => setActiveView('home')} />}
+        {activeView === 'stages' && <StageInterview key="stages" onBack={() => setActiveView('home')} />}
       </AnimatePresence>
     </div>
   );
@@ -69,7 +71,7 @@ const InterviewEcologyApp = () => {
 // ─────── HOME DASHBOARD ───────
 const HomeDashboard = ({ profile, onNavigate, onReset }: {
   profile: SkillProfile;
-  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory') => void;
+  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages') => void;
   onReset: () => void;
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<UserLevel>(profile.level);
@@ -162,6 +164,17 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
           </motion.button>
         ))}
       </div>
+
+      {/* Stage Interview Pipeline */}
+      <motion.button whileTap={{ scale: 0.97 }} onClick={() => onNavigate('stages')}
+        className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent hover:border-amber-500/50 transition-all">
+        <Trophy className="w-6 h-6 text-amber-400" />
+        <div className="text-left flex-1">
+          <div className="text-sm font-semibold">🎯 Full Interview Pipeline</div>
+          <div className="text-[10px] text-muted-foreground">5 Stages: Panel → Team Lead → Manager → CISO → HR (45 min each)</div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </motion.button>
 
       {/* Answer Memory Button */}
       <motion.button whileTap={{ scale: 0.97 }} onClick={() => onNavigate('memory')}
