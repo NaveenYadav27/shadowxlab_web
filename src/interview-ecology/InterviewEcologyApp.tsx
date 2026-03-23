@@ -75,7 +75,7 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
   onReset: () => void;
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<UserLevel>(profile.level);
-
+  const [confirmReset, setConfirmReset] = useState(false);
   useEffect(() => {
     if (selectedLevel !== profile.level) {
       const updated = { ...profile, level: selectedLevel };
@@ -207,9 +207,17 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
         </CardContent>
       </Card>
 
-      <button onClick={onReset} className="text-[10px] text-muted-foreground/50 w-full text-center hover:text-muted-foreground transition-colors">
-        Reset All Progress
-      </button>
+      {confirmReset ? (
+        <div className="flex items-center justify-center gap-2 py-2">
+          <span className="text-[11px] text-destructive font-medium">Reset all progress?</span>
+          <button onClick={() => { onReset(); setConfirmReset(false); }} className="text-[10px] px-3 py-1 rounded bg-destructive text-destructive-foreground font-medium">Yes, Reset</button>
+          <button onClick={() => setConfirmReset(false)} className="text-[10px] px-3 py-1 rounded border border-border text-muted-foreground">Cancel</button>
+        </div>
+      ) : (
+        <button onClick={() => setConfirmReset(true)} className="flex items-center justify-center gap-1 text-[10px] text-muted-foreground/50 w-full text-center hover:text-destructive transition-colors py-2">
+          <RotateCcw className="w-3 h-3" /> Reset All Progress
+        </button>
+      )}
     </motion.div>
   );
 };

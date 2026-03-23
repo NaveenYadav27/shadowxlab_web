@@ -19,9 +19,9 @@ const STORAGE_KEY = 'sxl-interview-ecology-profile';
 
 const defaultProfile: SkillProfile = {
   level: 'L1',
-  scores: { SOC: 50, Networking: 50, Blockchain: 50, HR: 50 },
-  confidence: 50,
-  communication: 50,
+  scores: { SOC: 0, Networking: 0, Blockchain: 0, HR: 0 },
+  confidence: 0,
+  communication: 0,
   totalQuestions: 0,
   correctStreak: 0,
   answeredIds: [],
@@ -131,7 +131,10 @@ const getNextLevel = (level: UserLevel): UserLevel => {
 };
 
 export const resetProfile = (): SkillProfile => {
-  const fresh = { ...defaultProfile };
+  const fresh = { ...defaultProfile, scores: { ...defaultProfile.scores } };
   saveProfile(fresh);
+  // Clear all related interview ecology data
+  localStorage.removeItem('sxl-interview-answer-memory');
+  localStorage.removeItem('sxl-stage-interview-progress');
   return fresh;
 };
