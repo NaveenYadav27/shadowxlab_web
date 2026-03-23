@@ -62,6 +62,7 @@ const InterviewEcologyApp = () => {
         {activeView === 'mock' && <MockInterview key="mock" profile={profile} onUpdate={handleProfileUpdate} onBack={() => setActiveView('home')} />}
         {activeView === 'progress' && <ProgressTracker key="progress" profile={profile} onBack={() => setActiveView('home')} />}
         {activeView === 'memory' && <AnswerMemory key="memory" onBack={() => setActiveView('home')} />}
+        {activeView === 'stages' && <StageInterview key="stages" onBack={() => setActiveView('home')} />}
       </AnimatePresence>
     </div>
   );
