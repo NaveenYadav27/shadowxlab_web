@@ -32,6 +32,7 @@ const approvedNavItems = [
   { label: "University", path: "/university" },
   { label: "CyberOPS", path: "/cyberops" },
   { label: "Enterprise OPS", path: "/enterprise-ops" },
+  { label: "Interview Ecology", path: "/interview-ecology" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
   { label: "Support", path: "/support" },
