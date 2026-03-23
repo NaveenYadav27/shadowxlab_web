@@ -13,11 +13,11 @@ import {
   Trophy, Star, BookOpen, Users, Volume2, Timer,
   Skull, Eye, Crosshair, MessageSquare, ThumbsUp, ThumbsDown
 } from 'lucide-react';
-import { UserLevel, QuestionCategory, getRandomQuestion, InterviewQuestion } from '../data/questionBank';
-import { Scenario, getScenarioForLevel, scenarioBank } from '../data/scenarioBank';
-import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '../data/interviewerScripts';
-import { evaluateAnswer, EvaluationResult } from '../engine/evaluationEngine';
-import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '../engine/skillTracker';
+import { UserLevel, QuestionCategory, getRandomQuestion, InterviewQuestion } from '@/interview-ecology/data/questionBank';
+import { Scenario, getScenarioForLevel, scenarioBank } from '@/interview-ecology/data/scenarioBank';
+import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
+import { evaluateAnswer, EvaluationResult } from '@/interview-ecology/engine/evaluationEngine';
+import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
 
 // ─────── MAIN APP ───────
 const InterviewEcologyApp = () => {
