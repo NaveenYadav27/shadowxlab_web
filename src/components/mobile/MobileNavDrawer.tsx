@@ -33,6 +33,7 @@ const approvedNavItems = [
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
   { label: "CyberOPS", path: "/cyberops", icon: Shield },
   { label: "Enterprise OPS", path: "/enterprise-ops", icon: Building2 },
+  { label: "Interview Ecology", path: "/interview-ecology", icon: User },
   { label: "University", path: "/university", icon: GraduationCap },
   { label: "Labs", path: "/labs", icon: FlaskConical },
   { label: "Assessment", path: "/assessment", icon: BarChart3 },
