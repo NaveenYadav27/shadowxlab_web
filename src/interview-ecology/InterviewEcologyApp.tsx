@@ -182,51 +182,74 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
   );
 };
 
-// ─────── PRACTICE ENGINE ───────
+// ─────── PRACTICE ENGINE (MCQ) ───────
 const PracticeEngine = ({ profile, onUpdate, onBack }: {
   profile: SkillProfile; onUpdate: (p: SkillProfile) => void; onBack: () => void;
 }) => {
   const [category, setCategory] = useState<QuestionCategory | undefined>(getWeakCategory(profile));
   const [question, setQuestion] = useState<InterviewQuestion | null>(null);
-  const [answer, setAnswer] = useState('');
-  const [evaluation, setEvaluation] = useState<EvaluationResult | null>(null);
-  const [showIdeal, setShowIdeal] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [streak, setStreak] = useState(0);
+  const [questionsAnswered, setQuestionsAnswered] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
 
   const loadNext = useCallback(() => {
     const q = getRandomQuestion(profile.level, category, profile.answeredIds.slice(-10));
     setQuestion(q);
-    setAnswer('');
-    setEvaluation(null);
-    setShowIdeal(false);
+    setSelectedOption(null);
+    setSubmitted(false);
   }, [profile.level, category, profile.answeredIds]);
 
   useEffect(() => { loadNext(); }, [category]);
 
   const handleSubmit = () => {
-    if (!question || !answer.trim()) return;
-    const strictness = profile.level === 'L1' ? 0.7 : profile.level === 'L4' ? 1.3 : 1.0;
-    const result = evaluateAnswer(answer, question.keywords, question.idealAnswer, strictness);
-    setEvaluation(result);
-    const updated = updateSkill(profile, question.category, result.totalScore, question.id, result.clarity);
+    if (!question || !selectedOption) return;
+    setSubmitted(true);
+    setQuestionsAnswered(prev => prev + 1);
+    const isCorrect = question.options.find(o => o.id === selectedOption)?.isCorrect ?? false;
+    if (isCorrect) {
+      setStreak(prev => prev + 1);
+      setCorrectCount(prev => prev + 1);
+    } else {
+      setStreak(0);
+    }
+    const score = isCorrect ? 85 : 25;
+    const updated = updateSkill(profile, question.category, score, question.id, isCorrect ? 30 : 10);
     onUpdate(updated);
   };
 
   const categories: (QuestionCategory | undefined)[] = [undefined, 'SOC', 'Networking', 'Blockchain', 'HR'];
+  const correctOption = question?.options.find(o => o.isCorrect);
+  const selectedOpt = question?.options.find(o => o.id === selectedOption);
+  const isCorrect = submitted && selectedOpt?.isCorrect;
 
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
-      <div className="flex items-center gap-3">
-        <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ChevronRight className="w-4 h-4 rotate-180" /></button>
-        <div>
-          <h2 className="text-lg font-bold flex items-center gap-2"><Zap className="w-5 h-5 text-yellow-400" /> Daily Practice</h2>
-          <p className="text-xs text-muted-foreground">Level {profile.level} • {category || 'All Categories'}</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ChevronRight className="w-4 h-4 rotate-180" /></button>
+          <div>
+            <h2 className="text-lg font-bold flex items-center gap-2"><Zap className="w-5 h-5 text-yellow-400" /> Daily Practice</h2>
+            <p className="text-xs text-muted-foreground">Level {profile.level} • {category || 'All Categories'}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {streak >= 2 && (
+            <Badge variant="outline" className="text-[10px] border-yellow-500/40 text-yellow-400">
+              🔥 {streak} streak
+            </Badge>
+          )}
+          <Badge variant="secondary" className="text-[10px]">
+            {correctCount}/{questionsAnswered}
+          </Badge>
         </div>
       </div>
 
       {/* Category Filter */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {categories.map(c => (
-          <button key={c || 'all'} onClick={() => setCategory(c)}
+          <button key={c || 'all'} onClick={() => { setCategory(c); setStreak(0); setQuestionsAnswered(0); setCorrectCount(0); }}
             className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
               category === c ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}>
@@ -236,7 +259,7 @@ const PracticeEngine = ({ profile, onUpdate, onBack }: {
       </div>
 
       {question ? (
-        <>
+        <div className="space-y-3">
           {/* Question Card */}
           <Card className="border-primary/20">
             <CardContent className="pt-5 pb-4 px-4">
@@ -244,96 +267,117 @@ const PracticeEngine = ({ profile, onUpdate, onBack }: {
                 <Badge variant="outline" className="text-[10px] shrink-0">{question.category}</Badge>
                 <Badge variant="secondary" className="text-[10px] shrink-0">Diff {question.difficulty}/10</Badge>
               </div>
-              <p className="text-sm font-medium leading-relaxed">{question.question}</p>
+              <p className="text-sm font-semibold leading-relaxed">{question.question}</p>
             </CardContent>
           </Card>
 
-          {/* Answer Input */}
-          {!evaluation && (
-            <div className="space-y-3">
-              <Textarea value={answer} onChange={e => setAnswer(e.target.value)}
-                placeholder="Type your answer... Think like you're in the interview."
-                className="min-h-[120px] text-sm bg-card border-border resize-none" />
-              <div className="flex gap-2">
-                <Button onClick={handleSubmit} disabled={!answer.trim()} className="flex-1">
-                  <Target className="w-4 h-4 mr-2" /> Submit Answer
-                </Button>
-                <Button variant="outline" size="icon" title="Voice input (coming soon)" disabled>
-                  <Mic className="w-4 h-4" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Evaluation */}
-          {evaluation && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-              <Card className={`border-l-4 ${
-                evaluation.grade === 'Excellent' ? 'border-l-green-500' :
-                evaluation.grade === 'Good' ? 'border-l-blue-500' :
-                evaluation.grade === 'Needs Improvement' ? 'border-l-yellow-500' : 'border-l-red-500'
-              }`}>
-                <CardContent className="pt-4 pb-3 px-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {evaluation.totalScore >= 60 ? <CheckCircle className="w-5 h-5 text-green-500" /> : <XCircle className="w-5 h-5 text-red-500" />}
-                      <span className="font-bold text-lg">{evaluation.totalScore}/100</span>
-                    </div>
-                    <Badge variant={evaluation.grade === 'Excellent' || evaluation.grade === 'Good' ? 'default' : 'destructive'}>
-                      {evaluation.grade}
-                    </Badge>
+          {/* MCQ Options */}
+          <div className="space-y-2">
+            {question.options.map((opt) => {
+              const isSelected = selectedOption === opt.id;
+              const showResult = submitted;
+              return (
+                <motion.button
+                  key={opt.id}
+                  onClick={() => !submitted && setSelectedOption(opt.id)}
+                  disabled={submitted}
+                  whileTap={!submitted ? { scale: 0.98 } : undefined}
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all text-sm ${
+                    showResult && opt.isCorrect
+                      ? 'border-emerald-500/50 bg-emerald-500/10'
+                      : showResult && isSelected && !opt.isCorrect
+                      ? 'border-red-500/50 bg-red-500/10'
+                      : showResult
+                      ? 'border-border/20 bg-card/30 opacity-50'
+                      : isSelected
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border/30 bg-card hover:border-primary/40 hover:bg-card/80'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    {showResult && opt.isCorrect ? (
+                      <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                    ) : showResult && isSelected && !opt.isCorrect ? (
+                      <XCircle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
+                    ) : (
+                      <div className={`w-4 h-4 rounded-full border-2 mt-0.5 flex-shrink-0 transition-colors ${
+                        isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/40'
+                      }`} />
+                    )}
+                    <span className={`${
+                      showResult && opt.isCorrect ? 'text-emerald-300 font-medium' :
+                      showResult && isSelected && !opt.isCorrect ? 'text-red-300' :
+                      showResult ? 'text-muted-foreground' : 'text-foreground/90'
+                    }`}>{opt.label}</span>
                   </div>
-                  
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { label: 'Technical', value: evaluation.technicalAccuracy },
-                      { label: 'Clarity', value: evaluation.clarity },
-                      { label: 'Actionable', value: evaluation.actionability },
-                    ].map(m => (
-                      <div key={m.label} className="text-center">
-                        <div className="text-lg font-bold">{m.value}</div>
-                        <div className="text-[10px] text-muted-foreground">{m.label}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <p className="text-xs text-muted-foreground">{evaluation.feedback}</p>
-
-                  {evaluation.matchedKeywords.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {evaluation.matchedKeywords.map(k => (
-                        <Badge key={k} variant="outline" className="text-[10px] text-green-500 border-green-500/30">{k} ✓</Badge>
-                      ))}
-                    </div>
+                  {/* Show explanation after submit */}
+                  {showResult && (isSelected || opt.isCorrect) && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-2.5 ml-7">
+                      <p className={`text-xs leading-relaxed ${
+                        opt.isCorrect ? 'text-emerald-400/80' : 'text-red-400/80'
+                      }`}>
+                        {opt.explanation}
+                      </p>
+                    </motion.div>
                   )}
-                  {evaluation.missingKeywords.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {evaluation.missingKeywords.map(k => (
-                        <Badge key={k} variant="outline" className="text-[10px] text-red-400 border-red-400/30">{k} ✗</Badge>
-                      ))}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* Submit / Next */}
+          {!submitted ? (
+            <Button onClick={handleSubmit} disabled={!selectedOption} className="w-full">
+              <Target className="w-4 h-4 mr-2" /> Confirm Answer
+            </Button>
+          ) : (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+              {/* Result Banner */}
+              <Card className={`border-l-4 ${isCorrect ? 'border-l-emerald-500' : 'border-l-red-500'}`}>
+                <CardContent className="pt-4 pb-3 px-4 space-y-2">
+                  <div className="flex items-center gap-2">
+                    {isCorrect ? (
+                      <>
+                        <CheckCircle className="w-5 h-5 text-emerald-400" />
+                        <span className="font-bold text-emerald-400">Correct!</span>
+                        {streak >= 3 && <span className="text-xs text-yellow-400">🔥 {streak} in a row!</span>}
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-5 h-5 text-red-400" />
+                        <span className="font-bold text-red-400">Incorrect</span>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Show correct answer if wrong */}
+                  {!isCorrect && correctOption && (
+                    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                      <p className="text-xs font-medium text-emerald-400 mb-1">✓ Correct Answer:</p>
+                      <p className="text-xs text-emerald-300/90">{correctOption.label}</p>
+                      <p className="text-[11px] text-emerald-400/70 mt-1.5">{correctOption.explanation}</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              <Button variant="outline" onClick={() => setShowIdeal(!showIdeal)} className="w-full text-xs">
-                <BookOpen className="w-3 h-3 mr-2" /> {showIdeal ? 'Hide' : 'Show'} Ideal Answer
-              </Button>
-
-              {showIdeal && (
-                <Card className="border-green-500/20 bg-green-500/5">
-                  <CardContent className="pt-4 pb-3 px-4">
-                    <p className="text-xs leading-relaxed text-green-200">{question.idealAnswer}</p>
-                  </CardContent>
-                </Card>
-              )}
+              {/* Why It Matters */}
+              <Card className="border-blue-500/20 bg-blue-500/5">
+                <CardContent className="pt-3 pb-3 px-4">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+                    <span className="text-[10px] font-semibold text-blue-400 uppercase tracking-wider">Why This Matters</span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-blue-300/80">{question.whyItMatters}</p>
+                </CardContent>
+              </Card>
 
               <Button onClick={loadNext} className="w-full">
                 <ArrowRight className="w-4 h-4 mr-2" /> Next Question
               </Button>
             </motion.div>
           )}
-        </>
+        </div>
       ) : (
         <Card className="border-border/50">
           <CardContent className="pt-6 text-center text-sm text-muted-foreground">
