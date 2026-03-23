@@ -43,7 +43,7 @@ const addToMemory = (record: AnswerRecord) => {
 // ─────── MAIN APP ───────
 const InterviewEcologyApp = () => {
   const [profile, setProfile] = useState<SkillProfile>(loadProfile);
-  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages'>('home');
 
   const handleProfileUpdate = useCallback((updated: SkillProfile) => {
     setProfile(updated);
