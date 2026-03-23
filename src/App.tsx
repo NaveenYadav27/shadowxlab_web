@@ -33,6 +33,7 @@ import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
 import WhyShadowXLab from "./pages/WhyShadowXLab";
 import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
+import InterviewEcology from "./pages/InterviewEcology";
 
 // ─── Auth pages (public) ───
 import SignIn from "./pages/SignIn";
