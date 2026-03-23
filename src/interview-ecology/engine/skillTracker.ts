@@ -131,7 +131,10 @@ const getNextLevel = (level: UserLevel): UserLevel => {
 };
 
 export const resetProfile = (): SkillProfile => {
-  const fresh = { ...defaultProfile };
+  const fresh = { ...defaultProfile, scores: { ...defaultProfile.scores } };
   saveProfile(fresh);
+  // Clear all related interview ecology data
+  localStorage.removeItem('sxl-interview-answer-memory');
+  localStorage.removeItem('sxl-stage-interview-progress');
   return fresh;
 };

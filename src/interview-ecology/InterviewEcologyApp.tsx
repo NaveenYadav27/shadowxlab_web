@@ -207,9 +207,7 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
         </CardContent>
       </Card>
 
-      <button onClick={onReset} className="text-[10px] text-muted-foreground/50 w-full text-center hover:text-muted-foreground transition-colors">
-        Reset All Progress
-      </button>
+      <ResetButton onReset={onReset} />
     </motion.div>
   );
 };
