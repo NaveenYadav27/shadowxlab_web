@@ -75,7 +75,7 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
   onReset: () => void;
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<UserLevel>(profile.level);
-
+  const [confirmReset, setConfirmReset] = useState(false);
   useEffect(() => {
     if (selectedLevel !== profile.level) {
       const updated = { ...profile, level: selectedLevel };
