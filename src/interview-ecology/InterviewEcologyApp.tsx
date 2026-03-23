@@ -165,6 +165,17 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
         ))}
       </div>
 
+      {/* Stage Interview Pipeline */}
+      <motion.button whileTap={{ scale: 0.97 }} onClick={() => onNavigate('stages')}
+        className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent hover:border-amber-500/50 transition-all">
+        <Trophy className="w-6 h-6 text-amber-400" />
+        <div className="text-left flex-1">
+          <div className="text-sm font-semibold">🎯 Full Interview Pipeline</div>
+          <div className="text-[10px] text-muted-foreground">5 Stages: Panel → Team Lead → Manager → CISO → HR (45 min each)</div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </motion.button>
+
       {/* Answer Memory Button */}
       <motion.button whileTap={{ scale: 0.97 }} onClick={() => onNavigate('memory')}
         className="w-full flex items-center gap-3 p-4 rounded-xl border border-border bg-card hover:border-primary/40 transition-all">
