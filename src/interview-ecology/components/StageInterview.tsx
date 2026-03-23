@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   ChevronRight, Shield, Target, Clock, CheckCircle, XCircle,
   ArrowRight, Trophy, Star, BookOpen, Timer, MessageSquare,
-  Lock, Unlock, AlertTriangle, Award, Lightbulb, Users
+  Lock, Unlock, AlertTriangle, Award, Lightbulb, Users,
+  FileText, ChevronDown, ChevronUp, Eye
 } from 'lucide-react';
 import {
   interviewStages, InterviewStage, StageQuestion, InterviewStageId,
@@ -17,6 +19,22 @@ import {
 // ─── Persistence ───
 const STAGE_KEY = 'sxl-stage-interview-progress';
 
+interface AnswerRecord {
+  questionId: string;
+  selectedOptionId: string;
+  correctOptionId: string;
+  isCorrect: boolean;
+  question: string;
+  selectedLabel: string;
+  correctLabel: string;
+  selectedExplanation: string;
+  correctExplanation: string;
+  whyItMatters: string;
+  interviewerTip: string;
+  category: string;
+  difficulty: number;
+}
+
 interface StageResult {
   stageId: InterviewStageId;
   score: number;
@@ -25,6 +43,7 @@ interface StageResult {
   verdict: 'PASSED' | 'BORDERLINE' | 'FAILED';
   completedAt: number;
   timeSpent: number;
+  answerRecords: AnswerRecord[];
 }
 
 interface StageProgress {
@@ -45,7 +64,7 @@ const saveStageProgress = (p: StageProgress) =>
 // ─── MCQ Component ───
 const StageMCQ = ({ question, onAnswer, interviewer }: {
   question: StageQuestion;
-  onAnswer: (isCorrect: boolean) => void;
+  onAnswer: (isCorrect: boolean, selectedOptionId: string) => void;
   interviewer: { name: string; avatar: string; role: string };
 }) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -55,7 +74,7 @@ const StageMCQ = ({ question, onAnswer, interviewer }: {
     if (!selectedOption) return;
     setSubmitted(true);
     const isCorrect = question.options.find(o => o.id === selectedOption)?.isCorrect ?? false;
-    onAnswer(isCorrect);
+    onAnswer(isCorrect, selectedOption);
   };
 
   const correctOption = question.options.find(o => o.isCorrect);
@@ -64,7 +83,6 @@ const StageMCQ = ({ question, onAnswer, interviewer }: {
 
   return (
     <div className="space-y-3">
-      {/* Interviewer asking */}
       <div className="flex items-start gap-3 p-3 rounded-xl bg-muted/30 border border-border/50">
         <span className="text-2xl">{interviewer.avatar}</span>
         <div>
@@ -76,6 +94,7 @@ const StageMCQ = ({ question, onAnswer, interviewer }: {
       <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
         <Badge variant="outline" className="text-[9px]">{question.category}</Badge>
         <Badge variant="secondary" className="text-[9px]">Difficulty {question.difficulty}/10</Badge>
+        {question.domain && <Badge variant="outline" className="text-[9px] border-cyan-500/30 text-cyan-400">{question.domain}</Badge>}
       </div>
 
       <div className="space-y-2">
@@ -156,35 +175,182 @@ const StageMCQ = ({ question, onAnswer, interviewer }: {
   );
 };
 
+// ─── Answer Review Component ───
+const AnswerReview = ({ records, stageName, onClose }: {
+  records: AnswerRecord[];
+  stageName: string;
+  onClose: () => void;
+}) => {
+  const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'all' | 'correct' | 'incorrect'>('all');
+
+  const filtered = records.filter(r =>
+    filter === 'all' ? true : filter === 'correct' ? r.isCorrect : !r.isCorrect
+  );
+  const correctCount = records.filter(r => r.isCorrect).length;
+  const incorrectCount = records.length - correctCount;
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
+      <div className="flex items-center gap-3">
+        <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted">
+          <ChevronRight className="w-4 h-4 rotate-180" />
+        </button>
+        <div>
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <FileText className="w-5 h-5 text-primary" /> Interview Record
+          </h2>
+          <p className="text-[10px] text-muted-foreground">{stageName} — {records.length} Questions</p>
+        </div>
+      </div>
+
+      {/* Summary bar */}
+      <Card className="border-border/50">
+        <CardContent className="pt-4 pb-3 px-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle className="w-4 h-4 text-emerald-400" />
+                <span className="text-sm font-bold text-emerald-400">{correctCount}</span>
+                <span className="text-[10px] text-muted-foreground">Correct</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <XCircle className="w-4 h-4 text-red-400" />
+                <span className="text-sm font-bold text-red-400">{incorrectCount}</span>
+                <span className="text-[10px] text-muted-foreground">Incorrect</span>
+              </div>
+            </div>
+            <div className="text-lg font-black">{Math.round((correctCount / records.length) * 100)}%</div>
+          </div>
+          <Progress value={(correctCount / records.length) * 100} className="h-2" />
+        </CardContent>
+      </Card>
+
+      {/* Filters */}
+      <div className="flex gap-2">
+        {(['all', 'correct', 'incorrect'] as const).map(f => (
+          <button key={f} onClick={() => setFilter(f)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              filter === f ? 'bg-primary text-primary-foreground' : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+            }`}>
+            {f === 'all' ? `All (${records.length})` : f === 'correct' ? `✓ Correct (${correctCount})` : `✗ Incorrect (${incorrectCount})`}
+          </button>
+        ))}
+      </div>
+
+      {/* Answer cards */}
+      <div className="space-y-2">
+        {filtered.map((rec, idx) => {
+          const isExpanded = expandedIdx === idx;
+          return (
+            <motion.div key={rec.questionId} layout>
+              <Card className={`border-l-4 cursor-pointer transition-all ${
+                rec.isCorrect ? 'border-l-emerald-500 hover:border-emerald-500/60' : 'border-l-red-500 hover:border-red-500/60'
+              }`} onClick={() => setExpandedIdx(isExpanded ? null : idx)}>
+                <CardContent className="pt-3 pb-3 px-4">
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[9px] font-mono text-muted-foreground">Q{records.indexOf(rec) + 1}</span>
+                        <Badge variant="outline" className="text-[8px]">{rec.category}</Badge>
+                        <Badge variant="secondary" className="text-[8px]">D{rec.difficulty}/10</Badge>
+                        {rec.isCorrect
+                          ? <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                          : <XCircle className="w-3.5 h-3.5 text-red-400" />}
+                      </div>
+                      <p className="text-xs font-medium leading-relaxed line-clamp-2">{rec.question}</p>
+                    </div>
+                    {isExpanded ? <ChevronUp className="w-4 h-4 text-muted-foreground flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground flex-shrink-0" />}
+                  </div>
+
+                  {/* Expanded details */}
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
+                        className="mt-3 space-y-2.5 overflow-hidden">
+
+                        {/* Your answer */}
+                        <div className={`p-2.5 rounded-lg border ${rec.isCorrect ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-red-500/10 border-red-500/20'}`}>
+                          <div className="text-[9px] font-semibold uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                            <Eye className="w-3 h-3" />
+                            <span className={rec.isCorrect ? 'text-emerald-400' : 'text-red-400'}>Your Answer</span>
+                          </div>
+                          <p className={`text-xs ${rec.isCorrect ? 'text-emerald-300' : 'text-red-300'}`}>{rec.selectedLabel}</p>
+                          <p className="text-[10px] mt-1 text-muted-foreground">{rec.selectedExplanation}</p>
+                        </div>
+
+                        {/* Correct answer (if wrong) */}
+                        {!rec.isCorrect && (
+                          <div className="p-2.5 rounded-lg border bg-emerald-500/10 border-emerald-500/20">
+                            <div className="text-[9px] font-semibold text-emerald-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                              <CheckCircle className="w-3 h-3" /> Correct Answer
+                            </div>
+                            <p className="text-xs text-emerald-300">{rec.correctLabel}</p>
+                            <p className="text-[10px] mt-1 text-emerald-400/70">{rec.correctExplanation}</p>
+                          </div>
+                        )}
+
+                        {/* Why it matters */}
+                        <div className="p-2.5 rounded-lg border border-blue-500/20 bg-blue-500/5">
+                          <div className="text-[9px] font-semibold text-blue-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                            <BookOpen className="w-3 h-3" /> Why This Matters
+                          </div>
+                          <p className="text-[10px] text-blue-300/80 leading-relaxed">{rec.whyItMatters}</p>
+                        </div>
+
+                        {/* Interviewer tip */}
+                        <div className="p-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5">
+                          <div className="text-[9px] font-semibold text-amber-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                            <Lightbulb className="w-3 h-3" /> Interviewer's Perspective
+                          </div>
+                          <p className="text-[10px] text-amber-300/80 leading-relaxed">{rec.interviewerTip}</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </CardContent>
+              </Card>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <Button onClick={onClose} variant="secondary" className="w-full">
+        ← Back to Results
+      </Button>
+    </motion.div>
+  );
+};
+
 // ─── MAIN: Stage Interview System ───
 const StageInterview = ({ onBack }: { onBack: () => void }) => {
   const [progress, setProgress] = useState<StageProgress>(loadStageProgress);
   const [activeStage, setActiveStage] = useState<InterviewStage | null>(null);
-  const [phase, setPhase] = useState<'overview' | 'briefing' | 'interview' | 'result'>('overview');
+  const [phase, setPhase] = useState<'overview' | 'briefing' | 'interview' | 'result' | 'review'>('overview');
   const [currentQIdx, setCurrentQIdx] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
+  const [answerRecords, setAnswerRecords] = useState<AnswerRecord[]>([]);
   const [timer, setTimer] = useState(0);
   const [stageTimer, setStageTimer] = useState(0);
   const [timerActive, setTimerActive] = useState(false);
   const [interjection, setInterjection] = useState<{ from: string; avatar: string; text: string } | null>(null);
   const [answered, setAnswered] = useState(false);
   const [key, setKey] = useState(0);
+  const [reviewStageId, setReviewStageId] = useState<InterviewStageId | null>(null);
 
-  // Question timer
   useEffect(() => {
     if (!timerActive || timer <= 0) return;
     const t = setTimeout(() => setTimer(p => p - 1), 1000);
     return () => clearTimeout(t);
   }, [timer, timerActive]);
 
-  // Stage elapsed timer
   useEffect(() => {
     if (phase !== 'interview') return;
     const t = setInterval(() => setStageTimer(p => p + 1), 1000);
     return () => clearInterval(t);
   }, [phase]);
 
-  // Random interjections
   useEffect(() => {
     if (phase !== 'interview' || !activeStage) return;
     const interval = setInterval(() => {
@@ -214,24 +380,46 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
     setPhase('briefing');
     setCurrentQIdx(0);
     setResults([]);
+    setAnswerRecords([]);
     setStageTimer(0);
     setAnswered(false);
   };
 
   const beginInterview = () => {
     if (!activeStage) return;
-    const q = activeStage.questions[0];
-    setTimer(q.timeLimit);
+    setTimer(activeStage.questions[0].timeLimit);
     setTimerActive(true);
     setPhase('interview');
     setKey(0);
   };
 
-  const handleAnswer = useCallback((isCorrect: boolean) => {
+  const handleAnswer = useCallback((isCorrect: boolean, selectedOptionId: string) => {
+    if (!activeStage) return;
     setTimerActive(false);
     setAnswered(true);
     setResults(prev => [...prev, isCorrect]);
-  }, []);
+
+    const q = activeStage.questions[currentQIdx];
+    const selectedOpt = q.options.find(o => o.id === selectedOptionId);
+    const correctOpt = q.options.find(o => o.isCorrect);
+
+    const record: AnswerRecord = {
+      questionId: q.id,
+      selectedOptionId,
+      correctOptionId: correctOpt?.id ?? '',
+      isCorrect,
+      question: q.question,
+      selectedLabel: selectedOpt?.label ?? '',
+      correctLabel: correctOpt?.label ?? '',
+      selectedExplanation: selectedOpt?.explanation ?? '',
+      correctExplanation: correctOpt?.explanation ?? '',
+      whyItMatters: q.whyItMatters,
+      interviewerTip: q.interviewerTip,
+      category: q.category,
+      difficulty: q.difficulty,
+    };
+    setAnswerRecords(prev => [...prev, record]);
+  }, [activeStage, currentQIdx]);
 
   const nextQuestion = () => {
     if (!activeStage) return;
@@ -243,15 +431,14 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
       setAnswered(false);
       setKey(prev => prev + 1);
     } else {
-      // Finish stage
-      const correct = results.length;
+      const correct = [...results].filter(Boolean).length;
       const total = activeStage.questions.length;
-      const score = calculateStageScore(results.filter(Boolean).length, total);
+      const score = calculateStageScore(correct, total);
       const verdict = getVerdict(score, activeStage.passingScore);
       const result: StageResult = {
         stageId: activeStage.id, score, totalQuestions: total,
-        correctAnswers: results.filter(Boolean).length,
-        verdict, completedAt: Date.now(), timeSpent: stageTimer,
+        correctAnswers: correct, verdict, completedAt: Date.now(),
+        timeSpent: stageTimer, answerRecords,
       };
       const updated = {
         ...progress,
@@ -272,6 +459,27 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
     setPhase('overview');
   };
 
+  // ─── Review from overview (past results) ───
+  if (phase === 'review' && reviewStageId) {
+    const result = getStageResult(reviewStageId);
+    const stage = interviewStages.find(s => s.id === reviewStageId);
+    if (!result?.answerRecords?.length || !stage) {
+      return (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
+          <div className="text-center py-12">
+            <FileText className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+            <p className="text-sm text-muted-foreground">No detailed records available for this stage.</p>
+            <p className="text-[10px] text-muted-foreground mt-1">Retake the stage to generate a full review.</p>
+            <Button onClick={() => { setPhase('overview'); setReviewStageId(null); }} variant="secondary" className="mt-4">
+              Back to Pipeline
+            </Button>
+          </div>
+        </motion.div>
+      );
+    }
+    return <AnswerReview records={result.answerRecords} stageName={stage.name} onClose={() => { setPhase('overview'); setReviewStageId(null); }} />;
+  }
+
   // ─── Overview ───
   if (phase === 'overview') {
     const completedCount = progress.results.filter(r => r.verdict === 'PASSED').length;
@@ -283,11 +491,10 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ChevronRight className="w-4 h-4 rotate-180" /></button>
           <div>
             <h2 className="text-lg font-bold flex items-center gap-2"><Award className="w-5 h-5 text-amber-400" /> SOC Interview Pipeline</h2>
-            <p className="text-[10px] text-muted-foreground">5 Stages • 45 mins each • Complete to crack any SOC interview</p>
+            <p className="text-[10px] text-muted-foreground">5 Stages • All Domains • Banking, Medical, Industrial, Enterprise</p>
           </div>
         </div>
 
-        {/* Overall Progress */}
         <Card className="border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent">
           <CardContent className="pt-5 pb-4 px-4">
             <div className="flex items-center justify-between mb-3">
@@ -313,7 +520,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </CardContent>
         </Card>
 
-        {/* Stage Cards */}
         <div className="space-y-3">
           {interviewStages.map((stage, idx) => {
             const unlocked = isStageUnlocked(stage.id);
@@ -342,7 +548,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 mt-2 ml-9">
+                    <div className="flex items-center gap-2 mt-2 ml-9 flex-wrap">
                       <Badge variant="outline" className="text-[9px]"><Clock className="w-2.5 h-2.5 mr-1" />{stage.duration} min</Badge>
                       <Badge variant="secondary" className="text-[9px]">{stage.questions.length} Questions</Badge>
                       <Badge variant="outline" className="text-[9px]">Pass: {stage.passingScore}%</Badge>
@@ -359,7 +565,18 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
                       </div>
                     )}
 
-                    {/* Interviewers */}
+                    {/* Review button for completed stages */}
+                    {result?.answerRecords?.length && (
+                      <div className="mt-2 ml-9">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); setReviewStageId(stage.id); setPhase('review'); }}
+                          className="flex items-center gap-1.5 text-[10px] text-primary hover:text-primary/80 font-medium transition-colors"
+                        >
+                          <FileText className="w-3 h-3" /> View Interview Record & Feedback
+                        </button>
+                      </div>
+                    )}
+
                     <div className="flex items-center gap-1 mt-2 ml-9">
                       {stage.interviewers.map((int, i) => (
                         <span key={i} className="text-lg" title={`${int.name} — ${int.role}`}>{int.avatar}</span>
@@ -396,7 +613,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
         <Card className="border-primary/20">
           <CardContent className="pt-5 pb-4 px-4 space-y-4">
             <p className="text-sm leading-relaxed">{activeStage.description}</p>
-
             <div className="grid grid-cols-3 gap-3 text-center">
               <div><Clock className="w-5 h-5 mx-auto text-primary mb-1" /><div className="text-xs font-bold">{activeStage.duration} min</div><div className="text-[9px] text-muted-foreground">Duration</div></div>
               <div><Target className="w-5 h-5 mx-auto text-primary mb-1" /><div className="text-xs font-bold">{activeStage.questions.length}</div><div className="text-[9px] text-muted-foreground">Questions</div></div>
@@ -405,7 +621,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </CardContent>
         </Card>
 
-        {/* Interviewers */}
         <Card className="border-border/50">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm flex items-center gap-2"><Users className="w-4 h-4" /> Your Interviewers</CardTitle>
@@ -423,7 +638,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </CardContent>
         </Card>
 
-        {/* Focus Areas */}
         <Card className="border-border/50">
           <CardHeader className="pb-2 pt-3 px-4">
             <CardTitle className="text-sm flex items-center gap-2"><Target className="w-4 h-4" /> Focus Areas</CardTitle>
@@ -437,7 +651,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </CardContent>
         </Card>
 
-        {/* Advice */}
         <Card className="border-amber-500/20 bg-amber-500/5">
           <CardContent className="pt-3 pb-3 px-4">
             <div className="flex items-center gap-1.5 mb-1.5">
@@ -463,7 +676,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
 
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 pb-24 max-w-lg mx-auto space-y-3">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <div className="text-xs font-bold">{activeStage.icon} {activeStage.name}</div>
@@ -477,7 +689,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </div>
         </div>
 
-        {/* Progress bar */}
         <div className="flex gap-1">
           {activeStage.questions.map((_, i) => (
             <div key={i} className={`flex-1 h-1.5 rounded-full ${
@@ -486,7 +697,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           ))}
         </div>
 
-        {/* Interjection */}
         <AnimatePresence>
           {interjection && (
             <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
@@ -500,7 +710,6 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           )}
         </AnimatePresence>
 
-        {/* MCQ */}
         <StageMCQ key={key} question={currentQ} onAnswer={handleAnswer} interviewer={interviewer} />
 
         {answered && (
@@ -514,12 +723,20 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
     );
   }
 
-  // ─── Result ───
+  // ─── Result with Review ───
   if (phase === 'result' && activeStage) {
     const stageResult = getStageResult(activeStage.id);
     if (!stageResult) return null;
     const nextStage = getNextStage(activeStage.id);
     const nextUnlocked = nextStage && (stageResult.verdict === 'PASSED' || stageResult.verdict === 'BORDERLINE');
+
+    // Category breakdown
+    const categoryBreakdown: Record<string, { correct: number; total: number }> = {};
+    answerRecords.forEach(r => {
+      if (!categoryBreakdown[r.category]) categoryBreakdown[r.category] = { correct: 0, total: 0 };
+      categoryBreakdown[r.category].total++;
+      if (r.isCorrect) categoryBreakdown[r.category].correct++;
+    });
 
     return (
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
@@ -543,6 +760,49 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           </CardContent>
         </Card>
 
+        {/* Category Breakdown */}
+        {Object.keys(categoryBreakdown).length > 0 && (
+          <Card className="border-border/50">
+            <CardHeader className="pb-2 pt-3 px-4">
+              <CardTitle className="text-sm flex items-center gap-2"><Target className="w-4 h-4" /> Performance by Category</CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4 space-y-2">
+              {Object.entries(categoryBreakdown).map(([cat, data]) => {
+                const pct = Math.round((data.correct / data.total) * 100);
+                return (
+                  <div key={cat} className="flex items-center gap-3">
+                    <span className="text-[10px] font-medium capitalize w-20 truncate">{cat}</span>
+                    <div className="flex-1">
+                      <Progress value={pct} className="h-2" />
+                    </div>
+                    <span className={`text-[10px] font-bold w-12 text-right ${pct >= 70 ? 'text-emerald-400' : pct >= 50 ? 'text-yellow-400' : 'text-red-400'}`}>
+                      {data.correct}/{data.total}
+                    </span>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Feedback summary */}
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="pt-3 pb-3 px-4">
+            <div className="flex items-center gap-1.5 mb-2">
+              <MessageSquare className="w-3.5 h-3.5 text-primary" />
+              <span className="text-[10px] font-semibold text-primary uppercase tracking-wider">Panel Feedback</span>
+            </div>
+            <p className="text-xs leading-relaxed text-foreground/80">
+              {stageResult.verdict === 'PASSED'
+                ? `Strong performance. You demonstrated solid knowledge across ${Object.keys(categoryBreakdown).length} categories. Your technical depth and decision-making were at or above the expected level for this stage.`
+                : stageResult.verdict === 'BORDERLINE'
+                ? `Borderline performance. You showed promise in some areas but need improvement in ${Object.entries(categoryBreakdown).filter(([,d]) => (d.correct/d.total) < 0.5).map(([c]) => c).join(', ') || 'key categories'}. Focus on strengthening your weaker areas before proceeding.`
+                : `Below expectations. Review the areas where you struggled: ${Object.entries(categoryBreakdown).filter(([,d]) => (d.correct/d.total) < 0.5).map(([c]) => c).join(', ') || 'multiple categories'}. Study the correct answers and explanations carefully before retrying.`
+              }
+            </p>
+          </CardContent>
+        </Card>
+
         {nextUnlocked && nextStage && (
           <Card className="border-emerald-500/20 bg-emerald-500/5">
             <CardContent className="pt-4 pb-3 px-4 flex items-center gap-3">
@@ -558,12 +818,17 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
         {stageResult.verdict === 'FAILED' && (
           <Card className="border-red-500/20 bg-red-500/5">
             <CardContent className="pt-3 pb-3 px-4">
-              <p className="text-xs text-red-300/80">You need {activeStage.passingScore}% to pass this stage. Review the focus areas and try again.</p>
+              <p className="text-xs text-red-300/80">You need {activeStage.passingScore}% to pass. Review your answers below and study the explanations.</p>
             </CardContent>
           </Card>
         )}
 
         <div className="space-y-2">
+          {/* Review Button — prominent */}
+          <Button onClick={() => setPhase('review')} variant="outline" className="w-full border-primary/30 hover:bg-primary/10">
+            <FileText className="w-4 h-4 mr-2" /> Review All Answers & Feedback
+          </Button>
+
           {stageResult.verdict !== 'PASSED' && (
             <Button onClick={() => startStage(activeStage)} variant="outline" className="w-full">
               <ArrowRight className="w-4 h-4 mr-2" /> Retry This Stage
@@ -580,6 +845,11 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
         </div>
       </motion.div>
     );
+  }
+
+  // ─── Review (from result page) ───
+  if (phase === 'review' && activeStage && answerRecords.length > 0) {
+    return <AnswerReview records={answerRecords} stageName={activeStage.name} onClose={() => setPhase('result')} />;
   }
 
   return null;
