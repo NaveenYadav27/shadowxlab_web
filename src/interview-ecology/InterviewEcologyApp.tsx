@@ -41,6 +41,36 @@ const addToMemory = (record: AnswerRecord) => {
   if (mem.length > 200) mem.splice(0, mem.length - 200);
   saveMemory(mem);
 };
+// ─────── MODULE SELECTOR ───────
+const ModuleInterviewSelector = ({ onBack, onSelect }: { onBack: () => void; onSelect: (id: number) => void }) => {
+  return (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="p-4 space-y-4">
+      <div className="flex items-center gap-3 mb-4">
+        <Button variant="ghost" size="sm" onClick={onBack} className="text-muted-foreground"><ChevronRight className="w-4 h-4 rotate-180" /> Back</Button>
+        <h2 className="text-lg font-bold text-foreground">Select Module</h2>
+      </div>
+      <div className="grid gap-3">
+        {modules.filter(m => m.id >= 1 && m.id <= 19).map(m => {
+          const available = hasModuleQuestions(m.id);
+          return (
+            <Card key={m.id} className={`border transition-all ${available ? 'border-primary/30 hover:border-primary/60 cursor-pointer' : 'border-border/30 opacity-50'}`} onClick={() => available && onSelect(m.id)}>
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${available ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'}`}>{m.id}</div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{m.title}</p>
+                    <p className="text-xs text-muted-foreground">{available ? '5 Interview Stages' : 'Coming Soon'}</p>
+                  </div>
+                </div>
+                {available && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+};
 
 // ─────── MAIN APP ───────
 const InterviewEcologyApp = () => {
