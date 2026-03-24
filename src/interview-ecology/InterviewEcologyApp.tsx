@@ -16,6 +16,8 @@ import StageInterview from '@/interview-ecology/components/StageInterview';
 import { Scenario, getScenarioForLevel } from '@/interview-ecology/data/scenarioBank';
 import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
 import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
+import { modules, stageInfo, Stage } from '@/data/modules';
+import { hasModuleQuestions } from '@/interview-ecology/data/moduleInterviewBank';
 
 // ─── Answer Memory ───
 interface AnswerRecord {
@@ -43,7 +45,8 @@ const addToMemory = (record: AnswerRecord) => {
 // ─────── MAIN APP ───────
 const InterviewEcologyApp = () => {
   const [profile, setProfile] = useState<SkillProfile>(loadProfile);
-  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages'>('home');
+  const [activeView, setActiveView] = useState<'home' | 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages' | 'module-select'>('home');
+  const [selectedModuleId, setSelectedModuleId] = useState<number | null>(null);
 
   const handleProfileUpdate = useCallback((updated: SkillProfile) => {
     setProfile(updated);
@@ -62,7 +65,18 @@ const InterviewEcologyApp = () => {
         {activeView === 'mock' && <MockInterview key="mock" profile={profile} onUpdate={handleProfileUpdate} onBack={() => setActiveView('home')} />}
         {activeView === 'progress' && <ProgressTracker key="progress" profile={profile} onBack={() => setActiveView('home')} />}
         {activeView === 'memory' && <AnswerMemory key="memory" onBack={() => setActiveView('home')} />}
-        {activeView === 'stages' && <StageInterview key="stages" onBack={() => setActiveView('home')} />}
+        {activeView === 'stages' && !selectedModuleId && <StageInterview key="stages" onBack={() => setActiveView('home')} />}
+        {activeView === 'stages' && selectedModuleId && (
+          <StageInterview
+            key={`stages-m${selectedModuleId}`}
+            onBack={() => { setSelectedModuleId(null); setActiveView('module-select'); }}
+            moduleId={selectedModuleId}
+            moduleTitle={modules.find(m => m.id === selectedModuleId)?.title}
+          />
+        )}
+        {activeView === 'module-select' && (
+          <ModuleInterviewSelector key="module-select" onBack={() => setActiveView('home')} onSelect={(id: number) => { setSelectedModuleId(id); setActiveView('stages'); }} />
+        )}
       </AnimatePresence>
     </div>
   );

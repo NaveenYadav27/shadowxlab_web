@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -324,8 +324,23 @@ const AnswerReview = ({ records, stageName, onClose }: {
 };
 
 // ─── MAIN: Stage Interview System ───
-const StageInterview = ({ onBack }: { onBack: () => void }) => {
-  const [progress, setProgress] = useState<StageProgress>(loadStageProgress);
+const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void; moduleId?: number; moduleTitle?: string }) => {
+  // Use module-specific stages if moduleId provided
+  const stagesSource = React.useMemo(() => {
+    if (moduleId) {
+      const { getModuleInterviewStages } = require('@/interview-ecology/data/moduleInterviewBank');
+      return getModuleInterviewStages(moduleId) as InterviewStage[];
+    }
+    return interviewStages;
+  }, [moduleId]);
+
+  const STORAGE_KEY = moduleId ? `sxl-stage-interview-progress-m${moduleId}` : STAGE_KEY;
+  const loadModuleProgress = (): StageProgress => {
+    try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : { results: [], currentStage: 'initial_panel' }; } catch { return { results: [], currentStage: 'initial_panel' }; }
+  };
+  const saveModuleProgress = (p: StageProgress) => localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+
+  const [progress, setProgress] = useState<StageProgress>(loadModuleProgress);
   const [activeStage, setActiveStage] = useState<InterviewStage | null>(null);
   const [phase, setPhase] = useState<'overview' | 'briefing' | 'interview' | 'result' | 'review'>('overview');
   const [currentQIdx, setCurrentQIdx] = useState(0);
@@ -365,9 +380,9 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
   }, [phase, activeStage]);
 
   const isStageUnlocked = (stageId: InterviewStageId): boolean => {
-    const idx = interviewStages.findIndex(s => s.id === stageId);
+    const idx = stagesSource.findIndex(s => s.id === stageId);
     if (idx === 0) return true;
-    const prevStage = interviewStages[idx - 1];
+    const prevStage = stagesSource[idx - 1];
     const prevResult = progress.results.find(r => r.stageId === prevStage.id);
     return !!prevResult && (prevResult.verdict === 'PASSED' || prevResult.verdict === 'BORDERLINE');
   };
@@ -445,7 +460,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
         results: [...progress.results.filter(r => r.stageId !== activeStage.id), result],
       };
       setProgress(updated);
-      saveStageProgress(updated);
+      saveModuleProgress(updated);
       setPhase('result');
       setTimerActive(false);
     }
@@ -454,7 +469,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
   const resetAllProgress = () => {
     const reset: StageProgress = { results: [], currentStage: 'initial_panel' };
     setProgress(reset);
-    saveStageProgress(reset);
+    saveModuleProgress(reset);
     setActiveStage(null);
     setPhase('overview');
   };
@@ -483,15 +498,17 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
   // ─── Overview ───
   if (phase === 'overview') {
     const completedCount = progress.results.filter(r => r.verdict === 'PASSED').length;
-    const overallProgress = Math.round((completedCount / interviewStages.length) * 100);
+    const overallProgress = Math.round((completedCount / stagesSource.length) * 100);
 
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ChevronRight className="w-4 h-4 rotate-180" /></button>
           <div>
-            <h2 className="text-lg font-bold flex items-center gap-2"><Award className="w-5 h-5 text-amber-400" /> SOC Interview Pipeline</h2>
-            <p className="text-[10px] text-muted-foreground">5 Stages • All Domains • Banking, Medical, Industrial, Enterprise</p>
+            <h2 className="text-lg font-bold flex items-center gap-2"><Award className="w-5 h-5 text-amber-400" /> {moduleTitle ? `Module ${moduleId}: Interview` : 'SOC Interview Pipeline'}</h2>
+            <p className="text-[10px] text-muted-foreground">
+              {moduleTitle ? `${moduleTitle} • 5 Stages` : '5 Stages • All Domains • Banking, Medical, Industrial, Enterprise'}
+            </p>
           </div>
         </div>
 
@@ -499,7 +516,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
           <CardContent className="pt-5 pb-4 px-4">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <div className="text-2xl font-bold">{completedCount}/{interviewStages.length}</div>
+                <div className="text-2xl font-bold">{completedCount}/{stagesSource.length}</div>
                 <div className="text-[10px] text-muted-foreground">Stages Cleared</div>
               </div>
               <div className="relative w-16 h-16">
@@ -512,7 +529,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
                 <div className="absolute inset-0 flex items-center justify-center text-sm font-bold">{overallProgress}%</div>
               </div>
             </div>
-            {completedCount === interviewStages.length && (
+            {completedCount === stagesSource.length && (
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold">
                 <Trophy className="w-4 h-4" /> All Stages Cleared — Interview Ready!
               </div>
@@ -521,7 +538,7 @@ const StageInterview = ({ onBack }: { onBack: () => void }) => {
         </Card>
 
         <div className="space-y-3">
-          {interviewStages.map((stage, idx) => {
+          {stagesSource.map((stage, idx) => {
             const unlocked = isStageUnlocked(stage.id);
             const result = getStageResult(stage.id);
             const stageColor = result?.verdict === 'PASSED' ? 'border-emerald-500/40' : result?.verdict === 'BORDERLINE' ? 'border-yellow-500/40' : result ? 'border-red-500/40' : unlocked ? 'border-primary/20' : 'border-border/30';
