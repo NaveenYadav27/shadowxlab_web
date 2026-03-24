@@ -14,7 +14,11 @@ import {
 import {
   interviewStages, InterviewStage, StageQuestion, InterviewStageId,
   getNextStage, calculateStageScore, getVerdict
+import {
+  interviewStages, InterviewStage, StageQuestion, InterviewStageId,
+  getNextStage, calculateStageScore, getVerdict
 } from '@/interview-ecology/data/stageInterviewBank';
+import { getModuleInterviewStages } from '@/interview-ecology/data/moduleInterviewBank';
 
 // ─── Persistence ───
 const STAGE_KEY = 'sxl-stage-interview-progress';
