@@ -538,7 +538,7 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
         </Card>
 
         <div className="space-y-3">
-          {interviewStages.map((stage, idx) => {
+          {stagesSource.map((stage, idx) => {
             const unlocked = isStageUnlocked(stage.id);
             const result = getStageResult(stage.id);
             const stageColor = result?.verdict === 'PASSED' ? 'border-emerald-500/40' : result?.verdict === 'BORDERLINE' ? 'border-yellow-500/40' : result ? 'border-red-500/40' : unlocked ? 'border-primary/20' : 'border-border/30';
