@@ -469,7 +469,7 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
   const resetAllProgress = () => {
     const reset: StageProgress = { results: [], currentStage: 'initial_panel' };
     setProgress(reset);
-    saveStageProgress(reset);
+    saveModuleProgress(reset);
     setActiveStage(null);
     setPhase('overview');
   };
