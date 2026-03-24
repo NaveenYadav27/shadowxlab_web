@@ -324,8 +324,23 @@ const AnswerReview = ({ records, stageName, onClose }: {
 };
 
 // ─── MAIN: Stage Interview System ───
-const StageInterview = ({ onBack }: { onBack: () => void }) => {
-  const [progress, setProgress] = useState<StageProgress>(loadStageProgress);
+const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void; moduleId?: number; moduleTitle?: string }) => {
+  // Use module-specific stages if moduleId provided
+  const stagesSource = React.useMemo(() => {
+    if (moduleId) {
+      const { getModuleInterviewStages } = require('@/interview-ecology/data/moduleInterviewBank');
+      return getModuleInterviewStages(moduleId) as InterviewStage[];
+    }
+    return interviewStages;
+  }, [moduleId]);
+
+  const STORAGE_KEY = moduleId ? `sxl-stage-interview-progress-m${moduleId}` : STAGE_KEY;
+  const loadModuleProgress = (): StageProgress => {
+    try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : { results: [], currentStage: 'initial_panel' }; } catch { return { results: [], currentStage: 'initial_panel' }; }
+  };
+  const saveModuleProgress = (p: StageProgress) => localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+
+  const [progress, setProgress] = useState<StageProgress>(loadModuleProgress);
   const [activeStage, setActiveStage] = useState<InterviewStage | null>(null);
   const [phase, setPhase] = useState<'overview' | 'briefing' | 'interview' | 'result' | 'review'>('overview');
   const [currentQIdx, setCurrentQIdx] = useState(0);
