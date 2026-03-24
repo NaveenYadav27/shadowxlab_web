@@ -16,6 +16,12 @@ import StageInterview from '@/interview-ecology/components/StageInterview';
 import { Scenario, getScenarioForLevel } from '@/interview-ecology/data/scenarioBank';
 import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
 import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
+import { modules } from '@/data/modules';
+import { hasModuleQuestions } from '@/interview-ecology/data/moduleInterviewBank';
+import StageInterview from '@/interview-ecology/components/StageInterview';
+import { Scenario, getScenarioForLevel } from '@/interview-ecology/data/scenarioBank';
+import { interviewerPersonalities, InterviewerPersonality, getRandomInterjection, getInterviewerReaction } from '@/interview-ecology/data/interviewerScripts';
+import { SkillProfile, loadProfile, saveProfile, updateSkill, shouldUpgradeLevel, upgradeLevel, resetProfile, getWeakCategory } from '@/interview-ecology/engine/skillTracker';
 
 // ─── Answer Memory ───
 interface AnswerRecord {
