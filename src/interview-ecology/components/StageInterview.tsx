@@ -329,7 +329,6 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
   // Use module-specific stages if moduleId provided
   const stagesSource = React.useMemo(() => {
     if (moduleId) {
-      const { getModuleInterviewStages } = require('@/interview-ecology/data/moduleInterviewBank');
       return getModuleInterviewStages(moduleId) as InterviewStage[];
     }
     return interviewStages;
