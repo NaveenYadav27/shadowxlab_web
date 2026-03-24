@@ -498,15 +498,17 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
   // ─── Overview ───
   if (phase === 'overview') {
     const completedCount = progress.results.filter(r => r.verdict === 'PASSED').length;
-    const overallProgress = Math.round((completedCount / interviewStages.length) * 100);
+    const overallProgress = Math.round((completedCount / stagesSource.length) * 100);
 
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="p-4 pb-24 max-w-lg mx-auto space-y-4">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="p-2 rounded-lg hover:bg-muted"><ChevronRight className="w-4 h-4 rotate-180" /></button>
           <div>
-            <h2 className="text-lg font-bold flex items-center gap-2"><Award className="w-5 h-5 text-amber-400" /> SOC Interview Pipeline</h2>
-            <p className="text-[10px] text-muted-foreground">5 Stages • All Domains • Banking, Medical, Industrial, Enterprise</p>
+            <h2 className="text-lg font-bold flex items-center gap-2"><Award className="w-5 h-5 text-amber-400" /> {moduleTitle ? `Module ${moduleId}: Interview` : 'SOC Interview Pipeline'}</h2>
+            <p className="text-[10px] text-muted-foreground">
+              {moduleTitle ? `${moduleTitle} • 5 Stages` : '5 Stages • All Domains • Banking, Medical, Industrial, Enterprise'}
+            </p>
           </div>
         </div>
 
@@ -514,7 +516,7 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
           <CardContent className="pt-5 pb-4 px-4">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <div className="text-2xl font-bold">{completedCount}/{interviewStages.length}</div>
+                <div className="text-2xl font-bold">{completedCount}/{stagesSource.length}</div>
                 <div className="text-[10px] text-muted-foreground">Stages Cleared</div>
               </div>
               <div className="relative w-16 h-16">
