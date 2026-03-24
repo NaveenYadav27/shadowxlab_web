@@ -6,6 +6,7 @@
 
 import { MCQOption } from './questionBank';
 import { InterviewStageId, StageQuestion, InterviewStage, StageInterviewer } from './stageInterviewBank';
+import { modules4to19InterviewBank } from './modules4to19InterviewBank';
 
 // ─── Stage interviewer templates (reused across modules) ───
 const STAGE_INTERVIEWERS: Record<InterviewStageId, StageInterviewer[]> = {
@@ -633,6 +634,7 @@ export const moduleInterviewBank: ModuleQuestionBank = {
       },
     ],
   },
+  ...modules4to19InterviewBank,
 };
 
 // ─── Generate module interview stages from the bank ───
@@ -669,8 +671,8 @@ export const getModuleInterviewStages = (moduleId: number): InterviewStage[] => 
 
 // ─── Default stages for modules without specific banks ───
 function getDefaultModuleStages(moduleId: number): InterviewStage[] {
-  // For modules 4-19 without detailed banks, pull from the general stageInterviewBank
-  // but tag them with module context
+  // For any module without a dedicated bank, pull from the general stageInterviewBank
+  // and tag them with module context
   const { interviewStages } = require('./stageInterviewBank');
   return (interviewStages as InterviewStage[]).map(stage => ({
     ...stage,
