@@ -115,7 +115,7 @@ const InterviewEcologyApp = () => {
 // ─────── HOME DASHBOARD ───────
 const HomeDashboard = ({ profile, onNavigate, onReset }: {
   profile: SkillProfile;
-  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages') => void;
+  onNavigate: (view: 'practice' | 'scenario' | 'mock' | 'progress' | 'memory' | 'stages' | 'module-select') => void;
   onReset: () => void;
 }) => {
   const [selectedLevel, setSelectedLevel] = useState<UserLevel>(profile.level);
@@ -216,6 +216,17 @@ const HomeDashboard = ({ profile, onNavigate, onReset }: {
         <div className="text-left flex-1">
           <div className="text-sm font-semibold">🎯 Full Interview Pipeline</div>
           <div className="text-[10px] text-muted-foreground">5 Stages: Panel → Team Lead → Manager → CISO → HR (45 min each)</div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </motion.button>
+
+      {/* Module-Specific Interviews */}
+      <motion.button whileTap={{ scale: 0.97 }} onClick={() => onNavigate('module-select')}
+        className="w-full flex items-center gap-3 p-4 rounded-xl border-2 border-cyan-500/30 bg-gradient-to-r from-cyan-500/5 to-transparent hover:border-cyan-500/50 transition-all">
+        <BookOpen className="w-6 h-6 text-cyan-400" />
+        <div className="text-left flex-1">
+          <div className="text-sm font-semibold">📚 Module Interviews</div>
+          <div className="text-[10px] text-muted-foreground">19 SOC Modules × 5 Interview Stages each</div>
         </div>
         <ChevronRight className="w-4 h-4 text-muted-foreground" />
       </motion.button>

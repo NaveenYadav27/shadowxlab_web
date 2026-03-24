@@ -15,6 +15,7 @@ import {
   interviewStages, InterviewStage, StageQuestion, InterviewStageId,
   getNextStage, calculateStageScore, getVerdict
 } from '@/interview-ecology/data/stageInterviewBank';
+import { getModuleInterviewStages } from '@/interview-ecology/data/moduleInterviewBank';
 
 // ─── Persistence ───
 const STAGE_KEY = 'sxl-stage-interview-progress';
@@ -328,7 +329,6 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
   // Use module-specific stages if moduleId provided
   const stagesSource = React.useMemo(() => {
     if (moduleId) {
-      const { getModuleInterviewStages } = require('@/interview-ecology/data/moduleInterviewBank');
       return getModuleInterviewStages(moduleId) as InterviewStage[];
     }
     return interviewStages;
