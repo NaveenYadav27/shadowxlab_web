@@ -380,9 +380,9 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
   }, [phase, activeStage]);
 
   const isStageUnlocked = (stageId: InterviewStageId): boolean => {
-    const idx = interviewStages.findIndex(s => s.id === stageId);
+    const idx = stagesSource.findIndex(s => s.id === stageId);
     if (idx === 0) return true;
-    const prevStage = interviewStages[idx - 1];
+    const prevStage = stagesSource[idx - 1];
     const prevResult = progress.results.find(r => r.stageId === prevStage.id);
     return !!prevResult && (prevResult.verdict === 'PASSED' || prevResult.verdict === 'BORDERLINE');
   };
