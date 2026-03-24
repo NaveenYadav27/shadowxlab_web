@@ -460,7 +460,7 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
         results: [...progress.results.filter(r => r.stageId !== activeStage.id), result],
       };
       setProgress(updated);
-      saveStageProgress(updated);
+      saveModuleProgress(updated);
       setPhase('result');
       setTimerActive(false);
     }
