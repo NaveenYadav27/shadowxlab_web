@@ -529,7 +529,7 @@ const StageInterview = ({ onBack, moduleId, moduleTitle }: { onBack: () => void;
                 <div className="absolute inset-0 flex items-center justify-center text-sm font-bold">{overallProgress}%</div>
               </div>
             </div>
-            {completedCount === interviewStages.length && (
+            {completedCount === stagesSource.length && (
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold">
                 <Trophy className="w-4 h-4" /> All Stages Cleared — Interview Ready!
               </div>
