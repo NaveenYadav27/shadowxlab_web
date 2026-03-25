@@ -124,12 +124,12 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
           <SidebarItem id="company-portal" label="Overview" icon={<Building2 className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} />
           <SidebarItem id="soc-operations" label="SOC Operations" icon={<Eye className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('soc-operations')}
             trailing={<span className="w-2 h-2 rounded-full bg-success animate-pulse" />} />
           <SidebarItem id="network-lab" label="Network Lab" icon={<Network className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange} />
+            active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('network-lab')} />
           <SidebarItem id="policies" label="Policies" icon={<FileText className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('policies')}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">12</Badge>} />
         </div>
 
