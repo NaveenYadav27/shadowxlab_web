@@ -348,7 +348,7 @@ export const BLOCKCHAIN_SECURITY_QUESTIONS: RoleQuestionTemplate[] = [
       const cfg = getExperienceConfig(level);
       const id = `bc-sec-regulatory-${level}`;
       return {
-        id, category: 'governance', difficulty: Math.min(cfg.difficultyRange[1], 9),
+        id, category: 'strategic', difficulty: Math.min(cfg.difficultyRange[1], 9),
         timeLimit: Math.round(90 * cfg.timeMultiplier), domain: 'enterprise',
         question: cfg.questionDepth === 'operational'
           ? 'Your organization operates a DeFi protocol that falls under upcoming MiCA (Markets in Crypto-Assets) regulation. The compliance team says smart contracts can\'t be "compliant" because they\'re immutable. How do you bridge this gap?'
