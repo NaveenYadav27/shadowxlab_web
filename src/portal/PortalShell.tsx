@@ -6,6 +6,7 @@ import { Navigate, Routes, Route } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { useAnalystRole } from '@/hooks/useAnalystRole';
+import { useDemoAccess } from '@/components/demo/DemoAccessProvider';
 import { tierToSOCRole } from './usePortalRedirect';
 import { PORTAL_CONFIGS, type SOCRole } from './types';
 import { PortalLayout } from './PortalLayout';
