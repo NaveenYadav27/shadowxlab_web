@@ -141,6 +141,21 @@ export const courses: Record<CourseCode, Course> = {
     estimatedHours: 40,
     prerequisites: ['soc'],
     certificationAlignment: ['CompTIA CySA+', 'GIAC GSOM']
+  },
+  enterprise_ops: {
+    code: 'enterprise_ops',
+    name: 'Enterprise Operations',
+    shortName: 'Enterprise OPS',
+    description: 'Full-stack enterprise simulation covering ITSM, GRC, VAPT, SOC Operations, and organizational security. Hands-on with ServiceNow-style workflows, risk registers, audit management, and cross-department incident coordination.',
+    tagline: 'Enterprise Security Operations Mastery',
+    icon: 'Building2',
+    color: 'indigo',
+    isActive: true,
+    moduleCount: 20,
+    labCount: 80,
+    estimatedHours: 140,
+    prerequisites: ['soc'],
+    certificationAlignment: ['ITIL 4', 'ISO 27001 Lead Auditor', 'CISM', 'CRISC']
   }
 };
 
