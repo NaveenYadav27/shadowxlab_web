@@ -37,6 +37,7 @@ export function EOPSInterview() {
   // Pipeline state — persists across stages
   const [stageResults, setStageResults] = useState<Record<string, StageResult>>({});
   const [pipelineActive, setPipelineActive] = useState(false);
+  const [roundStartTime, setRoundStartTime] = useState(Date.now());
 
   const startStage = useCallback((stage: InterviewStageId) => {
     setActiveStage(stage);
