@@ -45,8 +45,33 @@ export function EOPSInterview() {
     setAnswers({});
     setSelectedOption(null);
     setShowExplanation(false);
+    setRoundStartTime(Date.now());
     setView('stage');
   }, []);
+
+  const handleTimeUp = useCallback(() => {
+    // Auto-submit current answer if selected, then go to results
+    const correctCount = Object.values(answers).filter(a => a.correct).length;
+    const totalCount = stageQuestions.length;
+    const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    const wrongQIds = Object.entries(answers).filter(([, a]) => !a.correct).map(([id]) => id);
+    const answeredCorrectIds = Object.entries(answers).filter(([, a]) => a.correct).map(([id]) => id);
+    const unansweredQs = stageQuestions.filter(q => !answers[q.id]);
+    const weakCategories = [...new Set([
+      ...stageQuestions.filter(q => wrongQIds.includes(q.id)).map(q => q.category),
+      ...unansweredQs.map(q => q.category),
+    ])];
+    const result: StageResult = {
+      score: correctCount,
+      total: totalCount,
+      pct,
+      passed: pct >= PASS_THRESHOLD,
+      answers: { ...answers },
+      weakCategories,
+    };
+    setStageResults(prev => ({ ...prev, [activeStage!]: result }));
+    setView('results');
+  }, [answers, stageQuestions, activeStage]);
 
   const startPipeline = useCallback(() => {
     setStageResults({});
