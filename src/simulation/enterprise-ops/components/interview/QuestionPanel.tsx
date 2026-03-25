@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
 import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
@@ -8,10 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { STAGE_DISPLAY } from './OverviewPanel';
-import { ChevronRight, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
+import { ChevronRight, CheckCircle, XCircle, ArrowRight, Timer, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const STAGE_ORDER: InterviewStageId[] = ['initial_panel', 'team_leader', 'manager', 'ciso', 'hr'];
+const ROUND_TIME_SECONDS = 30 * 60; // 30 minutes per round
 
 interface QuestionPanelProps {
   question: StageQuestion;
@@ -27,6 +28,8 @@ interface QuestionPanelProps {
   onBack: () => void;
   pipelineActive: boolean;
   stageResults: Record<string, StageResult>;
+  roundStartTime: number; // timestamp when the round started
+  onTimeUp: () => void;
 }
 
 export function QuestionPanel({
@@ -34,12 +37,35 @@ export function QuestionPanel({
   selectedOption, showExplanation,
   onSelect, onSubmit, onNext, onBack,
   pipelineActive, stageResults,
+  roundStartTime, onTimeUp,
 }: QuestionPanelProps) {
   const display = STAGE_DISPLAY[stage];
   const levelConfig = getExperienceConfig(level);
-
-  // Mini pipeline progress bar
   const stageIdx = STAGE_ORDER.indexOf(stage);
+
+  // Round timer
+  const [timeRemaining, setTimeRemaining] = useState(ROUND_TIME_SECONDS);
+  const timeWarning = timeRemaining <= 300; // 5 min warning
+  const timeCritical = timeRemaining <= 60; // 1 min critical
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - roundStartTime) / 1000);
+      const remaining = Math.max(0, ROUND_TIME_SECONDS - elapsed);
+      setTimeRemaining(remaining);
+      if (remaining <= 0) {
+        clearInterval(interval);
+        onTimeUp();
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [roundStartTime, onTimeUp]);
+
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
 
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
@@ -53,6 +79,31 @@ export function QuestionPanel({
           <Badge variant="secondary" className={cn("text-[10px]", levelConfig.color)}>{levelConfig.label}</Badge>
           <Badge variant="outline" className="text-[10px]">{index + 1}/{total}</Badge>
         </div>
+      </div>
+
+      {/* Round Timer */}
+      <div className={cn(
+        "flex items-center justify-between px-3 py-2 rounded-lg border transition-all",
+        timeCritical ? "border-destructive/50 bg-destructive/10 animate-pulse"
+        : timeWarning ? "border-warning/50 bg-warning/10"
+        : "border-border/50 bg-card/50"
+      )}>
+        <div className="flex items-center gap-2">
+          <Timer className={cn("w-4 h-4", timeCritical ? "text-destructive" : timeWarning ? "text-warning" : "text-muted-foreground")} />
+          <span className={cn("text-sm font-mono font-bold", timeCritical ? "text-destructive" : timeWarning ? "text-warning" : "text-foreground")}>
+            {formatTime(timeRemaining)}
+          </span>
+          <span className="text-[10px] text-muted-foreground">remaining</span>
+        </div>
+        {timeCritical && (
+          <div className="flex items-center gap-1">
+            <AlertTriangle className="w-3.5 h-3.5 text-destructive" />
+            <span className="text-[10px] text-destructive font-semibold">TIME RUNNING OUT</span>
+          </div>
+        )}
+        {timeWarning && !timeCritical && (
+          <span className="text-[10px] text-warning font-medium">5 minutes remaining</span>
+        )}
       </div>
 
       {/* Mini pipeline indicator */}
@@ -106,14 +157,17 @@ export function QuestionPanel({
               )}
             >
               <div className="flex items-start gap-3">
-                {showExplanation && opt.isCorrect ? <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
-                : showExplanation && isSelected && !opt.isCorrect ? <XCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
-                : <div className={cn("w-4 h-4 rounded-full border-2 mt-0.5 shrink-0", isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/30')} />
-                }
-                <span>{opt.label}</span>
+                <div className="flex items-center gap-2 shrink-0 mt-0.5">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase w-3">{opt.id}.</span>
+                  {showExplanation && opt.isCorrect ? <CheckCircle className="w-4 h-4 text-emerald-400" />
+                  : showExplanation && isSelected && !opt.isCorrect ? <XCircle className="w-4 h-4 text-red-400" />
+                  : <div className={cn("w-4 h-4 rounded-full border-2", isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/30')} />
+                  }
+                </div>
+                <span className="leading-relaxed">{opt.label}</span>
               </div>
               {showExplanation && (isSelected || opt.isCorrect) && (
-                <p className="text-xs text-muted-foreground mt-2 ml-7">{opt.explanation}</p>
+                <p className="text-xs text-muted-foreground mt-2 ml-9 leading-relaxed">{opt.explanation}</p>
               )}
             </button>
           );

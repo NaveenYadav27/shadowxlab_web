@@ -37,6 +37,7 @@ export function EOPSInterview() {
   // Pipeline state — persists across stages
   const [stageResults, setStageResults] = useState<Record<string, StageResult>>({});
   const [pipelineActive, setPipelineActive] = useState(false);
+  const [roundStartTime, setRoundStartTime] = useState(Date.now());
 
   const startStage = useCallback((stage: InterviewStageId) => {
     setActiveStage(stage);
@@ -44,8 +45,33 @@ export function EOPSInterview() {
     setAnswers({});
     setSelectedOption(null);
     setShowExplanation(false);
+    setRoundStartTime(Date.now());
     setView('stage');
   }, []);
+
+  const handleTimeUp = useCallback(() => {
+    if (!activeStage) return;
+    const sq = activeStage ? ctx.questionsByStage[activeStage] : [];
+    const correctCount = Object.values(answers).filter(a => a.correct).length;
+    const totalCount = sq.length;
+    const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    const wrongQIds = Object.entries(answers).filter(([, a]) => !a.correct).map(([id]) => id);
+    const unansweredQs = sq.filter(q => !answers[q.id]);
+    const weakCategories = [...new Set([
+      ...sq.filter(q => wrongQIds.includes(q.id)).map(q => q.category),
+      ...unansweredQs.map(q => q.category),
+    ])];
+    const result: StageResult = {
+      score: correctCount,
+      total: totalCount,
+      pct,
+      passed: pct >= PASS_THRESHOLD,
+      answers: { ...answers },
+      weakCategories,
+    };
+    setStageResults(prev => ({ ...prev, [activeStage!]: result }));
+    setView('results');
+  }, [answers, activeStage, ctx.questionsByStage]);
 
   const startPipeline = useCallback(() => {
     setStageResults({});
@@ -192,6 +218,8 @@ export function EOPSInterview() {
             onBack={handleBackToOverview}
             pipelineActive={pipelineActive}
             stageResults={stageResults}
+            roundStartTime={roundStartTime}
+            onTimeUp={handleTimeUp}
           />
         )}
         {view === 'results' && activeStage && (
