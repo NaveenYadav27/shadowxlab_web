@@ -164,25 +164,25 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
           <SectionLabel color="text-muted-foreground">Learning</SectionLabel>
           
           <SidebarItem id="itsm-course" label="ITSM Course" icon={<GraduationCap className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">6 modules</Badge>} />
           <SidebarItem id="grc-course" label="GRC Course" icon={<Shield className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">5 modules</Badge>} />
           <SidebarItem id="vr-course" label="VR Course" icon={<ShieldAlert className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">6 modules</Badge>} />
           <SidebarItem id="blockchain-course" label="Blockchain Security" icon={<Layers className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-warning border-warning/30">18 mod</Badge>} />
           <SidebarItem id="labs" label="Quick Labs" icon={<BookOpen className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Sparkles className="w-3 h-3 text-warning" />} />
           <SidebarItem id="role-explorer" label="Role Explorer" icon={<GraduationCap className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-primary border-primary/30">New</Badge>} />
           <SidebarItem id="interview-ecology" label="Interview Prep" icon={<MessageSquare className="w-4 h-4" />}
-            active={activeView} onClick={onViewChange}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-warning border-warning/30">19 mod</Badge>} />
         </div>
 
