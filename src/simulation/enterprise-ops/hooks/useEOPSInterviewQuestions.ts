@@ -784,6 +784,7 @@ export function useEOPSInterviewQuestions(
   experienceLevel: ExperienceLevel = 'junior',
   careerRoleDomains?: string[],
   careerRoleName?: string,
+  careerRoleId?: string,
 ): EOPSInterviewContext {
   const {
     currentRole, currentEnvironment,
@@ -793,10 +794,20 @@ export function useEOPSInterviewQuestions(
 
   return useMemo(() => {
     const allQuestions: StageQuestion[] = [];
-    // Use career role domains if provided, otherwise fall back to EOPS role
     const domains = careerRoleDomains || ROLE_DOMAINS[currentRole] || ['itsm'];
     const effectiveRole = careerRoleName || currentRole;
 
+    // ═══ PRIORITY 1: Role-specific dynamic questions (unique per career role) ═══
+    if (careerRoleId) {
+      const enterpriseState = {
+        incidents, vulnerabilities, risks, changeRequests,
+        auditFindings, vendorRisks, configurationItems,
+      };
+      const roleQuestions = generateRoleSpecificQuestions(careerRoleId, experienceLevel, enterpriseState);
+      allQuestions.push(...roleQuestions);
+    }
+
+    // ═══ PRIORITY 2: Domain-matched contextual questions (from enterprise state) ═══
     if (domains.some(d => ['itsm', 'incident_triage', 'incident_response', 'soc', 'cross_team', 'basic_tickets'].includes(d))) {
       allQuestions.push(...generateIncidentQuestions(incidents, effectiveRole, experienceLevel));
     }
@@ -820,11 +831,19 @@ export function useEOPSInterviewQuestions(
     // Always add behavioral/HR questions
     allQuestions.push(...generateBehavioralQuestions(effectiveRole, experienceLevel));
 
+    // ═══ Deduplicate by question ID ═══
+    const seen = new Set<string>();
+    const uniqueQuestions = allQuestions.filter(q => {
+      if (seen.has(q.id)) return false;
+      seen.add(q.id);
+      return true;
+    });
+
     const questionsByStage: Record<InterviewStageId, StageQuestion[]> = {
       initial_panel: [], team_leader: [], manager: [], ciso: [], hr: [],
     };
 
-    allQuestions.forEach(q => {
+    uniqueQuestions.forEach(q => {
       const stage = assignToStage(q, effectiveRole, experienceLevel);
       questionsByStage[stage].push(q);
     });
@@ -832,8 +851,9 @@ export function useEOPSInterviewQuestions(
     // Ensure minimum 5 questions per stage (add fallbacks)
     const stages: InterviewStageId[] = ['initial_panel', 'team_leader', 'manager', 'ciso', 'hr'];
     stages.forEach(stage => {
-      if (questionsByStage[stage].length > 0 && questionsByStage[stage].length < 5) {
-        const fallbacks = generateFallbackQuestions(stage, experienceLevel, questionsByStage[stage].length);
+      if (questionsByStage[stage].length < 5) {
+        const needed = 5 - questionsByStage[stage].length;
+        const fallbacks = generateFallbackQuestions(stage, experienceLevel, needed);
         questionsByStage[stage].push(...fallbacks);
       }
     });
@@ -856,5 +876,5 @@ export function useEOPSInterviewQuestions(
         openFindings: auditFindings.filter(f => f.status === 'open').length,
       },
     };
-  }, [currentRole, currentEnvironment, experienceLevel, careerRoleDomains, careerRoleName, incidents, changeRequests, risks, auditFindings, vulnerabilities, vendorRisks, configurationItems]);
+  }, [currentRole, currentEnvironment, experienceLevel, careerRoleDomains, careerRoleName, careerRoleId, incidents, changeRequests, risks, auditFindings, vulnerabilities, vendorRisks, configurationItems]);
 }
