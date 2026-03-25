@@ -41,6 +41,7 @@ export function ResultsPanel({
 }: ResultsPanelProps) {
   const display = STAGE_DISPLAY[stage];
   const levelConfig = getExperienceConfig(level);
+  const careerRole = careerRoleId ? getCareerRole(careerRoleId) : undefined;
   const { score, total, pct, passed, answers } = result;
   const grade = pct >= 90 ? 'A' : pct >= 75 ? 'B' : pct >= 60 ? 'C' : pct >= 40 ? 'D' : 'F';
   const gradeColor = pct >= 75 ? 'text-emerald-400' : pct >= 60 ? 'text-warning' : 'text-destructive';
