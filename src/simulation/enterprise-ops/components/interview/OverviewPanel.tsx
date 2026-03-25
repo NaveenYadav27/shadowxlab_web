@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { LevelSelector } from './LevelSelector';
+import { CareerRoleSelector } from './CareerRoleSelector';
 import {
   Shield, AlertTriangle, Target, ChevronRight, Users,
   Clock, Brain, Zap, Activity, Bug, Scale, GitBranch, BarChart3,
@@ -36,11 +37,14 @@ interface OverviewPanelProps {
   stageResults: Record<string, StageResult>;
   pipelineActive: boolean;
   onResetPipeline: () => void;
+  selectedCareerRole: string | null;
+  onSelectCareerRole: (roleId: string | null) => void;
 }
 
 export function OverviewPanel({
   ctx, selectedLevel, onSelectLevel, onStartStage,
   onStartPipeline, stageResults, pipelineActive, onResetPipeline,
+  selectedCareerRole, onSelectCareerRole,
 }: OverviewPanelProps) {
   const { liveStats, roleName, environment, questionsByStage, totalQuestions } = ctx;
   const levelConfig = getExperienceConfig(selectedLevel);
