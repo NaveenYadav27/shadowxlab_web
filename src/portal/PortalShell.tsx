@@ -29,11 +29,12 @@ interface PortalShellProps {
 export const PortalShell = ({ requiredRole }: PortalShellProps) => {
   const { user, loading: authLoading, isAdmin, roleFetched, roleLoading } = useAuth();
   const { tier, loading: analystLoading } = useAnalystRole();
+  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
   const isRoot = isRootSuperAdmin(user?.email);
 
   const stillLoading = authLoading || roleLoading || !roleFetched || analystLoading;
 
-  if (stillLoading) {
+  if (stillLoading && !isDemoMode) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-3">
@@ -44,7 +45,11 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
     );
   }
 
-  if (!user) {
+  // Demo mode bypass
+  if (!user && isDemoMode && !demoExpired) {
+    startDemo();
+    // Fall through to render routes without role checks
+  } else if (!user) {
     return <Navigate to="/signin" replace />;
   }
 
