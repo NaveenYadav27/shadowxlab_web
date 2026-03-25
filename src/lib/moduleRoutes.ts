@@ -12,6 +12,7 @@ export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | '
 // CEH: 301–312 (reserved)
 // ITSM: 401–410
 export const getCourseFromModuleId = (moduleId: number): CourseType => {
+  if (moduleId >= 601 && moduleId <= 699) return 'blockchain';
   if (moduleId >= 501 && moduleId <= 599) return 'linux';
   if (moduleId >= 401 && moduleId <= 499) return 'itsm';
   if (moduleId >= 301 && moduleId <= 399) return 'ceh';

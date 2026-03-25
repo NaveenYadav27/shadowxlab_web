@@ -194,6 +194,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-orange-400',
       border: 'border-orange-500/30',
       glow: 'shadow-orange-500/20'
+    },
+    blockchain: {
+      bg: 'bg-amber-500/10',
+      text: 'text-amber-300',
+      border: 'border-amber-500/30',
+      glow: 'shadow-amber-500/20'
     }
   };
   return colorMap[code];
