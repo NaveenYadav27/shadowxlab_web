@@ -144,6 +144,8 @@ export const useCourseEnrollment = (): UseCourseEnrollmentReturn => {
       if (courseCode === 'ceh' && (moduleId < 301 || moduleId > 312)) return false;
       if (courseCode === 'itsm' && (moduleId < 401 || moduleId > 410)) return false;
       if (courseCode === 'linux' && (moduleId < 501 || moduleId > 510)) return false;
+      if (courseCode === 'blockchain' && (moduleId < 601 || moduleId > 618)) return false;
+      if (courseCode === 'enterprise_ops' && (moduleId < 701 || moduleId > 720)) return false;
       return true;
     }
 
@@ -176,6 +178,8 @@ export const getCourseFromModuleId = (moduleId: number): CourseCode | null => {
   if (moduleId >= 301 && moduleId <= 312) return 'ceh';
   if (moduleId >= 401 && moduleId <= 410) return 'itsm';
   if (moduleId >= 501 && moduleId <= 510) return 'linux';
+  if (moduleId >= 601 && moduleId <= 618) return 'blockchain';
+  if (moduleId >= 701 && moduleId <= 720) return 'enterprise_ops';
   return null;
 };
 

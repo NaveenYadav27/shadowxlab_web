@@ -3,7 +3,7 @@
 // Determines correct route based on module ID ranges
 // ================================================================
 
-export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'blockchain' | 'unknown';
+export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'blockchain' | 'enterprise_ops' | 'unknown';
 
 // ID ranges (documented across the codebase)
 // SOC: 1–19 (historically small IDs)
@@ -12,6 +12,7 @@ export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | '
 // CEH: 301–312 (reserved)
 // ITSM: 401–410
 export const getCourseFromModuleId = (moduleId: number): CourseType => {
+  if (moduleId >= 701 && moduleId <= 799) return 'enterprise_ops';
   if (moduleId >= 601 && moduleId <= 699) return 'blockchain';
   if (moduleId >= 501 && moduleId <= 599) return 'linux';
   if (moduleId >= 401 && moduleId <= 499) return 'itsm';

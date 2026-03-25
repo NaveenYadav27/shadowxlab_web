@@ -39,6 +39,7 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
   linux: <Target className="w-5 h-5" />,
   cyberops: <Shield className="w-5 h-5" />,
   blockchain: <Shield className="w-5 h-5" />,
+  enterprise_ops: <Shield className="w-5 h-5" />,
 };
 
 const Curriculum = () => {

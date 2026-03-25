@@ -3,7 +3,7 @@
 // Course type definitions and enrollment utilities
 // ================================================================
 
-export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops' | 'blockchain';
+export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops' | 'blockchain' | 'enterprise_ops';
 
 export interface Course {
   code: CourseCode;
@@ -141,6 +141,21 @@ export const courses: Record<CourseCode, Course> = {
     estimatedHours: 40,
     prerequisites: ['soc'],
     certificationAlignment: ['CompTIA CySA+', 'GIAC GSOM']
+  },
+  enterprise_ops: {
+    code: 'enterprise_ops',
+    name: 'Enterprise Operations',
+    shortName: 'Enterprise OPS',
+    description: 'Full-stack enterprise simulation covering ITSM, GRC, VAPT, SOC Operations, and organizational security. Hands-on with ServiceNow-style workflows, risk registers, audit management, and cross-department incident coordination.',
+    tagline: 'Enterprise Security Operations Mastery',
+    icon: 'Building2',
+    color: 'indigo',
+    isActive: true,
+    moduleCount: 20,
+    labCount: 80,
+    estimatedHours: 140,
+    prerequisites: ['soc'],
+    certificationAlignment: ['ITIL 4', 'ISO 27001 Lead Auditor', 'CISM', 'CRISC']
   }
 };
 
@@ -200,6 +215,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-amber-300',
       border: 'border-amber-500/30',
       glow: 'shadow-amber-500/20'
+    },
+    enterprise_ops: {
+      bg: 'bg-indigo-500/10',
+      text: 'text-indigo-400',
+      border: 'border-indigo-500/30',
+      glow: 'shadow-indigo-500/20'
     }
   };
   return colorMap[code];
