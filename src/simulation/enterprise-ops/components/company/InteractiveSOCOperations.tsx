@@ -6,11 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import {
   Shield, Activity, Zap, Radio, AlertTriangle, CheckCircle, XCircle,
   Search, Clock, Radar, ChevronRight, ChevronDown, Eye, Target,
-  Terminal, Play, Copy, FileText, ArrowRight, X, Crosshair
+  Terminal, Play, Copy, FileText, ArrowRight, X, Crosshair,
+  ExternalLink, RefreshCw, Globe, Server, Lock, Wifi, Database,
+  MonitorSmartphone, Fingerprint, BarChart3, TrendingUp, Hash
 } from 'lucide-react';
 
 const severityColors: Record<string, string> = {
@@ -36,6 +39,171 @@ const eventIcons: Record<string, React.ReactNode> = {
   resolved: <CheckCircle className="w-4 h-4 text-success" />,
 };
 
+// Tool deep-dive data
+function getToolDeepDive(name: string) {
+  const toolData: Record<string, { icon: React.ReactNode; eventsPerDay: string; avgLatency: string; workflowRole: string; capabilities: string[]; integrations: string[]; mitreCoverage: string[] }> = {
+    'Splunk Enterprise': {
+      icon: <Database className="w-4 h-4 text-primary" />,
+      eventsPerDay: '2.4M', avgLatency: '< 200ms',
+      workflowRole: 'Central SIEM platform for log aggregation, real-time correlation, alerting, and forensic search. Primary tool for L1 triage and L2 investigation.',
+      capabilities: ['Real-time log correlation', 'Custom detection rules (SPL)', 'Dashboard & visualization', 'Automated alerting pipelines', 'Forensic timeline analysis', 'Compliance reporting'],
+      integrations: ['CrowdStrike Falcon', 'Palo Alto NGFW', 'Cisco Umbrella', 'Cortex XSOAR', 'Okta', 'CyberArk'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1110 Brute Force', 'T1059 Command Scripting', 'T1021 Remote Services', 'T1071 Application Layer Protocol'],
+    },
+    'CrowdStrike Falcon': {
+      icon: <MonitorSmartphone className="w-4 h-4 text-primary" />,
+      eventsPerDay: '1.8M', avgLatency: '< 50ms',
+      workflowRole: 'EDR platform for endpoint detection, response, and threat hunting. Provides process-level visibility and real-time containment capabilities.',
+      capabilities: ['Process tree visualization', 'Real-time endpoint isolation', 'IOC sweep across fleet', 'Behavioral detection (ML)', 'Threat graph analysis', 'Automated containment'],
+      integrations: ['Splunk Enterprise', 'Cortex XSOAR', 'VirusTotal', 'MITRE ATT&CK', 'ServiceNow'],
+      mitreCoverage: ['T1059.001 PowerShell', 'T1053 Scheduled Tasks', 'T1003 Credential Dumping', 'T1547 Boot Autostart', 'T1055 Process Injection'],
+    },
+    'Palo Alto Cortex XSOAR': {
+      icon: <Zap className="w-4 h-4 text-warning" />,
+      eventsPerDay: '450K', avgLatency: '< 300ms',
+      workflowRole: 'SOAR platform for automated incident response playbooks, case management, and cross-tool orchestration.',
+      capabilities: ['Visual playbook builder', 'Automated enrichment', 'Case management', 'War room collaboration', 'Cross-tool orchestration', 'SLA tracking'],
+      integrations: ['Splunk', 'CrowdStrike', 'VirusTotal', 'Qualys', 'Okta', 'ServiceNow', 'Jira'],
+      mitreCoverage: ['Automated response across all tactics', 'Playbook-driven containment', 'Enrichment for any technique'],
+    },
+    'Palo Alto PA-5260': {
+      icon: <Wifi className="w-4 h-4 text-primary" />,
+      eventsPerDay: '3.1M', avgLatency: '< 5ms',
+      workflowRole: 'Next-generation firewall at network perimeter. Provides deep packet inspection, SSL decryption, URL filtering, and threat prevention.',
+      capabilities: ['Deep packet inspection', 'SSL/TLS decryption', 'URL filtering', 'IPS/IDS signatures', 'DNS sinkholing', 'Zone-based segmentation'],
+      integrations: ['Splunk Enterprise', 'Cortex XSOAR', 'Panorama', 'WildFire', 'AutoFocus'],
+      mitreCoverage: ['T1071 App Layer Protocol', 'T1572 Protocol Tunneling', 'T1090 Proxy', 'T1567 Exfiltration Over Web'],
+    },
+    'Cisco Umbrella': {
+      icon: <Globe className="w-4 h-4 text-info" />,
+      eventsPerDay: '890K', avgLatency: '< 15ms',
+      workflowRole: 'DNS-layer security providing threat blocking before connections are established. First line of defense against phishing and C2 callbacks.',
+      capabilities: ['DNS-layer blocking', 'Web content filtering', 'Cloud firewall', 'Intelligent proxy', 'Roaming client protection', 'API-based threat intel'],
+      integrations: ['Splunk', 'Cortex XSOAR', 'CrowdStrike', 'SecureX'],
+      mitreCoverage: ['T1566 Phishing', 'T1071.001 Web Protocols', 'T1568 Dynamic Resolution', 'T1102 Web Service C2'],
+    },
+    'Qualys VMDR': {
+      icon: <Target className="w-4 h-4 text-destructive" />,
+      eventsPerDay: '120K', avgLatency: '< 500ms',
+      workflowRole: 'Vulnerability management platform for continuous scanning, prioritization, and remediation tracking across all assets.',
+      capabilities: ['Agent & agentless scanning', 'CVSS-based prioritization', 'Patch correlation', 'Asset inventory', 'Compliance scanning', 'Remediation tracking'],
+      integrations: ['Splunk', 'ServiceNow', 'Cortex XSOAR', 'Jira', 'CMDB'],
+      mitreCoverage: ['T1190 Exploit Public Apps', 'T1210 Exploitation of Remote Services', 'T1203 Exploitation for Client Execution'],
+    },
+    'CyberArk PAS': {
+      icon: <Lock className="w-4 h-4 text-primary" />,
+      eventsPerDay: '85K', avgLatency: '< 100ms',
+      workflowRole: 'Privileged Access Management platform securing admin credentials, recording sessions, and enforcing least privilege.',
+      capabilities: ['Credential vaulting', 'Session recording', 'Just-in-time access', 'Password rotation', 'Privileged threat analytics', 'SSH key management'],
+      integrations: ['Splunk', 'Okta', 'ServiceNow', 'CrowdStrike', 'Active Directory'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1098 Account Manipulation', 'T1003 OS Credential Dumping'],
+    },
+    'Okta': {
+      icon: <Fingerprint className="w-4 h-4 text-primary" />,
+      eventsPerDay: '320K', avgLatency: '< 80ms',
+      workflowRole: 'Identity & Access Management platform providing SSO, MFA, and lifecycle management for all enterprise applications.',
+      capabilities: ['Single sign-on (SSO)', 'Adaptive MFA', 'Lifecycle management', 'Universal Directory', 'API access management', 'Risk-based auth'],
+      integrations: ['Splunk', 'CyberArk', 'CrowdStrike', 'ServiceNow', 'Cortex XSOAR', 'Azure AD'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1110 Brute Force', 'T1556 Modify Auth Process', 'T1621 MFA Request Generation'],
+    },
+  };
+  return toolData[name] || toolData['Splunk Enterprise'];
+}
+
+function getFeedDeepDive(name: string) {
+  const feedData: Record<string, { description: string; breakdown: { type: string; count: number }[]; recentIOCs: { value: string; type: string; reputation: 'malicious' | 'suspicious' }[] }> = {
+    'MITRE ATT&CK': {
+      description: 'Curated knowledge base of adversary tactics, techniques, and procedures (TTPs) based on real-world observations.',
+      breakdown: [{ type: 'Techniques', count: 624 }, { type: 'Sub-techniques', count: 423 }, { type: 'Groups', count: 143 }, { type: 'Software', count: 657 }],
+      recentIOCs: [
+        { value: 'APT29 — SVR (Russia)', type: 'Group', reputation: 'malicious' },
+        { value: 'T1059.001 PowerShell', type: 'Technique', reputation: 'malicious' },
+        { value: 'Cobalt Strike', type: 'Software', reputation: 'malicious' },
+        { value: 'T1566.001 Spearphishing', type: 'Technique', reputation: 'malicious' },
+      ],
+    },
+    'AlienVault OTX': {
+      description: 'Open Threat Exchange — community-driven threat intel sharing platform with crowd-sourced IOCs.',
+      breakdown: [{ type: 'IPv4', count: 3420 }, { type: 'Domains', count: 2891 }, { type: 'URLs', count: 1456 }, { type: 'File Hashes', count: 1167 }],
+      recentIOCs: [
+        { value: '185.220.101.34', type: 'IPv4', reputation: 'malicious' },
+        { value: 'evil-finance[.]com', type: 'Domain', reputation: 'malicious' },
+        { value: 'a3f2b8c1d4e5...', type: 'SHA256', reputation: 'suspicious' },
+        { value: '94.232.45.78', type: 'IPv4', reputation: 'malicious' },
+      ],
+    },
+    'VirusTotal': {
+      description: 'Multi-engine file and URL analysis aggregating results from 70+ antivirus engines.',
+      breakdown: [{ type: 'File Hashes', count: 1890 }, { type: 'URLs', count: 782 }, { type: 'Domains', count: 345 }, { type: 'IPs', count: 184 }],
+      recentIOCs: [
+        { value: 'invoice_q4_2024.xlsm', type: 'File', reputation: 'malicious' },
+        { value: 'update-service[.]xyz', type: 'Domain', reputation: 'malicious' },
+        { value: '7b3d9f1e2a4c...', type: 'SHA256', reputation: 'suspicious' },
+        { value: 'chrome_update.exe', type: 'File', reputation: 'malicious' },
+      ],
+    },
+    'Abuse.ch': {
+      description: 'Community-driven malware and botnet tracking. Specializes in C2 infrastructure and malware distribution.',
+      breakdown: [{ type: 'Malware URLs', count: 2345 }, { type: 'Botnet C2s', count: 1890 }, { type: 'SSL Certs', count: 987 }, { type: 'Payloads', count: 450 }],
+      recentIOCs: [
+        { value: 'emotet-c2[.]xyz', type: 'C2 Domain', reputation: 'malicious' },
+        { value: '192.168.45.100', type: 'C2 IP', reputation: 'malicious' },
+        { value: 'qakbot_loader.dll', type: 'Payload', reputation: 'malicious' },
+        { value: 'cert:SHA1:ab12cd...', type: 'SSL Cert', reputation: 'suspicious' },
+      ],
+    },
+    'CERT-In Advisories': {
+      description: 'Indian CERT — national-level advisories on vulnerabilities and threats relevant to Indian organizations.',
+      breakdown: [{ type: 'CVE Advisories', count: 45 }, { type: 'Threat Alerts', count: 23 }, { type: 'Best Practices', count: 12 }, { type: 'Incident Reports', count: 9 }],
+      recentIOCs: [
+        { value: 'CVE-2024-21887', type: 'CVE', reputation: 'malicious' },
+        { value: 'CVE-2024-3400', type: 'CVE', reputation: 'malicious' },
+        { value: 'UPI phishing campaign', type: 'Advisory', reputation: 'suspicious' },
+        { value: 'RBI compliance update', type: 'Directive', reputation: 'suspicious' },
+      ],
+    },
+    'FS-ISAC': {
+      description: 'Financial Services ISAC — sector-specific threat intel for banking and financial institutions.',
+      breakdown: [{ type: 'Threat Briefs', count: 178 }, { type: 'IOCs', count: 156 }, { type: 'TTPs', count: 67 }, { type: 'Advisories', count: 44 }],
+      recentIOCs: [
+        { value: 'banking-trojan[.]com', type: 'Domain', reputation: 'malicious' },
+        { value: 'SWIFT fraud attempt', type: 'Alert', reputation: 'malicious' },
+        { value: 'ATM jackpotting kit', type: 'Malware', reputation: 'malicious' },
+        { value: 'FIN7 campaign update', type: 'TTP', reputation: 'suspicious' },
+      ],
+    },
+  };
+  return feedData[name] || feedData['MITRE ATT&CK'];
+}
+
+function generateIOCResults(query: string, feedName: string) {
+  const q = query.trim().toLowerCase();
+  if (/^\d+\.\d+/.test(q) || q.includes('185') || q.includes('ip')) {
+    return [
+      { indicator: '185.220.101.34', type: 'IPv4', reputation: 'malicious' as const, context: 'Known Tor exit node — credential stuffing attacks targeting financial services.', firstSeen: '2024-01-15', confidence: 95, mitreId: 'T1110' },
+      { indicator: '185.220.101.42', type: 'IPv4', reputation: 'malicious' as const, context: 'Same Tor cluster. Brute force campaigns against VPN gateways.', firstSeen: '2024-01-18', confidence: 92, mitreId: 'T1110' },
+      { indicator: '94.232.45.78', type: 'IPv4', reputation: 'suspicious' as const, context: 'Bulletproof hosting IP, reconnaissance scanning against APAC financial targets.', firstSeen: '2024-02-03', confidence: 78, mitreId: 'T1595' },
+    ];
+  }
+  if (q.includes('.') || q.includes('domain') || q.includes('evil') || q.includes('phish')) {
+    return [
+      { indicator: 'evil-finance[.]com', type: 'Domain', reputation: 'malicious' as const, context: 'Active phishing domain mimicking Orion Financial Services.', firstSeen: '2024-03-22', confidence: 98, mitreId: 'T1566' },
+      { indicator: '0rion-finance[.]com', type: 'Domain', reputation: 'malicious' as const, context: 'Typosquatting domain used in BEC campaign targeting finance dept.', firstSeen: '2024-03-20', confidence: 96, mitreId: 'T1566.002' },
+      { indicator: 'update-service[.]xyz', type: 'Domain', reputation: 'suspicious' as const, context: 'Suspected C2 domain for commodity malware dropper.', firstSeen: '2024-03-01', confidence: 72, mitreId: 'T1071' },
+    ];
+  }
+  if (q.includes('hash') || q.includes('sha') || q.includes('md5') || q.includes('file')) {
+    return [
+      { indicator: 'a3f2b8c1d4e5f6a7...', type: 'SHA256', reputation: 'malicious' as const, context: 'Cobalt Strike beacon payload — calls back to 94.232.45.78.', firstSeen: '2024-03-18', confidence: 99, mitreId: 'T1059.003' },
+      { indicator: '7b3d9f1e2a4c5b6d...', type: 'SHA256', reputation: 'suspicious' as const, context: 'Modified PowerShell downloader, initial access broker tooling.', firstSeen: '2024-03-15', confidence: 85, mitreId: 'T1059.001' },
+    ];
+  }
+  return [
+    { indicator: q, type: 'Search Term', reputation: 'suspicious' as const, context: `No exact match in ${feedName}. Partial matches suggest monitoring.`, firstSeen: 'N/A', confidence: 45, mitreId: '' },
+    { indicator: '185.220.101.34', type: 'IPv4', reputation: 'malicious' as const, context: 'Related IOC — Tor exit node used in brute force attacks.', firstSeen: '2024-01-15', confidence: 95, mitreId: 'T1110' },
+  ];
+}
+
 export function InteractiveSOCOperations() {
   const [alerts, setAlerts] = useState<SOCAlert[]>(interactiveAlerts);
   const [selectedAlert, setSelectedAlert] = useState<SOCAlert | null>(null);
@@ -43,6 +211,11 @@ export function InteractiveSOCOperations() {
   const [analystNote, setAnalystNote] = useState('');
   const [selectedQuery, setSelectedQuery] = useState<string | null>(null);
   const [pulse, setPulse] = useState(true);
+  const [selectedTool, setSelectedTool] = useState<string | null>(null);
+  const [selectedFeed, setSelectedFeed] = useState<string | null>(null);
+  const [iocSearch, setIocSearch] = useState('');
+  const [iocResults, setIocResults] = useState<any[] | null>(null);
+  const [toolHealthRefreshing, setToolHealthRefreshing] = useState<string | null>(null);
 
   React.useEffect(() => {
     const interval = setInterval(() => setPulse(p => !p), 2000);
@@ -395,41 +568,294 @@ export function InteractiveSOCOperations() {
 
         {/* TOOLS & INTEL TAB */}
         <TabsContent value="tools" className="flex-1 min-h-0 mt-3">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Threat Intel Feeds */}
-            <Card>
-              <CardHeader className="py-3">
-                <CardTitle className="text-sm flex items-center gap-2"><Zap className="w-4 h-4 text-warning" />Threat Intelligence Feeds</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {threatFeeds.map(feed => (
-                  <div key={feed.name} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border/30">
-                    <div>
-                      <p className="text-xs font-medium">{feed.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{feed.indicators.toLocaleString()} IOCs · Last sync: {feed.lastSync}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 h-full">
+            {/* Left: Tool Stack + Threat Feeds */}
+            <div className="space-y-4 flex flex-col">
+              {/* SOC Tool Stack */}
+              <Card className="flex flex-col flex-1">
+                <CardHeader className="py-3 flex-shrink-0">
+                  <CardTitle className="text-sm flex items-center gap-2"><Shield className="w-4 h-4 text-primary" />SOC Tool Stack</CardTitle>
+                  <CardDescription className="text-xs">Click any tool to inspect</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 flex-1 min-h-0">
+                  <ScrollArea className="h-[200px]">
+                    <div className="divide-y divide-border">
+                      {socTools.map(tool => (
+                        <button
+                          key={tool.name}
+                          onClick={() => { setSelectedTool(tool.name); setSelectedFeed(null); }}
+                          className={cn(
+                            "w-full text-left px-4 py-2.5 hover:bg-muted/30 transition-colors flex items-center gap-3",
+                            selectedTool === tool.name && 'bg-primary/5 ring-1 ring-primary/20'
+                          )}
+                        >
+                          <span className="w-2 h-2 rounded-full bg-success shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium truncate">{tool.name}</p>
+                            <p className="text-[10px] text-muted-foreground">{tool.role}</p>
+                          </div>
+                          <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
+                        </button>
+                      ))}
                     </div>
-                    <span className="w-2.5 h-2.5 rounded-full bg-success" />
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
 
-            {/* SOC Tool Stack */}
-            <Card>
-              <CardHeader className="py-3">
-                <CardTitle className="text-sm flex items-center gap-2"><Shield className="w-4 h-4 text-primary" />SOC Tool Stack</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {socTools.map(tool => (
-                  <div key={tool.name} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg border border-border/30">
-                    <div>
-                      <p className="text-xs font-medium">{tool.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{tool.role} · {tool.details}</p>
+              {/* Threat Intel Feeds */}
+              <Card className="flex flex-col flex-1">
+                <CardHeader className="py-3 flex-shrink-0">
+                  <CardTitle className="text-sm flex items-center gap-2"><Zap className="w-4 h-4 text-warning" />Threat Intel Feeds</CardTitle>
+                  <CardDescription className="text-xs">Click feed to explore IOCs</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0 flex-1 min-h-0">
+                  <ScrollArea className="h-[200px]">
+                    <div className="divide-y divide-border">
+                      {threatFeeds.map(feed => (
+                        <button
+                          key={feed.name}
+                          onClick={() => { setSelectedFeed(feed.name); setSelectedTool(null); }}
+                          className={cn(
+                            "w-full text-left px-4 py-2.5 hover:bg-muted/30 transition-colors flex items-center gap-3",
+                            selectedFeed === feed.name && 'bg-warning/5 ring-1 ring-warning/20'
+                          )}
+                        >
+                          <span className="w-2 h-2 rounded-full bg-success shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium">{feed.name}</p>
+                            <p className="text-[10px] text-muted-foreground">{feed.indicators.toLocaleString()} IOCs · {feed.lastSync}</p>
+                          </div>
+                          <ChevronRight className="w-3 h-3 text-muted-foreground shrink-0" />
+                        </button>
+                      ))}
                     </div>
-                    <span className="w-2.5 h-2.5 rounded-full bg-success" />
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Right: Detail Panel */}
+            <Card className="lg:col-span-2 flex flex-col">
+              {selectedTool ? (() => {
+                const tool = socTools.find(t => t.name === selectedTool)!;
+                const toolDetails = getToolDeepDive(tool.name);
+                return (
+                  <>
+                    <CardHeader className="py-3 flex-shrink-0 border-b border-border/50">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="text-sm flex items-center gap-2">
+                            {toolDetails.icon}
+                            {tool.name}
+                            <Badge variant="outline" className="text-[9px] h-4 px-1.5">{tool.role}</Badge>
+                          </CardTitle>
+                          <CardDescription className="text-xs mt-0.5">{tool.details}</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button 
+                            size="sm" variant="ghost" className="h-7 text-[10px] gap-1"
+                            onClick={() => {
+                              setToolHealthRefreshing(tool.name);
+                              setTimeout(() => setToolHealthRefreshing(null), 1500);
+                            }}
+                          >
+                            <RefreshCw className={cn("w-3 h-3", toolHealthRefreshing === tool.name && "animate-spin")} />
+                            Health Check
+                          </Button>
+                          <Button size="sm" variant="ghost" className="h-7 text-[10px]" onClick={() => setSelectedTool(null)}>
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
+                      {/* Status & Health */}
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="bg-success/10 border border-success/20 rounded-lg p-3 text-center">
+                          <CheckCircle className="w-5 h-5 text-success mx-auto mb-1" />
+                          <p className="text-[10px] font-bold text-success uppercase">Operational</p>
+                          <p className="text-[9px] text-muted-foreground mt-0.5">99.97% uptime</p>
+                        </div>
+                        <div className="bg-muted/20 border border-border/30 rounded-lg p-3 text-center">
+                          <BarChart3 className="w-5 h-5 text-primary mx-auto mb-1" />
+                          <p className="text-xs font-bold">{toolDetails.eventsPerDay}</p>
+                          <p className="text-[9px] text-muted-foreground">Events/Day</p>
+                        </div>
+                        <div className="bg-muted/20 border border-border/30 rounded-lg p-3 text-center">
+                          <TrendingUp className="w-5 h-5 text-info mx-auto mb-1" />
+                          <p className="text-xs font-bold">{toolDetails.avgLatency}</p>
+                          <p className="text-[9px] text-muted-foreground">Avg Latency</p>
+                        </div>
+                      </div>
+
+                      {/* SOC Workflow Role */}
+                      <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+                        <span className="text-[10px] font-bold text-primary uppercase tracking-wider">SOC Workflow Role</span>
+                        <p className="text-xs mt-1.5 leading-relaxed">{toolDetails.workflowRole}</p>
+                      </div>
+
+                      {/* Key Capabilities */}
+                      <div>
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Key Capabilities</h4>
+                        <div className="grid grid-cols-2 gap-2">
+                          {toolDetails.capabilities.map((cap, i) => (
+                            <div key={i} className="flex items-start gap-2 p-2 bg-muted/20 rounded-md border border-border/20">
+                              <CheckCircle className="w-3 h-3 text-success mt-0.5 shrink-0" />
+                              <span className="text-[11px]">{cap}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Integration Map */}
+                      <div>
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Integrations</h4>
+                        <div className="flex flex-wrap gap-1.5">
+                          {toolDetails.integrations.map((int, i) => (
+                            <Badge key={i} variant="outline" className="text-[10px] py-0.5 px-2">{int}</Badge>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* MITRE Coverage */}
+                      <div className="bg-muted/20 rounded-lg p-3 border border-border/30">
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">MITRE ATT&CK Coverage</h4>
+                        <div className="flex flex-wrap gap-1.5">
+                          {toolDetails.mitreCoverage.map((m, i) => (
+                            <Badge key={i} className="text-[9px] py-0.5 px-2 bg-primary/10 text-primary border-primary/20">{m}</Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </>
+                );
+              })() : selectedFeed ? (() => {
+                const feed = threatFeeds.find(f => f.name === selectedFeed)!;
+                const feedDetail = getFeedDeepDive(feed.name);
+                return (
+                  <>
+                    <CardHeader className="py-3 flex-shrink-0 border-b border-border/50">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <CardTitle className="text-sm flex items-center gap-2">
+                            <Globe className="w-4 h-4 text-warning" />
+                            {feed.name}
+                            <Badge className="text-[9px] h-4 px-1.5 bg-success/20 text-success">Active</Badge>
+                          </CardTitle>
+                          <CardDescription className="text-xs mt-0.5">{feed.indicators.toLocaleString()} indicators · Last sync: {feed.lastSync}</CardDescription>
+                        </div>
+                        <Button size="sm" variant="ghost" className="h-7 text-[10px]" onClick={() => setSelectedFeed(null)}>
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="flex-1 p-4 space-y-4 overflow-y-auto">
+                      {/* IOC Search */}
+                      <div>
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">IOC Lookup</h4>
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Search IP, domain, hash..."
+                            value={iocSearch}
+                            onChange={(e) => setIocSearch(e.target.value)}
+                            className="h-8 text-xs"
+                          />
+                          <Button size="sm" className="h-8 gap-1 text-xs" onClick={() => {
+                            if (!iocSearch.trim()) return;
+                            setIocResults(generateIOCResults(iocSearch, feed.name));
+                          }}>
+                            <Search className="w-3 h-3" />Search
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* IOC Results */}
+                      {iocResults && (
+                        <div className="space-y-2">
+                          <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Results for "{iocSearch}" — {iocResults.length} matches
+                          </h4>
+                          {iocResults.map((r, i) => (
+                            <div key={i} className={cn(
+                              "p-3 rounded-lg border",
+                              r.reputation === 'malicious' && 'border-destructive/30 bg-destructive/5',
+                              r.reputation === 'suspicious' && 'border-warning/30 bg-warning/5',
+                              r.reputation === 'clean' && 'border-success/30 bg-success/5'
+                            )}>
+                              <div className="flex items-center justify-between mb-1.5">
+                                <div className="flex items-center gap-2">
+                                  <Badge className={cn("text-[9px] h-4 px-1.5",
+                                    r.reputation === 'malicious' && 'bg-destructive/20 text-destructive',
+                                    r.reputation === 'suspicious' && 'bg-warning/20 text-warning',
+                                    r.reputation === 'clean' && 'bg-success/20 text-success'
+                                  )}>{r.reputation}</Badge>
+                                  <span className="text-xs font-mono font-medium">{r.indicator}</span>
+                                </div>
+                                <Badge variant="outline" className="text-[9px] h-4 px-1">{r.type}</Badge>
+                              </div>
+                              <p className="text-[11px] text-muted-foreground">{r.context}</p>
+                              <div className="flex items-center gap-3 mt-2 text-[10px] text-muted-foreground">
+                                <span>First seen: {r.firstSeen}</span>
+                                <span>·</span>
+                                <span>Confidence: {r.confidence}%</span>
+                                {r.mitreId && <><span>·</span><Badge variant="outline" className="text-[9px] px-1 h-3.5">{r.mitreId}</Badge></>}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Feed Description */}
+                      <div className="bg-warning/5 rounded-lg p-3 border border-warning/20">
+                        <span className="text-[10px] font-bold text-warning uppercase tracking-wider">Feed Purpose</span>
+                        <p className="text-xs mt-1.5 leading-relaxed">{feedDetail.description}</p>
+                      </div>
+
+                      {/* Indicator Breakdown */}
+                      <div>
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Indicator Breakdown</h4>
+                        <div className="grid grid-cols-2 gap-2">
+                          {feedDetail.breakdown.map((b, i) => (
+                            <div key={i} className="flex items-center justify-between p-2 bg-muted/20 rounded-md border border-border/20">
+                              <div className="flex items-center gap-2">
+                                <Hash className="w-3 h-3 text-muted-foreground" />
+                                <span className="text-[11px]">{b.type}</span>
+                              </div>
+                              <span className="text-[11px] font-mono font-bold">{b.count.toLocaleString()}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Recent IOCs from feed */}
+                      <div>
+                        <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Recent High-Confidence IOCs</h4>
+                        <div className="space-y-1.5">
+                          {feedDetail.recentIOCs.map((ioc, i) => (
+                            <div key={i} className="flex items-center justify-between px-3 py-2 bg-muted/20 rounded-md border border-border/20">
+                              <div className="flex items-center gap-2">
+                                <Badge className={cn("text-[8px] h-3.5 px-1",
+                                  ioc.reputation === 'malicious' ? 'bg-destructive/20 text-destructive' : 'bg-warning/20 text-warning'
+                                )}>{ioc.reputation}</Badge>
+                                <span className="text-[11px] font-mono">{ioc.value}</span>
+                              </div>
+                              <span className="text-[10px] text-muted-foreground">{ioc.type}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </>
+                );
+              })() : (
+                <div className="flex-1 flex items-center justify-center text-muted-foreground">
+                  <div className="text-center">
+                    <Shield className="w-10 h-10 mx-auto mb-3 opacity-30" />
+                    <p className="text-sm font-medium">Select a tool or feed</p>
+                    <p className="text-xs mt-1">Click any SOC tool or threat intel feed to explore details</p>
                   </div>
-                ))}
-              </CardContent>
+                </div>
+              )}
             </Card>
           </div>
         </TabsContent>
