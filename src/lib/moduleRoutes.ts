@@ -3,7 +3,7 @@
 // Determines correct route based on module ID ranges
 // ================================================================
 
-export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'unknown';
+export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'blockchain' | 'unknown';
 
 // ID ranges (documented across the codebase)
 // SOC: 1–19 (historically small IDs)
