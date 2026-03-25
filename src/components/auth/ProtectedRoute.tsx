@@ -36,8 +36,16 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Not authenticated → sign in
+  // Demo mode bypass — unauthenticated users get through during active demo
+  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
+
+  // Not authenticated → demo mode or sign in
   if (!user) {
+    if (isDemoMode && !demoExpired) {
+      // Auto-start the demo timer on first protected page visit
+      startDemo();
+      return <>{children}</>;
+    }
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 

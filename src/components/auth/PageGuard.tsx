@@ -19,11 +19,15 @@ interface PageGuardProps {
 
 export const PageGuard = ({ children, pageKey }: PageGuardProps) => {
   const { isAdmin, isRoot, user } = useAccess();
+  const { isDemoMode, demoExpired } = useDemoAccess();
   const { hasRouteAccess, hasPageAccess, loading } = usePageAccess();
   const location = useLocation();
 
   // Admin/root always pass
   if (isAdmin || isRoot) return <>{children}</>;
+
+  // Demo mode bypass — let unauthenticated demo users through
+  if (!user && isDemoMode && !demoExpired) return <>{children}</>;
 
   // Not logged in — let ProtectedRoute handle
   if (!user) return <>{children}</>;

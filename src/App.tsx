@@ -268,6 +268,7 @@ const App = () => (
               <PageTracker />
               <SOCMentorPanel />
               <TeachingWindow />
+              </DemoAccessProvider>
             </BrowserRouter>
           </TooltipProvider>
         </SOCEnvironmentProvider>
