@@ -194,7 +194,7 @@ const App = () => (
                   <ProtectedRoute requireApproved><PageGuard pageKey="enterprise-sim"><ErrorBoundary><EnterpriseSim /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/enterprise-ops" element={
-                  <ProtectedRoute requireApproved><PageGuard pageKey="enterprise-ops"><ErrorBoundary><EnterpriseOps /></ErrorBoundary></PageGuard></ProtectedRoute>
+                  <ErrorBoundary><EnterpriseOps /></ErrorBoundary>
                 } />
                 <Route path="/mentor-guide" element={
                   <ProtectedRoute requireApproved><ErrorBoundary><MentorGuide /></ErrorBoundary></ProtectedRoute>
