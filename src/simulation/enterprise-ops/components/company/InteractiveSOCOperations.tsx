@@ -39,6 +39,171 @@ const eventIcons: Record<string, React.ReactNode> = {
   resolved: <CheckCircle className="w-4 h-4 text-success" />,
 };
 
+// Tool deep-dive data
+function getToolDeepDive(name: string) {
+  const toolData: Record<string, { icon: React.ReactNode; eventsPerDay: string; avgLatency: string; workflowRole: string; capabilities: string[]; integrations: string[]; mitreCoverage: string[] }> = {
+    'Splunk Enterprise': {
+      icon: <Database className="w-4 h-4 text-primary" />,
+      eventsPerDay: '2.4M', avgLatency: '< 200ms',
+      workflowRole: 'Central SIEM platform for log aggregation, real-time correlation, alerting, and forensic search. Primary tool for L1 triage and L2 investigation.',
+      capabilities: ['Real-time log correlation', 'Custom detection rules (SPL)', 'Dashboard & visualization', 'Automated alerting pipelines', 'Forensic timeline analysis', 'Compliance reporting'],
+      integrations: ['CrowdStrike Falcon', 'Palo Alto NGFW', 'Cisco Umbrella', 'Cortex XSOAR', 'Okta', 'CyberArk'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1110 Brute Force', 'T1059 Command Scripting', 'T1021 Remote Services', 'T1071 Application Layer Protocol'],
+    },
+    'CrowdStrike Falcon': {
+      icon: <MonitorSmartphone className="w-4 h-4 text-primary" />,
+      eventsPerDay: '1.8M', avgLatency: '< 50ms',
+      workflowRole: 'EDR platform for endpoint detection, response, and threat hunting. Provides process-level visibility and real-time containment capabilities.',
+      capabilities: ['Process tree visualization', 'Real-time endpoint isolation', 'IOC sweep across fleet', 'Behavioral detection (ML)', 'Threat graph analysis', 'Automated containment'],
+      integrations: ['Splunk Enterprise', 'Cortex XSOAR', 'VirusTotal', 'MITRE ATT&CK', 'ServiceNow'],
+      mitreCoverage: ['T1059.001 PowerShell', 'T1053 Scheduled Tasks', 'T1003 Credential Dumping', 'T1547 Boot Autostart', 'T1055 Process Injection'],
+    },
+    'Palo Alto Cortex XSOAR': {
+      icon: <Zap className="w-4 h-4 text-warning" />,
+      eventsPerDay: '450K', avgLatency: '< 300ms',
+      workflowRole: 'SOAR platform for automated incident response playbooks, case management, and cross-tool orchestration.',
+      capabilities: ['Visual playbook builder', 'Automated enrichment', 'Case management', 'War room collaboration', 'Cross-tool orchestration', 'SLA tracking'],
+      integrations: ['Splunk', 'CrowdStrike', 'VirusTotal', 'Qualys', 'Okta', 'ServiceNow', 'Jira'],
+      mitreCoverage: ['Automated response across all tactics', 'Playbook-driven containment', 'Enrichment for any technique'],
+    },
+    'Palo Alto PA-5260': {
+      icon: <Wifi className="w-4 h-4 text-primary" />,
+      eventsPerDay: '3.1M', avgLatency: '< 5ms',
+      workflowRole: 'Next-generation firewall at network perimeter. Provides deep packet inspection, SSL decryption, URL filtering, and threat prevention.',
+      capabilities: ['Deep packet inspection', 'SSL/TLS decryption', 'URL filtering', 'IPS/IDS signatures', 'DNS sinkholing', 'Zone-based segmentation'],
+      integrations: ['Splunk Enterprise', 'Cortex XSOAR', 'Panorama', 'WildFire', 'AutoFocus'],
+      mitreCoverage: ['T1071 App Layer Protocol', 'T1572 Protocol Tunneling', 'T1090 Proxy', 'T1567 Exfiltration Over Web'],
+    },
+    'Cisco Umbrella': {
+      icon: <Globe className="w-4 h-4 text-info" />,
+      eventsPerDay: '890K', avgLatency: '< 15ms',
+      workflowRole: 'DNS-layer security providing threat blocking before connections are established. First line of defense against phishing and C2 callbacks.',
+      capabilities: ['DNS-layer blocking', 'Web content filtering', 'Cloud firewall', 'Intelligent proxy', 'Roaming client protection', 'API-based threat intel'],
+      integrations: ['Splunk', 'Cortex XSOAR', 'CrowdStrike', 'SecureX'],
+      mitreCoverage: ['T1566 Phishing', 'T1071.001 Web Protocols', 'T1568 Dynamic Resolution', 'T1102 Web Service C2'],
+    },
+    'Qualys VMDR': {
+      icon: <Target className="w-4 h-4 text-destructive" />,
+      eventsPerDay: '120K', avgLatency: '< 500ms',
+      workflowRole: 'Vulnerability management platform for continuous scanning, prioritization, and remediation tracking across all assets.',
+      capabilities: ['Agent & agentless scanning', 'CVSS-based prioritization', 'Patch correlation', 'Asset inventory', 'Compliance scanning', 'Remediation tracking'],
+      integrations: ['Splunk', 'ServiceNow', 'Cortex XSOAR', 'Jira', 'CMDB'],
+      mitreCoverage: ['T1190 Exploit Public Apps', 'T1210 Exploitation of Remote Services', 'T1203 Exploitation for Client Execution'],
+    },
+    'CyberArk PAS': {
+      icon: <Lock className="w-4 h-4 text-primary" />,
+      eventsPerDay: '85K', avgLatency: '< 100ms',
+      workflowRole: 'Privileged Access Management platform securing admin credentials, recording sessions, and enforcing least privilege.',
+      capabilities: ['Credential vaulting', 'Session recording', 'Just-in-time access', 'Password rotation', 'Privileged threat analytics', 'SSH key management'],
+      integrations: ['Splunk', 'Okta', 'ServiceNow', 'CrowdStrike', 'Active Directory'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1098 Account Manipulation', 'T1003 OS Credential Dumping'],
+    },
+    'Okta': {
+      icon: <Fingerprint className="w-4 h-4 text-primary" />,
+      eventsPerDay: '320K', avgLatency: '< 80ms',
+      workflowRole: 'Identity & Access Management platform providing SSO, MFA, and lifecycle management for all enterprise applications.',
+      capabilities: ['Single sign-on (SSO)', 'Adaptive MFA', 'Lifecycle management', 'Universal Directory', 'API access management', 'Risk-based auth'],
+      integrations: ['Splunk', 'CyberArk', 'CrowdStrike', 'ServiceNow', 'Cortex XSOAR', 'Azure AD'],
+      mitreCoverage: ['T1078 Valid Accounts', 'T1110 Brute Force', 'T1556 Modify Auth Process', 'T1621 MFA Request Generation'],
+    },
+  };
+  return toolData[name] || toolData['Splunk Enterprise'];
+}
+
+function getFeedDeepDive(name: string) {
+  const feedData: Record<string, { description: string; breakdown: { type: string; count: number }[]; recentIOCs: { value: string; type: string; reputation: 'malicious' | 'suspicious' }[] }> = {
+    'MITRE ATT&CK': {
+      description: 'Curated knowledge base of adversary tactics, techniques, and procedures (TTPs) based on real-world observations.',
+      breakdown: [{ type: 'Techniques', count: 624 }, { type: 'Sub-techniques', count: 423 }, { type: 'Groups', count: 143 }, { type: 'Software', count: 657 }],
+      recentIOCs: [
+        { value: 'APT29 — SVR (Russia)', type: 'Group', reputation: 'malicious' },
+        { value: 'T1059.001 PowerShell', type: 'Technique', reputation: 'malicious' },
+        { value: 'Cobalt Strike', type: 'Software', reputation: 'malicious' },
+        { value: 'T1566.001 Spearphishing', type: 'Technique', reputation: 'malicious' },
+      ],
+    },
+    'AlienVault OTX': {
+      description: 'Open Threat Exchange — community-driven threat intel sharing platform with crowd-sourced IOCs.',
+      breakdown: [{ type: 'IPv4', count: 3420 }, { type: 'Domains', count: 2891 }, { type: 'URLs', count: 1456 }, { type: 'File Hashes', count: 1167 }],
+      recentIOCs: [
+        { value: '185.220.101.34', type: 'IPv4', reputation: 'malicious' },
+        { value: 'evil-finance[.]com', type: 'Domain', reputation: 'malicious' },
+        { value: 'a3f2b8c1d4e5...', type: 'SHA256', reputation: 'suspicious' },
+        { value: '94.232.45.78', type: 'IPv4', reputation: 'malicious' },
+      ],
+    },
+    'VirusTotal': {
+      description: 'Multi-engine file and URL analysis aggregating results from 70+ antivirus engines.',
+      breakdown: [{ type: 'File Hashes', count: 1890 }, { type: 'URLs', count: 782 }, { type: 'Domains', count: 345 }, { type: 'IPs', count: 184 }],
+      recentIOCs: [
+        { value: 'invoice_q4_2024.xlsm', type: 'File', reputation: 'malicious' },
+        { value: 'update-service[.]xyz', type: 'Domain', reputation: 'malicious' },
+        { value: '7b3d9f1e2a4c...', type: 'SHA256', reputation: 'suspicious' },
+        { value: 'chrome_update.exe', type: 'File', reputation: 'malicious' },
+      ],
+    },
+    'Abuse.ch': {
+      description: 'Community-driven malware and botnet tracking. Specializes in C2 infrastructure and malware distribution.',
+      breakdown: [{ type: 'Malware URLs', count: 2345 }, { type: 'Botnet C2s', count: 1890 }, { type: 'SSL Certs', count: 987 }, { type: 'Payloads', count: 450 }],
+      recentIOCs: [
+        { value: 'emotet-c2[.]xyz', type: 'C2 Domain', reputation: 'malicious' },
+        { value: '192.168.45.100', type: 'C2 IP', reputation: 'malicious' },
+        { value: 'qakbot_loader.dll', type: 'Payload', reputation: 'malicious' },
+        { value: 'cert:SHA1:ab12cd...', type: 'SSL Cert', reputation: 'suspicious' },
+      ],
+    },
+    'CERT-In Advisories': {
+      description: 'Indian CERT — national-level advisories on vulnerabilities and threats relevant to Indian organizations.',
+      breakdown: [{ type: 'CVE Advisories', count: 45 }, { type: 'Threat Alerts', count: 23 }, { type: 'Best Practices', count: 12 }, { type: 'Incident Reports', count: 9 }],
+      recentIOCs: [
+        { value: 'CVE-2024-21887', type: 'CVE', reputation: 'malicious' },
+        { value: 'CVE-2024-3400', type: 'CVE', reputation: 'malicious' },
+        { value: 'UPI phishing campaign', type: 'Advisory', reputation: 'suspicious' },
+        { value: 'RBI compliance update', type: 'Directive', reputation: 'suspicious' },
+      ],
+    },
+    'FS-ISAC': {
+      description: 'Financial Services ISAC — sector-specific threat intel for banking and financial institutions.',
+      breakdown: [{ type: 'Threat Briefs', count: 178 }, { type: 'IOCs', count: 156 }, { type: 'TTPs', count: 67 }, { type: 'Advisories', count: 44 }],
+      recentIOCs: [
+        { value: 'banking-trojan[.]com', type: 'Domain', reputation: 'malicious' },
+        { value: 'SWIFT fraud attempt', type: 'Alert', reputation: 'malicious' },
+        { value: 'ATM jackpotting kit', type: 'Malware', reputation: 'malicious' },
+        { value: 'FIN7 campaign update', type: 'TTP', reputation: 'suspicious' },
+      ],
+    },
+  };
+  return feedData[name] || feedData['MITRE ATT&CK'];
+}
+
+function generateIOCResults(query: string, feedName: string) {
+  const q = query.trim().toLowerCase();
+  if (/^\d+\.\d+/.test(q) || q.includes('185') || q.includes('ip')) {
+    return [
+      { indicator: '185.220.101.34', type: 'IPv4', reputation: 'malicious' as const, context: 'Known Tor exit node — credential stuffing attacks targeting financial services.', firstSeen: '2024-01-15', confidence: 95, mitreId: 'T1110' },
+      { indicator: '185.220.101.42', type: 'IPv4', reputation: 'malicious' as const, context: 'Same Tor cluster. Brute force campaigns against VPN gateways.', firstSeen: '2024-01-18', confidence: 92, mitreId: 'T1110' },
+      { indicator: '94.232.45.78', type: 'IPv4', reputation: 'suspicious' as const, context: 'Bulletproof hosting IP, reconnaissance scanning against APAC financial targets.', firstSeen: '2024-02-03', confidence: 78, mitreId: 'T1595' },
+    ];
+  }
+  if (q.includes('.') || q.includes('domain') || q.includes('evil') || q.includes('phish')) {
+    return [
+      { indicator: 'evil-finance[.]com', type: 'Domain', reputation: 'malicious' as const, context: 'Active phishing domain mimicking Orion Financial Services.', firstSeen: '2024-03-22', confidence: 98, mitreId: 'T1566' },
+      { indicator: '0rion-finance[.]com', type: 'Domain', reputation: 'malicious' as const, context: 'Typosquatting domain used in BEC campaign targeting finance dept.', firstSeen: '2024-03-20', confidence: 96, mitreId: 'T1566.002' },
+      { indicator: 'update-service[.]xyz', type: 'Domain', reputation: 'suspicious' as const, context: 'Suspected C2 domain for commodity malware dropper.', firstSeen: '2024-03-01', confidence: 72, mitreId: 'T1071' },
+    ];
+  }
+  if (q.includes('hash') || q.includes('sha') || q.includes('md5') || q.includes('file')) {
+    return [
+      { indicator: 'a3f2b8c1d4e5f6a7...', type: 'SHA256', reputation: 'malicious' as const, context: 'Cobalt Strike beacon payload — calls back to 94.232.45.78.', firstSeen: '2024-03-18', confidence: 99, mitreId: 'T1059.003' },
+      { indicator: '7b3d9f1e2a4c5b6d...', type: 'SHA256', reputation: 'suspicious' as const, context: 'Modified PowerShell downloader, initial access broker tooling.', firstSeen: '2024-03-15', confidence: 85, mitreId: 'T1059.001' },
+    ];
+  }
+  return [
+    { indicator: q, type: 'Search Term', reputation: 'suspicious' as const, context: `No exact match in ${feedName}. Partial matches suggest monitoring.`, firstSeen: 'N/A', confidence: 45, mitreId: '' },
+    { indicator: '185.220.101.34', type: 'IPv4', reputation: 'malicious' as const, context: 'Related IOC — Tor exit node used in brute force attacks.', firstSeen: '2024-01-15', confidence: 95, mitreId: 'T1110' },
+  ];
+}
+
 export function InteractiveSOCOperations() {
   const [alerts, setAlerts] = useState<SOCAlert[]>(interactiveAlerts);
   const [selectedAlert, setSelectedAlert] = useState<SOCAlert | null>(null);
