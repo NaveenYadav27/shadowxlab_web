@@ -53,8 +53,8 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
     return <Navigate to="/signin" replace />;
   }
 
-  // Root super-admins and admins bypass role checks entirely
-  if (!isRoot && !isAdmin) {
+  // Root super-admins, admins, and demo users bypass role checks entirely
+  if (!isRoot && !isAdmin && user) {
     const userRole = tierToSOCRole(tier);
 
     if (!userRole) {
