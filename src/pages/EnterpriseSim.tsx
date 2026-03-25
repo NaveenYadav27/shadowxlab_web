@@ -12,6 +12,8 @@ import { ToolUniverseView } from "@/simulation/enterprise/views/ToolUniverseView
 import { MSSecurityView } from "@/simulation/enterprise/views/MSSecurityView";
 import { IRReportsView } from "@/simulation/enterprise/views/IRReportsView";
 import { NOCDashboard } from "@/simulation/noc/NOCDashboard";
+import { InteractiveSOCOperations } from "@/simulation/enterprise-ops/components/company/InteractiveSOCOperations";
+import { SOCOpsCourse } from "@/simulation/enterprise-ops/components/course/SOCOpsCourse";
 import { WorkdaySimulator } from "@/simulation/workday/WorkdaySimulator";
 import { phishingBillingScenario } from "@/simulation/workday/scenarios/phishingBilling";
 import { ransomwareSlowServerScenario } from "@/simulation/workday/scenarios/ransomwareSlowServer";
