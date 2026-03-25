@@ -6,6 +6,7 @@ import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageI
 import { MCQOption } from '@/interview-ecology/data/questionBank';
 import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
 import { Incident, ChangeRequest, Risk, AuditFinding, Vulnerability, VendorRisk, ConfigurationItem } from '@eops/types/enterprise';
+import { BLOCKCHAIN_ROLE_QUESTION_MAP } from './blockchainInterviewQuestions';
 
 // ──── Deterministic shuffle ────
 function seededShuffle<T>(arr: T[], seed: string): T[] {
@@ -944,6 +945,7 @@ const ROLE_QUESTION_MAP: Record<string, RoleQuestionTemplate[]> = {
   'risk': RISK_ASSESSMENT_QUESTIONS,
   'it-infra': IT_INFRA_QUESTIONS,
   'sec-arch': SEC_ARCH_QUESTIONS,
+  ...BLOCKCHAIN_ROLE_QUESTION_MAP,
 };
 
 export function generateRoleSpecificQuestions(

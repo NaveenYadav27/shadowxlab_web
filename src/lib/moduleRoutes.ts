@@ -3,7 +3,7 @@
 // Determines correct route based on module ID ranges
 // ================================================================
 
-export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'unknown';
+export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'blockchain' | 'unknown';
 
 // ID ranges (documented across the codebase)
 // SOC: 1–19 (historically small IDs)
@@ -12,6 +12,7 @@ export type CourseType = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | '
 // CEH: 301–312 (reserved)
 // ITSM: 401–410
 export const getCourseFromModuleId = (moduleId: number): CourseType => {
+  if (moduleId >= 601 && moduleId <= 699) return 'blockchain';
   if (moduleId >= 501 && moduleId <= 599) return 'linux';
   if (moduleId >= 401 && moduleId <= 499) return 'itsm';
   if (moduleId >= 301 && moduleId <= 399) return 'ceh';
@@ -68,6 +69,8 @@ export const getCourseColorFromModuleId = (moduleId: number) => {
       return { text: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30' };
     case 'linux':
       return { text: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' };
+    case 'blockchain':
+      return { text: 'text-amber-300', bg: 'bg-amber-500/10', border: 'border-amber-500/30' };
     default:
       return { text: 'text-primary', bg: 'bg-primary/10', border: 'border-primary/30' };
   }

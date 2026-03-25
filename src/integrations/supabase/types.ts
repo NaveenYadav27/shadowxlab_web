@@ -1453,6 +1453,7 @@ export type Database = {
         | "linux"
         | "cyberops"
         | "university"
+        | "blockchain"
       experience_level: "student" | "fresher" | "professional" | "lead_manager"
       invitation_status: "pending" | "accepted" | "rejected"
       mentor_recommendation: "invite" | "reject" | "needs_review"
@@ -1628,6 +1629,7 @@ export const Constants = {
         "linux",
         "cyberops",
         "university",
+        "blockchain",
       ],
       experience_level: ["student", "fresher", "professional", "lead_manager"],
       invitation_status: ["pending", "accepted", "rejected"],

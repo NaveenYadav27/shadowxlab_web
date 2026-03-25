@@ -75,6 +75,12 @@ const courseThemes: Record<CourseCode, {
     accentBorder: 'border-orange-500/30',
     icon: Shield,
   },
+  blockchain: {
+    accent: 'text-amber-300',
+    accentBg: 'bg-amber-500/10',
+    accentBorder: 'border-amber-500/30',
+    icon: Shield,
+  },
 };
 
 // TopicExplorer removed — replaced by CourseConceptExplorer

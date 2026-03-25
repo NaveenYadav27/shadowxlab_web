@@ -3,7 +3,7 @@
 // Course type definitions and enrollment utilities
 // ================================================================
 
-export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops';
+export type CourseCode = 'soc' | 'ccna' | 'cissp' | 'ceh' | 'itsm' | 'linux' | 'cyberops' | 'blockchain';
 
 export interface Course {
   code: CourseCode;
@@ -112,6 +112,21 @@ export const courses: Record<CourseCode, Course> = {
     prerequisites: [],
     certificationAlignment: ['CompTIA Linux+', 'LPIC-1', 'CompTIA CySA+']
   },
+  blockchain: {
+    code: 'blockchain',
+    name: 'Blockchain + Cybersecurity',
+    shortName: 'Blockchain Security',
+    description: 'Deep hybrid course covering blockchain foundations, smart contract security, DeFi exploit analysis, crypto forensics, and Web3 SOC operations with enterprise integration.',
+    tagline: 'Blockchain Security from Consensus to SOC',
+    icon: 'Link',
+    color: 'amber',
+    isActive: true,
+    moduleCount: 18,
+    labCount: 72,
+    estimatedHours: 110,
+    prerequisites: ['soc'],
+    certificationAlignment: ['CBSP', 'Chainalysis Certified', 'OSCP Web3']
+  },
   cyberops: {
     code: 'cyberops',
     name: 'CyberOPS Command Center',
@@ -179,6 +194,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-orange-400',
       border: 'border-orange-500/30',
       glow: 'shadow-orange-500/20'
+    },
+    blockchain: {
+      bg: 'bg-amber-500/10',
+      text: 'text-amber-300',
+      border: 'border-amber-500/30',
+      glow: 'shadow-amber-500/20'
     }
   };
   return colorMap[code];
