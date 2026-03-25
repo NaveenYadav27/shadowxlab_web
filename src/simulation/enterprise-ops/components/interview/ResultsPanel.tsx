@@ -137,6 +137,9 @@ export function ResultsPanel({
       {/* 4) RETAKE STRATEGY (on failure) */}
       {!passed && <RetakeStrategy result={result} questions={questions} stage={stage} />}
 
+      {/* MODULE FEEDBACK — career role specific */}
+      {careerRole && <ModuleFeedback result={result} careerRole={careerRole} />}
+
       {/* Pipeline complete banner */}
       {passed && !nextStage && pipelineActive && (
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 }}>
