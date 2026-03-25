@@ -112,6 +112,21 @@ export const courses: Record<CourseCode, Course> = {
     prerequisites: [],
     certificationAlignment: ['CompTIA Linux+', 'LPIC-1', 'CompTIA CySA+']
   },
+  blockchain: {
+    code: 'blockchain',
+    name: 'Blockchain + Cybersecurity',
+    shortName: 'Blockchain Security',
+    description: 'Deep hybrid course covering blockchain foundations, smart contract security, DeFi exploit analysis, crypto forensics, and Web3 SOC operations with enterprise integration.',
+    tagline: 'Blockchain Security from Consensus to SOC',
+    icon: 'Link',
+    color: 'amber',
+    isActive: true,
+    moduleCount: 18,
+    labCount: 72,
+    estimatedHours: 110,
+    prerequisites: ['soc'],
+    certificationAlignment: ['CBSP', 'Chainalysis Certified', 'OSCP Web3']
+  },
   cyberops: {
     code: 'cyberops',
     name: 'CyberOPS Command Center',
