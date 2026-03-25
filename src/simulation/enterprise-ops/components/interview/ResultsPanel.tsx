@@ -4,6 +4,7 @@ import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageI
 import { EOPSInterviewContext } from '@eops/hooks/useEOPSInterviewQuestions';
 import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
 import { StageResult } from '@eops/components/enterprise/EOPSInterview';
+import { getCareerRole } from '@eops/data/careerInterviewRoles';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { QuestionDeepDive } from './results/QuestionDeepDive';
 import { HiringRiskSignals } from './results/HiringRiskSignals';
 import { RetakeStrategy } from './results/RetakeStrategy';
+import { ModuleFeedback } from './results/ModuleFeedback';
 
 interface ResultsPanelProps {
   stage: InterviewStageId;
@@ -29,11 +31,13 @@ interface ResultsPanelProps {
   onRetry: () => void;
   onBack: () => void;
   passThreshold: number;
+  careerRoleId: string | null;
 }
 
 export function ResultsPanel({
   stage, level, result, questions, ctx,
   pipelineActive, nextStage, onAdvance, onRetry, onBack, passThreshold,
+  careerRoleId,
 }: ResultsPanelProps) {
   const display = STAGE_DISPLAY[stage];
   const levelConfig = getExperienceConfig(level);
