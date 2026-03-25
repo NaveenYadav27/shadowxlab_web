@@ -636,7 +636,7 @@ export const BLOCKCHAIN_FORENSICS_QUESTIONS: RoleQuestionTemplate[] = [
       const cfg = getExperienceConfig(level);
       const id = `bc-forensics-aml-${level}`;
       return {
-        id, category: 'compliance', difficulty: Math.min(cfg.difficultyRange[1], cfg.questionDepth === 'surface' ? 3 : 7),
+        id, category: 'analytical', difficulty: Math.min(cfg.difficultyRange[1], cfg.questionDepth === 'surface' ? 3 : 7),
         timeLimit: Math.round(90 * cfg.timeMultiplier), domain: 'enterprise',
         question: cfg.questionDepth === 'surface'
           ? 'What is the FATF Travel Rule and how does it apply to cryptocurrency transactions?'

@@ -945,6 +945,7 @@ const ROLE_QUESTION_MAP: Record<string, RoleQuestionTemplate[]> = {
   'risk': RISK_ASSESSMENT_QUESTIONS,
   'it-infra': IT_INFRA_QUESTIONS,
   'sec-arch': SEC_ARCH_QUESTIONS,
+  ...BLOCKCHAIN_ROLE_QUESTION_MAP,
 };
 
 export function generateRoleSpecificQuestions(
