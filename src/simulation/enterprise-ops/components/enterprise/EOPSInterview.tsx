@@ -218,6 +218,8 @@ export function EOPSInterview() {
             onBack={handleBackToOverview}
             pipelineActive={pipelineActive}
             stageResults={stageResults}
+            roundStartTime={roundStartTime}
+            onTimeUp={handleTimeUp}
           />
         )}
         {view === 'results' && activeStage && (
