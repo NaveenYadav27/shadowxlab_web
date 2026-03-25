@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
 import { getVisibleModules } from '@eops/config/rolePermissions';
+import { useEnterpriseAccess, PUBLIC_EOPS_VIEWS } from '@eops/components/enterprise/EnterpriseAccessGate';
 import { EnterpriseHeader } from '@eops/components/enterprise/EnterpriseHeader';
 import { SidebarNav } from '@eops/components/enterprise/SidebarNav';
 import { GuidedWalkthroughPanel } from '@eops/components/enterprise/GuidedWalkthrough';
@@ -31,12 +32,40 @@ import { VRHub } from '@eops/components/vapt/VRHub';
 import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
 import InterviewEcologyApp from '@/interview-ecology/InterviewEcologyApp';
 import { EOPSInterview } from '@eops/components/enterprise/EOPSInterview';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Lock, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
+
+function RestrictedModuleView() {
+  return (
+    <div className="flex items-center justify-center h-[60vh]">
+      <div className="max-w-lg text-center p-8 rounded-xl border border-border bg-card">
+        <Lock className="w-14 h-14 mx-auto mb-4 text-muted-foreground" />
+        <h2 className="text-xl font-bold mb-2">Enrolled Access Only</h2>
+        <p className="text-muted-foreground text-sm mb-6">
+          This module requires Enterprise OPS enrollment. Sign in or contact your administrator to get full access to ITSM, GRC, SOC, VAPT operations, courses, and labs.
+        </p>
+        <div className="flex gap-3 justify-center">
+          <Link to="/signin">
+            <Button className="gap-2">
+              <LogIn className="w-4 h-4" />
+              Sign In
+            </Button>
+          </Link>
+          <Link to="/contact">
+            <Button variant="outline">Request Access</Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function EnterpriseLayout() {
   const { currentEnvironment, currentRole, isSuperAdmin, setCurrentEnvironment } = useEnterprise();
   const { activeView, setActiveView, isGuideOpen, activeGuideId, closeGuide } = usePortalNavigation();
+  const { hasFullAccess, isPublicPreview } = useEnterpriseAccess();
 
   const visibleModules = getVisibleModules(currentRole, isSuperAdmin);
 
@@ -54,6 +83,11 @@ export function EnterpriseLayout() {
   }, [activeView, currentEnvironment, setCurrentEnvironment]);
 
   const renderContent = () => {
+    // Public preview: restrict to allowed views only
+    if (isPublicPreview && !PUBLIC_EOPS_VIEWS.has(activeView)) {
+      return <RestrictedModuleView />;
+    }
+
     if (activeView === 'company-portal') return <CompanyPortal />;
     if (activeView === 'soc-operations') return <SOCOperations />;
     if (activeView === 'policies') return <PoliciesPage />;
@@ -122,6 +156,21 @@ export function EnterpriseLayout() {
   return (
     <div className="eops-root min-h-screen bg-background font-sans">
       <EnterpriseHeader />
+
+      {isPublicPreview && (
+        <div className="bg-muted/60 border-b border-border px-4 py-2 flex items-center justify-between">
+          <p className="text-xs text-muted-foreground">
+            <Lock className="w-3 h-3 inline mr-1.5 -mt-0.5" />
+            Public preview — limited access. Enroll in Enterprise OPS for full access to all modules.
+          </p>
+          <Link to="/signin">
+            <Button size="sm" variant="outline" className="h-7 text-xs gap-1.5">
+              <LogIn className="w-3 h-3" />
+              Sign In
+            </Button>
+          </Link>
+        </div>
+      )}
 
       <div className="flex">
         <SidebarNav activeView={activeView} onViewChange={setActiveView} />

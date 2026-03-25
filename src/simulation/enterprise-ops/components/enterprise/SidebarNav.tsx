@@ -205,11 +205,12 @@ function SectionLabel({ children, color }: { children: React.ReactNode; color: s
 }
 
 function SidebarItem({ 
-  id, label, icon, active, onClick, trailing 
+  id, label, icon, active, onClick, trailing, locked 
 }: { 
   id: string; label: string; icon: React.ReactNode; 
   active: string; onClick: (id: string) => void;
   trailing?: React.ReactNode;
+  locked?: boolean;
 }) {
   const isActive = active === id;
 
@@ -220,12 +221,14 @@ function SidebarItem({
         "w-full flex items-center gap-2.5 px-4 py-1.5 text-[13px] font-medium transition-colors border-l-2",
         isActive
           ? "border-l-primary bg-primary/10 text-foreground"
-          : "border-l-transparent text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/40"
+          : "border-l-transparent text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/40",
+        locked && "opacity-60"
       )}
     >
       <span className={cn("shrink-0", isActive && "text-primary")}>{icon}</span>
       <span className="flex-1 text-left truncate">{label}</span>
-      {trailing && <span className="ml-auto shrink-0">{trailing}</span>}
+      {locked && <Lock className="w-3 h-3 text-muted-foreground shrink-0" />}
+      {!locked && trailing && <span className="ml-auto shrink-0">{trailing}</span>}
     </button>
   );
 }
