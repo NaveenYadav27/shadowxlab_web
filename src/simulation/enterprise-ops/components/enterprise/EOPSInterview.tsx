@@ -1,11 +1,12 @@
 // SHADOWXLAB — Enterprise Ops Context-Aware Interview Module
-// 5-Stage Pipeline with Auto-Advance on Pass, Failure Feedback, and Stage Progress
+// 5-Stage Pipeline with Career Role Selection, Auto-Advance, and Module Feedback
 
 import React, { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useEOPSInterviewQuestions } from '@eops/hooks/useEOPSInterviewQuestions';
 import { InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
 import { ExperienceLevel } from '@eops/types/interviewTypes';
+import { getCareerRole } from '@eops/data/careerInterviewRoles';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle } from 'lucide-react';
 import { OverviewPanel } from '../interview/OverviewPanel';
@@ -13,7 +14,7 @@ import { QuestionPanel } from '../interview/QuestionPanel';
 import { ResultsPanel } from '../interview/ResultsPanel';
 
 const STAGE_ORDER: InterviewStageId[] = ['initial_panel', 'team_leader', 'manager', 'ciso', 'hr'];
-const PASS_THRESHOLD = 70; // percentage needed to advance
+const PASS_THRESHOLD = 70;
 
 export type StageResult = {
   score: number;
@@ -26,15 +27,22 @@ export type StageResult = {
 
 export function EOPSInterview() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('junior');
-  const ctx = useEOPSInterviewQuestions(experienceLevel);
+  const [careerRoleId, setCareerRoleId] = useState<string | null>(null);
+
+  // Get career role data for domain overrides
+  const careerRole = careerRoleId ? getCareerRole(careerRoleId) : undefined;
+  const ctx = useEOPSInterviewQuestions(
+    experienceLevel,
+    careerRole?.questionDomains,
+    careerRole?.title,
+  );
+
   const [view, setView] = useState<'overview' | 'stage' | 'results'>('overview');
   const [activeStage, setActiveStage] = useState<InterviewStageId | null>(null);
   const [currentQIndex, setCurrentQIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, { selected: string; correct: boolean }>>({});
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-
-  // Pipeline state — persists across stages
   const [stageResults, setStageResults] = useState<Record<string, StageResult>>({});
   const [pipelineActive, setPipelineActive] = useState(false);
   const [roundStartTime, setRoundStartTime] = useState(Date.now());
@@ -51,7 +59,7 @@ export function EOPSInterview() {
 
   const handleTimeUp = useCallback(() => {
     if (!activeStage) return;
-    const sq = activeStage ? ctx.questionsByStage[activeStage] : [];
+    const sq = ctx.questionsByStage[activeStage] || [];
     const correctCount = Object.values(answers).filter(a => a.correct).length;
     const totalCount = sq.length;
     const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
@@ -62,12 +70,9 @@ export function EOPSInterview() {
       ...unansweredQs.map(q => q.category),
     ])];
     const result: StageResult = {
-      score: correctCount,
-      total: totalCount,
-      pct,
+      score: correctCount, total: totalCount, pct,
       passed: pct >= PASS_THRESHOLD,
-      answers: { ...answers },
-      weakCategories,
+      answers: { ...answers }, weakCategories,
     };
     setStageResults(prev => ({ ...prev, [activeStage!]: result }));
     setView('results');
@@ -76,7 +81,6 @@ export function EOPSInterview() {
   const startPipeline = useCallback(() => {
     setStageResults({});
     setPipelineActive(true);
-    // Find first stage with questions
     const firstStage = STAGE_ORDER.find(s => ctx.questionsByStage[s].length > 0);
     if (firstStage) startStage(firstStage);
   }, [ctx.questionsByStage, startStage]);
@@ -97,25 +101,17 @@ export function EOPSInterview() {
     if (currentQIndex + 1 < stageQuestions.length) {
       setCurrentQIndex(currentQIndex + 1);
     } else {
-      // Calculate stage result
       const correctCount = Object.values(answers).filter(a => a.correct).length;
       const totalCount = Object.keys(answers).length;
       const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-
-      // Determine weak categories from wrong answers
       const wrongQIds = Object.entries(answers).filter(([, a]) => !a.correct).map(([id]) => id);
       const wrongQuestions = stageQuestions.filter(q => wrongQIds.includes(q.id));
       const weakCategories = [...new Set(wrongQuestions.map(q => q.category))];
-
       const result: StageResult = {
-        score: correctCount,
-        total: totalCount,
-        pct,
+        score: correctCount, total: totalCount, pct,
         passed: pct >= PASS_THRESHOLD,
-        answers: { ...answers },
-        weakCategories,
+        answers: { ...answers }, weakCategories,
       };
-
       setStageResults(prev => ({ ...prev, [activeStage!]: result }));
       setView('results');
     }
@@ -132,41 +128,34 @@ export function EOPSInterview() {
   const advanceToNextStage = () => {
     if (!activeStage) return;
     const next = getNextStage(activeStage);
-    if (next) {
-      startStage(next);
-    } else {
-      // Pipeline complete
-      setView('overview');
-    }
+    if (next) startStage(next);
+    else setView('overview');
   };
 
   const handleLevelChange = (level: ExperienceLevel) => {
     setExperienceLevel(level);
-    if (view !== 'overview') {
-      setView('overview');
-      setActiveStage(null);
-      setAnswers({});
-    }
+    if (view !== 'overview') { setView('overview'); setActiveStage(null); setAnswers({}); }
+    setStageResults({});
+    setPipelineActive(false);
+  };
+
+  const handleCareerRoleChange = (roleId: string | null) => {
+    setCareerRoleId(roleId);
+    if (view !== 'overview') { setView('overview'); setActiveStage(null); setAnswers({}); }
     setStageResults({});
     setPipelineActive(false);
   };
 
   const handleBackToOverview = () => {
     setView('overview');
-    if (!pipelineActive) {
-      setActiveStage(null);
-    }
+    if (!pipelineActive) setActiveStage(null);
   };
 
   const resetPipeline = () => {
-    setStageResults({});
-    setPipelineActive(false);
-    setView('overview');
-    setActiveStage(null);
-    setAnswers({});
+    setStageResults({}); setPipelineActive(false);
+    setView('overview'); setActiveStage(null); setAnswers({});
   };
 
-  const currentStageResult = activeStage ? stageResults[activeStage] : undefined;
   const nextStage = activeStage ? getNextStage(activeStage) : null;
 
   if (ctx.totalQuestions === 0) {
@@ -200,6 +189,8 @@ export function EOPSInterview() {
             stageResults={stageResults}
             pipelineActive={pipelineActive}
             onResetPipeline={resetPipeline}
+            selectedCareerRole={careerRoleId}
+            onSelectCareerRole={handleCareerRoleChange}
           />
         )}
         {view === 'stage' && currentQ && (
@@ -236,6 +227,7 @@ export function EOPSInterview() {
             onRetry={() => startStage(activeStage)}
             onBack={handleBackToOverview}
             passThreshold={PASS_THRESHOLD}
+            careerRoleId={careerRoleId}
           />
         )}
       </AnimatePresence>

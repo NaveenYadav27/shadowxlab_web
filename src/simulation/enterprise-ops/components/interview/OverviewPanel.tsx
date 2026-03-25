@@ -138,6 +138,9 @@ export function OverviewPanel({
         ))}
       </div>
 
+      {/* Career Role Selector */}
+      <CareerRoleSelector selectedRole={selectedCareerRole} onSelectRole={onSelectCareerRole} />
+
       {/* Level Selector */}
       <LevelSelector selectedLevel={selectedLevel} onSelectLevel={onSelectLevel} roleName={roleName} />
 
