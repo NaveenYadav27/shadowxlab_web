@@ -661,7 +661,7 @@ export function InteractiveSOCOperations() {
                     {threatHuntQueries.map(q => (
                       <button
                         key={q.id}
-                        onClick={() => setSelectedQuery(q.id)}
+                        onClick={() => { setSelectedQuery(q.id); setQueryResults(null); }}
                         className={cn(
                           "w-full text-left px-4 py-3 hover:bg-muted/30 transition-colors",
                           selectedQuery === q.id && 'bg-primary/5 ring-1 ring-primary/20'
