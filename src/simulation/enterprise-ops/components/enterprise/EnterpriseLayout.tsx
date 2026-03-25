@@ -62,7 +62,7 @@ export function EnterpriseLayout() {
     if (activeView === 'vr-course') return <VRCourse />;
     if (activeView === 'labs') return <InteractiveLabs />;
     if (activeView === 'role-explorer') return <RoleExplorer />;
-    if (activeView === 'interview-ecology') return <InterviewEcologyApp />;
+    if (activeView === 'interview-ecology') return <EOPSInterview />;
 
     if (currentEnvironment === 'vapt') {
       return <VRHub />;
