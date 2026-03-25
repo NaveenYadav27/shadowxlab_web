@@ -60,6 +60,7 @@ interface SidebarNavProps {
 
 export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
   const { currentEnvironment, currentRole, itsmMetrics, grcMetrics, vulnerabilities, isSuperAdmin } = useEnterprise();
+  const { isPublicPreview } = useEnterpriseAccess();
   
   const visibleModuleIds = getVisibleModules(currentRole, isSuperAdmin);
   const rolePermission = getPermission(currentRole);
