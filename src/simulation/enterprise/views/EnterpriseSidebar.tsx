@@ -26,6 +26,8 @@ const navItems: { id: EnterpriseView; label: string; icon: typeof LayoutDashboar
   { id: 'ms_security', label: 'Microsoft Security', icon: Shield },
   { id: 'ir_reports', label: 'IR Reports', icon: FileText },
   { id: 'noc_sim', label: 'NOC Simulator', icon: Wifi },
+  { id: 'soc_ops', label: 'SOC Operations', icon: Radar },
+  { id: 'soc_course', label: 'SOC Ops Course', icon: GraduationCap },
 ];
 
 export const EnterpriseSidebar: React.FC<SidebarProps> = ({ activeView, onNavigate }) => {
