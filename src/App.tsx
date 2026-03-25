@@ -11,6 +11,9 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SOCMentorPanel } from "./components/mentor/SOCMentorPanel";
 import { TeachingWindow } from "./components/mentor/TeachingWindow";
 import { PageTracker } from "./components/tracking/PageTracker";
+import { DemoAccessProvider } from "./components/demo/DemoAccessProvider";
+import { DemoBanner } from "./components/demo/DemoBanner";
+import { DemoExpiredGate } from "./components/demo/DemoExpiredGate";
 
 // ─── Public pages (no auth) ───
 import Index from "./pages/Index";
@@ -107,6 +110,9 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <DemoAccessProvider>
+              <DemoBanner />
+              <DemoExpiredGate />
               <Routes>
                 {/* ══════ PUBLIC ROUTES ══════ */}
                 <Route path="/" element={<Index />} />
@@ -262,6 +268,7 @@ const App = () => (
               <PageTracker />
               <SOCMentorPanel />
               <TeachingWindow />
+              </DemoAccessProvider>
             </BrowserRouter>
           </TooltipProvider>
         </SOCEnvironmentProvider>

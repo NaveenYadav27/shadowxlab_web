@@ -6,6 +6,7 @@ import { Navigate, Routes, Route } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { isRootSuperAdmin } from '@/lib/rootAccess';
 import { useAnalystRole } from '@/hooks/useAnalystRole';
+import { useDemoAccess } from '@/components/demo/DemoAccessProvider';
 import { tierToSOCRole } from './usePortalRedirect';
 import { PORTAL_CONFIGS, type SOCRole } from './types';
 import { PortalLayout } from './PortalLayout';
@@ -28,11 +29,12 @@ interface PortalShellProps {
 export const PortalShell = ({ requiredRole }: PortalShellProps) => {
   const { user, loading: authLoading, isAdmin, roleFetched, roleLoading } = useAuth();
   const { tier, loading: analystLoading } = useAnalystRole();
+  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
   const isRoot = isRootSuperAdmin(user?.email);
 
   const stillLoading = authLoading || roleLoading || !roleFetched || analystLoading;
 
-  if (stillLoading) {
+  if (stillLoading && !isDemoMode) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center space-y-3">
@@ -43,12 +45,16 @@ export const PortalShell = ({ requiredRole }: PortalShellProps) => {
     );
   }
 
-  if (!user) {
+  // Demo mode bypass
+  if (!user && isDemoMode && !demoExpired) {
+    startDemo();
+    // Fall through to render routes without role checks
+  } else if (!user) {
     return <Navigate to="/signin" replace />;
   }
 
-  // Root super-admins and admins bypass role checks entirely
-  if (!isRoot && !isAdmin) {
+  // Root super-admins, admins, and demo users bypass role checks entirely
+  if (!isRoot && !isAdmin && user) {
     const userRole = tierToSOCRole(tier);
 
     if (!userRole) {

@@ -5,6 +5,7 @@
 // Root/admin bypass all gates.
 import { Navigate, useLocation } from "react-router-dom";
 import { useAccess } from "@/hooks/useAccess";
+import { useDemoAccess } from "@/components/demo/DemoAccessProvider";
 import { Loader2, Clock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -35,8 +36,16 @@ export const ProtectedRoute = ({
     );
   }
 
-  // Not authenticated → sign in
+  // Demo mode bypass — unauthenticated users get through during active demo
+  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
+
+  // Not authenticated → demo mode or sign in
   if (!user) {
+    if (isDemoMode && !demoExpired) {
+      // Auto-start the demo timer on first protected page visit
+      startDemo();
+      return <>{children}</>;
+    }
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
