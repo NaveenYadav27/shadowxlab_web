@@ -93,6 +93,8 @@ export function EnterpriseLayout() {
 
     if (activeView === 'company-portal') return <CompanyPortal />;
     if (activeView === 'soc-operations') return <SOCOperations />;
+    if (activeView === 'interactive-soc') return <InteractiveSOCOperations />;
+    if (activeView === 'soc-course') return <SOCOpsCourse />;
     if (activeView === 'policies') return <PoliciesPage />;
     if (activeView === 'network-lab') return <NetworkLab />;
     if (activeView === 'itsm-course') return <ITSMCourse />;

@@ -178,6 +178,9 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
           <SidebarItem id="blockchain-course" label="Blockchain Security" icon={<Layers className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-warning border-warning/30">18 mod</Badge>} />
+          <SidebarItem id="soc-course" label="SOC Ops Course" icon={<Radar className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 leading-none">10 modules</Badge>} />
           <SidebarItem id="labs" label="Quick Labs" icon={<BookOpen className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} locked={isPublicPreview}
             trailing={<Sparkles className="w-3 h-3 text-warning" />} />
