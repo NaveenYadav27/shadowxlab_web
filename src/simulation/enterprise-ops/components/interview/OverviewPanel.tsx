@@ -16,12 +16,42 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STAGE_DISPLAY: Record<InterviewStageId, { name: string; icon: React.ReactNode; color: string }> = {
-  initial_panel: { name: 'Technical Panel', icon: <Target className="w-4 h-4" />, color: 'text-info' },
-  team_leader: { name: 'Team Leader Round', icon: <Users className="w-4 h-4" />, color: 'text-warning' },
-  manager: { name: 'Manager Round', icon: <BarChart3 className="w-4 h-4" />, color: 'text-purple-400' },
-  ciso: { name: 'CISO Strategy', icon: <Shield className="w-4 h-4" />, color: 'text-destructive' },
-  hr: { name: 'HR & Culture Fit', icon: <Users className="w-4 h-4" />, color: 'text-success' },
+const STAGE_DISPLAY: Record<InterviewStageId, { name: string; icon: React.ReactNode; color: string; description: string; focus: string[] }> = {
+  initial_panel: {
+    name: 'Technical Panel',
+    icon: <Target className="w-4 h-4" />,
+    color: 'text-info',
+    description: 'Evaluated by senior engineers on core technical depth — incident handling, vulnerability analysis, detection logic, and tool proficiency.',
+    focus: ['Technical precision', 'Tool knowledge', 'Detection methodology', 'Analytical reasoning'],
+  },
+  team_leader: {
+    name: 'Team Leader Round',
+    icon: <Users className="w-4 h-4" />,
+    color: 'text-warning',
+    description: 'Team leads assess your ability to collaborate, prioritize under pressure, and handle real-time escalation within SOC/ITSM workflows.',
+    focus: ['Prioritization', 'Escalation maturity', 'Team collaboration', 'Operational tempo'],
+  },
+  manager: {
+    name: 'Manager Round',
+    icon: <BarChart3 className="w-4 h-4" />,
+    color: 'text-purple-400',
+    description: 'Managers probe your understanding of metrics, SLA governance, process improvement, and cross-functional decision making.',
+    focus: ['KPI awareness', 'Process optimization', 'SLA management', 'Stakeholder communication'],
+  },
+  ciso: {
+    name: 'CISO Strategy',
+    icon: <Shield className="w-4 h-4" />,
+    color: 'text-destructive',
+    description: 'The CISO evaluates strategic thinking — risk appetite, regulatory alignment, board-level communication, and security program maturity.',
+    focus: ['Risk governance', 'Business alignment', 'Regulatory strategy', 'Executive communication'],
+  },
+  hr: {
+    name: 'HR & Culture Fit',
+    icon: <Users className="w-4 h-4" />,
+    color: 'text-success',
+    description: 'HR assesses cultural alignment, conflict resolution, ethical judgment, and long-term growth mindset within the security organization.',
+    focus: ['Cultural fit', 'Ethical reasoning', 'Growth mindset', 'Conflict resolution'],
+  },
 };
 
 export { STAGE_DISPLAY };
