@@ -1,0 +1,128 @@
+import React from 'react';
+import { motion } from 'framer-motion';
+import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
+import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { STAGE_DISPLAY } from './OverviewPanel';
+import { ChevronRight, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface QuestionPanelProps {
+  question: StageQuestion;
+  index: number;
+  total: number;
+  stage: InterviewStageId;
+  level: ExperienceLevel;
+  selectedOption: string | null;
+  showExplanation: boolean;
+  onSelect: (id: string) => void;
+  onSubmit: () => void;
+  onNext: () => void;
+  onBack: () => void;
+}
+
+export function QuestionPanel({
+  question, index, total, stage, level,
+  selectedOption, showExplanation,
+  onSelect, onSubmit, onNext, onBack,
+}: QuestionPanelProps) {
+  const display = STAGE_DISPLAY[stage];
+  const levelConfig = getExperienceConfig(level);
+
+  return (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <button onClick={onBack} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
+          <ChevronRight className="w-4 h-4 rotate-180" /> Back
+        </button>
+        <div className="flex items-center gap-2">
+          <span className={cn("text-xs font-medium", display.color)}>{display.name}</span>
+          <Badge variant="secondary" className={cn("text-[10px]", levelConfig.color)}>{levelConfig.label}</Badge>
+          <Badge variant="outline" className="text-[10px]">{index + 1}/{total}</Badge>
+        </div>
+      </div>
+
+      <Progress value={((index + 1) / total) * 100} className="h-1.5" />
+
+      {/* Question */}
+      <Card className="border-primary/20">
+        <CardContent className="pt-5 pb-4 px-4">
+          <div className="flex items-start gap-2 mb-3 flex-wrap">
+            <Badge variant="outline" className="text-[10px] shrink-0">{question.category}</Badge>
+            <Badge variant="secondary" className="text-[10px] shrink-0">Diff {question.difficulty}/10</Badge>
+            {question.domain && <Badge variant="secondary" className="text-[10px] shrink-0 bg-primary/10 text-primary">{question.domain}</Badge>}
+          </div>
+          <p className="text-sm font-semibold leading-relaxed">{question.question}</p>
+        </CardContent>
+      </Card>
+
+      {/* Options */}
+      <div className="space-y-2">
+        {question.options.map(opt => {
+          const isSelected = selectedOption === opt.id;
+          return (
+            <button
+              key={opt.id}
+              onClick={() => !showExplanation && onSelect(opt.id)}
+              disabled={showExplanation}
+              className={cn(
+                "w-full text-left p-3.5 rounded-xl border transition-all text-sm",
+                showExplanation && opt.isCorrect ? 'border-emerald-500/50 bg-emerald-500/10'
+                : showExplanation && isSelected && !opt.isCorrect ? 'border-red-500/50 bg-red-500/10'
+                : showExplanation ? 'border-border/20 bg-card/30 opacity-50'
+                : isSelected ? 'border-primary bg-primary/10'
+                : 'border-border/30 bg-card hover:border-primary/40'
+              )}
+            >
+              <div className="flex items-start gap-3">
+                {showExplanation && opt.isCorrect ? <CheckCircle className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                : showExplanation && isSelected && !opt.isCorrect ? <XCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
+                : <div className={cn("w-4 h-4 rounded-full border-2 mt-0.5 shrink-0", isSelected ? 'border-primary bg-primary' : 'border-muted-foreground/30')} />
+                }
+                <span>{opt.label}</span>
+              </div>
+              {showExplanation && (isSelected || opt.isCorrect) && (
+                <p className="text-xs text-muted-foreground mt-2 ml-7">{opt.explanation}</p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Why It Matters */}
+      {showExplanation && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <Card className="border-info/30 bg-info/5">
+            <CardContent className="p-3">
+              <p className="text-xs font-medium text-info mb-1">💡 Why This Matters</p>
+              <p className="text-xs text-muted-foreground">{question.whyItMatters}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-warning/30 bg-warning/5 mt-2">
+            <CardContent className="p-3">
+              <p className="text-xs font-medium text-warning mb-1">🎯 Interviewer Tip</p>
+              <p className="text-xs text-muted-foreground">{question.interviewerTip}</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
+
+      {/* Action */}
+      <div className="flex justify-end">
+        {!showExplanation ? (
+          <Button onClick={onSubmit} disabled={!selectedOption} className="gap-2">
+            Submit <ArrowRight className="w-4 h-4" />
+          </Button>
+        ) : (
+          <Button onClick={onNext} className="gap-2">
+            {index + 1 < total ? 'Next Question' : 'View Results'} <ArrowRight className="w-4 h-4" />
+          </Button>
+        )}
+      </div>
+    </motion.div>
+  );
+}
