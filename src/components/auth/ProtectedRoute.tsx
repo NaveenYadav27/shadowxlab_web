@@ -5,6 +5,7 @@
 // Root/admin bypass all gates.
 import { Navigate, useLocation } from "react-router-dom";
 import { useAccess } from "@/hooks/useAccess";
+import { useDemoAccess } from "@/components/demo/DemoAccessProvider";
 import { Loader2, Clock, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
