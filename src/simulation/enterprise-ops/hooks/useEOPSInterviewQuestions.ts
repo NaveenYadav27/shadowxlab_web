@@ -779,7 +779,11 @@ export interface EOPSInterviewContext {
   };
 }
 
-export function useEOPSInterviewQuestions(experienceLevel: ExperienceLevel = 'junior'): EOPSInterviewContext {
+export function useEOPSInterviewQuestions(
+  experienceLevel: ExperienceLevel = 'junior',
+  careerRoleDomains?: string[],
+  careerRoleName?: string,
+): EOPSInterviewContext {
   const {
     currentRole, currentEnvironment,
     incidents, changeRequests, risks, auditFindings,
@@ -788,17 +792,19 @@ export function useEOPSInterviewQuestions(experienceLevel: ExperienceLevel = 'ju
 
   return useMemo(() => {
     const allQuestions: StageQuestion[] = [];
-    const domains = ROLE_DOMAINS[currentRole] || ['itsm'];
+    // Use career role domains if provided, otherwise fall back to EOPS role
+    const domains = careerRoleDomains || ROLE_DOMAINS[currentRole] || ['itsm'];
+    const effectiveRole = careerRoleName || currentRole;
 
     if (domains.some(d => ['itsm', 'incident_triage', 'incident_response', 'soc', 'cross_team', 'basic_tickets'].includes(d))) {
-      allQuestions.push(...generateIncidentQuestions(incidents, currentRole, experienceLevel));
+      allQuestions.push(...generateIncidentQuestions(incidents, effectiveRole, experienceLevel));
     }
 
     if (domains.some(d => ['soc', 'siem', 'threat_detection', 'incident_response', 'itsm'].includes(d))) {
       allQuestions.push(...generateVulnerabilityQuestions(vulnerabilities, configurationItems, experienceLevel));
     }
 
-    if (domains.some(d => ['grc', 'risk_management', 'audit', 'compliance', 'regulatory', 'risk_awareness'].includes(d))) {
+    if (domains.some(d => ['grc', 'risk_management', 'audit', 'compliance', 'regulatory', 'risk_awareness', 'privacy'].includes(d))) {
       allQuestions.push(...generateRiskQuestions(risks, auditFindings, experienceLevel));
     }
 
@@ -811,14 +817,14 @@ export function useEOPSInterviewQuestions(experienceLevel: ExperienceLevel = 'ju
     }
 
     // Always add behavioral/HR questions
-    allQuestions.push(...generateBehavioralQuestions(currentRole, experienceLevel));
+    allQuestions.push(...generateBehavioralQuestions(effectiveRole, experienceLevel));
 
     const questionsByStage: Record<InterviewStageId, StageQuestion[]> = {
       initial_panel: [], team_leader: [], manager: [], ciso: [], hr: [],
     };
 
     allQuestions.forEach(q => {
-      const stage = assignToStage(q, currentRole, experienceLevel);
+      const stage = assignToStage(q, effectiveRole, experienceLevel);
       questionsByStage[stage].push(q);
     });
 
@@ -832,12 +838,13 @@ export function useEOPSInterviewQuestions(experienceLevel: ExperienceLevel = 'ju
     });
 
     const finalQuestions = Object.values(questionsByStage).flat();
+    const displayName = careerRoleName || currentRole.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
     return {
       questions: finalQuestions,
       questionsByStage,
       totalQuestions: finalQuestions.length,
-      roleName: currentRole.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+      roleName: displayName,
       environment: currentEnvironment,
       liveStats: {
         openIncidents: incidents.filter(i => i.state !== 'closed' && i.state !== 'resolved').length,
@@ -848,5 +855,5 @@ export function useEOPSInterviewQuestions(experienceLevel: ExperienceLevel = 'ju
         openFindings: auditFindings.filter(f => f.status === 'open').length,
       },
     };
-  }, [currentRole, currentEnvironment, experienceLevel, incidents, changeRequests, risks, auditFindings, vulnerabilities, vendorRisks, configurationItems]);
+  }, [currentRole, currentEnvironment, experienceLevel, careerRoleDomains, careerRoleName, incidents, changeRequests, risks, auditFindings, vulnerabilities, vendorRisks, configurationItems]);
 }
