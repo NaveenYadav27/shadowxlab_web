@@ -8,6 +8,7 @@ import { Incident, ChangeRequest, Risk, AuditFinding, Vulnerability, VendorRisk,
 import { MCQOption } from '@/interview-ecology/data/questionBank';
 import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
 import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
+import { generateRoleSpecificQuestions } from '@eops/data/roleSpecificQuestions';
 
 // ──── Role → Question Domain mapping ────
 const ROLE_DOMAINS: Record<string, string[]> = {
