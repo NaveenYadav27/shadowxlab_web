@@ -1,6 +1,7 @@
 import React from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { getVisibleModules, getPermission } from '@eops/config/rolePermissions';
+import { useEnterpriseAccess, PUBLIC_EOPS_VIEWS } from '@eops/components/enterprise/EnterpriseAccessGate';
 import { cn } from '@/lib/utils';
 import { 
   LayoutDashboard, AlertTriangle, GitBranch, Server, Users,
