@@ -30,6 +30,8 @@ import { PoliciesPage } from '@eops/components/company/PoliciesPage';
 import { NetworkLab } from '@eops/components/company/NetworkLab';
 import { VRHub } from '@eops/components/vapt/VRHub';
 import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
+import { InteractiveSOCOperations } from '@eops/components/company/InteractiveSOCOperations';
+import { SOCOpsCourse } from '@eops/components/course/SOCOpsCourse';
 import InterviewEcologyApp from '@/interview-ecology/InterviewEcologyApp';
 import { EOPSInterview } from '@eops/components/enterprise/EOPSInterview';
 import { AlertTriangle, Lock, LogIn } from 'lucide-react';
@@ -91,6 +93,8 @@ export function EnterpriseLayout() {
 
     if (activeView === 'company-portal') return <CompanyPortal />;
     if (activeView === 'soc-operations') return <SOCOperations />;
+    if (activeView === 'interactive-soc') return <InteractiveSOCOperations />;
+    if (activeView === 'soc-course') return <SOCOpsCourse />;
     if (activeView === 'policies') return <PoliciesPage />;
     if (activeView === 'network-lab') return <NetworkLab />;
     if (activeView === 'itsm-course') return <ITSMCourse />;
