@@ -6,11 +6,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import {
   Shield, Activity, Zap, Radio, AlertTriangle, CheckCircle, XCircle,
   Search, Clock, Radar, ChevronRight, ChevronDown, Eye, Target,
-  Terminal, Play, Copy, FileText, ArrowRight, X, Crosshair
+  Terminal, Play, Copy, FileText, ArrowRight, X, Crosshair,
+  ExternalLink, RefreshCw, Globe, Server, Lock, Wifi, Database,
+  MonitorSmartphone, Fingerprint, BarChart3, TrendingUp, Hash
 } from 'lucide-react';
 
 const severityColors: Record<string, string> = {
