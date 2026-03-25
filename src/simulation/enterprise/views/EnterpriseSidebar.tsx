@@ -8,11 +8,10 @@ import { ROLE_VISIBILITY } from '../types';
 import { cn } from '@/lib/utils';
 import {
   LayoutDashboard, Users2, Headset, Wrench, BookOpen,
-  Shield, FileText, ChevronDown, Wifi
+  Shield, FileText, ChevronDown, Wifi, Radar, GraduationCap
 } from 'lucide-react';
 
-export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'ir_reports' | 'noc_sim';
-
+export type EnterpriseView = 'dashboard' | 'role_select' | 'service_desk' | 'tool_universe' | 'frameworks' | 'ms_security' | 'ir_reports' | 'noc_sim' | 'soc_ops' | 'soc_course';
 interface SidebarProps {
   activeView: EnterpriseView;
   onNavigate: (view: EnterpriseView) => void;
