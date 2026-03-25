@@ -28,6 +28,7 @@ import { PoliciesPage } from '@eops/components/company/PoliciesPage';
 import { NetworkLab } from '@eops/components/company/NetworkLab';
 import { VRHub } from '@eops/components/vapt/VRHub';
 import { SOCDashboard } from '@eops/components/soc/SOCDashboard';
+import InterviewEcologyApp from '@/interview-ecology/InterviewEcologyApp';
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
