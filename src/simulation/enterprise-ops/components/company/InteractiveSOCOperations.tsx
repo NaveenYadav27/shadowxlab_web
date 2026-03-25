@@ -46,6 +46,11 @@ export function InteractiveSOCOperations() {
   const [analystNote, setAnalystNote] = useState('');
   const [selectedQuery, setSelectedQuery] = useState<string | null>(null);
   const [pulse, setPulse] = useState(true);
+  const [selectedTool, setSelectedTool] = useState<string | null>(null);
+  const [selectedFeed, setSelectedFeed] = useState<string | null>(null);
+  const [iocSearch, setIocSearch] = useState('');
+  const [iocResults, setIocResults] = useState<any[] | null>(null);
+  const [toolHealthRefreshing, setToolHealthRefreshing] = useState<string | null>(null);
 
   React.useEffect(() => {
     const interval = setInterval(() => setPulse(p => !p), 2000);
