@@ -47,11 +47,19 @@ export function LevelSelector({ selectedLevel, onSelectLevel, roleName }: LevelS
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={cn("text-sm font-medium", isSelected && "text-primary")}>{config.label}</span>
-                  <span className="text-[10px] text-muted-foreground">
-                    Diff {config.difficultyRange[0]}-{config.difficultyRange[1]}
-                  </span>
+                  <Badge variant="outline" className="text-[8px] h-4 px-1.5 border-border/40">
+                    Diff {config.difficultyRange[0]}–{config.difficultyRange[1]}
+                  </Badge>
+                  <Badge variant="outline" className={cn("text-[8px] h-4 px-1.5 border-border/40", config.color)}>
+                    {config.questionDepth}
+                  </Badge>
                 </div>
-                <p className="text-[11px] text-muted-foreground truncate">{config.description}</p>
+                <p className="text-[11px] text-muted-foreground">{config.description}</p>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {config.expectedKnowledge.slice(0, 4).map(k => (
+                    <span key={k} className="text-[8px] px-1.5 py-0.5 rounded-full bg-muted/50 text-muted-foreground">{k}</span>
+                  ))}
+                </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {config.questionDepth === 'strategic' && (

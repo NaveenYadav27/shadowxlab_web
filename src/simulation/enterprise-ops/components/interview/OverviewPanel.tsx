@@ -255,7 +255,13 @@ export function OverviewPanel({
                     </Badge>
                   )}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+              <p className="text-[10px] text-muted-foreground/70 line-clamp-2 mt-0.5">{display.description}</p>
+                <div className="flex flex-wrap gap-1 mt-1">
+                  {display.focus.map(f => (
+                    <span key={f} className="text-[8px] px-1.5 py-0.5 rounded-full bg-muted/50 text-muted-foreground">{f}</span>
+                  ))}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-1">
                   {status === 'cleared' ? `Cleared with ${result!.score}/${result!.total} correct`
                   : status === 'failed' ? `Failed — ${result!.pct}% (need 70%)`
                   : status === 'current' ? `Ready — ${count} question${count > 1 ? 's' : ''}`

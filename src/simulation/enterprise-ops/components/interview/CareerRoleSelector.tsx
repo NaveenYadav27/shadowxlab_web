@@ -121,11 +121,24 @@ export function CareerRoleSelector({ selectedRole, onSelectRole }: CareerRoleSel
                   <Icon className={cn("w-3.5 h-3.5", role.color)} />
                   <span className="text-[11px] font-semibold truncate">{role.title}</span>
                 </div>
-                <p className="text-[9px] text-muted-foreground line-clamp-2 mb-2">{role.desc}</p>
+                <p className="text-[9px] text-muted-foreground line-clamp-2 mb-1.5">{role.desc}</p>
+                <div className="flex flex-wrap gap-1 mb-1.5">
+                  {role.skills.slice(0, 3).map(s => (
+                    <span key={s} className="text-[7px] px-1 py-0.5 rounded bg-muted/60 text-muted-foreground">{s}</span>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1 mb-1.5">
+                  {role.frameworks.slice(0, 2).map(f => (
+                    <Badge key={f} variant="outline" className="text-[7px] h-3.5 px-1 border-primary/20 text-primary/70">{f}</Badge>
+                  ))}
+                </div>
                 <div className="flex flex-wrap gap-1">
-                  {role.certifications.slice(0, 2).map(c => (
+                  {role.certifications.slice(0, 3).map(c => (
                     <Badge key={c} variant="outline" className="text-[7px] h-3.5 px-1">{c}</Badge>
                   ))}
+                </div>
+                <div className="mt-1.5 text-[8px] text-muted-foreground/60">
+                  {role.careerLevels[0]?.title} → {role.careerLevels[role.careerLevels.length - 1]?.title}
                 </div>
               </motion.button>
             );
