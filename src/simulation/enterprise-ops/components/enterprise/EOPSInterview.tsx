@@ -8,9 +8,9 @@ import { InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
 import { ExperienceLevel } from '@eops/types/interviewTypes';
 import { Card, CardContent } from '@/components/ui/card';
 import { AlertTriangle } from 'lucide-react';
-import { OverviewPanel } from './interview/OverviewPanel';
-import { QuestionPanel } from './interview/QuestionPanel';
-import { ResultsPanel } from './interview/ResultsPanel';
+import { OverviewPanel } from '../interview/OverviewPanel';
+import { QuestionPanel } from '../interview/QuestionPanel';
+import { ResultsPanel } from '../interview/ResultsPanel';
 
 export function EOPSInterview() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('junior');

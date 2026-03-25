@@ -195,7 +195,7 @@ function generateVulnerabilityQuestions(vulns: Vulnerability[], assets: Configur
     questions.push({
       id: `eops-vuln-${v.id}-${level}`,
       question: config.questionDepth === 'strategic'
-        ? `${critVulns.length} critical CVEs remain unpatched. ${v.cveId} (CVSS: ${v.riskScore}) on "${v.asset}" supporting "${v.businessService}" has been open for ${Math.round((Date.now() - new Date(v.discoveredDate || Date.now()).getTime()) / 86400000)} days. The board wants your vulnerability management strategy. What do you present?`
+        ? `${critVulns.length} critical CVEs remain unpatched. ${v.cveId} (CVSS: ${v.riskScore}) on "${v.asset}" supporting "${v.businessService}" has been open for several days. The board wants your vulnerability management strategy. What do you present?`
         : `${v.cveId} (CVSS Risk Score: ${v.riskScore}) affects "${v.asset}" which supports "${v.businessService}". The asset is ${asset?.environment || 'production'} with ${asset?.criticality || 'high'} criticality. What's your prioritized remediation approach?`,
       category: config.questionDepth === 'strategic' ? 'strategic' : 'technical',
       difficulty: Math.min(maxDiff, config.questionDepth === 'strategic' ? 9 : 8),
