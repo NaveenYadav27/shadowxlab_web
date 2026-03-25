@@ -7,7 +7,7 @@ import {
   BarChart3, Shield, Scale, FileWarning, Building, Lock,
   Settings, BookOpen, Sparkles, GraduationCap, ShieldAlert,
   Building2, Eye, FileText, Network, Radio, Zap, Search,
-  Activity, Layers, Target, Radar, Bug
+  Activity, Layers, Target, Radar, Bug, MessageSquare
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
