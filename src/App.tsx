@@ -110,6 +110,9 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <DemoAccessProvider>
+              <DemoBanner />
+              <DemoExpiredGate />
               <Routes>
                 {/* ══════ PUBLIC ROUTES ══════ */}
                 <Route path="/" element={<Index />} />
