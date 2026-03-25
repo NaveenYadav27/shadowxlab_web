@@ -175,9 +175,11 @@ export function EnterpriseLayout() {
 
       <div className="flex">
         <SidebarNav activeView={activeView} onViewChange={setActiveView} />
-        <main className={cn("flex-1 p-5 overflow-auto min-w-0", isGuideOpen && "mr-[420px]")}>
-          {renderContent()}
-        </main>
+        <ScrollArea className={cn("flex-1 min-w-0", isGuideOpen && "mr-[420px]")} style={{ height: isPublicPreview ? 'calc(100vh - 104px)' : 'calc(100vh - 64px)' }}>
+          <main className="p-5">
+            {renderContent()}
+          </main>
+        </ScrollArea>
       </div>
 
       {isGuideOpen && activeGuideId && (
