@@ -1,7 +1,7 @@
 // SHADOWXLAB — Enterprise Ops Context-Aware Interview Module
-// 5-Stage Interview Pipeline with Dynamic Experience Level Adjustment
+// 5-Stage Pipeline with Auto-Advance on Pass, Failure Feedback, and Stage Progress
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useEOPSInterviewQuestions } from '@eops/hooks/useEOPSInterviewQuestions';
 import { InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
@@ -11,6 +11,18 @@ import { AlertTriangle } from 'lucide-react';
 import { OverviewPanel } from '../interview/OverviewPanel';
 import { QuestionPanel } from '../interview/QuestionPanel';
 import { ResultsPanel } from '../interview/ResultsPanel';
+
+const STAGE_ORDER: InterviewStageId[] = ['initial_panel', 'team_leader', 'manager', 'ciso', 'hr'];
+const PASS_THRESHOLD = 70; // percentage needed to advance
+
+export type StageResult = {
+  score: number;
+  total: number;
+  pct: number;
+  passed: boolean;
+  answers: Record<string, { selected: string; correct: boolean }>;
+  weakCategories: string[];
+};
 
 export function EOPSInterview() {
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('junior');
@@ -22,14 +34,26 @@ export function EOPSInterview() {
   const [showExplanation, setShowExplanation] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
 
-  const startStage = (stage: InterviewStageId) => {
+  // Pipeline state — persists across stages
+  const [stageResults, setStageResults] = useState<Record<string, StageResult>>({});
+  const [pipelineActive, setPipelineActive] = useState(false);
+
+  const startStage = useCallback((stage: InterviewStageId) => {
     setActiveStage(stage);
     setCurrentQIndex(0);
     setAnswers({});
     setSelectedOption(null);
     setShowExplanation(false);
     setView('stage');
-  };
+  }, []);
+
+  const startPipeline = useCallback(() => {
+    setStageResults({});
+    setPipelineActive(true);
+    // Find first stage with questions
+    const firstStage = STAGE_ORDER.find(s => ctx.questionsByStage[s].length > 0);
+    if (firstStage) startStage(firstStage);
+  }, [ctx.questionsByStage, startStage]);
 
   const stageQuestions = activeStage ? ctx.questionsByStage[activeStage] : [];
   const currentQ = stageQuestions[currentQIndex];
@@ -47,22 +71,77 @@ export function EOPSInterview() {
     if (currentQIndex + 1 < stageQuestions.length) {
       setCurrentQIndex(currentQIndex + 1);
     } else {
+      // Calculate stage result
+      const correctCount = Object.values(answers).filter(a => a.correct).length;
+      const totalCount = Object.keys(answers).length;
+      const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+
+      // Determine weak categories from wrong answers
+      const wrongQIds = Object.entries(answers).filter(([, a]) => !a.correct).map(([id]) => id);
+      const wrongQuestions = stageQuestions.filter(q => wrongQIds.includes(q.id));
+      const weakCategories = [...new Set(wrongQuestions.map(q => q.category))];
+
+      const result: StageResult = {
+        score: correctCount,
+        total: totalCount,
+        pct,
+        passed: pct >= PASS_THRESHOLD,
+        answers: { ...answers },
+        weakCategories,
+      };
+
+      setStageResults(prev => ({ ...prev, [activeStage!]: result }));
       setView('results');
     }
   };
 
-  const score = Object.values(answers).filter(a => a.correct).length;
-  const total = Object.keys(answers).length;
+  const getNextStage = (currentStageId: InterviewStageId): InterviewStageId | null => {
+    const currentIdx = STAGE_ORDER.indexOf(currentStageId);
+    for (let i = currentIdx + 1; i < STAGE_ORDER.length; i++) {
+      if (ctx.questionsByStage[STAGE_ORDER[i]].length > 0) return STAGE_ORDER[i];
+    }
+    return null;
+  };
+
+  const advanceToNextStage = () => {
+    if (!activeStage) return;
+    const next = getNextStage(activeStage);
+    if (next) {
+      startStage(next);
+    } else {
+      // Pipeline complete
+      setView('overview');
+    }
+  };
 
   const handleLevelChange = (level: ExperienceLevel) => {
     setExperienceLevel(level);
-    // Reset any active interview when level changes
     if (view !== 'overview') {
       setView('overview');
       setActiveStage(null);
       setAnswers({});
     }
+    setStageResults({});
+    setPipelineActive(false);
   };
+
+  const handleBackToOverview = () => {
+    setView('overview');
+    if (!pipelineActive) {
+      setActiveStage(null);
+    }
+  };
+
+  const resetPipeline = () => {
+    setStageResults({});
+    setPipelineActive(false);
+    setView('overview');
+    setActiveStage(null);
+    setAnswers({});
+  };
+
+  const currentStageResult = activeStage ? stageResults[activeStage] : undefined;
+  const nextStage = activeStage ? getNextStage(activeStage) : null;
 
   if (ctx.totalQuestions === 0) {
     return (
@@ -91,6 +170,10 @@ export function EOPSInterview() {
             selectedLevel={experienceLevel}
             onSelectLevel={handleLevelChange}
             onStartStage={startStage}
+            onStartPipeline={startPipeline}
+            stageResults={stageResults}
+            pipelineActive={pipelineActive}
+            onResetPipeline={resetPipeline}
           />
         )}
         {view === 'stage' && currentQ && (
@@ -106,21 +189,25 @@ export function EOPSInterview() {
             onSelect={setSelectedOption}
             onSubmit={submitAnswer}
             onNext={nextQuestion}
-            onBack={() => setView('overview')}
+            onBack={handleBackToOverview}
+            pipelineActive={pipelineActive}
+            stageResults={stageResults}
           />
         )}
-        {view === 'results' && (
+        {view === 'results' && activeStage && (
           <ResultsPanel
             key="results"
-            score={score}
-            total={total}
-            stage={activeStage!}
+            stage={activeStage}
             level={experienceLevel}
-            answers={answers}
+            result={stageResults[activeStage]}
             questions={stageQuestions}
             ctx={ctx}
-            onRetry={() => startStage(activeStage!)}
-            onBack={() => setView('overview')}
+            pipelineActive={pipelineActive}
+            nextStage={nextStage}
+            onAdvance={advanceToNextStage}
+            onRetry={() => startStage(activeStage)}
+            onBack={handleBackToOverview}
+            passThreshold={PASS_THRESHOLD}
           />
         )}
       </AnimatePresence>
