@@ -7,6 +7,7 @@
 import { useLocation, Link } from 'react-router-dom';
 import { usePageAccess } from '@/hooks/usePageAccess';
 import { useAccess } from '@/hooks/useAccess';
+import { useDemoAccess } from '@/components/demo/DemoAccessProvider';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
