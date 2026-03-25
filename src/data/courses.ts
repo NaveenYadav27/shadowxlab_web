@@ -215,6 +215,12 @@ export const getCourseColorClasses = (code: CourseCode) => {
       text: 'text-amber-300',
       border: 'border-amber-500/30',
       glow: 'shadow-amber-500/20'
+    },
+    enterprise_ops: {
+      bg: 'bg-indigo-500/10',
+      text: 'text-indigo-400',
+      border: 'border-indigo-500/30',
+      glow: 'shadow-indigo-500/20'
     }
   };
   return colorMap[code];

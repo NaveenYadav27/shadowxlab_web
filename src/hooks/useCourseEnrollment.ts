@@ -178,6 +178,8 @@ export const getCourseFromModuleId = (moduleId: number): CourseCode | null => {
   if (moduleId >= 301 && moduleId <= 312) return 'ceh';
   if (moduleId >= 401 && moduleId <= 410) return 'itsm';
   if (moduleId >= 501 && moduleId <= 510) return 'linux';
+  if (moduleId >= 601 && moduleId <= 618) return 'blockchain';
+  if (moduleId >= 701 && moduleId <= 720) return 'enterprise_ops';
   return null;
 };
 
