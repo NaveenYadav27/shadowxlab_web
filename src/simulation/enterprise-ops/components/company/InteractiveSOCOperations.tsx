@@ -715,9 +715,75 @@ export function InteractiveSOCOperations() {
                       </div>
 
                       {/* Simulated Run */}
-                      <Button className="w-full gap-2" variant="outline">
-                        <Play className="w-4 h-4" />Run Query (Simulated)
+                      <Button
+                        className="w-full gap-2"
+                        variant={queryResults ? "secondary" : "outline"}
+                        disabled={queryRunning}
+                        onClick={() => {
+                          setQueryRunning(true);
+                          setQueryResults(null);
+                          setTimeout(() => {
+                            setQueryResults(generateQueryResults(q.id));
+                            setQueryRunning(false);
+                          }, 1500);
+                        }}
+                      >
+                        {queryRunning ? (
+                          <><RefreshCw className="w-4 h-4 animate-spin" />Executing Query...</>
+                        ) : (
+                          <><Play className="w-4 h-4" />Run Query (Simulated)</>
+                        )}
                       </Button>
+
+                      {/* Query Results */}
+                      {queryResults && (
+                        <div className="space-y-3 animate-fade-in mt-2">
+                          {/* Summary */}
+                          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">Query Results</span>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="text-[9px] h-4">{queryResults.matchCount.toLocaleString()} matches</Badge>
+                                <Badge variant="outline" className="text-[9px] h-4">{queryResults.timeRange}</Badge>
+                              </div>
+                            </div>
+                            <p className="text-xs mt-1">{queryResults.summary}</p>
+                          </div>
+
+                          {/* Log Output */}
+                          <div>
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                              <Terminal className="w-3.5 h-3.5" />Raw Log Output
+                            </h4>
+                            <div className="bg-background/90 border border-border/50 rounded-lg overflow-hidden">
+                              <ScrollArea className="max-h-[300px]">
+                                <div className="divide-y divide-border/30">
+                                  {queryResults.logs.map((log, i) => (
+                                    <div key={i} className={cn(
+                                      "px-3 py-2 font-mono text-[11px] hover:bg-muted/20 transition-colors",
+                                      log.severity === 'critical' && 'border-l-2 border-l-destructive bg-destructive/5',
+                                      log.severity === 'high' && 'border-l-2 border-l-warning',
+                                    )}>
+                                      <div className="flex items-center gap-2 mb-0.5">
+                                        <span className="text-muted-foreground">{log.timestamp}</span>
+                                        <Badge className={cn("text-[8px] h-3.5 px-1",
+                                          log.severity === 'critical' && 'bg-destructive/20 text-destructive',
+                                          log.severity === 'high' && 'bg-warning/20 text-warning',
+                                          log.severity === 'medium' && 'bg-info/20 text-info',
+                                          log.severity === 'low' && 'bg-muted text-muted-foreground',
+                                        )}>{log.severity}</Badge>
+                                        <span className="text-primary">{log.host}</span>
+                                        <span className="text-muted-foreground">({log.source})</span>
+                                      </div>
+                                      <p className="text-foreground/80 break-all leading-relaxed">{log.message}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </ScrollArea>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </CardContent>
                   </>
                 );
