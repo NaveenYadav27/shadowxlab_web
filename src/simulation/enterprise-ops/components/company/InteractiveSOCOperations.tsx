@@ -411,16 +411,50 @@ export function InteractiveSOCOperations() {
         <Card className="p-2.5 text-center border-success/30 bg-success/5"><div className="text-[10px] text-success">Resolved</div><div className="text-lg font-bold text-success">{triageStats.resolved}</div></Card>
       </div>
 
-      {/* SOC Metrics Row */}
+      {/* SOC Metrics Row — Clickable */}
       <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 flex-shrink-0">
         {socMetrics.map(m => (
-          <Card key={m.label} className={cn("p-2.5", m.severity === 'critical' && 'border-destructive/30 bg-destructive/5', m.severity === 'warning' && 'border-warning/30 bg-warning/5')}>
+          <Card
+            key={m.label}
+            onClick={() => setSelectedMetric(selectedMetric === m.label ? null : m.label)}
+            className={cn(
+              "p-2.5 cursor-pointer hover:ring-1 hover:ring-primary/30 transition-all",
+              m.severity === 'critical' && 'border-destructive/30 bg-destructive/5',
+              m.severity === 'warning' && 'border-warning/30 bg-warning/5',
+              selectedMetric === m.label && 'ring-2 ring-primary/50 bg-primary/5'
+            )}
+          >
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{m.label}</div>
             <div className="text-lg font-bold mt-0.5">{m.value}</div>
             {m.trend && <div className={cn("text-[10px] font-medium", m.trend === 'down' ? 'text-success' : 'text-warning')}>{m.trend === 'down' ? '↓' : '↑'}</div>}
           </Card>
         ))}
       </div>
+
+      {/* Metric Drill-Down Panel */}
+      {selectedMetric && (() => {
+        const drillDown = getMetricDrillDown(selectedMetric);
+        return (
+          <Card className="flex-shrink-0 p-4 border-primary/20 bg-primary/5 animate-fade-in">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h4 className="text-sm font-bold flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" />{drillDown.title}</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">{drillDown.description}</p>
+              </div>
+              <Button size="sm" variant="ghost" className="h-7" onClick={() => setSelectedMetric(null)}><X className="w-3.5 h-3.5" /></Button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {drillDown.details.map((d, i) => (
+                <div key={i} className="p-2.5 bg-background/60 rounded-lg border border-border/30 text-center">
+                  <p className="text-[10px] text-muted-foreground">{d.label}</p>
+                  <p className="text-sm font-bold mt-0.5">{d.value}</p>
+                  {d.trend && <span className={cn("text-[9px]", d.trend === 'up' ? 'text-warning' : 'text-success')}>{d.trend === 'up' ? '↑' : '↓'}</span>}
+                </div>
+              ))}
+            </div>
+          </Card>
+        );
+      })()}
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={v => setActiveTab(v as any)} className="flex-1 flex flex-col min-h-0">
