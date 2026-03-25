@@ -86,6 +86,10 @@ const EnterpriseSimInner = () => {
         return <IRReportsView />;
       case 'noc_sim':
         return <NOCDashboard />;
+      case 'soc_ops':
+        return <InteractiveSOCOperations />;
+      case 'soc_course':
+        return <SOCOpsCourse />;
       default:
         return <DashboardView />;
     }
