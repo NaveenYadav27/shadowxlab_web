@@ -19,6 +19,7 @@ import { VulnerabilityModule } from '@eops/components/itsm/VulnerabilityModule';
 import { ITSMCourse } from '@eops/components/course/ITSMCourse';
 import { GRCCourse } from '@eops/components/course/GRCCourse';
 import { VRCourse } from '@eops/components/course/VRCourse';
+import { BlockchainCourse } from '@eops/components/course/BlockchainCourse';
 import { CMDBModule } from '@eops/components/itsm/CMDBModule';
 import { VendorModule } from '@eops/components/grc/VendorModule';
 import { RoleExplorer } from '@eops/components/enterprise/RoleExplorer';
@@ -60,6 +61,7 @@ export function EnterpriseLayout() {
     if (activeView === 'itsm-course') return <ITSMCourse />;
     if (activeView === 'grc-course') return <GRCCourse />;
     if (activeView === 'vr-course') return <VRCourse />;
+    if (activeView === 'blockchain-course') return <BlockchainCourse />;
     if (activeView === 'labs') return <InteractiveLabs />;
     if (activeView === 'role-explorer') return <RoleExplorer />;
     if (activeView === 'interview-ecology') return <EOPSInterview />;
