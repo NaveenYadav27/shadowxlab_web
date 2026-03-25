@@ -174,6 +174,9 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
           <SidebarItem id="role-explorer" label="Role Explorer" icon={<GraduationCap className="w-4 h-4" />}
             active={activeView} onClick={onViewChange}
             trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-primary border-primary/30">New</Badge>} />
+          <SidebarItem id="interview-ecology" label="Interview Prep" icon={<MessageSquare className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-warning border-warning/30">19 mod</Badge>} />
         </div>
 
         {/* Settings */}
