@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { StageQuestion, InterviewStageId } from '@/interview-ecology/data/stageInterviewBank';
 import { ExperienceLevel, getExperienceConfig } from '@eops/types/interviewTypes';
+import { StageResult } from '@eops/components/enterprise/EOPSInterview';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,8 @@ import { Progress } from '@/components/ui/progress';
 import { STAGE_DISPLAY } from './OverviewPanel';
 import { ChevronRight, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+const STAGE_ORDER: InterviewStageId[] = ['initial_panel', 'team_leader', 'manager', 'ciso', 'hr'];
 
 interface QuestionPanelProps {
   question: StageQuestion;
@@ -22,15 +25,21 @@ interface QuestionPanelProps {
   onSubmit: () => void;
   onNext: () => void;
   onBack: () => void;
+  pipelineActive: boolean;
+  stageResults: Record<string, StageResult>;
 }
 
 export function QuestionPanel({
   question, index, total, stage, level,
   selectedOption, showExplanation,
   onSelect, onSubmit, onNext, onBack,
+  pipelineActive, stageResults,
 }: QuestionPanelProps) {
   const display = STAGE_DISPLAY[stage];
   const levelConfig = getExperienceConfig(level);
+
+  // Mini pipeline progress bar
+  const stageIdx = STAGE_ORDER.indexOf(stage);
 
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
@@ -45,6 +54,24 @@ export function QuestionPanel({
           <Badge variant="outline" className="text-[10px]">{index + 1}/{total}</Badge>
         </div>
       </div>
+
+      {/* Mini pipeline indicator */}
+      {pipelineActive && (
+        <div className="flex gap-1">
+          {STAGE_ORDER.map((s, i) => (
+            <div
+              key={s}
+              className={cn(
+                "h-1.5 flex-1 rounded-full",
+                stageResults[s]?.passed ? "bg-emerald-500"
+                : stageResults[s] && !stageResults[s].passed ? "bg-destructive"
+                : s === stage ? "bg-primary"
+                : "bg-muted"
+              )}
+            />
+          ))}
+        </div>
+      )}
 
       <Progress value={((index + 1) / total) * 100} className="h-1.5" />
 
