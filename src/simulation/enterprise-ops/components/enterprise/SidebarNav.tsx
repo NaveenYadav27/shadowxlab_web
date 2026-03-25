@@ -139,6 +139,7 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
 
           {filteredModules.map(item => {
             const badge = getBadge(item.id);
+            const isLocked = isPublicPreview && !PUBLIC_EOPS_VIEWS.has(item.id);
             return (
               <SidebarItem
                 key={item.id}
@@ -147,6 +148,7 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
                 icon={item.icon}
                 active={activeView}
                 onClick={onViewChange}
+                locked={isLocked}
                 trailing={badge !== undefined && badge > 0 ? (
                   <Badge variant="critical" className="text-[10px] h-4 px-1.5 leading-none font-semibold">
                     {badge}
