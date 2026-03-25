@@ -35,6 +35,7 @@ export function EOPSInterview() {
     experienceLevel,
     careerRole?.questionDomains,
     careerRole?.title,
+    careerRoleId || undefined,
   );
 
   const [view, setView] = useState<'overview' | 'stage' | 'results'>('overview');
