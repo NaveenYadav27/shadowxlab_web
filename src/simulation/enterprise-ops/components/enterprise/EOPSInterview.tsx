@@ -50,15 +50,15 @@ export function EOPSInterview() {
   }, []);
 
   const handleTimeUp = useCallback(() => {
-    // Auto-submit current answer if selected, then go to results
+    if (!activeStage) return;
+    const sq = activeStage ? ctx.questionsByStage[activeStage] : [];
     const correctCount = Object.values(answers).filter(a => a.correct).length;
-    const totalCount = stageQuestions.length;
+    const totalCount = sq.length;
     const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
     const wrongQIds = Object.entries(answers).filter(([, a]) => !a.correct).map(([id]) => id);
-    const answeredCorrectIds = Object.entries(answers).filter(([, a]) => a.correct).map(([id]) => id);
-    const unansweredQs = stageQuestions.filter(q => !answers[q.id]);
+    const unansweredQs = sq.filter(q => !answers[q.id]);
     const weakCategories = [...new Set([
-      ...stageQuestions.filter(q => wrongQIds.includes(q.id)).map(q => q.category),
+      ...sq.filter(q => wrongQIds.includes(q.id)).map(q => q.category),
       ...unansweredQs.map(q => q.category),
     ])];
     const result: StageResult = {
@@ -71,7 +71,7 @@ export function EOPSInterview() {
     };
     setStageResults(prev => ({ ...prev, [activeStage!]: result }));
     setView('results');
-  }, [answers, stageQuestions, activeStage]);
+  }, [answers, activeStage, ctx.questionsByStage]);
 
   const startPipeline = useCallback(() => {
     setStageResults({});
