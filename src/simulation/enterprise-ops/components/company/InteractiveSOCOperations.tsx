@@ -204,6 +204,137 @@ function generateIOCResults(query: string, feedName: string) {
   ];
 }
 
+// Simulated query results generator
+function generateQueryResults(queryId: string) {
+  const results: Record<string, { logs: { timestamp: string; host: string; source: string; message: string; severity: 'critical' | 'high' | 'medium' | 'low' }[]; summary: string; matchCount: number; timeRange: string }> = {
+    'hunt-brute-force': {
+      summary: 'Detected 3 source IPs exceeding failed authentication threshold',
+      matchCount: 847,
+      timeRange: 'Last 24 hours',
+      logs: [
+        { timestamp: '2024-03-25T14:32:18.442Z', host: 'vpn-gw-01', source: 'auth_log', message: 'Failed password for admin from 185.220.101.34 port 44821 ssh2 (attempt 142/150)', severity: 'critical' },
+        { timestamp: '2024-03-25T14:32:16.118Z', host: 'vpn-gw-01', source: 'auth_log', message: 'Failed password for admin from 185.220.101.34 port 44820 ssh2 (attempt 141/150)', severity: 'critical' },
+        { timestamp: '2024-03-25T14:31:55.891Z', host: 'dc-prod-01', source: 'Security', message: 'EventID 4625: Logon failure - Account: svc_backup, Source: 94.232.45.78, Reason: Bad password', severity: 'high' },
+        { timestamp: '2024-03-25T14:31:42.003Z', host: 'dc-prod-01', source: 'Security', message: 'EventID 4625: Logon failure - Account: administrator, Source: 94.232.45.78, Reason: Bad password', severity: 'high' },
+        { timestamp: '2024-03-25T14:30:11.556Z', host: 'exchange-01', source: 'OWA_log', message: 'HTTP 401 POST /owa/auth.owa from 103.45.67.89 - User: finance_admin@orion.com', severity: 'medium' },
+        { timestamp: '2024-03-25T14:29:58.221Z', host: 'vpn-gw-01', source: 'auth_log', message: 'Failed password for root from 185.220.101.42 port 33201 ssh2 (attempt 89/150)', severity: 'critical' },
+      ],
+    },
+    'hunt-lateral-movement': {
+      summary: 'Detected rapid RDP connections from WKS-FIN-042 to 4 internal hosts within 12 minutes',
+      matchCount: 23,
+      timeRange: 'Last 6 hours',
+      logs: [
+        { timestamp: '2024-03-25T13:45:22.001Z', host: 'dc-prod-01', source: 'Security', message: 'EventID 4624: Logon Type 10 (RDP) - Account: svc_deploy, Source: 10.10.5.42 (WKS-FIN-042)', severity: 'critical' },
+        { timestamp: '2024-03-25T13:42:18.332Z', host: 'srv-app-03', source: 'Security', message: 'EventID 4624: Logon Type 10 (RDP) - Account: svc_deploy, Source: 10.10.5.42 (WKS-FIN-042)', severity: 'high' },
+        { timestamp: '2024-03-25T13:39:05.118Z', host: 'srv-db-01', source: 'Security', message: 'EventID 4624: Logon Type 10 (RDP) - Account: svc_deploy, Source: 10.10.5.42 (WKS-FIN-042)', severity: 'high' },
+        { timestamp: '2024-03-25T13:36:44.890Z', host: 'srv-file-02', source: 'Security', message: 'EventID 4624: Logon Type 10 (RDP) - Account: svc_deploy, Source: 10.10.5.42 (WKS-FIN-042)', severity: 'high' },
+        { timestamp: '2024-03-25T13:33:12.445Z', host: 'WKS-FIN-042', source: 'Sysmon', message: 'Process Create: mstsc.exe /v:srv-db-01 - User: ORION\\svc_deploy, ParentProcess: cmd.exe', severity: 'medium' },
+      ],
+    },
+    'hunt-data-exfil': {
+      summary: 'Large outbound transfers detected to cloud storage endpoints from 2 workstations',
+      matchCount: 156,
+      timeRange: 'Last 12 hours',
+      logs: [
+        { timestamp: '2024-03-25T11:22:33.001Z', host: 'proxy-01', source: 'squid_access', message: 'CONNECT drive.google.com:443 200 - WKS-FIN-042 (10.10.5.42) - bytes_out: 2.4GB in 45min', severity: 'critical' },
+        { timestamp: '2024-03-25T10:45:18.556Z', host: 'fw-edge-01', source: 'traffic', message: 'ALLOW TCP 10.10.5.42 → 142.250.195.110:443 (googleapis.com) bytes=1847293440 duration=2712s', severity: 'critical' },
+        { timestamp: '2024-03-25T10:12:05.221Z', host: 'proxy-01', source: 'squid_access', message: 'CONNECT dropbox.com:443 200 - WKS-HR-015 (10.10.3.15) - bytes_out: 890MB in 22min', severity: 'high' },
+        { timestamp: '2024-03-25T09:58:44.112Z', host: 'dlp-01', source: 'dlp_events', message: 'DLP ALERT: Sensitive file "Q4_Financial_Report_CONFIDENTIAL.xlsx" uploaded to external cloud', severity: 'critical' },
+      ],
+    },
+    'hunt-encoded-ps': {
+      summary: 'Base64-encoded PowerShell execution detected on 2 endpoints',
+      matchCount: 12,
+      timeRange: 'Last 48 hours',
+      logs: [
+        { timestamp: '2024-03-25T08:15:33.778Z', host: 'WKS-FIN-042', source: 'Sysmon', message: 'Process Create: powershell.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBj... ParentProcess: WINWORD.EXE', severity: 'critical' },
+        { timestamp: '2024-03-25T08:15:34.001Z', host: 'WKS-FIN-042', source: 'Sysmon', message: 'Network Connect: powershell.exe → 94.232.45.78:443 (TLS) - Decoded: IEX (New-Object Net.WebClient).DownloadString()', severity: 'critical' },
+        { timestamp: '2024-03-25T07:44:12.556Z', host: 'srv-app-03', source: 'Security', message: 'EventID 4688: Process Create: powershell.exe -encodedcommand JABzAD0... User: ORION\\svc_deploy', severity: 'high' },
+      ],
+    },
+    'hunt-dns-tunneling': {
+      summary: 'High-volume DNS queries to suspicious subdomain patterns detected',
+      matchCount: 4521,
+      timeRange: 'Last 24 hours',
+      logs: [
+        { timestamp: '2024-03-25T14:28:01.112Z', host: 'dns-int-01', source: 'dns_query', message: 'Query: aGVsbG8gd29ybGQ.data.evil-finance.com TXT from 10.10.5.42 (142 queries/min)', severity: 'critical' },
+        { timestamp: '2024-03-25T14:27:58.334Z', host: 'dns-int-01', source: 'dns_query', message: 'Query: dXBsb2FkIGNvbXBs.data.evil-finance.com TXT from 10.10.5.42 (142 queries/min)', severity: 'critical' },
+        { timestamp: '2024-03-25T14:25:44.001Z', host: 'fw-edge-01', source: 'traffic', message: 'DNS query spike: 10.10.5.42 → dns-int-01 — 4521 queries in 24h (baseline: 120)', severity: 'high' },
+        { timestamp: '2024-03-25T14:20:12.889Z', host: 'umbrella-proxy', source: 'dns_security', message: 'BLOCK: evil-finance.com categorized as "Newly Seen Domain + DGA Pattern" — Confidence: 94%', severity: 'high' },
+      ],
+    },
+    'hunt-impossible-travel': {
+      summary: 'Impossible travel detected for 1 user account across 2 locations',
+      matchCount: 3,
+      timeRange: 'Last 72 hours',
+      logs: [
+        { timestamp: '2024-03-25T13:15:00.001Z', host: 'okta-sso', source: 'okta_syslog', message: 'Login SUCCESS: user=cfo@orion.com, IP=94.232.45.78, Location=Moscow, Russia, Client=Chrome/Linux', severity: 'critical' },
+        { timestamp: '2024-03-25T13:00:00.556Z', host: 'okta-sso', source: 'okta_syslog', message: 'Login SUCCESS: user=cfo@orion.com, IP=49.36.128.42, Location=Mumbai, India, Client=Edge/Windows', severity: 'high' },
+        { timestamp: '2024-03-25T12:58:22.112Z', host: 'okta-sso', source: 'okta_syslog', message: 'MFA Challenge PASSED: user=cfo@orion.com — Push notification approved from Mumbai device', severity: 'medium' },
+      ],
+    },
+    'hunt-credential-dump': {
+      summary: 'LSASS memory access detected from non-standard process',
+      matchCount: 5,
+      timeRange: 'Last 24 hours',
+      logs: [
+        { timestamp: '2024-03-25T09:22:11.445Z', host: 'dc-prod-01', source: 'Sysmon', message: 'Process Access: rundll32.exe accessed lsass.exe (PID: 672) — GrantedAccess: 0x1010 (PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_VM_READ)', severity: 'critical' },
+        { timestamp: '2024-03-25T09:22:10.112Z', host: 'dc-prod-01', source: 'Sysmon', message: 'Process Create: rundll32.exe comsvcs.dll MiniDump 672 C:\\temp\\debug.dmp full — User: ORION\\svc_deploy', severity: 'critical' },
+        { timestamp: '2024-03-25T09:22:15.778Z', host: 'dc-prod-01', source: 'CrowdStrike', message: 'HIGH SEVERITY: Credential theft — LSASS dump via comsvcs.dll MiniDump technique detected on dc-prod-01', severity: 'critical' },
+      ],
+    },
+    'hunt-suspicious-schtask': {
+      summary: 'Scheduled task created for persistence with encoded payload',
+      matchCount: 2,
+      timeRange: 'Last 48 hours',
+      logs: [
+        { timestamp: '2024-03-25T06:30:45.001Z', host: 'srv-app-03', source: 'Security', message: 'EventID 4698: Scheduled Task Created: \\Microsoft\\Windows\\Maintenance\\SystemCheck — Action: powershell.exe -enc JABz...', severity: 'critical' },
+        { timestamp: '2024-03-25T06:30:44.112Z', host: 'srv-app-03', source: 'Sysmon', message: 'Process Create: schtasks.exe /create /tn "SystemCheck" /tr "powershell -enc JABz..." /sc DAILY /st 02:00 — User: ORION\\svc_deploy', severity: 'high' },
+      ],
+    },
+  };
+  return results[queryId] || {
+    summary: 'Query executed — no significant anomalies detected in current time range',
+    matchCount: 0,
+    timeRange: 'Last 24 hours',
+    logs: [
+      { timestamp: new Date().toISOString(), host: 'splunk-search-head', source: 'search_audit', message: 'Search completed: 0 results matching criteria. Consider broadening time range or adjusting thresholds.', severity: 'low' as const },
+    ],
+  };
+}
+
+// Metric drill-down data
+function getMetricDrillDown(label: string) {
+  const data: Record<string, { title: string; details: { label: string; value: string; trend?: string }[]; description: string }> = {
+    'EVENTS/DAY': { title: 'Event Volume Analytics', description: 'Total events ingested from all log sources across the enterprise in the last 24 hours.', details: [
+      { label: 'Firewall Logs', value: '1.1M', trend: 'up' }, { label: 'EDR Telemetry', value: '680K', trend: 'up' }, { label: 'Auth Logs', value: '320K' }, { label: 'DNS Queries', value: '180K', trend: 'down' }, { label: 'Proxy Logs', value: '120K' },
+    ]},
+    'ALERTS/DAY': { title: 'Alert Volume Breakdown', description: 'Alerts generated by correlation rules and detection signatures.', details: [
+      { label: 'Critical', value: '12', trend: 'up' }, { label: 'High', value: '45', trend: 'up' }, { label: 'Medium', value: '234' }, { label: 'Low', value: '556', trend: 'down' }, { label: 'Auto-closed', value: '412' },
+    ]},
+    'OPEN INVESTIGATIONS': { title: 'Active Investigations', description: 'Currently open investigation cases assigned to SOC analysts.', details: [
+      { label: 'L1 Triage', value: '5' }, { label: 'L2 Deep Dive', value: '4' }, { label: 'L3 Threat Hunt', value: '2' }, { label: 'Pending Escalation', value: '1', trend: 'up' },
+    ]},
+    'ACTIVE THREATS': { title: 'Active Threat Actors', description: 'Confirmed or suspected threat activity currently under monitoring.', details: [
+      { label: 'APT Activity', value: '1', trend: 'up' }, { label: 'Commodity Malware', value: '1' }, { label: 'Insider Threat', value: '1' },
+    ]},
+    'MTTD': { title: 'Mean Time to Detect', description: 'Average time from threat inception to detection across all alert categories.', details: [
+      { label: 'Critical Alerts', value: '1.2 min' }, { label: 'High Alerts', value: '3.8 min' }, { label: 'Medium Alerts', value: '8.5 min' }, { label: 'Industry Avg', value: '24 min' },
+    ]},
+    'MTTR': { title: 'Mean Time to Respond', description: 'Average time from detection to containment/resolution.', details: [
+      { label: 'Critical', value: '12 min' }, { label: 'High', value: '28 min' }, { label: 'Medium', value: '1.2 hr' }, { label: 'SLA Target', value: '45 min' },
+    ]},
+    'IOC FEEDS': { title: 'Threat Intelligence Feeds', description: 'Active threat intel feeds providing IOC data to detection engines.', details: [
+      { label: 'MITRE ATT&CK', value: 'Active' }, { label: 'AlienVault OTX', value: 'Active' }, { label: 'VirusTotal', value: 'Active' }, { label: 'Abuse.ch', value: 'Active' }, { label: 'Total IOCs', value: '8,934' },
+    ]},
+    'BLOCKED IPS (24H)': { title: 'Blocked IP Addresses', description: 'IPs blocked by firewall and IPS in the last 24 hours.', details: [
+      { label: 'Tor Exit Nodes', value: '423' }, { label: 'Known C2 IPs', value: '156' }, { label: 'Brute Force Sources', value: '891' }, { label: 'Geo-blocked', value: '377' },
+    ]},
+  };
+  return data[label.toUpperCase()] || { title: label, description: 'Metric details', details: [] };
+}
+
 export function InteractiveSOCOperations() {
   const [alerts, setAlerts] = useState<SOCAlert[]>(interactiveAlerts);
   const [selectedAlert, setSelectedAlert] = useState<SOCAlert | null>(null);
@@ -216,6 +347,9 @@ export function InteractiveSOCOperations() {
   const [iocSearch, setIocSearch] = useState('');
   const [iocResults, setIocResults] = useState<any[] | null>(null);
   const [toolHealthRefreshing, setToolHealthRefreshing] = useState<string | null>(null);
+  const [queryResults, setQueryResults] = useState<ReturnType<typeof generateQueryResults> | null>(null);
+  const [queryRunning, setQueryRunning] = useState(false);
+  const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
 
   React.useEffect(() => {
     const interval = setInterval(() => setPulse(p => !p), 2000);
@@ -277,16 +411,50 @@ export function InteractiveSOCOperations() {
         <Card className="p-2.5 text-center border-success/30 bg-success/5"><div className="text-[10px] text-success">Resolved</div><div className="text-lg font-bold text-success">{triageStats.resolved}</div></Card>
       </div>
 
-      {/* SOC Metrics Row */}
+      {/* SOC Metrics Row — Clickable */}
       <div className="grid grid-cols-4 lg:grid-cols-8 gap-2 flex-shrink-0">
         {socMetrics.map(m => (
-          <Card key={m.label} className={cn("p-2.5", m.severity === 'critical' && 'border-destructive/30 bg-destructive/5', m.severity === 'warning' && 'border-warning/30 bg-warning/5')}>
+          <Card
+            key={m.label}
+            onClick={() => setSelectedMetric(selectedMetric === m.label ? null : m.label)}
+            className={cn(
+              "p-2.5 cursor-pointer hover:ring-1 hover:ring-primary/30 transition-all",
+              m.severity === 'critical' && 'border-destructive/30 bg-destructive/5',
+              m.severity === 'warning' && 'border-warning/30 bg-warning/5',
+              selectedMetric === m.label && 'ring-2 ring-primary/50 bg-primary/5'
+            )}
+          >
             <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{m.label}</div>
             <div className="text-lg font-bold mt-0.5">{m.value}</div>
             {m.trend && <div className={cn("text-[10px] font-medium", m.trend === 'down' ? 'text-success' : 'text-warning')}>{m.trend === 'down' ? '↓' : '↑'}</div>}
           </Card>
         ))}
       </div>
+
+      {/* Metric Drill-Down Panel */}
+      {selectedMetric && (() => {
+        const drillDown = getMetricDrillDown(selectedMetric);
+        return (
+          <Card className="flex-shrink-0 p-4 border-primary/20 bg-primary/5 animate-fade-in">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h4 className="text-sm font-bold flex items-center gap-2"><BarChart3 className="w-4 h-4 text-primary" />{drillDown.title}</h4>
+                <p className="text-xs text-muted-foreground mt-0.5">{drillDown.description}</p>
+              </div>
+              <Button size="sm" variant="ghost" className="h-7" onClick={() => setSelectedMetric(null)}><X className="w-3.5 h-3.5" /></Button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {drillDown.details.map((d, i) => (
+                <div key={i} className="p-2.5 bg-background/60 rounded-lg border border-border/30 text-center">
+                  <p className="text-[10px] text-muted-foreground">{d.label}</p>
+                  <p className="text-sm font-bold mt-0.5">{d.value}</p>
+                  {d.trend && <span className={cn("text-[9px]", d.trend === 'up' ? 'text-warning' : 'text-success')}>{d.trend === 'up' ? '↑' : '↓'}</span>}
+                </div>
+              ))}
+            </div>
+          </Card>
+        );
+      })()}
 
       {/* Main Content Tabs */}
       <Tabs value={activeTab} onValueChange={v => setActiveTab(v as any)} className="flex-1 flex flex-col min-h-0">
@@ -493,7 +661,7 @@ export function InteractiveSOCOperations() {
                     {threatHuntQueries.map(q => (
                       <button
                         key={q.id}
-                        onClick={() => setSelectedQuery(q.id)}
+                        onClick={() => { setSelectedQuery(q.id); setQueryResults(null); }}
                         className={cn(
                           "w-full text-left px-4 py-3 hover:bg-muted/30 transition-colors",
                           selectedQuery === q.id && 'bg-primary/5 ring-1 ring-primary/20'
@@ -547,9 +715,75 @@ export function InteractiveSOCOperations() {
                       </div>
 
                       {/* Simulated Run */}
-                      <Button className="w-full gap-2" variant="outline">
-                        <Play className="w-4 h-4" />Run Query (Simulated)
+                      <Button
+                        className="w-full gap-2"
+                        variant={queryResults ? "secondary" : "outline"}
+                        disabled={queryRunning}
+                        onClick={() => {
+                          setQueryRunning(true);
+                          setQueryResults(null);
+                          setTimeout(() => {
+                            setQueryResults(generateQueryResults(q.id));
+                            setQueryRunning(false);
+                          }, 1500);
+                        }}
+                      >
+                        {queryRunning ? (
+                          <><RefreshCw className="w-4 h-4 animate-spin" />Executing Query...</>
+                        ) : (
+                          <><Play className="w-4 h-4" />Run Query (Simulated)</>
+                        )}
                       </Button>
+
+                      {/* Query Results */}
+                      {queryResults && (
+                        <div className="space-y-3 animate-fade-in mt-2">
+                          {/* Summary */}
+                          <div className="bg-primary/5 rounded-lg p-3 border border-primary/20">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-[10px] font-bold text-primary uppercase tracking-wider">Query Results</span>
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="text-[9px] h-4">{queryResults.matchCount.toLocaleString()} matches</Badge>
+                                <Badge variant="outline" className="text-[9px] h-4">{queryResults.timeRange}</Badge>
+                              </div>
+                            </div>
+                            <p className="text-xs mt-1">{queryResults.summary}</p>
+                          </div>
+
+                          {/* Log Output */}
+                          <div>
+                            <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center gap-1.5">
+                              <Terminal className="w-3.5 h-3.5" />Raw Log Output
+                            </h4>
+                            <div className="bg-background/90 border border-border/50 rounded-lg overflow-hidden">
+                              <ScrollArea className="max-h-[300px]">
+                                <div className="divide-y divide-border/30">
+                                  {queryResults.logs.map((log, i) => (
+                                    <div key={i} className={cn(
+                                      "px-3 py-2 font-mono text-[11px] hover:bg-muted/20 transition-colors",
+                                      log.severity === 'critical' && 'border-l-2 border-l-destructive bg-destructive/5',
+                                      log.severity === 'high' && 'border-l-2 border-l-warning',
+                                    )}>
+                                      <div className="flex items-center gap-2 mb-0.5">
+                                        <span className="text-muted-foreground">{log.timestamp}</span>
+                                        <Badge className={cn("text-[8px] h-3.5 px-1",
+                                          log.severity === 'critical' && 'bg-destructive/20 text-destructive',
+                                          log.severity === 'high' && 'bg-warning/20 text-warning',
+                                          log.severity === 'medium' && 'bg-info/20 text-info',
+                                          log.severity === 'low' && 'bg-muted text-muted-foreground',
+                                        )}>{log.severity}</Badge>
+                                        <span className="text-primary">{log.host}</span>
+                                        <span className="text-muted-foreground">({log.source})</span>
+                                      </div>
+                                      <p className="text-foreground/80 break-all leading-relaxed">{log.message}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </ScrollArea>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </CardContent>
                   </>
                 );
