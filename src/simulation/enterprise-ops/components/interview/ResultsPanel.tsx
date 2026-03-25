@@ -7,74 +7,15 @@ import { StageResult } from '@eops/components/enterprise/EOPSInterview';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 import { STAGE_DISPLAY } from './OverviewPanel';
 import {
-  Trophy, CheckCircle, XCircle, ChevronRight, RotateCcw,
-  ArrowRight, AlertTriangle, TrendingUp, BookOpen, Target,
-  Sparkles, Timer,
+  Trophy, ChevronRight, RotateCcw, ArrowRight,
+  AlertTriangle, Sparkles, Timer,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-
-// ──── Improvement recommendations based on weak areas ────
-const IMPROVEMENT_MAP: Record<string, { title: string; tips: string[] }> = {
-  technical: {
-    title: 'Technical Fundamentals',
-    tips: [
-      'Review ITIL/ITSM frameworks — focus on incident lifecycle and priority classification',
-      'Practice CVSS scoring and vulnerability assessment methodology',
-      'Study change management types: standard, normal, emergency',
-    ],
-  },
-  scenario: {
-    title: 'Scenario-Based Thinking',
-    tips: [
-      'Practice the "Acknowledge → Assess → Act" framework for incident scenarios',
-      'Always consider blast radius and CI dependencies before taking action',
-      'Think about backout plans and rollback strategies for every change',
-    ],
-  },
-  behavioral: {
-    title: 'Behavioral & Communication',
-    tips: [
-      'Use the STAR method (Situation, Task, Action, Result) for behavioral answers',
-      'Show accountability — never blame-shift, always propose remediation',
-      'Demonstrate cross-team awareness and collaboration mindset',
-    ],
-  },
-  analytical: {
-    title: 'Analytical & Data-Driven',
-    tips: [
-      'Reference specific metrics: MTTR, MTTD, SLA compliance rates',
-      'Build risk-based prioritization frameworks using weighted scoring',
-      'Practice workload analysis — analyst-to-ticket ratios, capacity planning',
-    ],
-  },
-  strategic: {
-    title: 'Strategic Leadership',
-    tips: [
-      'Frame answers with business impact — revenue, regulatory, reputation',
-      'Understand board-level reporting: KRIs, risk appetite, compliance posture',
-      'Practice program-level thinking: budgets, roadmaps, maturity models',
-    ],
-  },
-  cultural: {
-    title: 'Culture & Team Fit',
-    tips: [
-      'Show passion for continuous learning and mentoring others',
-      'Demonstrate awareness of team dynamics and conflict resolution',
-      'Articulate your career vision aligned with the organization\'s mission',
-    ],
-  },
-  leadership: {
-    title: 'Leadership & Decision Making',
-    tips: [
-      'Practice making decisions under uncertainty with incomplete information',
-      'Show how you delegate, mentor, and build team capability',
-      'Demonstrate risk-based decision frameworks for executive scenarios',
-    ],
-  },
-};
+import { QuestionDeepDive } from './results/QuestionDeepDive';
+import { HiringRiskSignals } from './results/HiringRiskSignals';
+import { RetakeStrategy } from './results/RetakeStrategy';
 
 interface ResultsPanelProps {
   stage: InterviewStageId;
@@ -96,21 +37,17 @@ export function ResultsPanel({
 }: ResultsPanelProps) {
   const display = STAGE_DISPLAY[stage];
   const levelConfig = getExperienceConfig(level);
-  const { score, total, pct, passed, weakCategories, answers } = result;
+  const { score, total, pct, passed, answers } = result;
   const grade = pct >= 90 ? 'A' : pct >= 75 ? 'B' : pct >= 60 ? 'C' : pct >= 40 ? 'D' : 'F';
   const gradeColor = pct >= 75 ? 'text-emerald-400' : pct >= 60 ? 'text-warning' : 'text-destructive';
 
-  // Auto-advance countdown for passed stages
   const [countdown, setCountdown] = useState(passed && pipelineActive && nextStage ? 5 : 0);
 
   useEffect(() => {
     if (!passed || !pipelineActive || !nextStage || countdown <= 0) return;
     const timer = setTimeout(() => {
-      if (countdown === 1) {
-        onAdvance();
-      } else {
-        setCountdown(c => c - 1);
-      }
+      if (countdown === 1) onAdvance();
+      else setCountdown(c => c - 1);
     }, 1000);
     return () => clearTimeout(timer);
   }, [countdown, passed, pipelineActive, nextStage, onAdvance]);
@@ -181,58 +118,19 @@ export function ResultsPanel({
                 </span>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="ghost" onClick={() => { setCountdown(0); }} className="text-xs">
-                  Cancel
-                </Button>
-                <Button size="sm" onClick={onAdvance} className="text-xs gap-1">
-                  Skip <ArrowRight className="w-3 h-3" />
-                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setCountdown(0)} className="text-xs">Cancel</Button>
+                <Button size="sm" onClick={onAdvance} className="text-xs gap-1">Skip <ArrowRight className="w-3 h-3" /></Button>
               </div>
             </CardContent>
           </Card>
         </motion.div>
       )}
 
-      {/* Failure: Improvement Feedback */}
-      {!passed && weakCategories.length > 0 && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="border-warning/30">
-            <CardContent className="pt-4 pb-3 px-4 space-y-3">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-warning" />
-                <h4 className="text-sm font-semibold">Areas for Improvement</h4>
-              </div>
+      {/* 5) HIRING RISK SIGNALS */}
+      <HiringRiskSignals result={result} questions={questions} />
 
-              {weakCategories.map(cat => {
-                const improvement = IMPROVEMENT_MAP[cat] || {
-                  title: cat.charAt(0).toUpperCase() + cat.slice(1),
-                  tips: ['Review the fundamentals in this category and practice with more scenarios.'],
-                };
-                return (
-                  <div key={cat} className="bg-card/50 rounded-lg p-3 border border-border/30">
-                    <div className="flex items-center gap-2 mb-2">
-                      <BookOpen className="w-3.5 h-3.5 text-warning" />
-                      <span className="text-xs font-semibold text-warning">{improvement.title}</span>
-                    </div>
-                    <ul className="space-y-1.5">
-                      {improvement.tips.map((tip, i) => (
-                        <li key={i} className="text-[11px] text-muted-foreground flex items-start gap-2">
-                          <Target className="w-3 h-3 mt-0.5 shrink-0 text-muted-foreground/60" />
-                          <span>{tip}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-
-              <p className="text-[11px] text-muted-foreground italic">
-                💡 Improve in these areas and retry the {display.name} round to advance in the pipeline.
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      )}
+      {/* 4) RETAKE STRATEGY (on failure) */}
+      {!passed && <RetakeStrategy result={result} questions={questions} stage={stage} />}
 
       {/* Pipeline complete banner */}
       {passed && !nextStage && pipelineActive && (
@@ -253,38 +151,14 @@ export function ResultsPanel({
         </motion.div>
       )}
 
-      {/* Question Review */}
+      {/* Question Review with Deep Dive */}
       <div className="space-y-2">
-        <h4 className="text-sm font-semibold text-muted-foreground">Question Review</h4>
-        {questions.map((q) => {
-          const ans = answers[q.id];
-          return (
-            <Card key={q.id} className={cn("border", ans?.correct ? 'border-emerald-500/30' : 'border-destructive/30')}>
-              <CardContent className="p-3">
-                <div className="flex items-start gap-2">
-                  {ans?.correct
-                    ? <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    : <XCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
-                  }
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium">{q.question.length > 120 ? q.question.slice(0, 120) + '...' : q.question}</p>
-                    {!ans?.correct && (
-                      <div className="mt-1.5 space-y-1">
-                        <p className="text-[10px] text-destructive/80">
-                          ❌ Your answer: {q.options.find(o => o.id === ans?.selected)?.label?.slice(0, 80)}...
-                        </p>
-                        <p className="text-[10px] text-emerald-400/80">
-                          ✅ Correct: {q.options.find(o => o.isCorrect)?.label?.slice(0, 80)}...
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <Badge variant="outline" className="text-[9px] shrink-0">{q.category}</Badge>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <h4 className="text-sm font-semibold text-muted-foreground">
+          Question Review — <span className="text-primary">click to expand deep analysis</span>
+        </h4>
+        {questions.map((q) => (
+          <QuestionDeepDive key={q.id} question={q} answer={answers[q.id]} level={level} />
+        ))}
       </div>
 
       {/* Actions */}
