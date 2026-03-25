@@ -69,6 +69,8 @@ export const getCourseColorFromModuleId = (moduleId: number) => {
       return { text: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30' };
     case 'linux':
       return { text: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/30' };
+    case 'blockchain':
+      return { text: 'text-amber-300', bg: 'bg-amber-500/10', border: 'border-amber-500/30' };
     default:
       return { text: 'text-primary', bg: 'bg-primary/10', border: 'border-primary/30' };
   }
