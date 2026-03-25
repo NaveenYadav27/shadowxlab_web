@@ -295,6 +295,8 @@ const MCQBlock = ({ question, onAnswer }: {
       correctOption: question.options.find(o => o.isCorrect)?.label || '',
       isCorrect, timestamp: Date.now(),
     });
+    // Dispatch demo tracking event
+    window.dispatchEvent(new CustomEvent('sxl-demo-answer'));
     onAnswer(isCorrect, selectedOption);
   };
 
