@@ -18,6 +18,7 @@ import {
 } from './linuxLabDefinitions';
 import { workdayLabDefinitions } from './workdayLabDefinitions';
 import { module7ExpandedLabs, module8ExpandedLabs, module9ExpandedLabs } from './socAdvancedLabs';
+import { module10ExpandedLabs, module11ExpandedLabs, module12ExpandedLabs, module13ExpandedLabs, module14ExpandedLabs, module15ExpandedLabs, module16ExpandedLabs, module17ExpandedLabs, module18ExpandedLabs, module19ExpandedLabs } from './socAdvancedLabsExtended';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
@@ -2504,19 +2505,19 @@ export const allModuleLabs: Record<number, LabDefinition[]> = {
   4: [...module4Labs, ...module4AdditionalLabs],
   5: [...module5Labs, ...module5AdditionalLabs],
   6: [...module6Labs, ...module6AdditionalLabs],
-  7: [...module7Labs, ...workdayLabDefinitions],
-  8: module8Labs,
-  9: module9Labs,
-  10: module10Labs,
-  11: module11Labs,
-  12: module12Labs,
-  13: module13Labs,
-  14: module14Labs,
-  15: module15Labs,
-  16: module16Labs,
-  17: module17Labs,
-  18: module18Labs,
-  19: module19Labs,
+  7: [...module7ExpandedLabs, ...module7Labs, ...workdayLabDefinitions],
+  8: [...module8ExpandedLabs, ...module8Labs],
+  9: [...module9ExpandedLabs, ...module9Labs],
+  10: [...module10ExpandedLabs, ...module10Labs],
+  11: [...module11ExpandedLabs, ...module11Labs],
+  12: [...module12ExpandedLabs, ...module12Labs],
+  13: [...module13ExpandedLabs, ...module13Labs],
+  14: [...module14ExpandedLabs, ...module14Labs],
+  15: [...module15ExpandedLabs, ...module15Labs],
+  16: [...module16ExpandedLabs, ...module16Labs],
+  17: [...module17ExpandedLabs, ...module17Labs],
+  18: [...module18ExpandedLabs, ...module18Labs],
+  19: [...module19ExpandedLabs, ...module19Labs],
   // Microsoft Security Certification (Modules 201-220)
   // Visual labs are added first (hands-on simulations), followed by original text-based labs
   201: [...module201VisualLabs, ...module201Labs],

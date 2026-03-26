@@ -1019,6 +1019,10 @@ import {
   getLabsForModule as getModuleLabs,
 } from "./allModuleLabs";
 
+// Expanded gold-standard labs
+import { module7ExpandedLabs, module8ExpandedLabs, module9ExpandedLabs } from "./socAdvancedLabs";
+import { module10ExpandedLabs, module11ExpandedLabs, module12ExpandedLabs, module13ExpandedLabs, module14ExpandedLabs, module15ExpandedLabs, module16ExpandedLabs, module17ExpandedLabs, module18ExpandedLabs, module19ExpandedLabs } from "./socAdvancedLabsExtended";
+
 // CCNA labs
 import { allCCNALabs } from "./ccnaLabDefinitions";
 
@@ -1034,7 +1038,20 @@ export const allLabs: LabDefinition[] = [
   threatIntelLab,
   // CCNA labs
   ...allCCNALabs,
-  // Module-specific labs - ALL 19 modules
+  // Module-specific labs - ALL 19 modules (expanded first, then originals)
+  ...module7ExpandedLabs,
+  ...module8ExpandedLabs,
+  ...module9ExpandedLabs,
+  ...module10ExpandedLabs,
+  ...module11ExpandedLabs,
+  ...module12ExpandedLabs,
+  ...module13ExpandedLabs,
+  ...module14ExpandedLabs,
+  ...module15ExpandedLabs,
+  ...module16ExpandedLabs,
+  ...module17ExpandedLabs,
+  ...module18ExpandedLabs,
+  ...module19ExpandedLabs,
   ...module1Labs,
   ...module2Labs,
   ...module3Labs,
