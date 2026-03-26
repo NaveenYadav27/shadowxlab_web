@@ -21,7 +21,8 @@ import {
   TrendingDown,
   ArrowUpRight,
   Target,
-  Clock
+  Clock,
+  BookOpen
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
