@@ -11,6 +11,7 @@ export function SOCOpsCourse() {
       accentColor="text-destructive"
       icon={<Radar className="w-6 h-6 text-destructive" />}
       modules={socOpsCourseModules}
+      courseType="soc"
     />
   );
 }
