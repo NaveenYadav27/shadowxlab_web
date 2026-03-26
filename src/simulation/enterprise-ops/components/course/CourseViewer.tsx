@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
 import {
   BookOpen, CheckCircle, ChevronRight, Play, Clock,
   Target, Lightbulb, AlertTriangle, GraduationCap, Award,
-  Globe, Terminal, ArrowUpRight
+  Globe, Terminal, ArrowUpRight, MessageSquare
 } from 'lucide-react';
+import { ModuleInterviewPanel } from './ModuleInterviewPanel';
 
 interface CourseViewerProps {
   title: string;
