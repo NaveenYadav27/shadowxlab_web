@@ -21,9 +21,13 @@ import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
   Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home,
+  FlaskConical, CheckCircle2,
   type LucideIcon
 } from 'lucide-react';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
+import { getLabsByModule } from '@/simulation/labs/labDefinitions';
+import { LabEngine } from '@/simulation/labs/LabEngine';
+import type { LabDefinition } from '@/simulation/labs/LabEngine';
 
 // Lazy-load existing simulators
 import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
