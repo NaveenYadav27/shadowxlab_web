@@ -263,7 +263,7 @@ export function ModuleInterviewPanel({ module }: ModuleInterviewPanelProps) {
                     )}
                   >
                     <span className="font-mono mr-2 text-muted-foreground">{opt.id.toUpperCase()}.</span>
-                    {opt.text}
+                    {opt.label}
                   </button>
                 );
               })}
