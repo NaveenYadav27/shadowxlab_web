@@ -37,6 +37,7 @@ const tabs = [
   { id: 'risk', label: 'Risk-Control Engine', icon: ShieldAlert },
   { id: 'cia', label: 'CIA Alert Classifier', icon: Shield },
   { id: 'investigation', label: 'Investigation Lab', icon: Search },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
 const SOCEnvironmentModule4: React.FC = () => {
