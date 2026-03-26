@@ -269,133 +269,119 @@ export function IncidentModule() {
           </Card>
         </div>
 
-        {/* Detail Panel */}
+        {/* Detail Panel / Analyst Workbench */}
         <div>
           {selectedIncident ? (
-            <Card variant={getRowVariant(selectedIncident)}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <RecordIdCell id={selectedIncident.number} />
-                  <PriorityCell priority={selectedIncident.priority} />
-                </div>
-                <CardTitle className="text-base mt-2">{selectedIncident.shortDescription}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{selectedIncident.description}</p>
-                
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Incident Number</span>
-                    <p className="font-mono text-xs">{selectedIncident.number}</p>
+            showWorkbench ? (
+              <AnalystWorkbench
+                title="Incident Investigation"
+                recordId={selectedIncident.number}
+                recordSummary={selectedIncident.shortDescription}
+                severity={selectedIncident.priority === 1 ? 'critical' : selectedIncident.priority === 2 ? 'high' : selectedIncident.priority === 3 ? 'medium' : 'low'}
+                steps={itsmIncidentWorkflow}
+                courseLinks={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)}
+                onClose={() => setShowWorkbench(false)}
+                metadata={{
+                  'Priority': `P${selectedIncident.priority}`,
+                  'Category': selectedIncident.category,
+                  'Assigned': selectedIncident.assignedTo,
+                  'Service': selectedIncident.businessService || '—',
+                  'CI': selectedIncident.configurationItem || '—',
+                  'SLA': selectedIncident.slaBreached ? 'BREACHED' : 'On Track',
+                }}
+              />
+            ) : (
+              <Card variant={getRowVariant(selectedIncident)}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <RecordIdCell id={selectedIncident.number} />
+                    <PriorityCell priority={selectedIncident.priority} />
                   </div>
-                  <div>
-                    <span className="text-muted-foreground">Caller</span>
-                    <p className="font-medium">{selectedIncident.caller}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Category</span>
-                    <p className="font-medium">{selectedIncident.category}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Subcategory</span>
-                    <p className="font-medium">{selectedIncident.subcategory}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Impact</span>
-                    <p className="font-medium capitalize">{selectedIncident.impact}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Urgency</span>
-                    <p className="font-medium capitalize">{selectedIncident.urgency}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Priority</span>
-                    <p className="font-medium">P{selectedIncident.priority}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">State</span>
-                    <p className="font-medium capitalize">{selectedIncident.state.replace('_', ' ')}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Assignment Group</span>
-                    <p className="font-medium">{selectedIncident.assignmentGroup}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Assigned To</span>
-                    <p className="font-medium">{selectedIncident.assignedTo}</p>
-                  </div>
-                <div>
-                    <span className="text-muted-foreground">Configuration Item</span>
-                    {selectedIncident.configurationItem ? (
-                      <button className="font-mono text-xs text-info hover:underline cursor-pointer" onClick={() => navigateTo({ module: 'cmdb' })}>
-                        {selectedIncident.configurationItem} <ExternalLink className="w-2.5 h-2.5 inline" />
-                      </button>
-                    ) : <p className="font-mono text-xs">—</p>}
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Business Service</span>
-                    <p className="font-medium">{selectedIncident.businessService || '—'}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Created</span>
-                    <p className="font-medium text-xs">{new Date(selectedIncident.createdAt).toLocaleString()}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">SLA Due</span>
-                    <p className={cn("font-medium text-xs", selectedIncident.slaBreached && "text-critical")}>
-                      {selectedIncident.slaDueAt ? new Date(selectedIncident.slaDueAt).toLocaleString() : '—'}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">SLA Status</span>
-                    <p className={cn("font-medium", selectedIncident.slaBreached && "text-critical")}>
-                      {selectedIncident.slaBreached ? 'BREACHED' : 'On Track'}
-                    </p>
-                  </div>
-                  {selectedIncident.resolvedAt && (
+                  <CardTitle className="text-base mt-2">{selectedIncident.shortDescription}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">{selectedIncident.description}</p>
+                  
+                  <div className="grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <span className="text-muted-foreground">Resolution Time</span>
-                      <p className="font-medium text-xs text-success">{new Date(selectedIncident.resolvedAt).toLocaleString()}</p>
+                      <span className="text-muted-foreground">Category</span>
+                      <p className="font-medium">{selectedIncident.category}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Assigned To</span>
+                      <p className="font-medium">{selectedIncident.assignedTo}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">State</span>
+                      <p className="font-medium capitalize">{selectedIncident.state.replace('_', ' ')}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">SLA</span>
+                      <p className={cn("font-medium", selectedIncident.slaBreached && "text-critical")}>
+                        {selectedIncident.slaBreached ? 'BREACHED' : 'On Track'}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Configuration Item</span>
+                      {selectedIncident.configurationItem ? (
+                        <button className="font-mono text-xs text-info hover:underline cursor-pointer" onClick={() => navigateTo({ module: 'cmdb' })}>
+                          {selectedIncident.configurationItem} <ExternalLink className="w-2.5 h-2.5 inline" />
+                        </button>
+                      ) : <p className="font-mono text-xs">—</p>}
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Business Service</span>
+                      <p className="font-medium">{selectedIncident.businessService || '—'}</p>
+                    </div>
+                  </div>
+
+                  {selectedIncident.priority <= 2 && (
+                    <div className="p-3 bg-info/10 border border-info/20 rounded-lg">
+                      <p className="text-sm text-info">
+                        <strong>GRC Impact:</strong> This P{selectedIncident.priority} incident will automatically create a Risk entry.
+                      </p>
                     </div>
                   )}
-                </div>
 
-                {selectedIncident.priority <= 2 && (
-                  <div className="p-3 bg-info/10 border border-info/20 rounded-lg">
-                    <p className="text-sm text-info">
-                      <strong>GRC Impact:</strong> This P{selectedIncident.priority} incident will automatically create a Risk entry for tracking.
-                    </p>
+                  <CourseLinkPanel 
+                    links={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)} 
+                    title="Related Training Modules"
+                  />
+
+                  {/* Open Analyst Workbench Button */}
+                  <Button
+                    variant="action"
+                    className="w-full"
+                    onClick={() => setShowWorkbench(true)}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    Open Analyst Workbench
+                  </Button>
+
+                  <div className="flex gap-2">
+                    {canResolve && selectedIncident.state !== 'resolved' && selectedIncident.state !== 'closed' && (
+                      <Button 
+                        variant="success" 
+                        className="flex-1"
+                        onClick={() => resolveIncident(selectedIncident.id)}
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                        Resolve
+                      </Button>
+                    )}
+                    {canEscalate && (
+                      <Button 
+                        variant="outline"
+                        onClick={() => escalateItem('incident', selectedIncident.id)}
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                        Escalate
+                      </Button>
+                    )}
                   </div>
-                )}
-
-                <CourseLinkPanel 
-                  links={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)} 
-                  title="Related Training Modules"
-                />
-
-                <div className="flex gap-2">
-                  {canResolve && selectedIncident.state !== 'resolved' && selectedIncident.state !== 'closed' && (
-                    <Button 
-                      variant="success" 
-                      className="flex-1"
-                      onClick={() => resolveIncident(selectedIncident.id)}
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      Resolve
-                    </Button>
-                  )}
-                  {canEscalate && (
-                    <Button 
-                      variant="outline"
-                      onClick={() => escalateItem('incident', selectedIncident.id)}
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                      Escalate
-                    </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )
           ) : (
             <Card variant="glass">
               <CardContent className="py-12 text-center text-muted-foreground">
