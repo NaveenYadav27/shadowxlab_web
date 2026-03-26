@@ -223,13 +223,77 @@ const SOCEnvironmentGeneric: React.FC = () => {
             {activeTab === 'interview' && (
               <SOCModuleInterviewTab moduleNumber={moduleId} moduleTitle={mod.title} />
             )}
+            {activeTab === 'hands-on' && (
+              activeLab ? (
+                <div className="space-y-4">
+                  <button
+                    onClick={() => setActiveLab(null)}
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> Back to Labs
+                  </button>
+                  <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} />
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-2 mb-2">
+                    <FlaskConical className="w-5 h-5 text-primary" />
+                    <h2 className="font-bold text-lg">Hands-On Labs</h2>
+                    <span className="text-xs text-muted-foreground ml-2">{moduleLabs.length} labs available</span>
+                  </div>
+                  {moduleLabs.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {moduleLabs.map((lab, index) => (
+                        <button
+                          key={lab.id}
+                          onClick={() => setActiveLab(lab)}
+                          className="text-left p-4 rounded-xl border border-border/50 bg-card hover:border-primary/30 transition-all group"
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <div className={cn(
+                              "px-2 py-1 rounded text-xs font-medium",
+                              lab.difficulty === 'beginner' && "bg-green-500/20 text-green-400",
+                              lab.difficulty === 'intermediate' && "bg-yellow-500/20 text-yellow-400",
+                              lab.difficulty === 'advanced' && "bg-red-500/20 text-red-400"
+                            )}>
+                              {lab.difficulty}
+                            </div>
+                          </div>
+                          <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors text-sm">
+                            Lab {index + 1}: {lab.title}
+                          </h3>
+                          <p className="text-xs text-muted-foreground line-clamp-2 mb-2">
+                            {lab.description}
+                          </p>
+                          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              {lab.duration} min
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Target className="w-3 h-3" />
+                              {lab.steps.length} steps
+                            </span>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center min-h-[30vh] text-muted-foreground">
+                      <FlaskConical className="w-8 h-8 mb-3 opacity-50" />
+                      <p className="text-sm">Labs for this module are coming soon.</p>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
             {activeTab === 'mentor' && (
               <div className="flex items-center justify-center min-h-[40vh] text-muted-foreground text-sm">
                 <p>Click the <strong>AI SOC Mentor</strong> button in the bottom-right corner to chat with your mentor.</p>
               </div>
             )}
             {/* Simulator tabs */}
-            {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && activeTab !== 'interview' && (
+            {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && activeTab !== 'interview' && activeTab !== 'hands-on' && (
               renderSimulator(activeTab, moduleId)
             )}
           </div>
