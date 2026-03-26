@@ -1,6 +1,11 @@
-// Complete concept definitions for all modules (SOC, CCNA, ITSM)
+// Complete concept definitions for all modules (SOC, CCNA, ITSM, CEH, CyberOPS, VAPT, Enterprise Ops, Blockchain)
 // Each topic gets a proper explanation, key points, and visual examples
 import { itsmConceptDefinitions } from "./itsmConceptDefinitions";
+import { cehConceptDefinitions } from "./deepContent/cehConceptDefinitions";
+import { cyberopsConceptDefinitions } from "./deepContent/cyberopsConceptDefinitions";
+import { eopsConceptDefinitions } from "./deepContent/eopsConceptDefinitions";
+import { vaptConceptDefinitions } from "./deepContent/vaptConceptDefinitions";
+import { blockchainConceptDefinitions } from "./deepContent/blockchainConceptDefinitions";
 
 export interface ConceptDefinition {
   topic: string;
@@ -4029,8 +4034,12 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
   ]
 };
 
-// Merge ITSM concepts into the main map
 Object.assign(conceptDefinitions, itsmConceptDefinitions);
+Object.assign(conceptDefinitions, cehConceptDefinitions);
+Object.assign(conceptDefinitions, cyberopsConceptDefinitions);
+Object.assign(conceptDefinitions, eopsConceptDefinitions);
+Object.assign(conceptDefinitions, vaptConceptDefinitions);
+Object.assign(conceptDefinitions, blockchainConceptDefinitions);
 
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
