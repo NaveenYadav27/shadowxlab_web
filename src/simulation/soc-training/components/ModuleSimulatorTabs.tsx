@@ -130,6 +130,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'edr-sim', label: 'EDR Console', icon: Crosshair, description: 'Endpoint investigation assessment' },
     { id: 'grc-sim', label: 'GRC Dashboard', icon: Scale, description: 'Compliance knowledge validation' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Capstone assessment' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
 };
