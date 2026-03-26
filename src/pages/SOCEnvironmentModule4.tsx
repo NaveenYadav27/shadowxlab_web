@@ -10,8 +10,9 @@ import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/Mo
 import { MODULE4_KB_TOPICS } from '@/simulation/soc-training/data/module4Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search } from 'lucide-react';
+import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[3];
 
