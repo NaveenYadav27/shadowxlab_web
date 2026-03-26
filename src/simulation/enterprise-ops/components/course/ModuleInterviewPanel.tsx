@@ -27,6 +27,7 @@ const PASS_THRESHOLD = 70;
 
 // Maps module number → interview question domains for filtering
 const MODULE_DOMAINS: Record<number, string[]> = {
+  // SOC Ops (1-10)
   1: ['soc', 'soc_architecture', 'tiered_model'],
   2: ['siem', 'log_management', 'event_correlation'],
   3: ['edr', 'endpoint_security', 'malware_detection'],
@@ -37,6 +38,36 @@ const MODULE_DOMAINS: Record<number, string[]> = {
   8: ['network_security', 'ndr', 'packet_analysis', 'ids_ips'],
   9: ['vulnerability_management', 'scanning', 'patching', 'risk_scoring'],
   10: ['soc_metrics', 'kpi', 'mttd', 'mttr', 'reporting'],
+  // Blockchain (module numbers from blockchainCourseData)
+  601: ['blockchain', 'cryptography', 'consensus', 'merkle_trees'],
+  602: ['blockchain', 'wallet_security', 'key_management', 'ecdsa'],
+  603: ['blockchain', 'bitcoin', 'utxo', 'lightning_network'],
+  604: ['blockchain', 'ethereum', 'evm', 'smart_contracts'],
+  605: ['blockchain', 'solidity', 'reentrancy', 'access_control'],
+  606: ['blockchain', 'smart_contract_audit', 'overflow', 'oracle_manipulation'],
+  607: ['blockchain', 'static_analysis', 'fuzzing', 'formal_verification'],
+  608: ['blockchain', 'token_standards', 'erc20', 'nft_security'],
+  609: ['blockchain', 'defi', 'amm', 'flash_loans', 'lending'],
+  610: ['blockchain', 'flash_loan_attacks', 'mev', 'sandwich_attacks'],
+  611: ['blockchain', 'chain_analysis', 'forensics', 'transaction_tracing'],
+  612: ['blockchain', 'defi_incident', 'exploit_reconstruction', 'fund_tracing'],
+  613: ['blockchain', 'cross_chain', 'bridges', 'l2_security'],
+  614: ['blockchain', 'web3_threats', 'phishing', 'rug_pulls'],
+  615: ['blockchain', 'on_chain_monitoring', 'alerting', 'anomaly_detection'],
+  616: ['blockchain', 'blockchain_ir', 'containment', 'recovery'],
+  617: ['blockchain', 'aml', 'compliance', 'travel_rule'],
+  618: ['blockchain', 'governance', 'risk_framework', 'maturity_model'],
+  // VAPT (module numbers from vaptCourseData)
+  701: ['vapt', 'methodology', 'ptes', 'legal_framework'],
+  702: ['vapt', 'reconnaissance', 'osint', 'attack_surface'],
+  703: ['vapt', 'nmap', 'port_scanning', 'service_detection'],
+  704: ['vapt', 'vulnerability_scanning', 'nessus', 'qualys', 'cvss'],
+  705: ['vapt', 'enumeration', 'smb', 'snmp', 'ldap'],
+  706: ['vapt', 'web_app_testing', 'burp_suite', 'owasp', 'sql_injection'],
+  707: ['vapt', 'metasploit', 'exploitation', 'post_exploitation'],
+  708: ['vapt', 'privilege_escalation', 'kernel_exploits', 'ad_attacks'],
+  709: ['vapt', 'social_engineering', 'wireless', 'cloud_testing'],
+  710: ['vapt', 'reporting', 'remediation', 'program_management'],
 };
 
 type StageResult = {
