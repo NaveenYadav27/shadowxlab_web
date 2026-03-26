@@ -50,11 +50,11 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
   ccna: <Network className="w-5 h-5" />,
   itsm: <Headset className="w-5 h-5" />,
   cissp: <ShieldCheck className="w-5 h-5" />,
-  ceh: <Shield className="w-5 h-5" />,
-  linux: <Target className="w-5 h-5" />,
-  cyberops: <Shield className="w-5 h-5" />,
-  blockchain: <Shield className="w-5 h-5" />,
-  enterprise_ops: <Shield className="w-5 h-5" />,
+  ceh: <Bug className="w-5 h-5" />,
+  linux: <Terminal className="w-5 h-5" />,
+  cyberops: <Crosshair className="w-5 h-5" />,
+  blockchain: <LinkIcon className="w-5 h-5" />,
+  enterprise_ops: <Building2 className="w-5 h-5" />,
 };
 
 const Curriculum = () => {
