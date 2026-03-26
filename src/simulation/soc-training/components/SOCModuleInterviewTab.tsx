@@ -521,7 +521,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
           <CardContent className="pt-4 space-y-3">
             <p className="text-sm font-medium leading-relaxed">{currentQ.question}</p>
             <div className="space-y-2">
-              {currentQ.options.map(opt => {
+              {shuffledOptions.map(opt => {
                 const isSelected = selectedOption === opt.id;
                 const showCorrect = showExplanation && opt.isCorrect;
                 const showWrong = showExplanation && isSelected && !opt.isCorrect;
@@ -534,7 +534,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
                       !showExplanation && !isSelected && "border-border hover:bg-muted/30",
                       showExplanation && !showCorrect && !showWrong && "opacity-50"
                     )}>
-                    <span className="font-mono mr-2 text-muted-foreground">{opt.id.toUpperCase()}.</span>{opt.label}
+                    <span className="font-mono mr-2 text-muted-foreground">{opt.id}.</span>{opt.label}
                   </button>
                 );
               })}
