@@ -26,7 +26,7 @@ import { eopsModules, eopsStageInfo } from "@/data/enterpriseOpsModules";
 import { vaptModules, vaptStageInfo } from "@/data/vaptModules";
 
 interface CourseConfig {
-  code: string;
+  code: CourseCode;
   name: string;
   color: string;
   modules: any[];
