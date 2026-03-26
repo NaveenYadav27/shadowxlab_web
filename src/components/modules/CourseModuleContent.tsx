@@ -15,7 +15,7 @@ import type { ITSMModule } from "@/data/itsmModules";
 import type { LinuxModule } from "@/data/linuxModules";
 import type { CourseCode } from "@/data/courses";
 
-type ModuleData = CCNAModule | ITSMModule | LinuxModule;
+type ModuleData = CCNAModule | ITSMModule | LinuxModule | Record<string, any>;
 
 interface CourseModuleContentProps {
   module: ModuleData;
