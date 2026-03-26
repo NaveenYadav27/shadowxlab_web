@@ -365,6 +365,11 @@ export function IncidentModule() {
                   </div>
                 )}
 
+                <CourseLinkPanel 
+                  links={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)} 
+                  title="Related Training Modules"
+                />
+
                 <div className="flex gap-2">
                   {canResolve && selectedIncident.state !== 'resolved' && selectedIncident.state !== 'closed' && (
                     <Button 

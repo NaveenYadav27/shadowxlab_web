@@ -256,6 +256,11 @@ export function AuditModule() {
                   </div>
                 )}
 
+                <CourseLinkPanel 
+                  links={getAuditCourseLinks(selectedFinding.severity)} 
+                  title="Related Training Modules"
+                />
+
                 <div className="flex gap-2">
                   {canClose && selectedFinding.status !== 'closed' && selectedFinding.evidenceProvided && (
                     <Button 

@@ -267,6 +267,11 @@ export function RiskModule() {
                   </div>
                 )}
 
+                <CourseLinkPanel 
+                  links={getRiskCourseLinks(selectedRisk.category)} 
+                  title="Related Training Modules"
+                />
+
                 {isCISO && selectedRisk.status !== 'accepted' && selectedRisk.status !== 'closed' && (
                   <div className="flex gap-2">
                     <Dialog open={showAcceptDialog} onOpenChange={setShowAcceptDialog}>
