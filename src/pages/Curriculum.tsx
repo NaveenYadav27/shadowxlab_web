@@ -455,6 +455,76 @@ const Curriculum = () => {
             })}
           </>
         )}
+
+        {/* Blockchain */}
+        {selectedCourse === 'blockchain' && !showNoCourses && (
+          <>
+            {blockchainStages.map((stage, si) => {
+              const stageModules = getBlockchainModulesByStage(stage);
+              const info = blockchainStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-amber-300">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <BlockchainModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < blockchainStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* VAPT / Enterprise Ops */}
+        {selectedCourse === 'enterprise_ops' && !showNoCourses && (
+          <>
+            {vaptStages.map((stage, si) => {
+              const stageModules = getVAPTModulesByStage(stage);
+              const info = vaptStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-indigo-500/10 border border-indigo-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-indigo-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <VAPTModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < vaptStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
       </main>
       <Footer />
     </div>
