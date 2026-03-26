@@ -18,6 +18,7 @@ import {
 } from './linuxLabDefinitions';
 import { workdayLabDefinitions } from './workdayLabDefinitions';
 import { module7ExpandedLabs, module8ExpandedLabs, module9ExpandedLabs } from './socAdvancedLabs';
+import { module10ExpandedLabs, module11ExpandedLabs, module12ExpandedLabs, module13ExpandedLabs, module14ExpandedLabs, module15ExpandedLabs, module16ExpandedLabs, module17ExpandedLabs, module18ExpandedLabs, module19ExpandedLabs } from './socAdvancedLabsExtended';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
