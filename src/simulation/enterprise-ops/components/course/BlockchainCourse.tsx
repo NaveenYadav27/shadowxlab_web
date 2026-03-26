@@ -11,6 +11,7 @@ export function BlockchainCourse() {
       accentColor="warning"
       icon={<Link className="w-5 h-5 text-warning" />}
       modules={blockchainCourse}
+      courseType="blockchain"
     />
   );
 }

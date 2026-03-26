@@ -11,6 +11,7 @@ export function VAPTCourse() {
       accentColor="warning"
       icon={<Target className="w-5 h-5 text-warning" />}
       modules={vaptCourse}
+      courseType="vapt"
     />
   );
 }
