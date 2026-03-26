@@ -2,7 +2,8 @@
 // Generates module-specific interview questions with 5-stage progression
 
 import React, { useState, useCallback, useMemo } from 'react';
-import { MODULE_QUESTIONS_7_TO_19 } from '@/simulation/soc-training/data/interviewQuestions7to19';
+import { EXPANDED_MODULE_QUESTIONS } from '@/simulation/soc-training/data/interviewQuestionsExpanded';
+import { shuffleOptions, ShuffledOption } from '@/simulation/soc-training/utils/questionShuffle';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
