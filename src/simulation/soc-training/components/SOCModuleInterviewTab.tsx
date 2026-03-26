@@ -396,9 +396,15 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
   const stageQuestions = activeStage ? (questionBank[activeStage] || []) : [];
   const currentQ = stageQuestions[currentQIndex];
 
+  // Shuffle options so correct answer isn't always in the same position
+  const shuffledOptions = useMemo(() => {
+    if (!currentQ) return [];
+    return shuffleOptions(currentQ.options, currentQ.id);
+  }, [currentQ]);
+
   const submitAnswer = () => {
     if (!selectedOption || !currentQ) return;
-    const isCorrect = currentQ.options.find(o => o.id === selectedOption)?.isCorrect ?? false;
+    const isCorrect = shuffledOptions.find(o => o.id === selectedOption)?.isCorrect ?? false;
     setAnswers(prev => ({ ...prev, [currentQ.id]: { selected: selectedOption, correct: isCorrect } }));
     setShowExplanation(true);
   };
