@@ -58,6 +58,7 @@ import CCNAModuleDetail from "./pages/CCNAModuleDetail";
 import ITSMModuleDetail from "./pages/ITSMModuleDetail";
 import MSECModuleDetail from "./pages/MSECModuleDetail";
 import LinuxModuleDetail from "./pages/LinuxModuleDetail";
+import { BlockchainModuleDetail, CEHModuleDetail, CyberOpsModuleDetail, EOpsModuleDetail } from "./pages/GenericModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import Labs from "./pages/Labs";
 import Assessment from "./pages/Assessment";
