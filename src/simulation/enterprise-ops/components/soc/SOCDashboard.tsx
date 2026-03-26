@@ -3,14 +3,18 @@ import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { socMetrics, socTools, threatFeeds, recentSOCEvents, networkZones } from '@eops/data/companyData';
 import { SmartText, TermTooltip, VendorLinkBadge } from '@eops/components/enterprise/TermTooltip';
 import { MetricCard } from '@eops/components/enterprise/MetricCard';
+import { AnalystWorkbench } from '@eops/components/enterprise/AnalystWorkbench';
+import { socWorkflow } from '@eops/data/analystWorkflows';
+import { getSOCMetricCourseLinks } from '@eops/data/courseModuleMapping';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import {
   Shield, Eye, Activity, Zap, Radio, AlertTriangle,
   CheckCircle, XCircle, Search, Clock, TrendingUp, TrendingDown,
-  Radar, Server, Layers, Network, Globe
+  Radar, Server, Layers, Network, Globe, BookOpen
 } from 'lucide-react';
 
 const severityBadge: Record<string, 'critical' | 'warning' | 'info' | 'muted'> = {
