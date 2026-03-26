@@ -37,6 +37,7 @@ import { GuideButton } from '@eops/components/enterprise/GuidedWalkthrough';
 export function IncidentModule() {
   const { incidents, currentRole, resolveIncident, escalateItem, isSuperAdmin } = useEnterprise();
   const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
+  const [showWorkbench, setShowWorkbench] = useState(false);
   const [filter, setFilter] = useState<'all' | 'open' | 'critical' | 'my'>('open');
   const [serviceFilter, setServiceFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
