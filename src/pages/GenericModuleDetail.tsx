@@ -8,6 +8,7 @@ import { LabEngine } from "@/simulation/labs/LabEngine";
 import type { LabDefinition } from "@/simulation/labs/LabEngine";
 import { getLabsByModule } from "@/simulation/labs/labDefinitions";
 import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
+import type { CourseCode } from "@/data/courses";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useRBAC } from "@/hooks/useRBAC";
