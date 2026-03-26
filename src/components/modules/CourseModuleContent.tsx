@@ -163,7 +163,7 @@ export function CourseModuleContent({
             <h2 className="font-display text-xl font-semibold">Learning Outcomes</h2>
           </div>
           <ul className="space-y-3">
-            {module.outcomes.map((outcome, index) => (
+            {(module.outcomes || []).map((outcome, index) => (
               <li key={index} className="flex items-start gap-3 text-muted-foreground">
                 <div className={cn("w-2 h-2 rounded-full mt-2 flex-shrink-0", theme.accent.replace('text-', 'bg-'))} />
                 <span>{outcome}</span>
