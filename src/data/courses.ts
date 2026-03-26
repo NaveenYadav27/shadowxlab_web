@@ -153,7 +153,7 @@ export const courses: Record<CourseCode, Course> = {
     isActive: true,
     moduleCount: 20,
     labCount: 80,
-    estimatedHours: 140,
+    estimatedHours: 112,
     prerequisites: ['soc'],
     certificationAlignment: ['ITIL 4', 'ISO 27001 Lead Auditor', 'CISM', 'CRISC']
   }
