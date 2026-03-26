@@ -3,7 +3,7 @@ import {
   Monitor, Network, Database, Shield, Target, Crosshair,
   Search, AlertTriangle, Activity, Scale, Flame, Clock, Award,
   Terminal, FileText, Zap, BarChart3, Users, BookOpen,
-  Eye, Gauge, ServerCrash, Radio, Lock, Cpu, MessageSquare,
+  Eye, Gauge, ServerCrash, Radio, Lock, Cpu, MessageSquare, FlaskConical,
   type LucideIcon
 } from 'lucide-react';
 
