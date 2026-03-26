@@ -21,6 +21,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'endpoint-sim', label: 'Event Log Analyzer', icon: Monitor, description: 'Windows & Linux log investigation' },
     { id: 'edr-sim', label: 'EDR Console', icon: Crosshair, description: 'Process tree & endpoint telemetry' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Hands-on endpoint investigation' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   8: [
