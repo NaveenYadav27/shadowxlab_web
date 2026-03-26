@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { hasCapability } from '@eops/config/rolePermissions';
+import { getRiskCourseLinks } from '@eops/data/courseModuleMapping';
+import { CourseLinkPanel } from '@eops/components/enterprise/CourseLinkPanel';
 import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -264,6 +266,11 @@ export function RiskModule() {
                     </div>
                   </div>
                 )}
+
+                <CourseLinkPanel 
+                  links={getRiskCourseLinks(selectedRisk.category)} 
+                  title="Related Training Modules"
+                />
 
                 {isCISO && selectedRisk.status !== 'accepted' && selectedRisk.status !== 'closed' && (
                   <div className="flex gap-2">

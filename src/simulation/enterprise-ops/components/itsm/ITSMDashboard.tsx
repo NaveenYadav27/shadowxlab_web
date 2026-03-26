@@ -1,5 +1,7 @@
 import React from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { getIncidentCourseLinks } from '@eops/data/courseModuleMapping';
+import { CourseLinkPanel } from '@eops/components/enterprise/CourseLinkPanel';
 import { MetricCard, ProgressMetric } from '@eops/components/enterprise/MetricCard';
 import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@eops/components/enterprise/DataTable';
 import { ContextHelp } from '@eops/components/enterprise/ContextHelp';
@@ -205,6 +207,11 @@ export function ITSMDashboard() {
                     </div>
                   </div>
                 )}
+
+                <CourseLinkPanel 
+                  links={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)} 
+                  compact
+                />
 
                 {canResolve && selectedIncident.state !== 'resolved' && (
                   <Button 

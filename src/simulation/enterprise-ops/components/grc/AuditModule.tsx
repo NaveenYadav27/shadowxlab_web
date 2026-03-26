@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { hasCapability } from '@eops/config/rolePermissions';
+import { getAuditCourseLinks } from '@eops/data/courseModuleMapping';
+import { CourseLinkPanel } from '@eops/components/enterprise/CourseLinkPanel';
 import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -253,6 +255,11 @@ export function AuditModule() {
                     </div>
                   </div>
                 )}
+
+                <CourseLinkPanel 
+                  links={getAuditCourseLinks(selectedFinding.severity)} 
+                  title="Related Training Modules"
+                />
 
                 <div className="flex gap-2">
                   {canClose && selectedFinding.status !== 'closed' && selectedFinding.evidenceProvided && (
