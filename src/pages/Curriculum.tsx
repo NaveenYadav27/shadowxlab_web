@@ -24,6 +24,15 @@ import {
 import {
   msecModules, msecStageInfo, type MSECStage, getMSECModulesByStage, type MSECModule,
 } from "@/data/msecModules";
+import {
+  eopsModules, eopsStageInfo, type EOpsStage, getEOpsModulesByStage, type EOpsModule,
+} from "@/data/enterpriseOpsModules";
+import {
+  cehModules, cehStageInfo, type CEHStage, getCEHModulesByStage, type CEHModule,
+} from "@/data/cehModules";
+import {
+  cyberopsModules, cyberopsStageInfo, type CyberOpsStage, getCyberOpsModulesByStage, type CyberOpsModule,
+} from "@/data/cyberopsModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
@@ -31,7 +40,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { getAllRoleTiers, canTierAccessModule } from "@/config/roleTierMapping";
 import {
   Clock, FlaskConical, GraduationCap, Target, Shield, Network,
-  Headset, Lock, CheckCircle2, ShieldCheck, Terminal,
+  Headset, Lock, CheckCircle2, ShieldCheck, Terminal, Bug, Crosshair, Building2, Link as LinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
