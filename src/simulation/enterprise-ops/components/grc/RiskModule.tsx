@@ -181,167 +181,148 @@ export function RiskModule() {
           </Card>
         </div>
 
-        {/* Detail Panel */}
+        {/* Detail Panel / Analyst Workbench */}
         <div>
           {selectedRisk ? (
-            <Card variant={getRowVariant(selectedRisk)}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <RecordIdCell id={selectedRisk.number} />
-                  <div className={cn(
-                    "font-bold text-lg px-3 py-1 rounded",
-                    selectedRisk.riskScore >= 15 ? "bg-critical/20 text-critical" :
-                    selectedRisk.riskScore >= 10 ? "bg-warning/20 text-warning" :
-                    "bg-success/20 text-success"
-                  )}>
-                    {selectedRisk.riskScore}
-                  </div>
-                </div>
-                <CardTitle className="text-base mt-2">{selectedRisk.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-3 bg-muted rounded-lg mb-3">
-                  <span className="text-xs text-muted-foreground uppercase">Risk Statement</span>
-                  <p className="text-sm mt-1">{selectedRisk.description}</p>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Risk ID</span>
-                    <p className="font-mono text-xs">{selectedRisk.number}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Category</span>
-                    <p className="font-medium capitalize">{selectedRisk.category}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Inherent Risk</span>
-                    <p className={cn("font-medium", 
-                      selectedRisk.riskScore >= 15 && "text-critical",
-                      selectedRisk.riskScore >= 10 && selectedRisk.riskScore < 15 && "text-warning"
+            showWorkbench ? (
+              <AnalystWorkbench
+                title="Risk Assessment & Treatment"
+                recordId={selectedRisk.number}
+                recordSummary={selectedRisk.title}
+                severity={selectedRisk.riskScore >= 15 ? 'critical' : selectedRisk.riskScore >= 10 ? 'high' : selectedRisk.riskScore >= 5 ? 'medium' : 'low'}
+                steps={grcWorkflow}
+                courseLinks={getRiskCourseLinks(selectedRisk.category)}
+                onClose={() => setShowWorkbench(false)}
+                metadata={{
+                  'Risk Score': `${selectedRisk.riskScore} (${selectedRisk.likelihood}×${selectedRisk.impact})`,
+                  'Category': selectedRisk.category,
+                  'Owner': selectedRisk.owner,
+                  'Treatment': selectedRisk.treatment,
+                  'Status': selectedRisk.status,
+                }}
+              />
+            ) : (
+              <Card variant={getRowVariant(selectedRisk)}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <RecordIdCell id={selectedRisk.number} />
+                    <div className={cn(
+                      "font-bold text-lg px-3 py-1 rounded",
+                      selectedRisk.riskScore >= 15 ? "bg-critical/20 text-critical" :
+                      selectedRisk.riskScore >= 10 ? "bg-warning/20 text-warning" :
+                      "bg-success/20 text-success"
                     )}>
-                      {selectedRisk.likelihood} × {selectedRisk.impact} = {selectedRisk.riskScore}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Residual Risk</span>
-                    <p className="font-medium">
-                      {selectedRisk.treatment === 'mitigate' 
-                        ? Math.max(selectedRisk.riskScore - 5, 1) 
-                        : selectedRisk.riskScore}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Risk Owner</span>
-                    <p className="font-medium">{selectedRisk.owner}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Treatment</span>
-                    <p className="font-medium capitalize">{selectedRisk.treatment}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Status</span>
-                    <p className="font-medium capitalize">{selectedRisk.status}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Due Date</span>
-                    <p className="font-medium">{selectedRisk.dueDate}</p>
-                  </div>
-                </div>
-
-                {selectedRisk.linkedIncidents.length > 0 && (
-                  <div className="p-3 bg-muted rounded-lg">
-                    <span className="text-xs text-muted-foreground uppercase">Linked Incidents</span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {selectedRisk.linkedIncidents.map(inc => (
-                        <Badge key={inc} variant="outline" className="font-mono text-xs">{inc}</Badge>
-                      ))}
+                      {selectedRisk.riskScore}
                     </div>
                   </div>
-                )}
-
-                {selectedRisk.linkedControls.length > 0 && (
-                  <div className="p-3 bg-muted rounded-lg">
-                    <span className="text-xs text-muted-foreground uppercase">Linked Controls</span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {selectedRisk.linkedControls.map(ctrl => (
-                        <Badge key={ctrl} variant="outline" className="font-mono text-xs">{ctrl}</Badge>
-                      ))}
+                  <CardTitle className="text-base mt-2">{selectedRisk.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="p-3 bg-muted rounded-lg mb-3">
+                    <span className="text-xs text-muted-foreground uppercase">Risk Statement</span>
+                    <p className="text-sm mt-1">{selectedRisk.description}</p>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span className="text-muted-foreground">Category</span>
+                      <p className="font-medium capitalize">{selectedRisk.category}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Inherent Risk</span>
+                      <p className={cn("font-medium", 
+                        selectedRisk.riskScore >= 15 && "text-critical",
+                        selectedRisk.riskScore >= 10 && selectedRisk.riskScore < 15 && "text-warning"
+                      )}>
+                        {selectedRisk.likelihood} × {selectedRisk.impact} = {selectedRisk.riskScore}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Risk Owner</span>
+                      <p className="font-medium">{selectedRisk.owner}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Treatment</span>
+                      <p className="font-medium capitalize">{selectedRisk.treatment}</p>
                     </div>
                   </div>
-                )}
 
-                <CourseLinkPanel 
-                  links={getRiskCourseLinks(selectedRisk.category)} 
-                  title="Related Training Modules"
-                />
+                  {selectedRisk.linkedIncidents.length > 0 && (
+                    <div className="p-3 bg-muted rounded-lg">
+                      <span className="text-xs text-muted-foreground uppercase">Linked Incidents</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedRisk.linkedIncidents.map(inc => (
+                          <Badge key={inc} variant="outline" className="font-mono text-xs">{inc}</Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                {isCISO && selectedRisk.status !== 'accepted' && selectedRisk.status !== 'closed' && (
-                  <div className="flex gap-2">
-                    <Dialog open={showAcceptDialog} onOpenChange={setShowAcceptDialog}>
-                      <DialogTrigger asChild>
-                        <Button variant="success" className="flex-1">
-                          <Shield className="w-4 h-4" />
-                          Accept Risk
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Accept Risk: {selectedRisk.number}</DialogTitle>
-                          <DialogDescription>
-                            As CISO, you are accepting this risk on behalf of the organization. 
-                            This decision will be documented for audit purposes.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="py-4">
-                          <label className="text-sm font-medium">Justification (Required)</label>
-                          <Textarea 
-                            placeholder="Document the business rationale for accepting this risk..."
-                            value={acceptJustification}
-                            onChange={(e) => setAcceptJustification(e.target.value)}
-                            rows={4}
-                            className="mt-2"
-                          />
-                        </div>
-                        <DialogFooter>
-                          <Button variant="outline" onClick={() => setShowAcceptDialog(false)}>Cancel</Button>
-                          <Button 
-                            variant="success" 
-                            onClick={handleAcceptRisk}
-                            disabled={!acceptJustification}
-                          >
-                            Confirm Acceptance
+                  <CourseLinkPanel 
+                    links={getRiskCourseLinks(selectedRisk.category)} 
+                    title="Related Training Modules"
+                  />
+
+                  {/* Open Analyst Workbench Button */}
+                  <Button
+                    variant="action"
+                    className="w-full"
+                    onClick={() => setShowWorkbench(true)}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    Open Analyst Workbench
+                  </Button>
+
+                  {isCISO && selectedRisk.status !== 'accepted' && selectedRisk.status !== 'closed' && (
+                    <div className="flex gap-2">
+                      <Dialog open={showAcceptDialog} onOpenChange={setShowAcceptDialog}>
+                        <DialogTrigger asChild>
+                          <Button variant="success" className="flex-1">
+                            <Shield className="w-4 h-4" />
+                            Accept Risk
                           </Button>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
-                    <Button 
-                      variant="outline"
-                      onClick={() => escalateItem('risk', selectedRisk.id)}
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                      Escalate
-                    </Button>
-                  </div>
-                )}
-
-                {!isCISO && selectedRisk.status !== 'accepted' && selectedRisk.status !== 'closed' && (
-                  <div className="p-3 bg-muted rounded-lg text-center">
-                    <p className="text-sm text-muted-foreground">
-                      Only CISO can accept or escalate risks
-                    </p>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="mt-2"
-                      onClick={() => escalateItem('risk', selectedRisk.id)}
-                    >
-                      Request CISO Review
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle>Accept Risk: {selectedRisk.number}</DialogTitle>
+                            <DialogDescription>
+                              As CISO, you are accepting this risk on behalf of the organization.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="py-4">
+                            <label className="text-sm font-medium">Justification (Required)</label>
+                            <Textarea 
+                              placeholder="Document the business rationale for accepting this risk..."
+                              value={acceptJustification}
+                              onChange={(e) => setAcceptJustification(e.target.value)}
+                              rows={4}
+                              className="mt-2"
+                            />
+                          </div>
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setShowAcceptDialog(false)}>Cancel</Button>
+                            <Button 
+                              variant="success" 
+                              onClick={handleAcceptRisk}
+                              disabled={!acceptJustification}
+                            >
+                              Confirm Acceptance
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                      <Button 
+                        variant="outline"
+                        onClick={() => escalateItem('risk', selectedRisk.id)}
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                        Escalate
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
           ) : (
             <Card variant="glass">
               <CardContent className="py-12 text-center text-muted-foreground">

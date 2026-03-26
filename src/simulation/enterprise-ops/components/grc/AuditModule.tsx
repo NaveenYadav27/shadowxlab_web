@@ -173,125 +173,127 @@ export function AuditModule() {
           </Card>
         </div>
 
-        {/* Detail Panel */}
+        {/* Detail Panel / Analyst Workbench */}
         <div>
           {selectedFinding ? (
-            <Card variant={getRowVariant(selectedFinding)}>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <RecordIdCell id={selectedFinding.number} />
-                  <Badge variant={selectedFinding.severity === 'critical' ? 'critical' : 'warning'}>
-                    {selectedFinding.severity}
-                  </Badge>
-                </div>
-                <h3 className="text-base font-semibold mt-2">{selectedFinding.title}</h3>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{selectedFinding.description}</p>
-                
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <span className="text-muted-foreground">Finding ID</span>
-                    <p className="font-mono text-xs">{selectedFinding.number}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Severity</span>
-                    <p className={cn("font-medium capitalize", 
-                      selectedFinding.severity === 'critical' && "text-critical",
-                      selectedFinding.severity === 'high' && "text-warning"
-                    )}>
-                      {selectedFinding.severity}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Control Reference</span>
-                    <p className="font-mono">{selectedFinding.controlRef}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Owner</span>
-                    <p className="font-medium">{selectedFinding.owner}</p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Status</span>
-                    <p className={cn("font-medium capitalize",
-                      selectedFinding.status === 'pending_validation' && "text-info"
-                    )}>
-                      {selectedFinding.status === 'pending_validation' ? 'Awaiting Evidence' : selectedFinding.status.replace('_', ' ')}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Due Date</span>
-                    <p className={cn("font-medium", 
-                      new Date(selectedFinding.dueDate) < new Date() && selectedFinding.status !== 'closed' && "text-critical"
-                    )}>
-                      {selectedFinding.dueDate}
-                    </p>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="text-muted-foreground">Audit</span>
-                    <p className="font-medium text-xs">{selectedFinding.auditName}</p>
-                  </div>
-                </div>
-
-                <div className="p-3 bg-muted rounded-lg">
+            showWorkbench ? (
+              <AnalystWorkbench
+                title="Audit Finding Investigation"
+                recordId={selectedFinding.number}
+                recordSummary={selectedFinding.title}
+                severity={selectedFinding.severity as 'critical' | 'high' | 'medium' | 'low'}
+                steps={grcWorkflow}
+                courseLinks={getAuditCourseLinks(selectedFinding.severity)}
+                onClose={() => setShowWorkbench(false)}
+                metadata={{
+                  'Severity': selectedFinding.severity,
+                  'Control Ref': selectedFinding.controlRef,
+                  'Owner': selectedFinding.owner,
+                  'Audit': selectedFinding.auditName,
+                  'Due': selectedFinding.dueDate,
+                  'Evidence': selectedFinding.evidenceProvided ? 'Provided' : 'Required',
+                }}
+              />
+            ) : (
+              <Card variant={getRowVariant(selectedFinding)}>
+                <CardHeader>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">Evidence</span>
-                    {selectedFinding.evidenceProvided ? (
-                      <Badge variant="success"><FileCheck className="w-3 h-3 mr-1" /> Provided</Badge>
-                    ) : (
-                      <Badge variant="warning"><Upload className="w-3 h-3 mr-1" /> Required</Badge>
-                    )}
+                    <RecordIdCell id={selectedFinding.number} />
+                    <Badge variant={selectedFinding.severity === 'critical' ? 'critical' : 'warning'}>
+                      {selectedFinding.severity}
+                    </Badge>
                   </div>
-                </div>
-
-                {selectedFinding.remediationPlan && (
-                  <div className="p-3 bg-muted rounded-lg">
-                    <span className="text-xs text-muted-foreground uppercase">Remediation Plan</span>
-                    <p className="text-sm mt-1">{selectedFinding.remediationPlan}</p>
-                  </div>
-                )}
-
-                {selectedFinding.regulatoryImpact && (
-                  <div className="p-3 bg-critical/10 border border-critical/20 rounded-lg">
-                    <div className="flex items-center gap-2 text-critical text-sm font-medium">
-                      <AlertTriangle className="w-4 h-4" />
-                      Regulatory Impact - Priority Resolution Required
+                  <h3 className="text-base font-semibold mt-2">{selectedFinding.title}</h3>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">{selectedFinding.description}</p>
+                  
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span className="text-muted-foreground">Control Reference</span>
+                      <p className="font-mono">{selectedFinding.controlRef}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Owner</span>
+                      <p className="font-medium">{selectedFinding.owner}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Status</span>
+                      <p className="font-medium capitalize">{selectedFinding.status.replace('_', ' ')}</p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Due Date</span>
+                      <p className={cn("font-medium", 
+                        new Date(selectedFinding.dueDate) < new Date() && selectedFinding.status !== 'closed' && "text-critical"
+                      )}>
+                        {selectedFinding.dueDate}
+                      </p>
                     </div>
                   </div>
-                )}
 
-                <CourseLinkPanel 
-                  links={getAuditCourseLinks(selectedFinding.severity)} 
-                  title="Related Training Modules"
-                />
+                  <div className="p-3 bg-muted rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium">Evidence</span>
+                      {selectedFinding.evidenceProvided ? (
+                        <Badge variant="success"><FileCheck className="w-3 h-3 mr-1" /> Provided</Badge>
+                      ) : (
+                        <Badge variant="warning"><Upload className="w-3 h-3 mr-1" /> Required</Badge>
+                      )}
+                    </div>
+                  </div>
 
-                <div className="flex gap-2">
-                  {canClose && selectedFinding.status !== 'closed' && selectedFinding.evidenceProvided && (
-                    <Button 
-                      variant="success" 
-                      className="flex-1"
-                      onClick={() => closeAuditFinding(selectedFinding.id)}
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      Close Finding
-                    </Button>
+                  {selectedFinding.regulatoryImpact && (
+                    <div className="p-3 bg-critical/10 border border-critical/20 rounded-lg">
+                      <div className="flex items-center gap-2 text-critical text-sm font-medium">
+                        <AlertTriangle className="w-4 h-4" />
+                        Regulatory Impact - Priority Resolution Required
+                      </div>
+                    </div>
                   )}
-                  {!selectedFinding.evidenceProvided && (
-                    <Button variant="outline" className="flex-1">
-                      <Upload className="w-4 h-4" />
-                      Upload Evidence
-                    </Button>
-                  )}
-                  <Button 
-                    variant="outline"
-                    size="icon"
-                    onClick={() => escalateItem('finding', selectedFinding.id)}
+
+                  <CourseLinkPanel 
+                    links={getAuditCourseLinks(selectedFinding.severity)} 
+                    title="Related Training Modules"
+                  />
+
+                  {/* Open Analyst Workbench Button */}
+                  <Button
+                    variant="action"
+                    className="w-full"
+                    onClick={() => setShowWorkbench(true)}
                   >
-                    <ArrowUpRight className="w-4 h-4" />
+                    <BookOpen className="w-4 h-4" />
+                    Open Analyst Workbench
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
+
+                  <div className="flex gap-2">
+                    {canClose && selectedFinding.status !== 'closed' && selectedFinding.evidenceProvided && (
+                      <Button 
+                        variant="success" 
+                        className="flex-1"
+                        onClick={() => closeAuditFinding(selectedFinding.id)}
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                        Close Finding
+                      </Button>
+                    )}
+                    {!selectedFinding.evidenceProvided && (
+                      <Button variant="outline" className="flex-1">
+                        <Upload className="w-4 h-4" />
+                        Upload Evidence
+                      </Button>
+                    )}
+                    <Button 
+                      variant="outline"
+                      size="icon"
+                      onClick={() => escalateItem('finding', selectedFinding.id)}
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )
           ) : (
             <Card variant="glass">
               <CardContent className="py-12 text-center text-muted-foreground">
