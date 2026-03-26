@@ -208,6 +208,11 @@ export function ITSMDashboard() {
                   </div>
                 )}
 
+                <CourseLinkPanel 
+                  links={getIncidentCourseLinks(selectedIncident.category, selectedIncident.priority)} 
+                  compact
+                />
+
                 {canResolve && selectedIncident.state !== 'resolved' && (
                   <Button 
                     variant="success" className="w-full"
