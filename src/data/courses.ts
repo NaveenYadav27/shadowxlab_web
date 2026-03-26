@@ -75,7 +75,7 @@ export const courses: Record<CourseCode, Course> = {
     tagline: 'Think Like an Attacker, Defend Like a Pro',
     icon: 'Bug',
     color: 'red',
-    isActive: false,
+    isActive: true,
     moduleCount: 12,
     labCount: 48,
     estimatedHours: 90,
