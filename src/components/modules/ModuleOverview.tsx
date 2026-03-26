@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
   Play, Clock, FlaskConical, Target, Wrench, ArrowRight, 
-  ChevronRight, CheckCircle, BookOpen, type LucideIcon
+  ChevronRight, CheckCircle, BookOpen, MessageSquare, type LucideIcon
 } from 'lucide-react';
 
 const fadeIn = {

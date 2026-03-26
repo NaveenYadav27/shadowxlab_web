@@ -293,7 +293,7 @@ export function CourseViewer({ title, subtitle, accentColor, icon, modules, cour
                   <QuizView questions={mod.assessmentQuestions} />
                 )}
 
-                {activeTab === 'interview' && courseType === 'soc' && (
+                {activeTab === 'interview' && (
                   <ModuleInterviewPanel module={mod} />
                 )}
               </CardContent>
