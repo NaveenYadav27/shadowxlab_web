@@ -25,6 +25,7 @@ import { cn } from '@/lib/utils';
 export function AuditModule() {
   const { auditFindings, currentRole, closeAuditFinding, escalateItem, isSuperAdmin } = useEnterprise();
   const [selectedFinding, setSelectedFinding] = useState<AuditFinding | null>(null);
+  const [showWorkbench, setShowWorkbench] = useState(false);
   const [filter, setFilter] = useState<'all' | 'open' | 'overdue'>('open');
   
   const canClose = hasCapability(currentRole, 'canCloseFindings', isSuperAdmin);
