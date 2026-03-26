@@ -101,6 +101,7 @@ export function EnterpriseLayout() {
     if (activeView === 'itsm-course') return <ITSMCourse />;
     if (activeView === 'grc-course') return <GRCCourse />;
     if (activeView === 'vr-course') return <VRCourse />;
+    if (activeView === 'vapt-course') return <VAPTCourse />;
     if (activeView === 'blockchain-course') return <BlockchainCourse />;
     if (activeView === 'labs') return <InteractiveLabs />;
     if (activeView === 'role-explorer') return <RoleExplorer />;
