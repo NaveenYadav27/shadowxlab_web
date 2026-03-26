@@ -147,21 +147,22 @@ const SOCEnvironmentGeneric: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Curriculum</span>
+                </Link>
                 {prevMod && (
-                  <Link to={`/soc-environment/module/${prevMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Link to={prevMod.id <= 6 ? `/soc-environment/module-${prevMod.id}` : `/soc-environment/module/${prevMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Module {prevMod.id}</span>
                   </Link>
                 )}
                 {nextMod && (
-                  <Link to={`/soc-environment/module/${nextMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Link to={nextMod.id <= 6 ? `/soc-environment/module-${nextMod.id}` : `/soc-environment/module/${nextMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
                     <span className="hidden sm:inline">Module {nextMod.id}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
-                <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
-                  <ArrowLeft className="w-3.5 h-3.5" />Back to Curriculum
-                </Link>
               </div>
             </div>
           </div>
