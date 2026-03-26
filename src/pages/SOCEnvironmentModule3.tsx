@@ -35,6 +35,7 @@ const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'network', label: 'Network Analyzer', icon: Globe },
   { id: 'investigation', label: 'Investigation Lab', icon: Search },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
 const SOCEnvironmentModule3: React.FC = () => {
