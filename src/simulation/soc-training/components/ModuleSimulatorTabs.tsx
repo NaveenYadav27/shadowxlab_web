@@ -111,6 +111,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'ti-sim', label: 'Threat Intel', icon: Eye, description: 'Campaign tracking & IOC correlation' },
     { id: 'governance-sim', label: 'War Room', icon: Users, description: 'Multi-team coordination' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Multi-incident stress exercise' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   18: [
