@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { Environment } from '@eops/types/enterprise';
 
 interface PortalNavigationContextType {
   activeView: string;
   setActiveView: (view: string) => void;
-  navigateTo: (view: string | { module: string; environment?: string }) => void;
+  navigateTo: (view: string | { module: string; environment?: Environment }) => void;
   isGuideOpen: boolean;
   activeGuideId: string | null;
   openGuide: (guideId: string) => void;
@@ -23,6 +25,7 @@ export function PortalNavigationProvider({ children }: { children: React.ReactNo
   const [activeView, setActiveView] = useState('dashboard');
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
+  const { setCurrentEnvironment } = useEnterprise();
 
   const openGuide = useCallback((guideId: string) => {
     setActiveGuideId(guideId);
@@ -34,13 +37,16 @@ export function PortalNavigationProvider({ children }: { children: React.ReactNo
     setActiveGuideId(null);
   }, []);
 
-  const navigateTo = useCallback((view: string | { module: string; environment?: string }) => {
+  const navigateTo = useCallback((view: string | { module: string; environment?: Environment }) => {
     if (typeof view === 'string') {
       setActiveView(view);
     } else {
+      if (view.environment) {
+        setCurrentEnvironment(view.environment);
+      }
       setActiveView(view.module);
     }
-  }, []);
+  }, [setCurrentEnvironment]);
 
   const showGuide = useCallback((guideId: string) => {
     openGuide(guideId);
