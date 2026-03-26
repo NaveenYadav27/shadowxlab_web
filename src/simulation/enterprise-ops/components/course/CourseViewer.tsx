@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
 import {
   BookOpen, CheckCircle, ChevronRight, Play, Clock,
   Target, Lightbulb, AlertTriangle, GraduationCap, Award,
-  Globe, Terminal, ArrowUpRight
+  Globe, Terminal, ArrowUpRight, MessageSquare
 } from 'lucide-react';
+import { ModuleInterviewPanel } from './ModuleInterviewPanel';
 
 interface CourseViewerProps {
   title: string;
@@ -32,7 +33,7 @@ const difficultyColors: Record<string, string> = {
 
 export function CourseViewer({ title, subtitle, accentColor, icon, modules, courseType }: CourseViewerProps) {
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<'concepts' | 'labs' | 'quiz'>('concepts');
+  const [activeTab, setActiveTab] = useState<'concepts' | 'labs' | 'quiz' | 'interview'>('concepts');
   const { navigateTo } = usePortalNavigation();
 
   const mod = modules[activeModuleIdx];
@@ -117,6 +118,17 @@ export function CourseViewer({ title, subtitle, accentColor, icon, modules, cour
                         {tab} ({tab === 'concepts' ? mod.concepts.length : tab === 'labs' ? mod.labs.length : mod.assessmentQuestions.length})
                       </Button>
                     ))}
+                    {courseType === 'soc' && (
+                      <Button
+                        variant={activeTab === 'interview' ? 'default' : 'ghost'}
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={() => setActiveTab('interview')}
+                      >
+                        <MessageSquare className="w-3 h-3 mr-1" />
+                        Interview
+                      </Button>
+                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -281,6 +293,10 @@ export function CourseViewer({ title, subtitle, accentColor, icon, modules, cour
 
                 {activeTab === 'quiz' && (
                   <QuizView questions={mod.assessmentQuestions} />
+                )}
+
+                {activeTab === 'interview' && courseType === 'soc' && (
+                  <ModuleInterviewPanel module={mod} />
                 )}
               </CardContent>
             </Card>
