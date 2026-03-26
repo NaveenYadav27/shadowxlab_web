@@ -168,3 +168,51 @@ export function getSOCMetricCourseLinks(metricKey: string): CourseModuleLink[] {
   };
   return map[metricKey] || [];
 }
+
+// ── SOC L1 Module ↔ AstraNova Zone + CyberOPS Tool Mapping ──
+
+export interface SOCToolLink {
+  toolId: string;
+  toolName: string;
+  relevance: string;
+}
+
+export interface AstraNovaZoneLink {
+  zone: string;
+  zoneName: string;
+  relevance: string;
+}
+
+export interface SOCL1Integration {
+  moduleNumber: number;
+  moduleTitle: string;
+  cyberopsTools: SOCToolLink[];
+  astranovaZones: AstraNovaZoneLink[];
+}
+
+const socL1Integrations: Record<number, SOCL1Integration> = {
+  0: { moduleNumber: 0, moduleTitle: 'SOC Orientation', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Primary event aggregation platform' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Explore SOC facility and monitoring wall' }] },
+  1: { moduleNumber: 1, moduleTitle: 'Digital & System Foundations', cyberopsTools: [], astranovaZones: [{ zone: 'workstation', zoneName: 'Employee Workstation', relevance: 'Explore file systems and digital data on endpoints' }] },
+  2: { moduleNumber: 2, moduleTitle: 'System Internals', cyberopsTools: [{ toolId: 'edr', toolName: 'EDR', relevance: 'EDR monitors process behavior and memory' }], astranovaZones: [{ zone: 'endpoint', zoneName: 'Endpoint Security', relevance: 'Investigate endpoint behavior and EDR agents' }] },
+  3: { moduleNumber: 3, moduleTitle: 'Networking', cyberopsTools: [{ toolId: 'firewall', toolName: 'Firewall', relevance: 'Firewall controls network segmentation' }, { toolId: 'ids-ips', toolName: 'IDS/IPS', relevance: 'Monitors network attack patterns' }, { toolId: 'network-analyzer', toolName: 'Network Analyzer', relevance: 'Packet capture and protocol analysis' }], astranovaZones: [{ zone: 'network', zoneName: 'Corporate Network', relevance: 'VLAN segmentation and routing' }] },
+  4: { moduleNumber: 4, moduleTitle: 'Identity & Access', cyberopsTools: [{ toolId: 'identity-cloud', toolName: 'Identity Console', relevance: 'IAM, MFA, RBAC workflows' }], astranovaZones: [{ zone: 'identity', zoneName: 'Identity & Access', relevance: 'Active Directory and auth flows' }] },
+  5: { moduleNumber: 5, moduleTitle: 'Threat Awareness', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'SIEM correlation detects attack chains' }, { toolId: 'edr', toolName: 'EDR', relevance: 'EDR reveals lateral movement' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Threat investigation and triage' }, { zone: 'dmz', zoneName: 'DMZ', relevance: 'Where external attacks originate' }] },
+  6: { moduleNumber: 6, moduleTitle: 'Security Operations', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Log ingestion and correlation' }, { toolId: 'soar', toolName: 'SOAR', relevance: 'Playbook-driven response' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Full SOC operations' }] },
+  7: { moduleNumber: 7, moduleTitle: 'SIEM Deep Dive', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'SIEM rules, dashboards, correlation engine' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'SIEM is primary SOC workstation tool' }] },
+  8: { moduleNumber: 8, moduleTitle: 'EDR & Endpoint Forensics', cyberopsTools: [{ toolId: 'edr', toolName: 'EDR', relevance: 'EDR console for investigation and containment' }], astranovaZones: [{ zone: 'endpoint', zoneName: 'Endpoint Security', relevance: 'Compromised endpoint investigation' }] },
+  9: { moduleNumber: 9, moduleTitle: 'Firewall & Network Defense', cyberopsTools: [{ toolId: 'firewall', toolName: 'Firewall', relevance: 'Firewall rule analysis and traffic logs' }, { toolId: 'ids-ips', toolName: 'IDS/IPS', relevance: 'Signature tuning and alert correlation' }], astranovaZones: [{ zone: 'network', zoneName: 'Corporate Network', relevance: 'Network defense across VLANs' }, { zone: 'dmz', zoneName: 'DMZ', relevance: 'DMZ firewall rules' }] },
+  10: { moduleNumber: 10, moduleTitle: 'SOAR & Automation', cyberopsTools: [{ toolId: 'soar', toolName: 'SOAR', relevance: 'SOAR playbooks for IR automation' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'SOAR integrated into SOC operations' }] },
+  11: { moduleNumber: 11, moduleTitle: 'Vulnerability Management', cyberopsTools: [{ toolId: 'vuln-scanner', toolName: 'Vulnerability Scanner', relevance: 'Scan assets for CVEs' }], astranovaZones: [{ zone: 'datacenter', zoneName: 'Data Center', relevance: 'Critical infrastructure scanned' }, { zone: 'cloud', zoneName: 'Cloud', relevance: 'Cloud vulnerability assessment' }] },
+  12: { moduleNumber: 12, moduleTitle: 'Cloud Security', cyberopsTools: [{ toolId: 'vm-manager', toolName: 'VM Manager', relevance: 'Cloud VM and security groups' }, { toolId: 'cicd', toolName: 'CI/CD Pipeline', relevance: 'DevSecOps scanning' }], astranovaZones: [{ zone: 'cloud', zoneName: 'Cloud', relevance: 'Azure/AWS hybrid resources' }] },
+  13: { moduleNumber: 13, moduleTitle: 'Incident Response', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Event timeline for IR' }, { toolId: 'soar', toolName: 'SOAR', relevance: 'IR playbook execution' }, { toolId: 'edr', toolName: 'EDR', relevance: 'Containment and forensics' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'IR workflows from SOC' }] },
+  14: { moduleNumber: 14, moduleTitle: 'GRC & Compliance', cyberopsTools: [{ toolId: 'governance-resilience', toolName: 'GRC Console', relevance: 'Governance and control mapping' }], astranovaZones: [] },
+  15: { moduleNumber: 15, moduleTitle: 'Threat Intelligence', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'SIEM integrates threat intel feeds' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Threat intel analysts in SOC' }] },
+  16: { moduleNumber: 16, moduleTitle: 'SOC Metrics & KPIs', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'SIEM dashboards power KPI tracking' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'KPI dashboards on SOC command wall' }] },
+  17: { moduleNumber: 17, moduleTitle: 'Purple Team', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Detects simulated attacks' }, { toolId: 'edr', toolName: 'EDR', relevance: 'Validates endpoint detection' }, { toolId: 'ids-ips', toolName: 'IDS/IPS', relevance: 'Network detection validation' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Purple team from SOC' }, { zone: 'network', zoneName: 'Network', relevance: 'Adversary simulation traffic' }] },
+  18: { moduleNumber: 18, moduleTitle: 'Shift Operations', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Shift handoff includes open alerts' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Shift operations on SOC floor' }] },
+  19: { moduleNumber: 19, moduleTitle: 'Capstone Simulation', cyberopsTools: [{ toolId: 'siem', toolName: 'SIEM', relevance: 'Full SIEM investigation' }, { toolId: 'edr', toolName: 'EDR', relevance: 'Endpoint forensics' }, { toolId: 'soar', toolName: 'SOAR', relevance: 'Playbook execution' }, { toolId: 'firewall', toolName: 'Firewall', relevance: 'Firewall rule changes' }], astranovaZones: [{ zone: 'soc', zoneName: 'SOC', relevance: 'Full SOC for capstone' }, { zone: 'network', zoneName: 'Network', relevance: 'Network investigation' }, { zone: 'endpoint', zoneName: 'Endpoint', relevance: 'Endpoint containment' }, { zone: 'cloud', zoneName: 'Cloud', relevance: 'Cloud investigation' }] },
+};
+
+export function getSOCL1Integration(moduleNumber: number): SOCL1Integration | null {
+  return socL1Integrations[moduleNumber] || null;
+}
