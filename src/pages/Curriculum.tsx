@@ -505,12 +505,82 @@ const Curriculum = () => {
           </>
         )}
 
-        {/* VAPT / Enterprise Ops */}
+        {/* CEH */}
+        {selectedCourse === 'ceh' && !showNoCourses && (
+          <>
+            {cehStages.map((stage, si) => {
+              const stageModules = getCEHModulesByStage(stage);
+              const info = cehStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-red-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <CEHModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < cehStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-red-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* CyberOps */}
+        {selectedCourse === 'cyberops' && !showNoCourses && (
+          <>
+            {cyberopsStages.map((stage, si) => {
+              const stageModules = getCyberOpsModulesByStage(stage);
+              const info = cyberopsStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-orange-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <CyberOpsModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < cyberopsStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-orange-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* Enterprise Operations */}
         {selectedCourse === 'enterprise_ops' && !showNoCourses && (
           <>
-            {vaptStages.map((stage, si) => {
-              const stageModules = getVAPTModulesByStage(stage);
-              const info = vaptStageInfo[stage];
+            {eopsStages.map((stage, si) => {
+              const stageModules = getEOpsModulesByStage(stage);
+              const info = eopsStageInfo[stage];
               return (
                 <section key={stage} className="py-16 relative">
                   <div className="container mx-auto px-4">
@@ -526,12 +596,12 @@ const Curriculum = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {stageModules.map((module, i) => (
                         <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                          <VAPTModuleCard module={module} />
+                          <EOpsModuleCard module={module} />
                         </div>
                       ))}
                     </div>
                   </div>
-                  {si < vaptStages.length - 1 && (
+                  {si < eopsStages.length - 1 && (
                     <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" /></div>
                   )}
                 </section>
@@ -646,7 +716,39 @@ const BlockchainModuleCard = ({ module }: { module: BlockchainModule }) => (
   </div>
 );
 
-const VAPTModuleCard = ({ module }: { module: VAPTModule }) => (
+const CEHModuleCard = ({ module }: { module: CEHModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-red-500/30 hover:border-red-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-red-400">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-red-400 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-red-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-red-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+const CyberOpsModuleCard = ({ module }: { module: CyberOpsModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-orange-500/30 hover:border-orange-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-orange-400">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-orange-400 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-orange-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-orange-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+const EOpsModuleCard = ({ module }: { module: EOpsModule }) => (
   <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-indigo-500/30 hover:border-indigo-500/50 transition-all group">
     <div className="flex items-center justify-between mb-2 sm:mb-3">
       <span className="text-[10px] sm:text-xs font-mono text-indigo-400">Module {module.id}</span>
