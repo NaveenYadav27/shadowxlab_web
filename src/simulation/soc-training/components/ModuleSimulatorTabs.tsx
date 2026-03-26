@@ -56,6 +56,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'edr-sim', label: 'EDR Console', icon: Crosshair, description: 'Endpoint validation for triage' },
     { id: 'ti-sim', label: 'Threat Intel', icon: Eye, description: 'IOC enrichment during triage' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Triage decision practice' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   12: [
