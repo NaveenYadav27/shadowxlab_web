@@ -737,19 +737,21 @@ const CEHModuleCard = ({ module }: { module: CEHModule }) => (
 );
 
 const CyberOpsModuleCard = ({ module }: { module: CyberOpsModule }) => (
-  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-orange-500/30 hover:border-orange-500/50 transition-all group">
-    <div className="flex items-center justify-between mb-2 sm:mb-3">
-      <span className="text-[10px] sm:text-xs font-mono text-orange-400">Module {module.id}</span>
-      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+  <Link to={`/cyberops/modules/${module.id}`} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+    <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-orange-500/30 hover:border-orange-500/50 transition-all group">
+      <div className="flex items-center justify-between mb-2 sm:mb-3">
+        <span className="text-[10px] sm:text-xs font-mono text-orange-400">Module {module.id}</span>
+        <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+      </div>
+      <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-orange-400 transition-colors">{module.title}</h4>
+      <p className="text-[10px] sm:text-xs text-orange-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+      <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+        <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+        <span className="text-orange-400/60">{module.topics.length} Topics</span>
+      </div>
     </div>
-    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-orange-400 transition-colors">{module.title}</h4>
-    <p className="text-[10px] sm:text-xs text-orange-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
-    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
-    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
-      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
-      <span className="text-orange-400/60">{module.topics.length} Topics</span>
-    </div>
-  </div>
+  </Link>
 );
 
 const EOpsModuleCard = ({ module }: { module: EOpsModule }) => (
