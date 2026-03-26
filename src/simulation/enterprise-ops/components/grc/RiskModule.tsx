@@ -3,6 +3,8 @@ import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { hasCapability } from '@eops/config/rolePermissions';
 import { getRiskCourseLinks } from '@eops/data/courseModuleMapping';
 import { CourseLinkPanel } from '@eops/components/enterprise/CourseLinkPanel';
+import { AnalystWorkbench } from '@eops/components/enterprise/AnalystWorkbench';
+import { grcWorkflow } from '@eops/data/analystWorkflows';
 import { DataTable, RecordIdCell, StateCell } from '@eops/components/enterprise/DataTable';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
