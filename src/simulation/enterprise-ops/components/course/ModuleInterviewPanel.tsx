@@ -271,9 +271,9 @@ export function ModuleInterviewPanel({ module }: ModuleInterviewPanelProps) {
 
             {showExplanation && (
               <div className="p-3 bg-muted/30 rounded-lg text-xs space-y-2">
-                <p><span className="font-semibold text-foreground">Explanation:</span> {currentQ.explanation}</p>
-                {currentQ.interviewTip && (
-                  <p className="text-primary"><span className="font-semibold">🎯 Interview Tip:</span> {currentQ.interviewTip}</p>
+                <p><span className="font-semibold text-foreground">Why It Matters:</span> {currentQ.whyItMatters}</p>
+                {currentQ.interviewerTip && (
+                  <p className="text-primary"><span className="font-semibold">🎯 Interview Tip:</span> {currentQ.interviewerTip}</p>
                 )}
               </div>
             )}
