@@ -182,7 +182,7 @@ export function CourseModuleContent({
             <h3 className="font-display text-lg font-semibold">Tools & Simulators</h3>
           </div>
           <ul className="space-y-2">
-            {module.tools.map((tool, index) => (
+            {(module.tools || []).map((tool, index) => (
               <li key={index}>
                 <button
                   onClick={() => onToolClick?.(tool)}
