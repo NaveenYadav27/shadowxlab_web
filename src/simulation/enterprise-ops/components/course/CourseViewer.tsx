@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Module } from '@eops/data/itsmCourseData';
+import { getSOCL1Integration } from '@eops/data/courseModuleMapping';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,7 +11,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { cn } from '@/lib/utils';
 import {
   BookOpen, CheckCircle, ChevronRight, Play, Clock,
-  Target, Lightbulb, AlertTriangle, GraduationCap, Award
+  Target, Lightbulb, AlertTriangle, GraduationCap, Award,
+  Globe, Terminal, ArrowUpRight
 } from 'lucide-react';
 
 interface CourseViewerProps {
@@ -18,6 +21,7 @@ interface CourseViewerProps {
   accentColor: string;
   icon: React.ReactNode;
   modules: Module[];
+  courseType?: string;
 }
 
 const difficultyColors: Record<string, string> = {
@@ -26,9 +30,10 @@ const difficultyColors: Record<string, string> = {
   advanced: 'text-destructive',
 };
 
-export function CourseViewer({ title, subtitle, accentColor, icon, modules }: CourseViewerProps) {
+export function CourseViewer({ title, subtitle, accentColor, icon, modules, courseType }: CourseViewerProps) {
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
   const [activeTab, setActiveTab] = useState<'concepts' | 'labs' | 'quiz'>('concepts');
+  const { navigateTo } = usePortalNavigation();
 
   const mod = modules[activeModuleIdx];
   const totalConcepts = modules.reduce((s, m) => s + m.concepts.length, 0);
@@ -117,6 +122,39 @@ export function CourseViewer({ title, subtitle, accentColor, icon, modules }: Co
               </CardHeader>
               <CardContent>
                 <p className="text-xs text-muted-foreground mb-4 leading-relaxed">{mod.description}</p>
+
+                {/* SOC L1 ↔ AstraNova/CyberOPS Integration Panel */}
+                {courseType === 'soc' && (() => {
+                  const integration = getSOCL1Integration(mod.number);
+                  if (!integration || (integration.cyberopsTools.length === 0 && integration.astranovaZones.length === 0)) return null;
+                  return (
+                    <div className="mb-4 p-3 rounded-lg border border-primary/20 bg-primary/5 space-y-2">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Integrated Environments</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {integration.astranovaZones.map(z => (
+                          <button
+                            key={z.zone}
+                            onClick={() => navigateTo('astranova')}
+                            className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+                            title={z.relevance}
+                          >
+                            <Globe className="w-3 h-3" /> AstraNova: {z.zoneName} <ArrowUpRight className="w-2.5 h-2.5" />
+                          </button>
+                        ))}
+                        {integration.cyberopsTools.map(t => (
+                          <button
+                            key={t.toolId}
+                            onClick={() => navigateTo('cyberops-center')}
+                            className="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-full border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors cursor-pointer"
+                            title={t.relevance}
+                          >
+                            <Terminal className="w-3 h-3" /> CyberOPS: {t.toolName} <ArrowUpRight className="w-2.5 h-2.5" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {activeTab === 'concepts' && (
                   <div className="space-y-3">
