@@ -83,6 +83,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'edr-sim', label: 'EDR Containment', icon: Crosshair, description: 'Endpoint isolation & evidence' },
     { id: 'governance-sim', label: 'Case Manager', icon: FileText, description: 'Incident documentation & tracking' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Full IR lifecycle exercise' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   15: [
