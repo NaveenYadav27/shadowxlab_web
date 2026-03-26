@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { hasCapability } from '@eops/config/rolePermissions';
+import { getIncidentCourseLinks } from '@eops/data/courseModuleMapping';
+import { CourseLinkPanel } from '@eops/components/enterprise/CourseLinkPanel';
 import { DataTable, RecordIdCell, PriorityCell, StateCell, SlaCell } from '@eops/components/enterprise/DataTable';
 import { ContextHelp } from '@eops/components/enterprise/ContextHelp';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
