@@ -17,6 +17,7 @@ import {
   module506Labs, module507Labs, module508Labs, module509Labs, module510Labs
 } from './linuxLabDefinitions';
 import { workdayLabDefinitions } from './workdayLabDefinitions';
+import { module7ExpandedLabs, module8ExpandedLabs, module9ExpandedLabs } from './socAdvancedLabs';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
