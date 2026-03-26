@@ -65,6 +65,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'siem-sim', label: 'SIEM Correlation', icon: Database, description: 'Cross-reference endpoint alerts' },
     { id: 'network-sim', label: 'Network Analyzer', icon: Network, description: 'Lateral movement detection' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'EDR investigation exercise' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   13: [
