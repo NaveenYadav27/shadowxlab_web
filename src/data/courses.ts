@@ -78,7 +78,7 @@ export const courses: Record<CourseCode, Course> = {
     isActive: true,
     moduleCount: 12,
     labCount: 48,
-    estimatedHours: 90,
+    estimatedHours: 75,
     prerequisites: ['soc'],
     certificationAlignment: ['EC-Council CEH', 'CompTIA PenTest+']
   },
