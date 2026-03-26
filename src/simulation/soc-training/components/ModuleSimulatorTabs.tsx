@@ -101,6 +101,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'siem-sim', label: 'SIEM Evidence', icon: Database, description: 'Compliance evidence from alerts' },
     { id: 'governance-sim', label: 'Audit Tracker', icon: FileText, description: 'ISO 27001 control evidence' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Compliance evidence generation' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   17: [
