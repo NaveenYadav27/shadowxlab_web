@@ -11,8 +11,9 @@ import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInv
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft } from 'lucide-react';
+import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[0]; // Module 1
 
