@@ -35,6 +35,8 @@ import { InteractiveSOCOperations } from '@eops/components/company/InteractiveSO
 import { SOCOpsCourse } from '@eops/components/course/SOCOpsCourse';
 import InterviewEcologyApp from '@/interview-ecology/InterviewEcologyApp';
 import { EOPSInterview } from '@eops/components/enterprise/EOPSInterview';
+import { EmbeddedAstraNova } from '@eops/components/enterprise/EmbeddedAstraNova';
+import { EmbeddedCyberOPS } from '@eops/components/enterprise/EmbeddedCyberOPS';
 import { AlertTriangle, Lock, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -106,6 +108,8 @@ export function EnterpriseLayout() {
     if (activeView === 'labs') return <InteractiveLabs />;
     if (activeView === 'role-explorer') return <RoleExplorer />;
     if (activeView === 'interview-ecology') return <EOPSInterview />;
+    if (activeView === 'astranova') return <EmbeddedAstraNova />;
+    if (activeView === 'cyberops-center') return <EmbeddedCyberOPS />;
 
     if (currentEnvironment === 'vapt') {
       return <VRHub />;

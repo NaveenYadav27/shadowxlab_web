@@ -8,7 +8,8 @@ import {
   BarChart3, Shield, Scale, FileWarning, Building, Lock,
   Settings, BookOpen, Sparkles, GraduationCap, ShieldAlert,
   Building2, Eye, FileText, Network, Radio, Zap, Search,
-  Activity, Layers, Target, Radar, Bug, MessageSquare
+  Activity, Layers, Target, Radar, Bug, MessageSquare,
+  Globe, Terminal
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
@@ -123,6 +124,12 @@ export function SidebarNav({ activeView, onViewChange }: SidebarNavProps) {
           
           <SidebarItem id="company-portal" label="Overview" icon={<Building2 className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} />
+          <SidebarItem id="astranova" label="AstraNova" icon={<Globe className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('astranova')}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-primary border-primary/30">Digital Twin</Badge>} />
+          <SidebarItem id="cyberops-center" label="CyberOPS" icon={<Terminal className="w-4 h-4" />}
+            active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('cyberops-center')}
+            trailing={<Badge variant="outline" className="text-[10px] py-0 px-1 h-4 leading-none text-destructive border-destructive/30">Live</Badge>} />
           <SidebarItem id="soc-operations" label="SOC Operations" icon={<Eye className="w-4 h-4" />}
             active={activeView} onClick={onViewChange} locked={isPublicPreview && !PUBLIC_EOPS_VIEWS.has('soc-operations')}
             trailing={<span className="w-2 h-2 rounded-full bg-success animate-pulse" />} />
