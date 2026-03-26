@@ -360,9 +360,15 @@ const MODULE_QUESTIONS: Record<number, Record<InterviewStage, InterviewQuestion[
   },
 };
 
+// Merge module 7-19 questions
+const ALL_MODULE_QUESTIONS: Record<number, Record<InterviewStage, InterviewQuestion[]>> = {
+  ...MODULE_QUESTIONS,
+  ...MODULE_QUESTIONS_7_TO_19,
+};
+
 // Fallback for modules without specific questions
 function getQuestionsForModule(moduleNumber: number): Record<InterviewStage, InterviewQuestion[]> {
-  return MODULE_QUESTIONS[moduleNumber] || MODULE_QUESTIONS[1];
+  return ALL_MODULE_QUESTIONS[moduleNumber] || ALL_MODULE_QUESTIONS[1];
 }
 
 // ── Props ──
