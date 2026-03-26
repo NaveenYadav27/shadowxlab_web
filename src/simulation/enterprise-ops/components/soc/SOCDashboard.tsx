@@ -31,6 +31,8 @@ const eventIcons: Record<string, React.ReactNode> = {
 export function SOCDashboard() {
   const { incidents, vulnerabilities, configurationItems } = useEnterprise();
   const [pulse, setPulse] = useState(true);
+  const [selectedEvent, setSelectedEvent] = useState<typeof recentSOCEvents[0] | null>(null);
+  const [showWorkbench, setShowWorkbench] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => setPulse(p => !p), 2000);
