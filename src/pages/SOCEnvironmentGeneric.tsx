@@ -78,9 +78,11 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const navigate = useNavigate();
   const moduleId = parseInt(id || '0', 10);
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
+  const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
 
   const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
+  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
 
   if (!mod || moduleId < 7 || moduleId > 19) {
     return <Navigate to="/curriculum" replace />;
