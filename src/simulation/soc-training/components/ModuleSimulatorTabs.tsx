@@ -47,6 +47,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'siem-sim', label: 'KPI Dashboard', icon: Gauge, description: 'MTTD, MTTR & SLA tracking' },
     { id: 'grc-sim', label: 'GRC Dashboard', icon: Scale, description: 'Compliance & governance tracking' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Governance workflow practice' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   11: [
