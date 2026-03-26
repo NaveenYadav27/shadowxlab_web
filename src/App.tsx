@@ -190,6 +190,7 @@ const App = () => (
                 } />
                 <Route path="/eops/modules/:id" element={
                   <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><EOpsModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
                 <Route path="/cyber-range" element={
                   <ProtectedRoute requireApproved><PageGuard pageKey="cyber-range"><ErrorBoundary><CyberRange /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
