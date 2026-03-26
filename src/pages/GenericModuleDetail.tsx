@@ -57,9 +57,9 @@ const courseConfigs: Record<string, CourseConfig> = {
     curriculumParam: 'enterprise_ops', idRange: [701, 720],
   },
   vapt: {
-    code: 'vapt', name: 'VAPT', color: 'rose',
+    code: 'enterprise_ops' as CourseCode, name: 'VAPT', color: 'rose',
     modules: vaptModules, stageInfo: vaptStageInfo,
-    curriculumParam: 'vapt', idRange: [701, 710],
+    curriculumParam: 'enterprise_ops', idRange: [701, 710],
   },
 };
 
