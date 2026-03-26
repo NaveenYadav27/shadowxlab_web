@@ -119,6 +119,9 @@ const Curriculum = () => {
   const linuxStages: LinuxStage[] = ['fundamentals', 'system_security', 'network_defense', 'incident_response'];
   const blockchainStages: BlockchainStage[] = ['foundations', 'smart_contracts', 'defi_forensics', 'web3_soc'];
   const vaptStages: VAPTStage[] = ['foundations', 'scanning_enumeration', 'exploitation', 'advanced_reporting'];
+  const cehStages: CEHStage[] = ['reconnaissance', 'scanning_exploitation', 'post_exploitation', 'reporting_defense'];
+  const cyberopsStages: CyberOpsStage[] = ['soc_fundamentals', 'threat_detection', 'incident_command', 'advanced_ops'];
+  const eopsStages: EOpsStage[] = ['itsm_foundations', 'grc_operations', 'soc_integration', 'vapt_security', 'governance_capstone'];
 
   const getCourseTotals = (courseCode: CourseCode) => {
     switch (courseCode) {
@@ -128,7 +131,9 @@ const Curriculum = () => {
       case 'cissp': return { modules: msecModules.length, hours: msecModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: msecModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       case 'linux': return { modules: linuxModules.length, hours: linuxModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: linuxModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       case 'blockchain': return { modules: blockchainModules.length, hours: blockchainModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: blockchainModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
-      case 'enterprise_ops': return { modules: vaptModules.length, hours: vaptModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: vaptModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'ceh': return { modules: cehModules.length, hours: cehModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: cehModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'cyberops': return { modules: cyberopsModules.length, hours: cyberopsModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: cyberopsModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'enterprise_ops': return { modules: eopsModules.length, hours: eopsModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: eopsModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       default: return { modules: 0, hours: 0, labs: 0, stages: 0 };
     }
   };
