@@ -39,6 +39,7 @@ const tabs = [
   { id: 'roles', label: 'SOC Roles', icon: Users, description: 'Team structure & workflow' },
   { id: 'classification', label: 'Data Classification', icon: Lock, description: 'Interactive classification engine' },
   { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'First SOC investigation' },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
 ];
 
 const SOCEnvironmentModule1: React.FC = () => {
