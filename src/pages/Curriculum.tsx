@@ -16,6 +16,12 @@ import {
   linuxModules, linuxStageInfo, type LinuxStage, getLinuxModulesByStage, type LinuxModule,
 } from "@/data/linuxModules";
 import {
+  blockchainModules, blockchainStageInfo, type BlockchainStage, getBlockchainModulesByStage, type BlockchainModule,
+} from "@/data/blockchainModules";
+import {
+  vaptModules, vaptStageInfo, type VAPTStage, getVAPTModulesByStage, type VAPTModule,
+} from "@/data/vaptModules";
+import {
   msecModules, msecStageInfo, type MSECStage, getMSECModulesByStage, type MSECModule,
 } from "@/data/msecModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
@@ -102,6 +108,8 @@ const Curriculum = () => {
   const itsmStages: ITSMStage[] = ['foundations', 'operations', 'service_transition', 'continual_improvement'];
   const msecStages: MSECStage[] = ['identity_fundamentals', 'threat_protection', 'security_operations', 'information_protection', 'governance_compliance'];
   const linuxStages: LinuxStage[] = ['fundamentals', 'system_security', 'network_defense', 'incident_response'];
+  const blockchainStages: BlockchainStage[] = ['foundations', 'smart_contracts', 'defi_forensics', 'web3_soc'];
+  const vaptStages: VAPTStage[] = ['foundations', 'scanning_enumeration', 'exploitation', 'advanced_reporting'];
 
   const getCourseTotals = (courseCode: CourseCode) => {
     switch (courseCode) {
@@ -110,6 +118,8 @@ const Curriculum = () => {
       case 'itsm': return { modules: itsmModules.length, hours: itsmModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: itsmModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       case 'cissp': return { modules: msecModules.length, hours: msecModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: msecModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       case 'linux': return { modules: linuxModules.length, hours: linuxModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: linuxModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'blockchain': return { modules: blockchainModules.length, hours: blockchainModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: blockchainModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'enterprise_ops': return { modules: vaptModules.length, hours: vaptModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: vaptModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       default: return { modules: 0, hours: 0, labs: 0, stages: 0 };
     }
   };
@@ -445,6 +455,76 @@ const Curriculum = () => {
             })}
           </>
         )}
+
+        {/* Blockchain */}
+        {selectedCourse === 'blockchain' && !showNoCourses && (
+          <>
+            {blockchainStages.map((stage, si) => {
+              const stageModules = getBlockchainModulesByStage(stage);
+              const info = blockchainStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-amber-300">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <BlockchainModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < blockchainStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-amber-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* VAPT / Enterprise Ops */}
+        {selectedCourse === 'enterprise_ops' && !showNoCourses && (
+          <>
+            {vaptStages.map((stage, si) => {
+              const stageModules = getVAPTModulesByStage(stage);
+              const info = vaptStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-indigo-500/10 border border-indigo-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-indigo-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <VAPTModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < vaptStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
       </main>
       <Footer />
     </div>
@@ -534,6 +614,38 @@ const LinuxModuleCard = ({ module }: { module: LinuxModule }) => (
       </div>
     </div>
   </Link>
+);
+
+const BlockchainModuleCard = ({ module }: { module: BlockchainModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-amber-500/30 hover:border-amber-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-amber-300">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-amber-300 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-amber-300/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-amber-300/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+const VAPTModuleCard = ({ module }: { module: VAPTModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-indigo-500/30 hover:border-indigo-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-indigo-400">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-indigo-400 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-indigo-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-indigo-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
 );
 
 export default Curriculum;

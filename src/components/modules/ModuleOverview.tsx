@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { 
   Play, Clock, FlaskConical, Target, Wrench, ArrowRight, 
-  ChevronRight, CheckCircle, BookOpen, type LucideIcon
+  ChevronRight, CheckCircle, BookOpen, MessageSquare, type LucideIcon
 } from 'lucide-react';
 
 const fadeIn = {
@@ -156,6 +156,34 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
                   </li>
                 ))}
               </ul>
+            </div>
+
+            {/* Interview Practice Preview */}
+            <div className="rounded-xl border border-border/50 bg-background/50 p-6">
+              <h2 className="flex items-center gap-2 text-sm font-bold mb-3">
+                <MessageSquare className="w-4 h-4 text-primary" /> Interview Practice
+              </h2>
+              <p className="text-xs text-muted-foreground mb-3">
+                5-stage interview pipeline aligned to this module's content:
+              </p>
+              <div className="space-y-1.5 mb-3">
+                {['Panel Round', 'Team Lead', 'SOC Manager', 'CISO', 'HR Round'].map((stage, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="w-5 h-5 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[9px] font-bold text-primary">{i + 1}</div>
+                    <span>{stage}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {data.topics.slice(0, 4).map((topic, i) => (
+                  <span key={i} className="text-[10px] px-2 py-0.5 rounded-full border border-primary/20 bg-primary/5 text-primary/80">
+                    {topic}
+                  </span>
+                ))}
+                {data.topics.length > 4 && (
+                  <span className="text-[10px] px-2 py-0.5 text-muted-foreground">+{data.topics.length - 4} more</span>
+                )}
+              </div>
             </div>
 
             {/* Start CTA */}
