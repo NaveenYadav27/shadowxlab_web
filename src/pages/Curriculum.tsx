@@ -107,7 +107,8 @@ const Curriculum = () => {
   const ccnaStages: CCNAStage[] = ['fundamentals', 'routing_switching', 'enterprise', 'operations'];
   const itsmStages: ITSMStage[] = ['foundations', 'operations', 'service_transition', 'continual_improvement'];
   const msecStages: MSECStage[] = ['identity_fundamentals', 'threat_protection', 'security_operations', 'information_protection', 'governance_compliance'];
-  const linuxStages: LinuxStage[] = ['fundamentals', 'system_security', 'network_defense', 'incident_response'];
+  const blockchainStages: BlockchainStage[] = ['foundations', 'smart_contracts', 'defi_forensics', 'web3_soc'];
+  const vaptStages: VAPTStage[] = ['foundations', 'scanning_enumeration', 'exploitation', 'advanced_reporting'];
 
   const getCourseTotals = (courseCode: CourseCode) => {
     switch (courseCode) {
