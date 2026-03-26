@@ -161,6 +161,16 @@ export const vendorLinks: Record<string, VendorLink> = {
   'Metasploit': { name: 'Metasploit', url: 'https://www.metasploit.com', category: 'tool' },
   'Wireshark': { name: 'Wireshark', url: 'https://www.wireshark.org', category: 'tool' },
   'Nmap': { name: 'Nmap', url: 'https://nmap.org', category: 'tool' },
+  'Nikto': { name: 'Nikto', url: 'https://github.com/sullo/nikto', category: 'tool' },
+  'OWASP ZAP': { name: 'OWASP ZAP', url: 'https://www.zaproxy.org', category: 'tool' },
+  'Greenbone': { name: 'Greenbone', url: 'https://www.greenbone.net', category: 'tool' },
+  'CrowdStrike': { name: 'CrowdStrike', url: 'https://www.crowdstrike.com', category: 'tool' },
+  'Splunk': { name: 'Splunk', url: 'https://www.splunk.com', category: 'tool' },
+  'Palo Alto': { name: 'Palo Alto', url: 'https://www.paloaltonetworks.com', category: 'tool' },
+  'Fortinet': { name: 'Fortinet', url: 'https://www.fortinet.com', category: 'tool' },
+  'Okta': { name: 'Okta', url: 'https://www.okta.com', category: 'tool' },
+  'Microsoft Sentinel': { name: 'Microsoft Sentinel', url: 'https://azure.microsoft.com/en-us/products/microsoft-sentinel', category: 'tool' },
+  'Microsoft Defender': { name: 'Microsoft Defender', url: 'https://www.microsoft.com/en-us/security/business/microsoft-defender', category: 'tool' },
 
   // GRC Tools
   'RSA Archer': { name: 'RSA Archer', url: 'https://www.archerirm.com', category: 'tool' },
