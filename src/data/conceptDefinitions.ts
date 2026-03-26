@@ -4034,8 +4034,12 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
   ]
 };
 
-// Merge ITSM concepts into the main map
 Object.assign(conceptDefinitions, itsmConceptDefinitions);
+Object.assign(conceptDefinitions, cehConceptDefinitions);
+Object.assign(conceptDefinitions, cyberopsConceptDefinitions);
+Object.assign(conceptDefinitions, eopsConceptDefinitions);
+Object.assign(conceptDefinitions, vaptConceptDefinitions);
+Object.assign(conceptDefinitions, blockchainConceptDefinitions);
 
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
