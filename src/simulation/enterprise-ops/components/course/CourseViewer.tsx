@@ -118,17 +118,15 @@ export function CourseViewer({ title, subtitle, accentColor, icon, modules, cour
                         {tab} ({tab === 'concepts' ? mod.concepts.length : tab === 'labs' ? mod.labs.length : mod.assessmentQuestions.length})
                       </Button>
                     ))}
-                    {courseType === 'soc' && (
-                      <Button
-                        variant={activeTab === 'interview' ? 'default' : 'ghost'}
-                        size="sm"
-                        className="h-7 text-xs"
-                        onClick={() => setActiveTab('interview')}
-                      >
-                        <MessageSquare className="w-3 h-3 mr-1" />
-                        Interview
-                      </Button>
-                    )}
+                    <Button
+                      variant={activeTab === 'interview' ? 'default' : 'ghost'}
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => setActiveTab('interview')}
+                    >
+                      <MessageSquare className="w-3 h-3 mr-1" />
+                      Interview
+                    </Button>
                   </div>
                 </div>
               </CardHeader>
