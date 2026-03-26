@@ -33,7 +33,7 @@ const difficultyColors: Record<string, string> = {
 
 export function CourseViewer({ title, subtitle, accentColor, icon, modules, courseType }: CourseViewerProps) {
   const [activeModuleIdx, setActiveModuleIdx] = useState(0);
-  const [activeTab, setActiveTab] = useState<'concepts' | 'labs' | 'quiz'>('concepts');
+  const [activeTab, setActiveTab] = useState<'concepts' | 'labs' | 'quiz' | 'interview'>('concepts');
   const { navigateTo } = usePortalNavigation();
 
   const mod = modules[activeModuleIdx];
