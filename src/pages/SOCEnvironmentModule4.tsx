@@ -10,8 +10,9 @@ import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/Mo
 import { MODULE4_KB_TOPICS } from '@/simulation/soc-training/data/module4Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search } from 'lucide-react';
+import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[3];
 
@@ -36,6 +37,7 @@ const tabs = [
   { id: 'risk', label: 'Risk-Control Engine', icon: ShieldAlert },
   { id: 'cia', label: 'CIA Alert Classifier', icon: Shield },
   { id: 'investigation', label: 'Investigation Lab', icon: Search },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
 const SOCEnvironmentModule4: React.FC = () => {
@@ -58,6 +60,7 @@ const SOCEnvironmentModule4: React.FC = () => {
       case 'risk': return <RiskControlEngine />;
       case 'cia': return <CIAAlertClassifier />;
       case 'investigation': return <ModuleInvestigationLab moduleId={4} />;
+      case 'interview': return <SOCModuleInterviewTab moduleNumber={4} moduleTitle={mod.title} />;
       default: return null;
     }
   };

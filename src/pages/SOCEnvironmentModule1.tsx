@@ -11,8 +11,9 @@ import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInv
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft } from 'lucide-react';
+import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[0]; // Module 1
 
@@ -38,6 +39,7 @@ const tabs = [
   { id: 'roles', label: 'SOC Roles', icon: Users, description: 'Team structure & workflow' },
   { id: 'classification', label: 'Data Classification', icon: Lock, description: 'Interactive classification engine' },
   { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'First SOC investigation' },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
 ];
 
 const SOCEnvironmentModule1: React.FC = () => {
@@ -52,6 +54,7 @@ const SOCEnvironmentModule1: React.FC = () => {
       case 'roles': return <SOCRoleSimulator />;
       case 'classification': return <DataClassificationEngine />;
       case 'investigation': return <SOCInvestigationLab />;
+      case 'interview': return <SOCModuleInterviewTab moduleNumber={1} moduleTitle={mod.title} />;
       default: return null;
     }
   };

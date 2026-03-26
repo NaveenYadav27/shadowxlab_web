@@ -9,8 +9,9 @@ import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/Mo
 import { MODULE3_KB_TOPICS } from '@/simulation/soc-training/data/module3Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Globe, BookOpen, Activity, ArrowLeft, Search } from 'lucide-react';
+import { Globe, BookOpen, Activity, ArrowLeft, Search, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[2];
 
@@ -34,6 +35,7 @@ const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
   { id: 'network', label: 'Network Analyzer', icon: Globe },
   { id: 'investigation', label: 'Investigation Lab', icon: Search },
+  { id: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
 const SOCEnvironmentModule3: React.FC = () => {
@@ -91,7 +93,7 @@ const SOCEnvironmentModule3: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE3_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={3} /> : <NetworkTrafficAnalyzer />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE3_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={3} /> : activeTab === 'interview' ? <SOCModuleInterviewTab moduleNumber={3} moduleTitle={mod.title} /> : <NetworkTrafficAnalyzer />}
         </div>
       </main>
       <Footer />
