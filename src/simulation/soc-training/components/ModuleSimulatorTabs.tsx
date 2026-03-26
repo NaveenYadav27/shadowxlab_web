@@ -30,6 +30,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'endpoint-sim', label: 'Firewall Console', icon: Lock, description: 'Firewall rule & log analysis' },
     { id: 'ti-sim', label: 'DNS Threat Feed', icon: Radio, description: 'DNS anomaly & C2 detection' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'Network-based threat investigation' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   9: [
