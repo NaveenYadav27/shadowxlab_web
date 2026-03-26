@@ -1,6 +1,11 @@
-// Complete concept definitions for all modules (SOC, CCNA, ITSM)
+// Complete concept definitions for all modules (SOC, CCNA, ITSM, CEH, CyberOPS, VAPT, Enterprise Ops, Blockchain)
 // Each topic gets a proper explanation, key points, and visual examples
 import { itsmConceptDefinitions } from "./itsmConceptDefinitions";
+import { cehConceptDefinitions } from "./deepContent/cehConceptDefinitions";
+import { cyberopsConceptDefinitions } from "./deepContent/cyberopsConceptDefinitions";
+import { eopsConceptDefinitions } from "./deepContent/eopsConceptDefinitions";
+import { vaptConceptDefinitions } from "./deepContent/vaptConceptDefinitions";
+import { blockchainConceptDefinitions } from "./deepContent/blockchainConceptDefinitions";
 
 export interface ConceptDefinition {
   topic: string;
