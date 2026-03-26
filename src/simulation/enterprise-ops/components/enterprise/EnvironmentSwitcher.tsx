@@ -1,11 +1,13 @@
 import React from 'react';
 import { useEnterprise } from '@eops/context/EnterpriseContext';
+import { usePortalNavigation } from '@eops/context/PortalNavigationContext';
 import { Environment } from '@eops/types/enterprise';
 import { cn } from '@/lib/utils';
 import { Server, Shield, ShieldAlert, Eye } from 'lucide-react';
 
 export function EnvironmentSwitcher() {
   const { currentEnvironment, setCurrentEnvironment } = useEnterprise();
+  const { setActiveView } = usePortalNavigation();
 
   const environments: { id: Environment; label: string; icon: React.ReactNode; activeClass: string }[] = [
     { 
@@ -34,12 +36,18 @@ export function EnvironmentSwitcher() {
     },
   ];
 
+  const handleEnvironmentSwitch = (env: Environment) => {
+    if (env === currentEnvironment) return;
+    setCurrentEnvironment(env);
+    setActiveView('dashboard');
+  };
+
   return (
     <div className="flex items-center gap-0.5 p-0.5 bg-muted/60 rounded-md border border-border/50">
       {environments.map((env) => (
         <button
           key={env.id}
-          onClick={() => setCurrentEnvironment(env.id)}
+          onClick={() => handleEnvironmentSwitch(env.id)}
           className={cn(
             "flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold tracking-wide transition-all border",
             currentEnvironment === env.id
