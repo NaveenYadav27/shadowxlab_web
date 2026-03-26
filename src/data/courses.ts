@@ -136,9 +136,9 @@ export const courses: Record<CourseCode, Course> = {
     icon: 'Crosshair',
     color: 'orange',
     isActive: true,
-    moduleCount: 0,
-    labCount: 0,
-    estimatedHours: 40,
+    moduleCount: 10,
+    labCount: 40,
+    estimatedHours: 49,
     prerequisites: ['soc'],
     certificationAlignment: ['CompTIA CySA+', 'GIAC GSOM']
   },
