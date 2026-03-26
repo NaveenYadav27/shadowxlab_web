@@ -16,6 +16,12 @@ import {
   linuxModules, linuxStageInfo, type LinuxStage, getLinuxModulesByStage, type LinuxModule,
 } from "@/data/linuxModules";
 import {
+  blockchainModules, blockchainStageInfo, type BlockchainStage, getBlockchainModulesByStage, type BlockchainModule,
+} from "@/data/blockchainModules";
+import {
+  vaptModules, vaptStageInfo, type VAPTStage, getVAPTModulesByStage, type VAPTModule,
+} from "@/data/vaptModules";
+import {
   msecModules, msecStageInfo, type MSECStage, getMSECModulesByStage, type MSECModule,
 } from "@/data/msecModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
