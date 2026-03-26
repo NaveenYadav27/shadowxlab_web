@@ -117,6 +117,8 @@ const Curriculum = () => {
       case 'itsm': return { modules: itsmModules.length, hours: itsmModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: itsmModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       case 'cissp': return { modules: msecModules.length, hours: msecModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: msecModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       case 'linux': return { modules: linuxModules.length, hours: linuxModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: linuxModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'blockchain': return { modules: blockchainModules.length, hours: blockchainModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: blockchainModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'enterprise_ops': return { modules: vaptModules.length, hours: vaptModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: vaptModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       default: return { modules: 0, hours: 0, labs: 0, stages: 0 };
     }
   };
