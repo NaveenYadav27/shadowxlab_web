@@ -20,9 +20,10 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight,
+  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home,
   type LucideIcon
 } from 'lucide-react';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 // Lazy-load existing simulators
 import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
