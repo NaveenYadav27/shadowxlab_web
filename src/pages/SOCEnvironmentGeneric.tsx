@@ -20,9 +20,10 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight,
+  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home,
   type LucideIcon
 } from 'lucide-react';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 // Lazy-load existing simulators
 import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
@@ -146,21 +147,22 @@ const SOCEnvironmentGeneric: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Curriculum</span>
+                </Link>
                 {prevMod && (
-                  <Link to={`/soc-environment/module/${prevMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Link to={prevMod.id <= 6 ? `/soc-environment/module-${prevMod.id}` : `/soc-environment/module/${prevMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
                     <ChevronLeft className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Module {prevMod.id}</span>
                   </Link>
                 )}
                 {nextMod && (
-                  <Link to={`/soc-environment/module/${nextMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Link to={nextMod.id <= 6 ? `/soc-environment/module-${nextMod.id}` : `/soc-environment/module/${nextMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
                     <span className="hidden sm:inline">Module {nextMod.id}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
-                <Link to="/curriculum" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-transparent hover:border-primary/20">
-                  <ArrowLeft className="w-3.5 h-3.5" />Back to Curriculum
-                </Link>
               </div>
             </div>
           </div>
@@ -212,13 +214,16 @@ const SOCEnvironmentGeneric: React.FC = () => {
             {activeTab === 'investigation' && (
               <ModuleInvestigationLab moduleId={moduleId} />
             )}
+            {activeTab === 'interview' && (
+              <SOCModuleInterviewTab moduleNumber={moduleId} moduleTitle={mod.title} />
+            )}
             {activeTab === 'mentor' && (
               <div className="flex items-center justify-center min-h-[40vh] text-muted-foreground text-sm">
                 <p>Click the <strong>AI SOC Mentor</strong> button in the bottom-right corner to chat with your mentor.</p>
               </div>
             )}
             {/* Simulator tabs */}
-            {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && (
+            {activeTab !== 'knowledge' && activeTab !== 'mentor' && activeTab !== 'investigation' && activeTab !== 'interview' && (
               renderSimulator(activeTab, moduleId)
             )}
           </div>
