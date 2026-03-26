@@ -15,7 +15,7 @@ import type { ITSMModule } from "@/data/itsmModules";
 import type { LinuxModule } from "@/data/linuxModules";
 import type { CourseCode } from "@/data/courses";
 
-type ModuleData = CCNAModule | ITSMModule | LinuxModule;
+type ModuleData = CCNAModule | ITSMModule | LinuxModule | Record<string, any>;
 
 interface CourseModuleContentProps {
   module: ModuleData;
@@ -138,7 +138,7 @@ export function CourseModuleContent({
             <h2 className="font-display text-xl font-semibold">Lab Flow</h2>
           </div>
           <div className="space-y-4">
-            {module.labFlow.map((step, index) => (
+            {(module.labFlow || []).map((step, index) => (
               <div key={index} className="flex items-start gap-4">
                 <div className={cn(
                   "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-mono text-sm font-bold",
@@ -163,7 +163,7 @@ export function CourseModuleContent({
             <h2 className="font-display text-xl font-semibold">Learning Outcomes</h2>
           </div>
           <ul className="space-y-3">
-            {module.outcomes.map((outcome, index) => (
+            {(module.outcomes || []).map((outcome, index) => (
               <li key={index} className="flex items-start gap-3 text-muted-foreground">
                 <div className={cn("w-2 h-2 rounded-full mt-2 flex-shrink-0", theme.accent.replace('text-', 'bg-'))} />
                 <span>{outcome}</span>
@@ -182,7 +182,7 @@ export function CourseModuleContent({
             <h3 className="font-display text-lg font-semibold">Tools & Simulators</h3>
           </div>
           <ul className="space-y-2">
-            {module.tools.map((tool, index) => (
+            {(module.tools || []).map((tool, index) => (
               <li key={index}>
                 <button
                   onClick={() => onToolClick?.(tool)}
