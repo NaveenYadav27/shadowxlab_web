@@ -241,10 +241,7 @@ export function SOCDashboard() {
           )}
         </div>
       </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+
 
       {/* SOC Tool Stack */}
       <Card>
