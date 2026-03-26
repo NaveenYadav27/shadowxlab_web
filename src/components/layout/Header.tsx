@@ -12,7 +12,6 @@ import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
-  { label: "AstraNova", path: "/astranova" },
   { label: "University", path: "/university" },
   { label: "Bootcamp", path: "/bootcamp" },
   { label: "Demo", path: "/demo" },
@@ -28,9 +27,7 @@ const pendingNavItems = [
 const approvedNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
-  { label: "AstraNova", path: "/astranova" },
   { label: "University", path: "/university" },
-  { label: "CyberOPS", path: "/cyberops" },
   { label: "Enterprise OPS", path: "/enterprise-ops" },
   { label: "Interview Ecology", path: "/interview-ecology" },
   { label: "Labs", path: "/labs" },
