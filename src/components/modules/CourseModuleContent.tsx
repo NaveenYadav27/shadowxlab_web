@@ -138,7 +138,7 @@ export function CourseModuleContent({
             <h2 className="font-display text-xl font-semibold">Lab Flow</h2>
           </div>
           <div className="space-y-4">
-            {module.labFlow.map((step, index) => (
+            {(module.labFlow || []).map((step, index) => (
               <div key={index} className="flex items-start gap-4">
                 <div className={cn(
                   "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-mono text-sm font-bold",
