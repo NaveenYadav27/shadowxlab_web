@@ -3,14 +3,18 @@ import { useEnterprise } from '@eops/context/EnterpriseContext';
 import { socMetrics, socTools, threatFeeds, recentSOCEvents, networkZones } from '@eops/data/companyData';
 import { SmartText, TermTooltip, VendorLinkBadge } from '@eops/components/enterprise/TermTooltip';
 import { MetricCard } from '@eops/components/enterprise/MetricCard';
+import { AnalystWorkbench } from '@eops/components/enterprise/AnalystWorkbench';
+import { socWorkflow } from '@eops/data/analystWorkflows';
+import { getSOCMetricCourseLinks } from '@eops/data/courseModuleMapping';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import {
   Shield, Eye, Activity, Zap, Radio, AlertTriangle,
   CheckCircle, XCircle, Search, Clock, TrendingUp, TrendingDown,
-  Radar, Server, Layers, Network, Globe
+  Radar, Server, Layers, Network, Globe, BookOpen
 } from 'lucide-react';
 
 const severityBadge: Record<string, 'critical' | 'warning' | 'info' | 'muted'> = {
@@ -27,6 +31,8 @@ const eventIcons: Record<string, React.ReactNode> = {
 export function SOCDashboard() {
   const { incidents, vulnerabilities, configurationItems } = useEnterprise();
   const [pulse, setPulse] = useState(true);
+  const [selectedEvent, setSelectedEvent] = useState<typeof recentSOCEvents[0] | null>(null);
+  const [showWorkbench, setShowWorkbench] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => setPulse(p => !p), 2000);
@@ -129,17 +135,22 @@ export function SOCDashboard() {
                 Live Event Feed
                 <span className={cn("w-2 h-2 rounded-full bg-critical ml-1", pulse && "animate-pulse")} />
               </CardTitle>
-              <CardDescription>Real-time security events from <TermTooltip term="SIEM">SIEM</TermTooltip>, <TermTooltip term="EDR">EDR</TermTooltip>, and network sensors</CardDescription>
+              <CardDescription>Click an event to open the analyst investigation workbench</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <ScrollArea className="h-[400px]">
                 <div className="divide-y divide-border">
                   {recentSOCEvents.map((event, i) => (
-                    <div key={i} className={cn(
-                      "px-4 py-3 hover:bg-muted/30 transition-colors",
-                      event.severity === 'critical' && 'border-l-2 border-l-critical bg-critical/5',
-                      event.severity === 'high' && 'border-l-2 border-l-warning',
-                    )}>
+                    <button
+                      key={i}
+                      onClick={() => { setSelectedEvent(event); setShowWorkbench(true); }}
+                      className={cn(
+                        "w-full text-left px-4 py-3 hover:bg-muted/50 transition-colors cursor-pointer",
+                        event.severity === 'critical' && 'border-l-2 border-l-critical bg-critical/5',
+                        event.severity === 'high' && 'border-l-2 border-l-warning',
+                        selectedEvent === event && 'bg-primary/5',
+                      )}
+                    >
                       <div className="flex items-start gap-3">
                         <span className="mt-0.5 shrink-0">{eventIcons[event.type]}</span>
                         <div className="flex-1 min-w-0">
@@ -150,10 +161,11 @@ export function SOCDashboard() {
                               {event.severity}
                             </Badge>
                             <Badge variant="outline" className="text-[9px] px-1 py-0">{event.type}</Badge>
+                            <BookOpen className="w-3 h-3 text-muted-foreground ml-auto" />
                           </div>
                         </div>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </ScrollArea>
@@ -161,56 +173,75 @@ export function SOCDashboard() {
           </Card>
         </div>
 
-        {/* Threat Intel & Network Zones */}
+        {/* Investigation Panel / Workbench */}
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Zap className="w-4 h-4 text-warning" />
-                <TermTooltip term="Threat Intelligence">Threat Intelligence</TermTooltip> Feeds
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {threatFeeds.map(feed => (
-                  <div key={feed.name} className="flex items-center justify-between p-2.5 bg-muted/30 rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium">{feed.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{feed.indicators.toLocaleString()} IOCs · {feed.lastSync}</p>
-                    </div>
-                    <span className="w-2 h-2 rounded-full bg-success" />
+          {showWorkbench && selectedEvent ? (
+            <AnalystWorkbench
+              title="SOC Alert Investigation"
+              recordId={`SOC-${selectedEvent.time.replace(/[: ]/g, '')}`}
+              recordSummary={selectedEvent.message}
+              severity={selectedEvent.severity as 'critical' | 'high' | 'medium' | 'low'}
+              steps={socWorkflow}
+              courseLinks={getSOCMetricCourseLinks(selectedEvent.type === 'alert' ? 'alerts' : 'events')}
+              onClose={() => { setShowWorkbench(false); setSelectedEvent(null); }}
+              metadata={{
+                'Type': selectedEvent.type,
+                'Severity': selectedEvent.severity,
+                'Time': selectedEvent.time,
+              }}
+            />
+          ) : (
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-warning" />
+                    <TermTooltip term="Threat Intelligence">Threat Intelligence</TermTooltip> Feeds
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {threatFeeds.map(feed => (
+                      <div key={feed.name} className="flex items-center justify-between p-2.5 bg-muted/30 rounded-lg">
+                        <div>
+                          <p className="text-sm font-medium">{feed.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{feed.indicators.toLocaleString()} IOCs · {feed.lastSync}</p>
+                        </div>
+                        <span className="w-2 h-2 rounded-full bg-success" />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
 
-          {/* Network Zones Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Network className="w-4 h-4 text-info" />
-                Network Zones
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {networkZones.map(zone => (
-                  <div key={zone.id} className="flex items-center justify-between p-2.5 bg-muted/30 rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium">{zone.name}</p>
-                      <p className="text-[10px] text-muted-foreground">{zone.nodes.length} nodes · {zone.description.slice(0, 40)}</p>
-                    </div>
-                    <Badge variant={zone.color === 'critical' ? 'critical' : zone.color === 'warning' ? 'warning' : 'info'} className="text-[9px]">
-                      {zone.type}
-                    </Badge>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-sm flex items-center gap-2">
+                    <Network className="w-4 h-4 text-info" />
+                    Network Zones
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    {networkZones.map(zone => (
+                      <div key={zone.id} className="flex items-center justify-between p-2.5 bg-muted/30 rounded-lg">
+                        <div>
+                          <p className="text-sm font-medium">{zone.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{zone.nodes.length} nodes · {zone.description.slice(0, 40)}</p>
+                        </div>
+                        <Badge variant={zone.color === 'critical' ? 'critical' : zone.color === 'warning' ? 'warning' : 'info'} className="text-[9px]">
+                          {zone.type}
+                        </Badge>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                </CardContent>
+              </Card>
+            </>
+          )}
         </div>
       </div>
+
 
       {/* SOC Tool Stack */}
       <Card>
