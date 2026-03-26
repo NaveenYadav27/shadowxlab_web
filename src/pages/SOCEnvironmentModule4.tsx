@@ -60,6 +60,7 @@ const SOCEnvironmentModule4: React.FC = () => {
       case 'risk': return <RiskControlEngine />;
       case 'cia': return <CIAAlertClassifier />;
       case 'investigation': return <ModuleInvestigationLab moduleId={4} />;
+      case 'interview': return <SOCModuleInterviewTab moduleNumber={4} moduleTitle={mod.title} />;
       default: return null;
     }
   };

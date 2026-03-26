@@ -54,6 +54,7 @@ const SOCEnvironmentModule1: React.FC = () => {
       case 'roles': return <SOCRoleSimulator />;
       case 'classification': return <DataClassificationEngine />;
       case 'investigation': return <SOCInvestigationLab />;
+      case 'interview': return <SOCModuleInterviewTab moduleNumber={1} moduleTitle={mod.title} />;
       default: return null;
     }
   };

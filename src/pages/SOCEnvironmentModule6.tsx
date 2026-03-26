@@ -93,7 +93,7 @@ const SOCEnvironmentModule6: React.FC = () => {
           </div>
         </div>
         <div className="max-w-[1400px] mx-auto px-4 py-6">
-          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE6_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={6} /> : <LogExplorerTimeline />}
+          {activeTab === 'knowledge' ? <KnowledgeBase5W1H topics={MODULE6_KB_TOPICS} /> : activeTab === 'investigation' ? <ModuleInvestigationLab moduleId={6} /> : activeTab === 'interview' ? <SOCModuleInterviewTab moduleNumber={6} moduleTitle={mod.title} /> : <LogExplorerTimeline />}
         </div>
       </main>
       <Footer />
