@@ -78,7 +78,7 @@ export const courses: Record<CourseCode, Course> = {
     isActive: true,
     moduleCount: 12,
     labCount: 48,
-    estimatedHours: 90,
+    estimatedHours: 75,
     prerequisites: ['soc'],
     certificationAlignment: ['EC-Council CEH', 'CompTIA PenTest+']
   },
@@ -136,9 +136,9 @@ export const courses: Record<CourseCode, Course> = {
     icon: 'Crosshair',
     color: 'orange',
     isActive: true,
-    moduleCount: 0,
-    labCount: 0,
-    estimatedHours: 40,
+    moduleCount: 10,
+    labCount: 40,
+    estimatedHours: 49,
     prerequisites: ['soc'],
     certificationAlignment: ['CompTIA CySA+', 'GIAC GSOM']
   },
@@ -153,7 +153,7 @@ export const courses: Record<CourseCode, Course> = {
     isActive: true,
     moduleCount: 20,
     labCount: 80,
-    estimatedHours: 140,
+    estimatedHours: 112,
     prerequisites: ['soc'],
     certificationAlignment: ['ITIL 4', 'ISO 27001 Lead Auditor', 'CISM', 'CRISC']
   }

@@ -24,6 +24,15 @@ import {
 import {
   msecModules, msecStageInfo, type MSECStage, getMSECModulesByStage, type MSECModule,
 } from "@/data/msecModules";
+import {
+  eopsModules, eopsStageInfo, type EOpsStage, getEOpsModulesByStage, type EOpsModule,
+} from "@/data/enterpriseOpsModules";
+import {
+  cehModules, cehStageInfo, type CEHStage, getCEHModulesByStage, type CEHModule,
+} from "@/data/cehModules";
+import {
+  cyberopsModules, cyberopsStageInfo, type CyberOpsStage, getCyberOpsModulesByStage, type CyberOpsModule,
+} from "@/data/cyberopsModules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { getActiveCourses, getCourseColorClasses, type CourseCode } from "@/data/courses";
@@ -31,7 +40,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { getAllRoleTiers, canTierAccessModule } from "@/config/roleTierMapping";
 import {
   Clock, FlaskConical, GraduationCap, Target, Shield, Network,
-  Headset, Lock, CheckCircle2, ShieldCheck, Terminal,
+  Headset, Lock, CheckCircle2, ShieldCheck, Terminal, Bug, Crosshair, Building2, Link as LinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -41,11 +50,11 @@ const courseIcons: Record<CourseCode, React.ReactNode> = {
   ccna: <Network className="w-5 h-5" />,
   itsm: <Headset className="w-5 h-5" />,
   cissp: <ShieldCheck className="w-5 h-5" />,
-  ceh: <Shield className="w-5 h-5" />,
-  linux: <Target className="w-5 h-5" />,
-  cyberops: <Shield className="w-5 h-5" />,
-  blockchain: <Shield className="w-5 h-5" />,
-  enterprise_ops: <Shield className="w-5 h-5" />,
+  ceh: <Bug className="w-5 h-5" />,
+  linux: <Terminal className="w-5 h-5" />,
+  cyberops: <Crosshair className="w-5 h-5" />,
+  blockchain: <LinkIcon className="w-5 h-5" />,
+  enterprise_ops: <Building2 className="w-5 h-5" />,
 };
 
 const Curriculum = () => {
@@ -110,6 +119,9 @@ const Curriculum = () => {
   const linuxStages: LinuxStage[] = ['fundamentals', 'system_security', 'network_defense', 'incident_response'];
   const blockchainStages: BlockchainStage[] = ['foundations', 'smart_contracts', 'defi_forensics', 'web3_soc'];
   const vaptStages: VAPTStage[] = ['foundations', 'scanning_enumeration', 'exploitation', 'advanced_reporting'];
+  const cehStages: CEHStage[] = ['reconnaissance', 'scanning_exploitation', 'post_exploitation', 'reporting_defense'];
+  const cyberopsStages: CyberOpsStage[] = ['soc_fundamentals', 'threat_detection', 'incident_command', 'advanced_ops'];
+  const eopsStages: EOpsStage[] = ['itsm_foundations', 'grc_operations', 'soc_integration', 'vapt_security', 'governance_capstone'];
 
   const getCourseTotals = (courseCode: CourseCode) => {
     switch (courseCode) {
@@ -119,7 +131,9 @@ const Curriculum = () => {
       case 'cissp': return { modules: msecModules.length, hours: msecModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: msecModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       case 'linux': return { modules: linuxModules.length, hours: linuxModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: linuxModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
       case 'blockchain': return { modules: blockchainModules.length, hours: blockchainModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: blockchainModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
-      case 'enterprise_ops': return { modules: vaptModules.length, hours: vaptModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: vaptModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'ceh': return { modules: cehModules.length, hours: cehModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: cehModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'cyberops': return { modules: cyberopsModules.length, hours: cyberopsModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: cyberopsModules.reduce((a, m) => a + m.labs, 0), stages: 4 };
+      case 'enterprise_ops': return { modules: eopsModules.length, hours: eopsModules.reduce((a, m) => a + parseInt(m.duration), 0), labs: eopsModules.reduce((a, m) => a + m.labs, 0), stages: 5 };
       default: return { modules: 0, hours: 0, labs: 0, stages: 0 };
     }
   };
@@ -491,12 +505,82 @@ const Curriculum = () => {
           </>
         )}
 
-        {/* VAPT / Enterprise Ops */}
+        {/* CEH */}
+        {selectedCourse === 'ceh' && !showNoCourses && (
+          <>
+            {cehStages.map((stage, si) => {
+              const stageModules = getCEHModulesByStage(stage);
+              const info = cehStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-red-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <CEHModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < cehStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-red-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* CyberOps */}
+        {selectedCourse === 'cyberops' && !showNoCourses && (
+          <>
+            {cyberopsStages.map((stage, si) => {
+              const stageModules = getCyberOpsModulesByStage(stage);
+              const info = cyberopsStageInfo[stage];
+              return (
+                <section key={stage} className="py-16 relative">
+                  <div className="container mx-auto px-4">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                        <span className="text-xl">{info.icon}</span>
+                        <div>
+                          <h3 className="font-display font-semibold text-orange-400">{info.name}</h3>
+                          <p className="text-xs text-muted-foreground">{info.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {stageModules.map((module, i) => (
+                        <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
+                          <CyberOpsModuleCard module={module} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {si < cyberopsStages.length - 1 && (
+                    <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-orange-500/30 to-transparent" /></div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )}
+
+        {/* Enterprise Operations */}
         {selectedCourse === 'enterprise_ops' && !showNoCourses && (
           <>
-            {vaptStages.map((stage, si) => {
-              const stageModules = getVAPTModulesByStage(stage);
-              const info = vaptStageInfo[stage];
+            {eopsStages.map((stage, si) => {
+              const stageModules = getEOpsModulesByStage(stage);
+              const info = eopsStageInfo[stage];
               return (
                 <section key={stage} className="py-16 relative">
                   <div className="container mx-auto px-4">
@@ -512,12 +596,12 @@ const Curriculum = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {stageModules.map((module, i) => (
                         <div key={module.id} className="animate-fade-in-up" style={{ animationDelay: `${i * 100}ms` }}>
-                          <VAPTModuleCard module={module} />
+                          <EOpsModuleCard module={module} />
                         </div>
                       ))}
                     </div>
                   </div>
-                  {si < vaptStages.length - 1 && (
+                  {si < eopsStages.length - 1 && (
                     <div className="container mx-auto px-4 mt-16"><div className="h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" /></div>
                   )}
                 </section>
@@ -632,7 +716,39 @@ const BlockchainModuleCard = ({ module }: { module: BlockchainModule }) => (
   </div>
 );
 
-const VAPTModuleCard = ({ module }: { module: VAPTModule }) => (
+const CEHModuleCard = ({ module }: { module: CEHModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-red-500/30 hover:border-red-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-red-400">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-red-400 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-red-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-red-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+const CyberOpsModuleCard = ({ module }: { module: CyberOpsModule }) => (
+  <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-orange-500/30 hover:border-orange-500/50 transition-all group">
+    <div className="flex items-center justify-between mb-2 sm:mb-3">
+      <span className="text-[10px] sm:text-xs font-mono text-orange-400">Module {module.id}</span>
+      <span className="text-[10px] sm:text-xs text-muted-foreground">{module.duration}h</span>
+    </div>
+    <h4 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1 group-hover:text-orange-400 transition-colors">{module.title}</h4>
+    <p className="text-[10px] sm:text-xs text-orange-400/80 mb-2 sm:mb-3">{module.subtitle}</p>
+    <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 sm:mb-4">{module.description}</p>
+    <div className="flex items-center justify-between text-[10px] sm:text-xs text-muted-foreground">
+      <span className="flex items-center gap-1"><FlaskConical className="w-3 h-3" />{module.labs} Labs</span>
+      <span className="text-orange-400/60">{module.topics.length} Topics</span>
+    </div>
+  </div>
+);
+
+const EOpsModuleCard = ({ module }: { module: EOpsModule }) => (
   <div className="p-4 sm:p-6 rounded-lg bg-card/50 border border-indigo-500/30 hover:border-indigo-500/50 transition-all group">
     <div className="flex items-center justify-between mb-2 sm:mb-3">
       <span className="text-[10px] sm:text-xs font-mono text-indigo-400">Module {module.id}</span>
