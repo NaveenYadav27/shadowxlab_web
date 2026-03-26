@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 export function RiskModule() {
   const { risks, currentRole, acceptRisk, escalateItem, isSuperAdmin } = useEnterprise();
   const [selectedRisk, setSelectedRisk] = useState<Risk | null>(null);
+  const [showWorkbench, setShowWorkbench] = useState(false);
   const [filter, setFilter] = useState<'all' | 'open' | 'critical'>('open');
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
   const [acceptJustification, setAcceptJustification] = useState('');
