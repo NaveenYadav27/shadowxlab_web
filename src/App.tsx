@@ -58,6 +58,7 @@ import CCNAModuleDetail from "./pages/CCNAModuleDetail";
 import ITSMModuleDetail from "./pages/ITSMModuleDetail";
 import MSECModuleDetail from "./pages/MSECModuleDetail";
 import LinuxModuleDetail from "./pages/LinuxModuleDetail";
+import { BlockchainModuleDetail, CEHModuleDetail, CyberOpsModuleDetail, EOpsModuleDetail } from "./pages/GenericModuleDetail";
 import CyberRange from "./pages/CyberRange";
 import Labs from "./pages/Labs";
 import Assessment from "./pages/Assessment";
@@ -177,6 +178,18 @@ const App = () => (
                 } />
                 <Route path="/linux/modules/:id" element={
                   <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><LinuxModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
+                <Route path="/blockchain/modules/:id" element={
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><BlockchainModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
+                <Route path="/ceh/modules/:id" element={
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><CEHModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
+                <Route path="/cyberops/modules/:id" element={
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><CyberOpsModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
+                } />
+                <Route path="/eops/modules/:id" element={
+                  <ProtectedRoute requireApproved><PageGuard><ErrorBoundary><EOpsModuleDetail /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
                 <Route path="/cyber-range" element={
                   <ProtectedRoute requireApproved><PageGuard pageKey="cyber-range"><ErrorBoundary><CyberRange /></ErrorBoundary></PageGuard></ProtectedRoute>
