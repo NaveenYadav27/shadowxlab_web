@@ -9,8 +9,9 @@ import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/Mo
 import { MODULE6_KB_TOPICS } from '@/simulation/soc-training/data/module6Data';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { FileText, BookOpen, Activity, ArrowLeft, Search } from 'lucide-react';
+import { FileText, BookOpen, Activity, ArrowLeft, Search, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 
 const mod = modules[5];
 
