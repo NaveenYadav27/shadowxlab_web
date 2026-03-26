@@ -38,6 +38,7 @@ export const MODULE_TABS: Record<number, ModuleTab[]> = {
     { id: 'siem-sim', label: 'SIEM Console', icon: Database, description: 'Alert queue & correlation engine' },
     { id: 'governance-sim', label: 'Ticketing System', icon: FileText, description: 'Incident case management' },
     { id: 'investigation', label: 'Investigation Lab', icon: Search, description: 'SIEM-based alert investigation' },
+    { id: 'interview', label: 'Interview Prep', icon: MessageSquare, description: '5-stage interview simulator' },
     { id: 'mentor', label: 'SOC Mentor', icon: Users, description: 'AI-powered analyst coaching' },
   ],
   10: [
