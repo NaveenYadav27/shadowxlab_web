@@ -12,6 +12,7 @@ import { Crosshair, BookOpen, Activity, ArrowLeft, Search, MessageSquare, FlaskC
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
+import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 
 const mod = modules[4];
 
@@ -105,6 +106,7 @@ const SOCEnvironmentModule5: React.FC = () => {
             <p className="text-xs text-muted-foreground">{tabs.find(t => t.id === activeTab)!.description}</p>
           </div>
           {renderContent()}
+          <ModuleNavButtons moduleNumber={5} />
         </div>
       </main>
       <Footer />

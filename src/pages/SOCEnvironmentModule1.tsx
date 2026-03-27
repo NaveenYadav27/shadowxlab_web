@@ -15,6 +15,7 @@ import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity,
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
+import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 
 const mod = modules[0]; // Module 1
 
@@ -134,6 +135,7 @@ const SOCEnvironmentModule1: React.FC = () => {
             <p className="text-xs text-muted-foreground">{tabs.find(t => t.id === activeTab)!.description}</p>
           </div>
           {renderContent()}
+          <ModuleNavButtons moduleNumber={1} />
         </div>
       </main>
       <Footer />
