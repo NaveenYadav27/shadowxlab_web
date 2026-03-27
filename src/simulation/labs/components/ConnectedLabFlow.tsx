@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
-import { FlaskConical, ChevronDown, ChevronUp, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle } from 'lucide-react';
-import { LabEngine } from '@/simulation/labs/LabEngine';
-import type { LabDefinition } from '@/simulation/labs/LabEngine';
-import { getLabsForModule } from '@/simulation/labs/allModuleLabs';
-import { moduleLabFlowConfigs, type ConnectedLabFlowStep } from '@/simulation/labs/connectedLabFlowConfig';
-import { getLabOperationalContext } from '@/simulation/labs/labCyberOPSMapping';
+import { FlaskConical, ChevronDown, ChevronUp, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
+import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey } from '@/simulation/labs/connectedLabFlowConfig';
+
+// Lazy-load simulator components
+const EnterpriseAssetInventory = lazy(() => import('@/simulation/soc-training/components/EnterpriseAssetInventory').then(m => ({ default: m.EnterpriseAssetInventory })));
+const BusinessImpactConsole = lazy(() => import('@/simulation/soc-training/components/BusinessImpactConsole').then(m => ({ default: m.BusinessImpactConsole })));
+const SOCRoleSimulator = lazy(() => import('@/simulation/soc-training/components/SOCRoleSimulator').then(m => ({ default: m.SOCRoleSimulator })));
+const DataClassificationEngine = lazy(() => import('@/simulation/soc-training/components/DataClassificationEngine').then(m => ({ default: m.DataClassificationEngine })));
+const SOCInvestigationLab = lazy(() => import('@/simulation/soc-training/components/SOCInvestigationLab').then(m => ({ default: m.SOCInvestigationLab })));
+const EndpointExplorer = lazy(() => import('@/simulation/soc-training/components/EndpointExplorer').then(m => ({ default: m.EndpointExplorer })));
+const LogExplorerTimeline = lazy(() => import('@/simulation/soc-training/components/LogExplorerTimeline').then(m => ({ default: m.LogExplorerTimeline })));
+const CIAAlertClassifier = lazy(() => import('@/simulation/soc-training/components/CIAAlertClassifier').then(m => ({ default: m.CIAAlertClassifier })));
+const RiskControlEngine = lazy(() => import('@/simulation/soc-training/components/RiskControlEngine').then(m => ({ default: m.RiskControlEngine })));
+const AttackChainSimulator = lazy(() => import('@/simulation/soc-training/components/AttackChainSimulator').then(m => ({ default: m.AttackChainSimulator })));
 
 interface Props {
   moduleId: number;
@@ -20,13 +28,41 @@ const W1H_LABELS: { key: keyof ConnectedLabFlowStep['context5W1H']; label: strin
   { key: 'how', label: 'HOW', color: 'text-cyan-400' },
 ];
 
+const SIMULATOR_LABELS: Record<SimulatorComponentKey, string> = {
+  'asset-inventory': 'Enterprise Asset Inventory',
+  'business-impact': 'Business Impact Console',
+  'soc-roles': 'SOC Role Simulator',
+  'data-classification': 'Data Classification Engine',
+  'investigation-lab': 'SOC Investigation Lab',
+  'endpoint-explorer': 'Endpoint Explorer',
+  'log-explorer': 'Log Explorer Timeline',
+  'cia-classifier': 'CIA Alert Classifier',
+  'risk-control': 'Risk Control Engine',
+  'attack-chain': 'Attack Chain Simulator',
+};
+
+function renderSimulator(key: SimulatorComponentKey) {
+  switch (key) {
+    case 'asset-inventory': return <EnterpriseAssetInventory />;
+    case 'business-impact': return <BusinessImpactConsole />;
+    case 'soc-roles': return <SOCRoleSimulator />;
+    case 'data-classification': return <DataClassificationEngine />;
+    case 'investigation-lab': return <SOCInvestigationLab />;
+    case 'endpoint-explorer': return <EndpointExplorer />;
+    case 'log-explorer': return <LogExplorerTimeline />;
+    case 'cia-classifier': return <CIAAlertClassifier />;
+    case 'risk-control': return <RiskControlEngine />;
+    case 'attack-chain': return <AttackChainSimulator />;
+    default: return null;
+  }
+}
+
 export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
   const [expandedStep, setExpandedStep] = useState<number | null>(null);
-  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+  const [activeSimulator, setActiveSimulator] = useState<{ step: ConnectedLabFlowStep } | null>(null);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
 
   const config = moduleLabFlowConfigs[moduleId];
-  const allLabs = getLabsForModule(moduleId);
 
   if (!config) {
     return (
@@ -37,24 +73,78 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
     );
   }
 
-  if (activeLab) {
+  // Active simulator view — full-width embedded simulator with challenge context
+  if (activeSimulator) {
+    const { step } = activeSimulator;
     return (
-      <LabEngine
-        lab={activeLab}
-        onComplete={() => {
-          const step = config.steps.find(s => s.labId === activeLab.id);
-          if (step) setCompletedSteps(prev => new Set([...prev, step.stepNumber]));
-          setActiveLab(null);
-        }}
-        onExit={() => setActiveLab(null)}
-      />
+      <div className="space-y-4">
+        {/* Simulator header bar */}
+        <div className="rounded-xl border border-primary/30 bg-card/60 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-sm font-bold text-primary">
+                {step.stepNumber}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-foreground">{step.title}</h3>
+                <p className="text-[11px] text-muted-foreground">
+                  Using: <span className="text-primary font-medium">{step.simulator ? SIMULATOR_LABELS[step.simulator] : 'Lab'}</span>
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  setCompletedSteps(prev => new Set([...prev, step.stepNumber]));
+                  setActiveSimulator(null);
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Mark Complete
+              </button>
+              <button
+                onClick={() => setActiveSimulator(null)}
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/30 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Challenge prompt */}
+          {step.challenge && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+              <div className="flex items-start gap-2">
+                <Target className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
+                <div>
+                  <p className="text-[10px] font-bold text-amber-400 tracking-widest mb-1">YOUR CHALLENGE</p>
+                  <p className="text-xs text-foreground leading-relaxed">{step.challenge}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Embedded simulator */}
+        <div className="rounded-xl border border-border/40 bg-card/30 overflow-hidden">
+          <Suspense fallback={
+            <div className="flex items-center justify-center py-20">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          }>
+            {step.simulator && renderSimulator(step.simulator)}
+          </Suspense>
+        </div>
+
+        {/* Operational outcome reminder */}
+        <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
+          <p className="text-[10px] font-bold text-emerald-400 tracking-widest mb-1">OPERATIONAL OUTCOME</p>
+          <p className="text-xs text-foreground">{step.operationalOutcome}</p>
+        </div>
+      </div>
     );
   }
-
-  const findLab = (labId: string | null): LabDefinition | undefined => {
-    if (!labId) return undefined;
-    return allLabs.find(l => l.id === labId);
-  };
 
   const toggleStep = (stepNumber: number) => {
     setExpandedStep(expandedStep === stepNumber ? null : stepNumber);
@@ -78,17 +168,15 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
       {/* Sequential steps */}
       <div className="space-y-0">
         {config.steps.map((step, index) => {
-          const lab = findLab(step.labId);
           const isExpanded = expandedStep === step.stepNumber;
           const isCompleted = completedSteps.has(step.stepNumber);
           const prereqsMet = step.prerequisiteSteps.every(p => completedSteps.has(p));
           const isLocked = !prereqsMet && step.prerequisiteSteps.length > 0 && completedSteps.size > 0;
           const isLast = index === config.steps.length - 1;
-          const context = lab ? getLabOperationalContext(lab.moduleId) : null;
+          const hasSimulator = !!step.simulator;
 
           return (
             <div key={step.stepNumber}>
-              {/* Step card */}
               <div className={cn(
                 'relative border rounded-xl transition-all',
                 isExpanded ? 'border-primary/40 bg-card/60 shadow-lg shadow-primary/5' : 'border-border/40 bg-card/30 hover:border-border/60',
@@ -100,7 +188,6 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                   onClick={() => toggleStep(step.stepNumber)}
                   className="w-full flex items-center gap-4 p-4 text-left"
                 >
-                  {/* Step number */}
                   <div className={cn(
                     'w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0 border-2',
                     isCompleted ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-400' :
@@ -110,20 +197,23 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                     {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : step.stepNumber}
                   </div>
 
-                  {/* Title + description */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className={cn('text-sm font-semibold', isCompleted ? 'text-emerald-400' : '')}>{step.title}</h3>
                       {isLocked && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">{step.description}</p>
+                    {hasSimulator && (
+                      <span className="text-[10px] text-primary/70 mt-1 inline-block">
+                        Simulator: {SIMULATOR_LABELS[step.simulator!]}
+                      </span>
+                    )}
                   </div>
 
-                  {/* Lab status badge */}
                   <div className="shrink-0 flex items-center gap-2">
-                    {lab ? (
+                    {hasSimulator ? (
                       <span className="text-[10px] px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 font-medium">
-                        {lab.duration} min
+                        Interactive
                       </span>
                     ) : (
                       <span className="text-[10px] px-2.5 py-1 rounded-full bg-secondary/30 text-muted-foreground border border-border/30 font-medium">
@@ -150,17 +240,30 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                       ))}
                     </div>
 
+                    {/* Challenge preview */}
+                    {step.challenge && (
+                      <div className="mt-4 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
+                        <div className="flex items-start gap-2">
+                          <Target className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+                          <div>
+                            <p className="text-[10px] font-bold text-amber-400 tracking-widest mb-1">HANDS-ON CHALLENGE</p>
+                            <p className="text-[11px] text-foreground/80 leading-relaxed">{step.challenge}</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* Operational outcome */}
                     <div className="mt-4 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
                       <p className="text-[10px] font-bold text-emerald-400 tracking-widest mb-1">OPERATIONAL OUTCOME</p>
                       <p className="text-xs text-foreground">{step.operationalOutcome}</p>
                     </div>
 
-                    {/* Launch lab button */}
+                    {/* Launch simulator button */}
                     <div className="mt-4 flex items-center gap-3">
-                      {lab ? (
+                      {hasSimulator ? (
                         <button
-                          onClick={() => !isLocked && setActiveLab(lab)}
+                          onClick={() => !isLocked && setActiveSimulator({ step })}
                           disabled={isLocked}
                           className={cn(
                             'flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold transition-all',
@@ -170,25 +273,20 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                           )}
                         >
                           <PlayCircle className="w-4 h-4" />
-                          {isCompleted ? 'Retake Lab' : 'Start Lab'}
+                          {isCompleted ? 'Retake in Simulator' : `Open ${SIMULATOR_LABELS[step.simulator!]}`}
                         </button>
                       ) : (
                         <div className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-medium bg-secondary/20 text-muted-foreground border border-border/30">
                           <Lock className="w-4 h-4" />
-                          Lab Under Development
+                          Simulator Under Development
                         </div>
-                      )}
-                      {context && lab && (
-                        <span className="text-[11px] text-muted-foreground">
-                          Console: <span className="text-foreground">{context.primaryConsole}</span>
-                        </span>
                       )}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Connection arrow to next step */}
+              {/* Connection arrow */}
               {!isLast && (
                 <div className="flex items-center gap-2 py-2 pl-7">
                   <div className={cn(
