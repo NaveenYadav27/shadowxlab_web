@@ -1048,7 +1048,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Containment Execution', description: 'Select and execute containment strategy',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Active incident: attacker has compromised 3 workstations and is moving toward the database server. Choose your containment strategy: 1) Isolate all 3 workstations, 2) Block the attacker\'s lateral movement path, 3) Isolate the database server preemptively. Execute your choice and document why.',
+        challenge: 'Active incident: attacker has compromised FIN-WS-01 (EDR-001: PowerShell LOLBin, EDR-002: data exfiltration) and HR-LAP-01 (EDR-003: ransomware). FIN-WS-05 shows credential dumping (EDR-006). Choose your containment strategy: 1) Isolate all 3 endpoints via EDR (stops attack but disrupts Finance and HR operations), 2) Block C2 IP 45.33.32.156 and domain update-service-cdn.xyz at firewall (limits exfiltration but attacker may pivot), 3) Isolate the database server SRV-DB-01 preemptively (protects crown jewels but halts all DB-dependent applications). Execute your choice in the EDR Console and document why.',
         context5W1H: {
           what: 'Containment strategies during active incidents: full isolation, selective blocking, account lockout, and network segmentation changes.',
           why: 'Containment stops the bleeding. Every minute of delay expands the blast radius.',
