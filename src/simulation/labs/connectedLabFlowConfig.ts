@@ -1201,7 +1201,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Phishing Campaign Response', description: 'Respond to organization-wide phishing under time pressure',
         labId: null, simulator: 'soar-sim',
-        challenge: 'A phishing campaign targets 200 employees. 15 users clicked the link. 3 entered credentials. The attacker is using stolen credentials NOW. Execute the phishing response playbook while prioritizing the credential compromise. Track both workstreams.',
+        challenge: 'A phishing campaign targets 200 employees. SIEM LOG-009 shows the malicious email from hr-update@legit-corp.biz with salary_update.xlsm attachment was quarantined, but SOAR PB-001 found 3 recipients and 1 (r.sharma) opened it. Meanwhile, EDR-005 confirms the macro-enabled document was detected on SRV-MAIL-01. Execute the phishing response: 1) Use PB-001 steps to quarantine remaining emails. 2) Prioritize r.sharma\'s workstation — check if credential harvest succeeded. 3) Cross-reference with CASE-003 (SQL injection from 198.51.100.78) — is this a coordinated multi-vector attack? Track both workstreams simultaneously.',
         context5W1H: {
           what: 'Large-scale phishing campaign requiring parallel response: email quarantine, user notification, credential reset, and active session termination.',
           why: 'Phishing campaigns have a time-sensitive blast radius. Every minute more credentials are harvested and used.',
