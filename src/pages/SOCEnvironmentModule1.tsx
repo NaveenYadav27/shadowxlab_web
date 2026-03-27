@@ -11,29 +11,16 @@ import { SOCInvestigationLab } from '@/simulation/soc-training/components/SOCInv
 import { ModuleOverview, type ModuleOverviewData } from '@/components/modules/ModuleOverview';
 import { modules } from '@/data/modules';
 import { cn } from '@/lib/utils';
-import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft, MessageSquare } from 'lucide-react';
+import { Shield, Server, AlertTriangle, Users, Lock, BookOpen, Search, Activity, ArrowLeft, MessageSquare, FlaskConical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
-
-const mod = modules[0]; // Module 1
-
-const overviewData: ModuleOverviewData = {
-  moduleNumber: 1,
-  title: mod.title,
-  subtitle: mod.subtitle,
-  description: mod.description,
-  duration: mod.duration,
-  labCount: mod.labs,
-  icon: Shield,
-  outcomes: mod.outcomes,
-  tools: mod.tools,
-  labFlow: mod.labFlow,
-  topics: mod.topics,
-  nextModule: { number: 2, title: modules[1].title },
-};
+import { getLabsForModule } from '@/simulation/labs/allModuleLabs';
+import { LabEngine } from '@/simulation/labs/LabEngine';
+import type { LabDefinition } from '@/simulation/labs/LabEngine';
 
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
+  { id: 'hands-on', label: 'Hands-On Labs', icon: FlaskConical, description: 'Interactive IRP & scenario labs' },
   { id: 'assets', label: 'Asset Inventory', icon: Server, description: 'Enterprise infrastructure explorer' },
   { id: 'impact', label: 'Business Impact', icon: AlertTriangle, description: 'Incident consequence analysis' },
   { id: 'roles', label: 'SOC Roles', icon: Users, description: 'Team structure & workflow' },
@@ -45,10 +32,39 @@ const tabs = [
 const SOCEnvironmentModule1: React.FC = () => {
   const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
+  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
+  const moduleLabs = getLabsForModule(1);
 
   const renderContent = () => {
     switch (activeTab) {
       case 'knowledge': return <KnowledgeBase5W1H />;
+      case 'hands-on':
+        if (activeLab) {
+          return <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} />;
+        }
+        return (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {moduleLabs.map((lab) => (
+              <button
+                key={lab.id}
+                onClick={() => setActiveLab(lab)}
+                className="text-left p-5 rounded-xl border border-border/50 bg-card/50 hover:bg-primary/5 hover:border-primary/30 transition-all group"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <FlaskConical className="w-4 h-4 text-primary" />
+                  <span className="text-[10px] font-bold text-primary tracking-widest uppercase">{lab.difficulty} • {lab.duration} min</span>
+                </div>
+                <h3 className="text-sm font-semibold group-hover:text-primary transition-colors mb-1">{lab.title}</h3>
+                <p className="text-xs text-muted-foreground line-clamp-2">{lab.description}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {lab.tags?.slice(0, 4).map(tag => (
+                    <span key={tag} className="text-[10px] px-2 py-0.5 rounded-full bg-secondary/50 text-muted-foreground">{tag}</span>
+                  ))}
+                </div>
+              </button>
+            ))}
+          </div>
+        );
       case 'assets': return <EnterpriseAssetInventory />;
       case 'impact': return <BusinessImpactConsole />;
       case 'roles': return <SOCRoleSimulator />;
