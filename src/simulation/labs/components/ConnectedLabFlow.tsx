@@ -15,6 +15,16 @@ const LogExplorerTimeline = lazy(() => import('@/simulation/soc-training/compone
 const CIAAlertClassifier = lazy(() => import('@/simulation/soc-training/components/CIAAlertClassifier').then(m => ({ default: m.CIAAlertClassifier })));
 const RiskControlEngine = lazy(() => import('@/simulation/soc-training/components/RiskControlEngine').then(m => ({ default: m.RiskControlEngine })));
 const AttackChainSimulator = lazy(() => import('@/simulation/soc-training/components/AttackChainSimulator').then(m => ({ default: m.AttackChainSimulator })));
+const SIEMSimulator = lazy(() => import('@/simulation/cyberops/components/SIEMSimulator').then(m => ({ default: m.SIEMSimulator })));
+const EDRSimulator = lazy(() => import('@/simulation/cyberops/components/EDRSimulator').then(m => ({ default: m.EDRSimulator })));
+const SOARSimulator = lazy(() => import('@/simulation/cyberops/components/SOARSimulator').then(m => ({ default: m.SOARSimulator })));
+const FirewallSimulator = lazy(() => import('@/simulation/cyberops/components/FirewallSimulator').then(m => ({ default: m.FirewallSimulator })));
+const GRCDashboardSimulator = lazy(() => import('@/simulation/cyberops/components/GRCDashboardSimulator').then(m => ({ default: m.GRCDashboardSimulator })));
+const IDSIPSSimulator = lazy(() => import('@/simulation/cyberops/components/IDSIPSSimulator').then(m => ({ default: m.IDSIPSSimulator })));
+const TicketingSimulator = lazy(() => import('@/simulation/cyberops/components/TicketingSimulator').then(m => ({ default: m.TicketingSimulator })));
+const ThreatIntelFeed = lazy(() => import('@/simulation/cyberops/components/ThreatIntelFeed').then(m => ({ default: m.ThreatIntelFeed })));
+const NetworkAnalyzerSimulator = lazy(() => import('@/simulation/cyberops/components/NetworkAnalyzerSimulator').then(m => ({ default: m.NetworkAnalyzerSimulator })));
+const VulnScannerSimulator = lazy(() => import('@/simulation/cyberops/components/VulnScannerSimulator').then(m => ({ default: m.VulnScannerSimulator })));
 
 interface Props {
   moduleId: number;
@@ -40,6 +50,16 @@ const SIMULATOR_LABELS: Record<SimulatorComponentKey, string> = {
   'cia-classifier': 'CIA Alert Classifier',
   'risk-control': 'Risk Control Engine',
   'attack-chain': 'Attack Chain Simulator',
+  'siem-sim': 'SIEM Dashboard',
+  'edr-sim': 'EDR Console',
+  'soar-sim': 'SOAR Playbook Engine',
+  'firewall-sim': 'Firewall Console',
+  'grc-sim': 'GRC Dashboard',
+  'ids-ips-sim': 'IDS/IPS Console',
+  'ticketing-sim': 'Ticketing System',
+  'threat-intel-sim': 'Threat Intelligence Feed',
+  'network-analyzer-sim': 'Network Analyzer',
+  'vuln-scanner-sim': 'Vulnerability Scanner',
 };
 
 function renderSimulator(key: SimulatorComponentKey) {
@@ -54,6 +74,16 @@ function renderSimulator(key: SimulatorComponentKey) {
     case 'cia-classifier': return <CIAAlertClassifier />;
     case 'risk-control': return <RiskControlEngine />;
     case 'attack-chain': return <AttackChainSimulator />;
+    case 'siem-sim': return <SIEMSimulator />;
+    case 'edr-sim': return <EDRSimulator />;
+    case 'soar-sim': return <SOARSimulator />;
+    case 'firewall-sim': return <FirewallSimulator />;
+    case 'grc-sim': return <GRCDashboardSimulator />;
+    case 'ids-ips-sim': return <IDSIPSSimulator />;
+    case 'ticketing-sim': return <TicketingSimulator />;
+    case 'threat-intel-sim': return <ThreatIntelFeed />;
+    case 'network-analyzer-sim': return <NetworkAnalyzerSimulator />;
+    case 'vuln-scanner-sim': return <VulnScannerSimulator />;
     default: return null;
   }
 }

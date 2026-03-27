@@ -20,7 +20,17 @@ export type SimulatorComponentKey =
   | 'log-explorer'
   | 'cia-classifier'
   | 'risk-control'
-  | 'attack-chain';
+  | 'attack-chain'
+  | 'siem-sim'
+  | 'edr-sim'
+  | 'soar-sim'
+  | 'firewall-sim'
+  | 'grc-sim'
+  | 'ids-ips-sim'
+  | 'ticketing-sim'
+  | 'threat-intel-sim'
+  | 'network-analyzer-sim'
+  | 'vuln-scanner-sim';
 
 export interface ConnectedLabFlowStep {
   stepNumber: number;
@@ -519,6 +529,774 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
         prerequisiteSteps: [1, 2],
         connectionNarrative: 'You have completed the SOC Foundation. You can identify assets, read network traffic, assess threats, understand adversaries, parse logs, and preserve evidence. You are ready for Stage 2: Detection & Triage.',
         operationalOutcome: 'Execute evidence preservation procedures that maintain admissibility for legal proceedings.'
+      }
+    ]
+  },
+  7: {
+    moduleId: 7, moduleTitle: 'Endpoint Log Investigation',
+    narrative: 'You know log structure (Module 6). Now apply it to ENDPOINTS — the primary attack target. Windows Event Logs and Linux auth logs tell the story of every login, process, and privilege change.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Windows Event ID Investigation', description: 'Master critical Windows Event IDs for SOC triage',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'In the EDR Console, investigate 5 critical Windows Event IDs: 4624 (successful login), 4625 (failed login), 4688 (process creation), 4720 (user account created), and 4732 (user added to security group). For each, explain WHY it matters to SOC.',
+        context5W1H: {
+          what: 'Windows Security Event Log Event IDs that indicate authentication, process execution, and privilege changes on endpoints.',
+          why: 'These events are the foundation of endpoint detection. A burst of 4625 events = brute force. 4720 at 3 AM = suspicious account creation.',
+          who: 'L1 analysts use Event IDs for initial triage. L2 performs deep correlation. Detection engineers write rules based on Event ID patterns.',
+          when: 'Every Windows endpoint alert references Event IDs. You must recognize the critical ones instantly.',
+          where: 'Windows Security Event Log, forwarded to SIEM via Windows Event Forwarding (WEF) or EDR agent.',
+          how: 'Alert fires → Extract Event ID → Look up meaning → Check context (time, user, source) → Correlate with other events → Decide.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You know Windows events. Now examine Linux authentication logs.',
+        operationalOutcome: 'Identify and interpret critical Windows Event IDs during alert triage.'
+      },
+      {
+        stepNumber: 2, title: 'Linux Auth Log Analysis', description: 'Parse Linux authentication logs for suspicious patterns',
+        labId: null, simulator: 'log-explorer',
+        challenge: 'Parse auth.log entries showing: SSH login from foreign IP, sudo privilege escalation, failed su attempts, and cron job modification. For each, determine if the activity is normal or suspicious.',
+        context5W1H: {
+          what: 'Linux authentication and authorization logs (auth.log, syslog) showing login attempts, privilege changes, and system access.',
+          why: 'Linux servers host critical services. SSH brute force, unauthorized sudo, and cron persistence are common attack patterns on Linux.',
+          who: 'L1 checks basic auth patterns. L2 investigates complex Linux compromises. System admins maintain baseline access.',
+          when: 'When Linux server alerts fire — especially SSH, sudo, or process anomalies.',
+          where: '/var/log/auth.log, /var/log/syslog, forwarded to SIEM or centralized log collector.',
+          how: 'Parse log entry → Extract user, source IP, action → Check against expected access → Flag anomalies → Correlate with other logs.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You can read both OS log types. Now identify suspicious authentication patterns.',
+        operationalOutcome: 'Parse Linux auth logs and identify unauthorized access attempts.'
+      },
+      {
+        stepNumber: 3, title: 'Login Pattern Analysis', description: 'Detect brute force, spray, and impossible travel',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'In the SIEM, analyze authentication logs and identify: 1) Brute force pattern (50+ failures, same user), 2) Password spray (1 failure each, 50 different accounts), 3) Impossible travel (login from India, then US 30 minutes later). Document each.',
+        context5W1H: {
+          what: 'Authentication patterns that indicate attack: brute force, password spray, credential stuffing, and impossible travel scenarios.',
+          why: 'Individual failed logins are noise. PATTERNS reveal attacks. 50 failures in 1 minute = brute force. Same password across 50 accounts = spray.',
+          who: 'SIEM correlation rules detect patterns. L1 validates the alert and confirms the pattern type.',
+          when: 'When authentication-based alerts fire with multiple failed events.',
+          where: 'SIEM correlation dashboard showing aggregated authentication events.',
+          how: 'Review failed login count → Check distribution (one user vs many) → Check timing → Check source IPs → Classify attack type.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can spot auth attacks. Now detect privilege escalation attempts.',
+        operationalOutcome: 'Classify authentication attacks by type from log pattern analysis.'
+      },
+      {
+        stepNumber: 4, title: 'Privilege Escalation Detection', description: 'Identify unauthorized privilege changes in logs',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'Investigate EDR alerts for: user added to Domain Admins group at 2 AM, service account running PowerShell, and scheduled task created by a non-admin. For each, assess if it is authorized or malicious.',
+        context5W1H: {
+          what: 'Privilege escalation through group membership changes, token manipulation, UAC bypass, or exploitation of misconfigured services.',
+          why: 'Privilege escalation is a critical ATT&CK stage. Stopping it prevents lateral movement and data access.',
+          who: 'L1 detects initial indicators. L2 confirms escalation method. IR contains compromised accounts.',
+          when: 'When alerts show group changes, new admin accounts, or unexpected high-privilege process execution.',
+          where: 'EDR Console process trees, Windows Security Event Log (4732, 4728), Active Directory audit logs.',
+          how: 'Check event type → Verify authorization (change window, ticket) → Assess account context → Correlate with other suspicious activity.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You can investigate endpoints end-to-end. Now apply everything in a realistic investigation.',
+        operationalOutcome: 'Detect and validate privilege escalation attempts from endpoint telemetry.'
+      },
+      {
+        stepNumber: 5, title: 'Endpoint Investigation Scenario', description: 'Complete end-to-end endpoint log investigation',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'Alert: Multiple failed logins (4625) followed by successful login (4624) on APEX-HR-WS03 at 1:47 AM from IP 203.0.113.45. Then: new user created (4720), added to admins (4732), and PowerShell launched. Investigate the full chain and write your escalation report.',
+        context5W1H: {
+          what: 'Complete endpoint investigation combining Windows events, auth patterns, privilege changes, and process execution into a coherent attack narrative.',
+          why: 'Real investigations require connecting multiple log sources into a timeline. This is the core L1 skill for endpoint-based alerts.',
+          who: 'YOU as L1 analyst performing a realistic endpoint investigation with all Module 7 skills.',
+          when: 'When a confirmed endpoint compromise requires full investigation before escalation.',
+          where: 'Investigation Lab integrating EDR, SIEM, and Log Explorer tools.',
+          how: 'Build timeline → Map events to attack stages → Identify IOCs → Assess scope → Write escalation report with evidence.'
+        },
+        prerequisiteSteps: [1, 2, 3, 4], connectionNarrative: 'You can investigate endpoints. Module 8: investigating NETWORK-based attacks.',
+        operationalOutcome: 'Complete a full endpoint investigation from alert to escalation report.'
+      }
+    ]
+  },
+  8: {
+    moduleId: 8, moduleTitle: 'Network-Based Detection',
+    narrative: 'You investigated endpoints (Module 7). Now investigate the NETWORK. Firewall logs, DNS queries, and proxy logs reveal lateral movement, C2 communication, and data exfiltration that endpoint logs miss.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Firewall Log Investigation', description: 'Analyze firewall allow/deny patterns for threats',
+        labId: null, simulator: 'firewall-sim',
+        challenge: 'Review firewall logs and identify: 1) Port scan (sequential port probes from single IP), 2) Outbound connection to known-bad IP, 3) Unusual protocol on standard port (non-HTTP on port 80). Document each finding.',
+        context5W1H: {
+          what: 'Firewall logs showing allow/deny decisions with source, destination, port, protocol, and action for every network connection.',
+          why: 'Firewalls are the first line of defense. Their logs reveal reconnaissance, unauthorized access attempts, and policy violations.',
+          who: 'L1 reviews firewall alerts. Network security engineers manage firewall rules. L2 investigates complex network attacks.',
+          when: 'When network-based alerts fire from firewall IDS/IPS rules or anomaly detection.',
+          where: 'Firewall Console, SIEM with firewall log ingestion.',
+          how: 'Filter by denied connections → Look for patterns → Cross-reference source IPs with threat intel → Assess target sensitivity.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can read firewall logs. Now investigate DNS — the most abused protocol.',
+        operationalOutcome: 'Identify threat patterns in firewall logs including scans, C2, and policy violations.'
+      },
+      {
+        stepNumber: 2, title: 'DNS Threat Detection', description: 'Spot C2 beaconing and DNS tunneling',
+        labId: null, simulator: 'network-analyzer-sim',
+        challenge: 'Analyze DNS queries and identify: 1) DGA domains (random-looking domains), 2) DNS tunneling (abnormally long subdomain queries), 3) Beaconing (regular interval queries to same domain). Calculate the beaconing interval.',
+        context5W1H: {
+          what: 'DNS query logs revealing domain resolution patterns that indicate C2 communication, data exfiltration via DNS tunneling, or DGA-based malware.',
+          why: 'DNS is rarely blocked and often unmonitored. Attackers use it for C2 beaconing and data exfiltration because it bypasses most controls.',
+          who: 'L1 identifies DNS anomalies. L2 investigates DNS-based attacks. Threat hunters proactively search for DNS abuse.',
+          when: 'When DNS alerts fire or during proactive investigation of suspicious endpoint behavior.',
+          where: 'DNS query logs, Network Analyzer, passive DNS databases.',
+          how: 'Analyze query patterns → Check domain reputation → Look for high-entropy domains → Measure query frequency → Assess payload size.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You understand DNS threats. Now trace lateral movement across the network.',
+        operationalOutcome: 'Detect DNS-based threats including tunneling, DGA, and C2 beaconing.'
+      },
+      {
+        stepNumber: 3, title: 'Lateral Movement Tracing', description: 'Track attacker movement between hosts',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'In the SIEM, trace a lateral movement chain: Workstation A (compromised) → SMB connection to File Server → RDP to Domain Controller → PsExec to Database Server. Map the full path and identify which credentials were used at each hop.',
+        context5W1H: {
+          what: 'Network evidence of an attacker moving between hosts using stolen credentials, remote access tools, or exploitation of trust relationships.',
+          why: 'Lateral movement expands the blast radius. Stopping it early limits damage. Missing it means total compromise.',
+          who: 'L1 identifies initial movement indicators. L2 maps the full chain. IR coordinates containment of all affected hosts.',
+          when: 'When alerts show unusual internal connections, especially cross-zone or to high-value targets.',
+          where: 'SIEM correlation of authentication logs, network flow data, and endpoint telemetry.',
+          how: 'Identify initial compromise → Track outbound connections → Map authentication to each hop → Identify tools used → Scope full impact.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can trace attackers. Now detect data leaving the network.',
+        operationalOutcome: 'Trace a complete lateral movement chain across network segments.'
+      },
+      {
+        stepNumber: 4, title: 'Data Exfiltration Detection', description: 'Identify data leaving the network',
+        labId: null, simulator: 'network-analyzer-sim',
+        challenge: 'Investigate: 1) Large outbound data transfer to cloud storage at 2 AM, 2) Encrypted connection to unknown external IP with 10GB transfer, 3) DNS queries with unusually large TXT responses. Which is legitimate and which is exfiltration?',
+        context5W1H: {
+          what: 'Patterns indicating unauthorized data transfer: unusual volume, timing, destination, protocol abuse, and encryption to unknown endpoints.',
+          why: 'Data exfiltration is often the attacker\'s objective. Detecting it is the last chance to prevent a data breach.',
+          who: 'L1 flags volume anomalies. DLP systems detect sensitive data. L2 investigates and confirms exfiltration.',
+          when: 'When alerts show unusual outbound volume, off-hours transfers, or connections to suspicious destinations.',
+          where: 'Network Analyzer, DLP alerts, proxy logs, NetFlow data.',
+          how: 'Monitor outbound volume → Check timing and destination → Analyze protocol usage → Cross-reference with DLP → Assess data sensitivity.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You can investigate network attacks end-to-end. Now combine endpoint and network evidence.',
+        operationalOutcome: 'Identify data exfiltration attempts from network traffic analysis.'
+      },
+      {
+        stepNumber: 5, title: 'Multi-Source Network Investigation', description: 'Correlate evidence across network log sources',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'Alert: IDS detected suspicious outbound traffic from 10.10.20.15. Investigate using: Firewall logs (what connections?), DNS logs (what domains?), Network Analyzer (what volume?), and SIEM correlation (what pattern?). Write your complete network investigation report.',
+        context5W1H: {
+          what: 'Comprehensive network investigation correlating firewall, DNS, proxy, IDS, and flow data to build a complete picture of network-based attack.',
+          why: 'No single network log source tells the complete story. Correlation across sources reveals the full attack narrative.',
+          who: 'YOU applying all Module 8 skills in a realistic multi-source network investigation.',
+          when: 'When network alerts require investigation beyond a single log source.',
+          where: 'Investigation Lab with access to all network monitoring tools.',
+          how: 'Gather evidence from all sources → Build timeline → Map to ATT&CK → Assess impact → Write investigation report.'
+        },
+        prerequisiteSteps: [1, 2, 3, 4], connectionNarrative: 'You can investigate both endpoints and networks. Module 9: mastering the SIEM — your primary workspace.',
+        operationalOutcome: 'Produce a comprehensive network investigation report from multi-source evidence.'
+      }
+    ]
+  },
+  9: {
+    moduleId: 9, moduleTitle: 'Central Detection Engine (SIEM)',
+    narrative: 'You can investigate endpoints (Module 7) and networks (Module 8). Now master your PRIMARY WORKSPACE — the SIEM. This is where all evidence converges, where correlation rules generate alerts, and where you spend 90% of your shift.',
+    steps: [
+      {
+        stepNumber: 1, title: 'SIEM Navigation & Operations', description: 'Navigate the SIEM for daily triage operations',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Navigate the SIEM dashboard: 1) Find the alert queue sorted by severity, 2) Filter alerts by last 1 hour, 3) Locate the correlation rules panel, 4) Open an alert and identify all enrichment fields. Document your navigation path.',
+        context5W1H: {
+          what: 'SIEM interface navigation: dashboards, alert queues, search functions, correlation views, and investigation panels.',
+          why: 'The SIEM is where you live during your shift. Slow navigation = slow triage = SLA breach.',
+          who: 'L1 analysts use SIEM for 90% of daily operations. SOC Managers monitor dashboards. Detection engineers configure rules.',
+          when: 'From the moment you start your shift until handover. Every alert is managed through SIEM.',
+          where: 'SIEM Dashboard Console — your primary operational interface.',
+          how: 'Login → Check shift queue → Review high-severity first → Open each alert → Investigate → Document → Close or escalate.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can navigate the SIEM. Now understand HOW alerts are generated.',
+        operationalOutcome: 'Navigate SIEM interface efficiently for daily triage operations.'
+      },
+      {
+        stepNumber: 2, title: 'Correlation Rule Analysis', description: 'Understand how SIEM rules generate alerts',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Examine 3 SIEM correlation rules: 1) "5+ failed logins in 5 minutes from same IP" (brute force), 2) "Outbound connection to threat intel IP" (C2), 3) "New admin account created outside change window" (privilege abuse). For each, identify what logs feed the rule and what could cause false positives.',
+        context5W1H: {
+          what: 'SIEM correlation rules that combine multiple log events across sources to generate alerts when specific conditions match.',
+          why: 'Understanding rules lets you know WHY an alert fired. This determines your investigation approach and helps identify false positives.',
+          who: 'Detection engineers write rules. L1 must understand rule logic to validate alerts. L2 suggests rule improvements.',
+          when: 'During every alert triage — understanding the triggering rule is step one of investigation.',
+          where: 'SIEM correlation engine, rule management console.',
+          how: 'Open alert → Read triggering rule → Understand conditions → Check if conditions are legitimate → Investigate underlying events.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You understand alert generation. Now master queue management under pressure.',
+        operationalOutcome: 'Explain how any SIEM correlation rule generates alerts and identify false positive scenarios.'
+      },
+      {
+        stepNumber: 3, title: 'Queue Triage Under Pressure', description: 'Work through an alert queue with SLA constraints',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Your queue has 15 alerts with mixed severities. You have 2 hours. Prioritize: Critical (15 min SLA), High (1 hour), Medium (4 hours). Triage the top 5 alerts — document your decision (true positive, false positive, needs escalation) for each.',
+        context5W1H: {
+          what: 'Managing a real-time alert queue with competing priorities, varying severities, and time constraints (SLAs).',
+          why: 'SOC shifts have finite time and growing queues. Without prioritization discipline, critical alerts get buried.',
+          who: 'L1 manages the alert queue. SOC Manager monitors SLA compliance. L2 receives escalations.',
+          when: 'Continuously during shift — the queue never stops growing.',
+          where: 'SIEM alert queue, ticketing system for documentation.',
+          how: 'Sort by severity → Check SLA timer → Work highest severity first → Triage quickly (TP/FP/Escalate) → Document → Move to next.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can manage queues. Now learn to reduce false positives through tuning.',
+        operationalOutcome: 'Triage an alert queue efficiently without SLA breaches.'
+      },
+      {
+        stepNumber: 4, title: 'False Positive Tuning', description: 'Identify and document tuning opportunities',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'After triaging 50 alerts, you notice: 1) Backup server triggers "large data transfer" alert nightly, 2) IT admin generates "privilege escalation" alert during maintenance, 3) Health-check script triggers "port scan" alert hourly. Document tuning recommendations for each.',
+        context5W1H: {
+          what: 'Identifying recurring false positive patterns and recommending rule tuning to reduce noise without missing real threats.',
+          why: 'High FP rate overwhelms analysts and causes alert fatigue — leading to missed true positives. Tuning is an L1 responsibility.',
+          who: 'L1 identifies FP patterns. Detection engineers implement tuning. SOC Manager approves changes.',
+          when: 'When you notice the same alert type is consistently FP. Document during shift; submit tuning requests at end.',
+          where: 'SIEM tuning request system, FP tracking dashboard.',
+          how: 'Track FP patterns → Document evidence (which rule, what legitimate activity) → Propose exception → Submit for review.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You are SIEM-proficient. Module 10: the operational governance that keeps the SOC running.',
+        operationalOutcome: 'Identify false positive patterns and write actionable tuning recommendations.'
+      }
+    ]
+  },
+  10: {
+    moduleId: 10, moduleTitle: 'SOC Governance & Workflow',
+    narrative: 'You can investigate and triage (Modules 7-9). Now master the OPERATIONAL DISCIPLINE — shift handovers, SLAs, KPIs, and governance that separates a professional SOC from chaos.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Shift Operations', description: 'Execute a simulated SOC shift with proper procedures',
+        labId: null, simulator: 'ticketing-sim',
+        challenge: 'Start your shift: 1) Review the incoming shift handover notes, 2) Check the ticket queue for open items, 3) Identify which tickets are approaching SLA breach, 4) Document your shift start checklist.',
+        context5W1H: {
+          what: 'SOC shift procedures: start-of-shift review, queue assessment, SLA tracking, documentation standards, and end-of-shift handover.',
+          why: 'Poor shift operations cause context loss, SLA breaches, and dropped investigations. Discipline is non-negotiable.',
+          who: 'L1 executes shift procedures. SOC Manager oversees operations. Shift Lead coordinates handovers.',
+          when: 'Every shift start, during shift, and at shift end — the cycle never stops.',
+          where: 'Ticketing System, shift operations log, handover documentation.',
+          how: 'Review handover → Check queue → Assess SLAs → Begin triage → Document all actions → Prepare handover.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can start a shift. Now manage SLAs under pressure.',
+        operationalOutcome: 'Execute SOC shift start procedures with zero context gaps.'
+      },
+      {
+        stepNumber: 2, title: 'SLA Management', description: 'Track and meet SLA deadlines by severity',
+        labId: null, simulator: 'ticketing-sim',
+        challenge: 'You have 3 tickets approaching SLA: Critical (5 min left), High (20 min left), Medium (2 hours left). The Critical ticket needs L2 escalation but L2 is unavailable. What do you do? Document your decision and justification.',
+        context5W1H: {
+          what: 'SLA windows by severity tier: Critical (15 min response), High (1 hour), Medium (4 hours), Low (24 hours).',
+          why: 'SLA breaches impact SOC credibility, contractual obligations, and team performance metrics.',
+          who: 'L1 manages response SLAs. SOC Manager handles escalations. L2 takes ownership within SLA windows.',
+          when: 'Continuously — SLA timers run from alert creation.',
+          where: 'Ticketing System SLA dashboard, alert queue with countdown timers.',
+          how: 'Monitor SLA timers → Prioritize approaching deadlines → Escalate proactively → Document if SLA breach is unavoidable.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You manage SLAs. Now master the critical handover process.',
+        operationalOutcome: 'Manage competing SLAs without breach through proper prioritization.'
+      },
+      {
+        stepNumber: 3, title: 'Shift Handover', description: 'Execute zero-context-loss shift handover',
+        labId: null, simulator: 'ticketing-sim',
+        challenge: 'Your shift is ending. You have: 2 open investigations, 1 pending escalation, and 3 FP patterns noticed. Write a handover document that ensures the next analyst loses ZERO context. Include: open items, pending actions, observed patterns, and recommendations.',
+        context5W1H: {
+          what: 'Structured shift handover covering all open investigations, pending escalations, notable patterns, and shift observations.',
+          why: 'Bad handovers = lost investigations, repeated work, and SLA breaches. Every detail matters.',
+          who: 'Outgoing L1 documents. Incoming L1 reviews and accepts. Shift Lead verifies completeness.',
+          when: 'Last 30 minutes of every shift. Cannot be skipped or abbreviated.',
+          where: 'Handover template in Ticketing System, supplemented by verbal briefing.',
+          how: 'Review all open tickets → Document current state → List pending actions → Note patterns → Brief incoming analyst → Confirm understanding.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can run a full shift. Now understand SOC performance metrics.',
+        operationalOutcome: 'Execute a shift handover with zero information loss.'
+      },
+      {
+        stepNumber: 4, title: 'KPI Analysis', description: 'Analyze SOC performance metrics',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'Review the GRC Dashboard and calculate: MTTD (Mean Time to Detect), MTTR (Mean Time to Respond), False Positive Rate, and SLA Compliance. Your MTTR is 45 min for Critical alerts (target: 15 min). What actions would you recommend to improve it?',
+        context5W1H: {
+          what: 'SOC KPIs: MTTD, MTTR, false positive rate, SLA compliance, escalation accuracy, and analyst throughput.',
+          why: 'Without metrics, you cannot improve. KPIs identify bottlenecks, training gaps, and tool deficiencies.',
+          who: 'SOC Manager tracks KPIs. L1 contributes data through documented triage. Leadership uses KPIs for budget justification.',
+          when: 'Reviewed weekly/monthly. Analysts should understand how their work impacts KPIs daily.',
+          where: 'GRC Dashboard, SOC performance reports.',
+          how: 'Collect metrics → Calculate KPIs → Compare to benchmarks → Identify gaps → Recommend improvements.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You understand SOC governance. Module 11: the core L1 decision — TRIAGE.',
+        operationalOutcome: 'Analyze SOC KPIs and identify actionable improvement opportunities.'
+      }
+    ]
+  },
+  11: {
+    moduleId: 11, moduleTitle: 'Alert Triage & Classification',
+    narrative: 'THIS IS IT — the defining SOC L1 skill. You have all the knowledge (Modules 1-10). Now apply it systematically: validate alerts, classify true vs false positives, assign severity, and make the escalate-or-close decision with DOCUMENTED REASONING.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Triage Methodology', description: 'Apply the OODA loop to validate alerts',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Apply OODA (Observe-Orient-Decide-Act) to 3 alerts: 1) Failed login from internal IP, 2) Outbound connection to suspicious domain, 3) New scheduled task on server. For each, document what you Observed, how you Oriented (context), your Decision, and your Action.',
+        context5W1H: {
+          what: 'Systematic triage methodology (OODA loop): Observe the alert, Orient with context, Decide (TP/FP/escalate), Act on the decision.',
+          why: 'Without a methodology, triage is inconsistent. The OODA loop ensures every alert gets the same rigorous analysis.',
+          who: 'L1 applies the methodology to every alert. SOC Manager audits consistency. Training reinforces the framework.',
+          when: 'Every single alert, every single shift. No exceptions.',
+          where: 'SIEM alert queue, using all available context from CMDB, threat intel, and previous alerts.',
+          how: 'Observe → Read alert details. Orient → Add context (asset, owner, baseline). Decide → TP, FP, or escalate. Act → Document and execute.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You have the methodology. Now classify alerts accurately.',
+        operationalOutcome: 'Apply systematic triage methodology to every alert without skipping steps.'
+      },
+      {
+        stepNumber: 2, title: 'Classification Drill', description: 'Categorize alerts by severity and type',
+        labId: null, simulator: 'cia-classifier',
+        challenge: 'Classify 8 alerts: assign CIA category (C/I/A), severity (Critical/High/Medium/Low), and category (malware, phishing, unauthorized access, DDoS, insider threat). Justify each classification decision.',
+        context5W1H: {
+          what: 'Alert classification by CIA impact, severity tier, and threat category to enable proper prioritization and routing.',
+          why: 'Wrong classification = wrong priority = wrong response. A data breach classified as Low severity gets delayed investigation.',
+          who: 'L1 performs initial classification. L2 may reclassify during deeper investigation.',
+          when: 'During triage, immediately after confirming the alert is not a duplicate.',
+          where: 'CIA Classifier tool, alert classification fields in ticketing system.',
+          how: 'Assess CIA impact → Determine severity based on asset criticality and scope → Assign threat category → Document reasoning.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You can classify. Now make the hardest decision: is it real or not?',
+        operationalOutcome: 'Classify any alert by CIA impact, severity, and category with documented justification.'
+      },
+      {
+        stepNumber: 3, title: 'True Positive vs False Positive', description: 'Make accurate TP/FP determinations',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Investigate 5 alerts and determine TP or FP: 1) "Malware detected" on file server (it was the antivirus scanning itself), 2) "Brute force" from a load balancer IP, 3) "Data exfiltration" from backup server to cloud backup, 4) "Suspicious PowerShell" on a dev workstation, 5) "Foreign IP login" from a VPN gateway. Document evidence for each determination.',
+        context5W1H: {
+          what: 'Evidence-based determination of whether an alert represents a real threat (True Positive) or benign activity (False Positive).',
+          why: 'This is THE core L1 decision. Wrong TP classification wastes L2 time. Wrong FP classification means a missed attack.',
+          who: 'L1 makes the initial determination. L2 validates escalated TPs. SOC Manager audits FP closures.',
+          when: 'Every alert requires a TP/FP determination before closure or escalation.',
+          where: 'SIEM investigation panel with access to asset inventory, threat intel, and historical alerts.',
+          how: 'Gather evidence → Check context → Verify against baseline → Assess threat intel → Make determination → DOCUMENT reasoning.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can determine TP/FP. Now practice the escalation decision.',
+        operationalOutcome: 'Make accurate TP/FP determinations with documented evidence and reasoning.'
+      },
+      {
+        stepNumber: 4, title: 'Escalation Decision Making', description: 'Practice escalation with justification',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'For 4 confirmed true positive alerts, decide: 1) Do you escalate or handle at L1? 2) To whom do you escalate (L2, IR, SOC Manager)? 3) What information do you include in the escalation? Write complete escalation notes for 2 of them.',
+        context5W1H: {
+          what: 'Decision framework for when to escalate, to whom, and what context to provide for seamless handoff.',
+          why: 'Under-escalation misses threats. Over-escalation wastes L2 capacity. Proper escalation requires judgment.',
+          who: 'L1 decides escalation. L2 receives with full context. SOC Manager tracks escalation quality.',
+          when: 'After confirming TP and assessing that the alert exceeds L1 scope or authority.',
+          where: 'Ticketing System escalation workflow, SOC communication channel.',
+          how: 'Assess scope → Check L1 authority → Determine correct escalation target → Document all evidence and analysis → Execute handoff.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You can triage, classify, and escalate. Now handle a full queue under pressure.',
+        operationalOutcome: 'Make accurate escalation decisions with professional-quality handoff documentation.'
+      },
+      {
+        stepNumber: 5, title: 'Queue Under Pressure', description: 'Handle multiple alerts with competing SLAs',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'You receive 10 alerts simultaneously during a busy shift. 2 are Critical, 3 are High, 5 are Medium. Triage ALL 10 within their SLA windows. For each, provide: classification, TP/FP determination, and action taken. Track your time per alert.',
+        context5W1H: {
+          what: 'Multi-alert triage under time pressure — the realistic operating condition of a SOC L1 analyst.',
+          why: 'Shifts are never calm. The ability to maintain quality under volume pressure is what separates trained analysts from overwhelmed ones.',
+          who: 'YOU proving you can handle production-level alert volume without quality degradation.',
+          when: 'Every shift — this is your normal operating condition.',
+          where: 'Investigation Lab simulating a realistic alert queue.',
+          how: 'Prioritize by severity → Work Critical first → Triage efficiently → Document consistently → Monitor SLA timers → Never skip steps.'
+        },
+        prerequisiteSteps: [1, 2, 3, 4], connectionNarrative: 'You can triage at production speed. Module 12: endpoint containment when things go wrong.',
+        operationalOutcome: 'Maintain triage quality under production-level alert volume and time pressure.'
+      }
+    ]
+  },
+  12: {
+    moduleId: 12, moduleTitle: 'Endpoint Containment & EDR',
+    narrative: 'You can triage and escalate (Module 11). Now learn what happens AFTER escalation — endpoint containment. When a compromise is confirmed, YOU may need to execute the initial containment while L2/IR coordinates the response.',
+    steps: [
+      {
+        stepNumber: 1, title: 'EDR Investigation', description: 'Navigate EDR for active investigation',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'Open the EDR Console and investigate host APEX-FIN-WS05: 1) Find all running processes, 2) Check network connections, 3) Review recent file modifications, 4) Identify the most recent user login. Document the host\'s current state.',
+        context5W1H: {
+          what: 'EDR (Endpoint Detection and Response) console providing real-time visibility into endpoint processes, files, network connections, and user activity.',
+          why: 'EDR gives you ground truth — what is ACTUALLY happening on the endpoint, beyond what logs and SIEM show.',
+          who: 'L1 performs initial EDR investigation. L2 conducts deep analysis. IR executes containment actions through EDR.',
+          when: 'When investigating endpoint alerts, confirming compromise, or preparing for containment.',
+          where: 'EDR Investigation Console with agent deployed on all managed endpoints.',
+          how: 'Connect to host → Review process tree → Check network activity → Examine file changes → Assess user context → Document findings.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can investigate endpoints. Now analyze process trees for compromise.',
+        operationalOutcome: 'Navigate EDR interface and document endpoint state for investigation.'
+      },
+      {
+        stepNumber: 2, title: 'Process Tree Analysis', description: 'Read process parent-child relationships',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'Analyze this process chain: explorer.exe → outlook.exe → cmd.exe → powershell.exe → certutil.exe (downloading from external URL). At which point does the chain become suspicious? What is the likely attack technique?',
+        context5W1H: {
+          what: 'Process parent-child relationships showing how processes were spawned and their execution context.',
+          why: 'Legitimate software has predictable process trees. Attacks create unusual chains (Word spawning PowerShell, etc.).',
+          who: 'L1 identifies suspicious chains. L2 performs deep behavioral analysis. Detection engineers create process chain rules.',
+          when: 'During endpoint alert investigation involving process execution.',
+          where: 'EDR process tree visualization.',
+          how: 'View process tree → Check each parent-child relationship → Identify unexpected transitions → Research suspicious processes → Document chain.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You can read process trees. Now build incident timelines.',
+        operationalOutcome: 'Identify malicious process chains from parent-child relationship analysis.'
+      },
+      {
+        stepNumber: 3, title: 'Timeline Reconstruction', description: 'Build incident timeline from endpoint data',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'Reconstruct the incident timeline: Email received (09:15) → Attachment opened (09:17) → Macro executed (09:17) → PowerShell downloaded payload (09:18) → Scheduled task created (09:19) → Outbound C2 connection (09:20). Map each event to its MITRE ATT&CK stage.',
+        context5W1H: {
+          what: 'Chronological reconstruction of attack activity from endpoint telemetry to understand scope and sequence.',
+          why: 'Timelines answer WHEN and HOW the attack progressed. Without a timeline, you cannot scope impact or plan containment.',
+          who: 'L1/L2 builds timelines during investigation. IR uses them for containment planning. Post-incident review requires complete timelines.',
+          when: 'After confirming compromise, before executing containment.',
+          where: 'EDR timeline view, SIEM event correlation.',
+          how: 'Collect events → Sort chronologically → Map to ATT&CK stages → Identify gaps → Fill with additional evidence → Document.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You have the timeline. Now make the containment decision.',
+        operationalOutcome: 'Reconstruct incident timelines and map events to ATT&CK stages.'
+      },
+      {
+        stepNumber: 4, title: 'Containment Decision', description: 'Execute containment with business impact justification',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'The compromised host is the Finance department file server containing payroll data. Options: 1) Full network isolation (stops attack but halts payroll), 2) Selective blocking (block C2 IP only), 3) Monitor only (gather more evidence). Choose your action and justify the business impact trade-off.',
+        context5W1H: {
+          what: 'Containment actions: network isolation, process termination, account lockout, selective blocking — each with different effectiveness and business impact.',
+          why: 'Containment stops the attack but may disrupt business. The decision requires balancing security urgency against operational impact.',
+          who: 'L1 may execute immediate containment for Critical severity. L2/IR lead containment for complex incidents. SOC Manager approves business-impacting actions.',
+          when: 'After confirming compromise and scoping impact — containment is time-sensitive.',
+          where: 'EDR containment controls, firewall rules, Active Directory, Investigation Lab.',
+          how: 'Assess threat severity → Evaluate containment options → Calculate business impact → Get approval if needed → Execute → Document.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You can contain threats. Module 13: using intelligence to PREDICT and PREVENT.',
+        operationalOutcome: 'Make and justify containment decisions balancing security and business impact.'
+      }
+    ]
+  },
+  13: {
+    moduleId: 13, moduleTitle: 'Threat Intelligence & MITRE',
+    narrative: 'You can detect, triage, and contain (Modules 7-12). Now add INTELLIGENCE — enriching investigations with IOCs, mapping to MITRE ATT&CK, and using adversary knowledge to improve detection.',
+    steps: [
+      {
+        stepNumber: 1, title: 'IOC Enrichment', description: 'Enrich alerts with threat intelligence',
+        labId: null, simulator: 'threat-intel-sim',
+        challenge: 'An alert contains IP 185.220.101.45 and domain evil-update[.]com. Use the Threat Intelligence Feed to: 1) Check reputation of both IOCs, 2) Find associated malware families, 3) Identify the threat actor group. How does this change your triage decision?',
+        context5W1H: {
+          what: 'Indicators of Compromise (IOCs): IP addresses, domains, file hashes, URLs linked to known threats in threat intelligence databases.',
+          why: 'IOC enrichment transforms a generic alert into a contextualized threat. Knowing the IOC is linked to APT28 changes everything.',
+          who: 'L1 performs basic IOC lookups. Threat intel analysts curate feeds. Detection engineers create IOC-based rules.',
+          when: 'During triage of any alert containing network or file artifacts.',
+          where: 'Threat Intelligence Feed, VirusTotal, AbuseIPDB, MISP, commercial threat intel platforms.',
+          how: 'Extract IOCs from alert → Query threat intel sources → Assess confidence level → Apply context to triage decision.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can enrich with IOCs. Now map observed behaviors to ATT&CK.',
+        operationalOutcome: 'Enrich any alert with threat intelligence and adjust triage based on findings.'
+      },
+      {
+        stepNumber: 2, title: 'ATT&CK Mapping', description: 'Map observed techniques to MITRE ATT&CK',
+        labId: null, simulator: 'attack-chain',
+        challenge: 'An investigation reveals: phishing email (T1566), macro execution (T1204), PowerShell download (T1059.001), scheduled task persistence (T1053.005), and credential dumping (T1003). Map the full chain on the ATT&CK Simulator and identify detection gaps.',
+        context5W1H: {
+          what: 'MITRE ATT&CK framework mapping adversary tactics and techniques to a structured knowledge base.',
+          why: 'ATT&CK provides common language for threats. Mapping tells you where you ARE in the attack chain and what comes NEXT.',
+          who: 'L1 maps basic techniques. L2/Threat hunters use ATT&CK for hunting hypotheses. Detection engineers measure ATT&CK coverage.',
+          when: 'During investigation and post-incident review. Also used in detection gap analysis.',
+          where: 'Attack Chain Simulator, MITRE ATT&CK Navigator.',
+          how: 'Identify observed behaviors → Map to ATT&CK techniques → Identify the tactic stage → Predict next techniques → Check detection coverage.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You can map attacks. Now identify coverage gaps in detection.',
+        operationalOutcome: 'Map any observed attack to ATT&CK techniques and identify the current attack stage.'
+      },
+      {
+        stepNumber: 3, title: 'Detection Coverage Analysis', description: 'Identify gaps using ATT&CK coverage matrix',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Using the SIEM, check which ATT&CK techniques have active detection rules: Initial Access, Execution, Persistence, Privilege Escalation, Lateral Movement, and Exfiltration. Identify 3 techniques with NO detection rules and recommend how to detect them.',
+        context5W1H: {
+          what: 'ATT&CK coverage matrix showing which adversary techniques are detected by existing SIEM rules and which have gaps.',
+          why: 'Undetected techniques are blind spots. Coverage analysis prioritizes detection engineering efforts.',
+          who: 'Detection engineers own coverage improvement. L1 contributes by identifying observed but undetected techniques.',
+          when: 'Quarterly detection reviews and after post-incident reviews reveal missed techniques.',
+          where: 'SIEM rule inventory mapped to ATT&CK techniques.',
+          how: 'Map existing rules to ATT&CK → Identify techniques without rules → Prioritize by threat likelihood → Recommend detection logic.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You understand intelligence-driven detection. Module 14: the full INCIDENT RESPONSE lifecycle.',
+        operationalOutcome: 'Identify detection coverage gaps and recommend improvements using ATT&CK mapping.'
+      }
+    ]
+  },
+  14: {
+    moduleId: 14, moduleTitle: 'Incident Response Lifecycle',
+    narrative: 'Detection and triage are done (Modules 7-13). When an alert becomes an INCIDENT, the response lifecycle begins. Master containment, evidence preservation, communication, and post-incident review — with consequences for every decision.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Incident Declaration', description: 'Determine when an alert becomes an incident',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'You have 3 related alerts: failed login attempts, successful login from suspicious IP, and data download from sensitive share. At what point do these individual alerts become an "incident"? Document your incident declaration with justification.',
+        context5W1H: {
+          what: 'The decision to declare an incident based on alert correlation, scope assessment, and impact determination.',
+          why: 'Incident declaration triggers formal response procedures, stakeholder notification, and resource allocation.',
+          who: 'L1 recommends declaration. SOC Manager or Incident Commander formally declares. Stakeholders are notified per the communication plan.',
+          when: 'When correlated evidence confirms active compromise, data breach, or service disruption beyond normal alert scope.',
+          where: 'SIEM correlation view, incident management system.',
+          how: 'Correlate related alerts → Assess scope → Determine if thresholds are met → Document evidence → Recommend/declare incident.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'Incident declared. Now execute containment.',
+        operationalOutcome: 'Determine when correlated alerts warrant incident declaration with proper documentation.'
+      },
+      {
+        stepNumber: 2, title: 'Containment Execution', description: 'Select and execute containment strategy',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'Active incident: attacker has compromised 3 workstations and is moving toward the database server. Choose your containment strategy: 1) Isolate all 3 workstations, 2) Block the attacker\'s lateral movement path, 3) Isolate the database server preemptively. Execute your choice and document why.',
+        context5W1H: {
+          what: 'Containment strategies during active incidents: full isolation, selective blocking, account lockout, and network segmentation changes.',
+          why: 'Containment stops the bleeding. Every minute of delay expands the blast radius.',
+          who: 'IR team leads containment. L1/L2 may execute immediate actions under IR guidance. SOC Manager approves business-impacting containment.',
+          when: 'Immediately after incident declaration. Speed is critical.',
+          where: 'EDR Console for endpoint isolation, firewall for network blocking, Active Directory for account actions.',
+          how: 'Assess scope → Choose least-disruptive effective containment → Execute → Verify containment success → Document.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'Contained. Now preserve evidence before it disappears.',
+        operationalOutcome: 'Execute containment actions during active incidents with speed and accuracy.'
+      },
+      {
+        stepNumber: 3, title: 'Evidence Preservation', description: 'Collect and preserve digital evidence',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'The incident involves a compromised server. Preserve evidence: 1) Memory dump before reboot, 2) Disk image of affected systems, 3) Network capture of C2 traffic, 4) Authentication logs for the incident window. Document chain of custody for each.',
+        context5W1H: {
+          what: 'Forensic evidence collection: memory dumps, disk images, log exports, network captures — with chain of custody documentation.',
+          why: 'Evidence not properly preserved is inadmissible. CERT-In and DPDP Act require verifiable evidence for incident reporting.',
+          who: 'L1 initiates preservation by flagging critical evidence. Forensic analysts perform formal collection. Legal advises on requirements.',
+          when: 'During and immediately after containment. Evidence degrades over time — especially volatile memory.',
+          where: 'Investigation Lab, forensic workstation, write-once evidence storage.',
+          how: 'Identify critical evidence → Create forensic copies → Calculate hash values → Document chain of custody → Store securely.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'Evidence preserved. Now communicate to stakeholders.',
+        operationalOutcome: 'Collect and preserve digital evidence maintaining chain of custody.'
+      },
+      {
+        stepNumber: 4, title: 'Post-Incident Review', description: 'Complete lessons learned and improvement actions',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'The incident is resolved. Conduct a post-incident review: 1) What was the root cause? 2) What detection failed or was delayed? 3) Was containment effective? 4) What 3 improvements would prevent recurrence? Write a post-incident report.',
+        context5W1H: {
+          what: 'Structured post-incident review covering root cause analysis, response effectiveness, and improvement recommendations.',
+          why: 'Without lessons learned, the same incidents repeat. PIR drives detection improvement, process refinement, and training updates.',
+          who: 'SOC Manager leads PIR. All involved analysts participate. Recommendations go to detection engineering and management.',
+          when: 'Within 72 hours of incident closure. Findings must be documented while memory is fresh.',
+          where: 'GRC Dashboard for documentation, PIR meeting with all responders.',
+          how: 'Review timeline → Identify root cause → Assess response quality → Document gaps → Recommend improvements → Track implementation.'
+        },
+        prerequisiteSteps: [1, 2, 3], connectionNarrative: 'You completed the IR lifecycle. Module 15: automating response with SOAR.',
+        operationalOutcome: 'Conduct post-incident reviews that produce actionable improvement recommendations.'
+      }
+    ]
+  },
+  15: {
+    moduleId: 15, moduleTitle: 'Response Automation & SOAR',
+    narrative: 'You can respond manually (Module 14). Now learn AUTOMATION — SOAR playbooks that accelerate response while keeping humans in the loop for critical decisions.',
+    steps: [
+      {
+        stepNumber: 1, title: 'SOAR Platform Operations', description: 'Navigate SOAR for playbook execution',
+        labId: null, simulator: 'soar-sim',
+        challenge: 'Navigate the SOAR platform: 1) Find the active playbook library, 2) Locate the phishing response playbook, 3) Review its trigger conditions, 4) Identify all human decision gates. What happens if you skip a human gate?',
+        context5W1H: {
+          what: 'SOAR (Security Orchestration, Automation, and Response) platform for executing automated response playbooks with human oversight.',
+          why: 'Automation handles repetitive tasks at speed, freeing analysts for complex decisions. But poorly designed automation can cause outages.',
+          who: 'L1 monitors automated playbooks and intervenes at decision gates. SOAR engineers design playbooks. SOC Manager approves automation scope.',
+          when: 'When alerts trigger automated playbooks — analysts must understand and supervise the automation.',
+          where: 'SOAR Playbook Engine with integration to SIEM, EDR, firewall, and ticketing.',
+          how: 'Playbook triggers → Automated enrichment → Human decision gate → Automated containment → Verification → Documentation.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You can navigate SOAR. Now execute a playbook end-to-end.',
+        operationalOutcome: 'Navigate SOAR platform and understand playbook architecture.'
+      },
+      {
+        stepNumber: 2, title: 'Playbook Execution', description: 'Execute a response playbook for a phishing alert',
+        labId: null, simulator: 'soar-sim',
+        challenge: 'A phishing alert triggers the phishing response playbook. Monitor execution: 1) Automated email analysis (safe?), 2) URL reputation check (malicious?), 3) HUMAN GATE: Quarantine email for all recipients? Your decision. 4) Automated IOC blocking. Track each step.',
+        context5W1H: {
+          what: 'End-to-end playbook execution for a specific alert type, with automated steps and human intervention points.',
+          why: 'Playbooks ensure consistent response regardless of which analyst is on shift. They encode best practices into repeatable workflows.',
+          who: 'SOAR executes automated steps. L1 analyst handles human gates. SOAR engineer troubleshoots failures.',
+          when: 'When a matching alert triggers the playbook. Analyst must be ready to intervene within SLA.',
+          where: 'SOAR execution console showing real-time playbook progress.',
+          how: 'Alert triggers playbook → Monitor automated steps → Intervene at human gates → Verify actions → Confirm closure.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You executed a playbook. Now understand when automation FAILS.',
+        operationalOutcome: 'Execute SOAR playbooks and make informed decisions at human intervention gates.'
+      },
+      {
+        stepNumber: 3, title: 'Automation Risk Assessment', description: 'Identify when automation creates harm',
+        labId: null, simulator: 'soar-sim',
+        challenge: 'Review 3 automation failure scenarios: 1) Auto-block rule quarantined the CEO\'s email, 2) Auto-isolate blocked the ERP server during month-end close, 3) Auto-enrichment exceeded API rate limit during attack. For each, explain what went wrong and how to prevent it.',
+        context5W1H: {
+          what: 'Automation risk scenarios where automated response causes business disruption, false positive actions, or resource exhaustion.',
+          why: 'Automation without safeguards is dangerous. Auto-blocking a CEO\'s email or isolating a production server causes more damage than the original alert.',
+          who: 'L1 must recognize automation failures. SOAR engineers add safeguards. SOC Manager sets automation boundaries.',
+          when: 'During playbook review and when automation produces unexpected results.',
+          where: 'SOAR audit logs, automation failure reports.',
+          how: 'Review failure → Identify root cause → Assess business impact → Recommend safeguards (whitelists, approval gates, rate limits).'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You understand automation. Module 16: the COMPLIANCE framework that governs everything.',
+        operationalOutcome: 'Identify automation risks and recommend safeguards to prevent automation-caused harm.'
+      }
+    ]
+  },
+  16: {
+    moduleId: 16, moduleTitle: 'GRC & Compliance Alignment',
+    narrative: 'Every SOC action has compliance implications. CERT-In 6-hour reporting, DPDP Act breach notification, ISO 27001 evidence — you must know WHEN compliance obligations trigger and HOW to meet them.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Regulatory Awareness', description: 'Identify compliance obligations triggered by incidents',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'For 3 incident types, identify which regulations apply: 1) Customer data breach (DPDP Act + CERT-In), 2) Ransomware attack (CERT-In + IT Act), 3) Insider data theft (DPDP + IT Act + internal policy). What are the reporting deadlines for each?',
+        context5W1H: {
+          what: 'Indian regulatory framework: IT Act 2000, CERT-In 2022 (6-hour reporting), DPDP Act 2023, RBI guidelines, SEBI requirements.',
+          why: 'Non-compliance results in legal penalties, regulatory action, and organizational liability. SOC activities generate compliance evidence.',
+          who: 'L1 identifies regulatory triggers. GRC team manages compliance. Legal advises on obligations. CISO reports to regulators.',
+          when: 'When incidents involve personal data, critical infrastructure, or financial systems — compliance clocks start immediately.',
+          where: 'GRC Dashboard, regulatory reference library, compliance reporting system.',
+          how: 'Identify incident type → Check applicable regulations → Determine reporting deadlines → Initiate compliance workflow.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You know the regulations. Now meet the CERT-In 6-hour deadline.',
+        operationalOutcome: 'Identify all applicable regulatory obligations for any incident type.'
+      },
+      {
+        stepNumber: 2, title: 'CERT-In Reporting', description: 'Complete mandatory incident report within deadline',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'A confirmed data breach occurred at 14:00 IST. CERT-In requires reporting within 6 hours (by 20:00). Draft the CERT-In incident report including: incident type, affected systems, impact assessment, containment actions, and IOCs. Submit with 30 minutes to spare.',
+        context5W1H: {
+          what: 'CERT-In mandatory incident reporting format covering incident details, impact, response actions, and indicators of compromise.',
+          why: 'CERT-In 2022 directive mandates 6-hour reporting for cyber incidents. Failure to report results in legal consequences.',
+          who: 'SOC provides technical details. GRC formats the report. CISO or designated officer submits to CERT-In.',
+          when: 'Within 6 hours of incident detection for qualifying incidents.',
+          where: 'CERT-In reporting portal, GRC Dashboard for report generation.',
+          how: 'Gather incident data → Fill CERT-In template → Review for accuracy → Get approval → Submit within deadline.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'You can report to CERT-In. Now generate audit evidence from SOC operations.',
+        operationalOutcome: 'Complete CERT-In incident reports within the 6-hour mandatory window.'
+      },
+      {
+        stepNumber: 3, title: 'Audit Evidence Generation', description: 'Create audit-ready reports from SOC data',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'An ISO 27001 auditor requests evidence for: 1) Incident detection capability (show MTTD metrics), 2) Response procedures (show a completed IR record), 3) Continuous monitoring (show 30-day dashboard). Generate all three reports from the GRC Dashboard.',
+        context5W1H: {
+          what: 'Audit-ready evidence generated from SOC operations: metrics, incident records, process documentation, and monitoring dashboards.',
+          why: 'ISO 27001, SOC 2, and regulatory audits require evidence of operational security. SOC data IS the evidence.',
+          who: 'L1 operations generate raw data. SOC Manager compiles evidence. GRC team presents to auditors.',
+          when: 'During scheduled audits (annual), regulatory inspections, and customer due diligence assessments.',
+          where: 'GRC Dashboard evidence generator, SIEM reports, ticketing system records.',
+          how: 'Identify audit requirements → Extract relevant SOC data → Format per framework requirements → Verify accuracy → Submit.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You understand compliance. Module 17: handling MULTIPLE incidents simultaneously.',
+        operationalOutcome: 'Generate audit-ready evidence from SOC operational data for any compliance framework.'
+      }
+    ]
+  },
+  17: {
+    moduleId: 17, moduleTitle: 'Multi-Incident Stress Handling',
+    narrative: 'Real SOC shifts are CHAOS. Multiple incidents, competing priorities, stakeholder pressure, and SLA clocks running simultaneously. This module tests your ability to maintain quality when everything happens at once.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Phishing Campaign Response', description: 'Respond to organization-wide phishing under time pressure',
+        labId: null, simulator: 'soar-sim',
+        challenge: 'A phishing campaign targets 200 employees. 15 users clicked the link. 3 entered credentials. The attacker is using stolen credentials NOW. Execute the phishing response playbook while prioritizing the credential compromise. Track both workstreams.',
+        context5W1H: {
+          what: 'Large-scale phishing campaign requiring parallel response: email quarantine, user notification, credential reset, and active session termination.',
+          why: 'Phishing campaigns have a time-sensitive blast radius. Every minute more credentials are harvested and used.',
+          who: 'L1 coordinates initial response. SOAR automates email quarantine. IT resets credentials. SOC Manager communicates to leadership.',
+          when: 'When phishing alerts show campaign-level activity affecting multiple users.',
+          where: 'SOAR Playbook Engine for automated response, email security console, Active Directory for credential reset.',
+          how: 'Activate playbook → Quarantine emails → Identify clicked users → Reset compromised credentials → Terminate active sessions → Monitor for misuse.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'While handling phishing, a ransomware alert fires. Welcome to multi-incident.',
+        operationalOutcome: 'Execute phishing campaign response while managing multiple parallel workstreams.'
+      },
+      {
+        stepNumber: 2, title: 'Ransomware Containment', description: 'Detect and contain ransomware while managing other incidents',
+        labId: null, simulator: 'edr-sim',
+        challenge: 'WHILE the phishing response is active, EDR alerts show file encryption activity on 2 servers. This is ransomware. You must: 1) Isolate affected servers immediately, 2) Identify the encryption scope, 3) Check if backups are intact, 4) Continue managing the phishing response. Prioritize your actions.',
+        context5W1H: {
+          what: 'Concurrent incident handling: ransomware containment while managing an active phishing campaign response.',
+          why: 'The phishing campaign may be the ransomware delivery mechanism. Both must be handled simultaneously.',
+          who: 'L1 triages both. L2/IR may take ransomware. SOC Manager coordinates resources across incidents.',
+          when: 'When multiple high-severity incidents overlap — the most stressful SOC scenario.',
+          where: 'EDR Console for containment, SOAR for phishing, SIEM for correlation.',
+          how: 'Assess priority → Isolate ransomware immediately (higher severity) → Delegate phishing to SOAR automation → Monitor both → Communicate status.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'Two incidents running. Now a compliance trigger adds a third priority.',
+        operationalOutcome: 'Contain ransomware while maintaining response quality on concurrent incidents.'
+      },
+      {
+        stepNumber: 3, title: 'Multi-Incident Coordination', description: 'Coordinate response across multiple attack vectors',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'You now have: phishing (ongoing), ransomware (contained), and a CERT-In reporting deadline in 4 hours. Prioritize: 1) Complete the CERT-In report while delegating ongoing response, 2) Write incident updates for leadership, 3) Prepare evidence preservation for all incidents. Execute all three within time constraints.',
+        context5W1H: {
+          what: 'Coordinating multiple concurrent incidents with competing priorities, stakeholder demands, and compliance deadlines.',
+          why: 'Multi-incident scenarios test the limits of SOC operational discipline. Failure means dropped incidents, missed deadlines, and organizational harm.',
+          who: 'SOC Manager coordinates. L1/L2 analysts handle assigned tracks. IR manages escalated incidents.',
+          when: 'When operational reality exceeds single-incident response capacity.',
+          where: 'Investigation Lab coordinating all SOC tools and communication channels.',
+          how: 'Assign priorities → Delegate where possible → Automate where possible → Communicate status regularly → Document everything.'
+        },
+        prerequisiteSteps: [1, 2], connectionNarrative: 'You can handle chaos. Module 18: proving you can run a FULL SHIFT.',
+        operationalOutcome: 'Coordinate multiple concurrent incidents without dropping quality or missing deadlines.'
+      }
+    ]
+  },
+  18: {
+    moduleId: 18, moduleTitle: 'Full SOC Shift Execution',
+    narrative: 'This is your FINAL OPERATIONAL TEST. Execute a complete 8-hour SOC shift with production-level alert volume, escalations, stakeholder demands, shift handover, and documentation — proving you can operate as a professional SOC L1 analyst.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Full Shift Simulation', description: 'Complete 8-hour shift with realistic workload',
+        labId: null, simulator: 'siem-sim',
+        challenge: 'Execute a full SOC shift: Accept handover, triage 20+ alerts, handle 2 escalations, respond to SOC Manager inquiry about a VIP system, manage an SLA-critical ticket, and prepare your end-of-shift handover. Maintain documentation standards throughout.',
+        context5W1H: {
+          what: 'Complete SOC shift simulation: handover acceptance, alert triage, escalation handling, stakeholder communication, and shift closure.',
+          why: 'This is the ultimate readiness test. You must demonstrate sustained quality over an entire shift, not just one alert.',
+          who: 'YOU as a production SOC L1 analyst. SOC Manager monitors performance. Shift Lead evaluates handover quality.',
+          when: 'A continuous 8-hour (simulated) shift with realistic pacing and interruptions.',
+          where: 'SIEM Dashboard with full SOC toolset access.',
+          how: 'Accept handover → Review queue → Triage by priority → Handle escalations → Communicate → Document → Prepare handover → Debrief.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'You completed your shift. Module 19: benchmarking your readiness.',
+        operationalOutcome: 'Complete a full SOC shift maintaining quality, meeting SLAs, and executing professional handover.'
+      }
+    ]
+  },
+  19: {
+    moduleId: 19, moduleTitle: 'Analyst Readiness Benchmarking',
+    narrative: 'FINAL VALIDATION. Demonstrate your readiness across all SOC L1 competencies. Your performance is benchmarked against enterprise standards to produce your Analyst Readiness Score.',
+    steps: [
+      {
+        stepNumber: 1, title: 'Skills Assessment', description: 'Scenario-based practical assessment',
+        labId: null, simulator: 'investigation-lab',
+        challenge: 'Complete 5 assessment scenarios covering: 1) Alert triage (TP/FP determination), 2) Endpoint investigation (process analysis), 3) Network investigation (lateral movement detection), 4) Incident response (containment decision), 5) Compliance (CERT-In reporting). Each scored independently.',
+        context5W1H: {
+          what: 'Comprehensive skills assessment covering all SOC L1 competencies through realistic scenario-based evaluation.',
+          why: 'Assessment validates readiness for production SOC operations. It identifies strengths and gaps for continued development.',
+          who: 'YOU demonstrating mastery of all 18 modules of training.',
+          when: 'After completing all prerequisite modules. This is the capstone assessment.',
+          where: 'Investigation Lab with access to all SOC tools for comprehensive assessment.',
+          how: 'Complete each scenario independently → Document reasoning → Submit for scoring → Review feedback.'
+        },
+        prerequisiteSteps: [], connectionNarrative: 'Skills assessed. Now benchmark against enterprise standards.',
+        operationalOutcome: 'Demonstrate SOC L1 competency across all operational domains.'
+      },
+      {
+        stepNumber: 2, title: 'Benchmark Validation', description: 'Performance measured against SOC standards',
+        labId: null, simulator: 'vuln-scanner-sim',
+        challenge: 'Review your assessment results against enterprise benchmarks: Triage accuracy (target: 85%), MTTD (target: <5 min), MTTR (target: <15 min for Critical), FP identification rate (target: 90%), and documentation quality (target: 95%). Identify your gaps.',
+        context5W1H: {
+          what: 'Performance benchmarking against enterprise SOC L1 standards: accuracy, speed, quality, and consistency metrics.',
+          why: 'Benchmarking provides objective readiness measurement. It identifies whether you meet production-grade standards.',
+          who: 'Assessment system scores performance. SOC Manager reviews results. Training team addresses gaps.',
+          when: 'After completing all assessment scenarios.',
+          where: 'Benchmark Console with scoring dashboard.',
+          how: 'Review scores → Compare to benchmarks → Identify gaps → Create development plan → Validate improvement.'
+        },
+        prerequisiteSteps: [1], connectionNarrative: 'Your readiness score is calculated. You are SOC L1 validated.',
+        operationalOutcome: 'Achieve SOC L1 readiness benchmark scores and identify areas for continued development.'
       }
     ]
   }
