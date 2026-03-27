@@ -20,7 +20,17 @@ export type SimulatorComponentKey =
   | 'log-explorer'
   | 'cia-classifier'
   | 'risk-control'
-  | 'attack-chain';
+  | 'attack-chain'
+  | 'siem-sim'
+  | 'edr-sim'
+  | 'soar-sim'
+  | 'firewall-sim'
+  | 'grc-sim'
+  | 'ids-ips-sim'
+  | 'ticketing-sim'
+  | 'threat-intel-sim'
+  | 'network-analyzer-sim'
+  | 'vuln-scanner-sim';
 
 export interface ConnectedLabFlowStep {
   stepNumber: number;
