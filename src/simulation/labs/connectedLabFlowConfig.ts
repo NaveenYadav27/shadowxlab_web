@@ -1099,7 +1099,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'SOAR Platform Operations', description: 'Navigate SOAR for playbook execution',
         labId: null, simulator: 'soar-sim',
-        challenge: 'Navigate the SOAR platform: 1) Find the active playbook library, 2) Locate the phishing response playbook, 3) Review its trigger conditions, 4) Identify all human decision gates. What happens if you skip a human gate?',
+        challenge: 'Navigate the SOAR platform: 1) Find the active playbook library — identify all 8 playbooks (PB-001 through PB-008). 2) Locate PB-001 "Phishing Response" — it has 5 steps: Extract IOCs → Reputation Check → Block Sender → Search Mailboxes → Notify SOC. 3) Review its trigger condition ("Email Gateway Alert") and note that it has run 47 times with 3 failures. 4) Check PB-002 "Ransomware Containment" — it is currently RUNNING with step 4 "IR Lead Approval" awaiting approval. What happens if you skip this human gate?',
         context5W1H: {
           what: 'SOAR (Security Orchestration, Automation, and Response) platform for executing automated response playbooks with human oversight.',
           why: 'Automation handles repetitive tasks at speed, freeing analysts for complex decisions. But poorly designed automation can cause outages.',
