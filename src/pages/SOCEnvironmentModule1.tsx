@@ -57,7 +57,7 @@ const SOCEnvironmentModule1: React.FC = () => {
       case 'knowledge': return <KnowledgeBase5W1H />;
       case 'hands-on':
         if (activeLab) {
-          return <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} />;
+          return <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} onExit={() => setActiveLab(null)} />;
         }
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -142,7 +142,7 @@ const SOCEnvironmentModule1: React.FC = () => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
-                  <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+                  <button key={tab.id} onClick={() => { setActiveTab(tab.id); if (tab.id !== 'hands-on') setActiveLab(null); }}
                     className={cn('flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap',
                       isActive ? 'bg-primary/10 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground hover:bg-secondary/30')}>
                     <Icon className="w-4 h-4" />
