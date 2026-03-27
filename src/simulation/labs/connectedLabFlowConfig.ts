@@ -570,7 +570,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Login Pattern Analysis', description: 'Detect brute force, spray, and impossible travel',
         labId: null, simulator: 'siem-sim',
-        challenge: 'In the SIEM, analyze authentication logs and identify: 1) Brute force pattern (50+ failures, same user), 2) Password spray (1 failure each, 50 different accounts), 3) Impossible travel (login from India, then US 30 minutes later). Document each.',
+        challenge: 'In the SIEM, analyze authentication logs and identify: 1) Brute force pattern — find the svc_backup account with 5 failed attempts in 30 seconds (LOG-002). 2) Suspicious external login — locate the VPN connection from Brazil for a user normally in India (LOG-012). 3) Tor exit node connection — find the blocked inbound connection from 203.0.113.45 (LOG-001). For each, document the indicators and classify the attack type.',
         context5W1H: {
           what: 'Authentication patterns that indicate attack: brute force, password spray, credential stuffing, and impossible travel scenarios.',
           why: 'Individual failed logins are noise. PATTERNS reveal attacks. 50 failures in 1 minute = brute force. Same password across 50 accounts = spray.',
