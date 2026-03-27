@@ -1033,7 +1033,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Incident Declaration', description: 'Determine when an alert becomes an incident',
         labId: null, simulator: 'siem-sim',
-        challenge: 'You have 3 related alerts: failed login attempts, successful login from suspicious IP, and data download from sensitive share. At what point do these individual alerts become an "incident"? Document your incident declaration with justification.',
+        challenge: 'You have 3 related SIEM alerts that form a pattern: LOG-002 (failed login attempts for svc_backup — 5 in 30 seconds), LOG-012 (VPN login from Brazil for a.kumar — impossible travel), and LOG-010 (S3 bucket ACL changed to public-read by dev-intern). At what point do these individual alerts become an "incident"? Are they related or independent? Document your incident declaration with evidence from each log entry.',
         context5W1H: {
           what: 'The decision to declare an incident based on alert correlation, scope assessment, and impact determination.',
           why: 'Incident declaration triggers formal response procedures, stakeholder notification, and resource allocation.',
