@@ -57,7 +57,7 @@ const SOCEnvironmentModule1: React.FC = () => {
       case 'knowledge': return <KnowledgeBase5W1H />;
       case 'hands-on':
         if (activeLab) {
-          return <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} />;
+          return <LabEngine lab={activeLab} onComplete={() => setActiveLab(null)} onExit={() => setActiveLab(null)} />;
         }
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
