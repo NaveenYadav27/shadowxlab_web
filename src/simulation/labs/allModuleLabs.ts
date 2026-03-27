@@ -19,6 +19,7 @@ import {
 import { workdayLabDefinitions } from './workdayLabDefinitions';
 import { module7ExpandedLabs, module8ExpandedLabs, module9ExpandedLabs } from './socAdvancedLabs';
 import { module10ExpandedLabs, module11ExpandedLabs, module12ExpandedLabs, module13ExpandedLabs, module14ExpandedLabs, module15ExpandedLabs, module16ExpandedLabs, module17ExpandedLabs, module18ExpandedLabs, module19ExpandedLabs } from './socAdvancedLabsExtended';
+import { module1IRPLab } from './socModule1IRPLab';
 
 // Module 1: Companies, Data & SOC
 export const module1Labs: LabDefinition[] = [
@@ -2499,7 +2500,7 @@ import {
 // Export all labs combined (SOC 1-19, MSEC 201-220)
 export const allModuleLabs: Record<number, LabDefinition[]> = {
   // SOC Analyst Course (Modules 1-19)
-  1: [...module1Labs, ...module1AdditionalLabs],
+  1: [...module1Labs, ...module1AdditionalLabs, ...module1IRPLab],
   2: [...module2Labs, ...module2AdditionalLabs],
   3: [...module3Labs, ...module3AdditionalLabs],
   4: [...module4Labs, ...module4AdditionalLabs],
