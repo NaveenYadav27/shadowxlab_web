@@ -6,12 +6,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Monitor, ShieldAlert, GitBranch, Wifi, WifiOff,
   AlertTriangle, Clock, ChevronRight, ChevronDown, Lock,
-  Globe, History, Activity, Search, Shield
+  Globe, History, Activity, Search, Shield, FileText, BookOpen, Filter
 } from "lucide-react";
 import { edrEndpoints, edrAlerts, historicalInfections, containmentHistory, suspiciousGeoLogins } from "../data/edrData";
 import type { EDREndpoint, EDRProcess, EDRAlert } from "../types";
 import type { HistoricalInfection, ContainmentAction, SuspiciousGeoLogin } from "../data/edrData";
 import { Alert5W1HPanel } from "./Alert5W1HPanel";
+import { WINDOWS_EVENT_LOGS, WINDOWS_EVENT_LOG_REFERENCE, EVENT_ID_CATEGORIES, type WindowsEventLogEntry } from "../data/windowsEventLogData";
 
 const statusIcon: Record<string, { icon: typeof Monitor; color: string }> = {
   online: { icon: Wifi, color: 'text-success' },
