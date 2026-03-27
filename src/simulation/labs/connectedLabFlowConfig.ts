@@ -865,7 +865,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'True Positive vs False Positive', description: 'Make accurate TP/FP determinations',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Investigate 5 alerts and determine TP or FP: 1) "Malware detected" on file server (it was the antivirus scanning itself), 2) "Brute force" from a load balancer IP, 3) "Data exfiltration" from backup server to cloud backup, 4) "Suspicious PowerShell" on a dev workstation, 5) "Foreign IP login" from a VPN gateway. Document evidence for each determination.',
+        challenge: 'Investigate 5 actual SIEM alerts and determine TP or FP: 1) LOG-N05: "Windows Update service started" on WKS-SALES-02 (wuauclt.exe from System32 — is this normal?), 2) LOG-N09: "Failed login - mistyped password" for r.sharma on WKS-SALES-05 (single failure, no pattern), 3) LOG-003: "PowerShell encoded command execution" on WKS-FINANCE-03 by john.doe (Base64 encoded payload with network callback), 4) LOG-N10: "Reddit access during lunch break" by v.mehta (policy violation vs threat?), 5) LOG-012: "VPN login from unusual geolocation (Brazil)" for a.kumar normally in India. Document evidence for each TP/FP determination.',
         context5W1H: {
           what: 'Evidence-based determination of whether an alert represents a real threat (True Positive) or benign activity (False Positive).',
           why: 'This is THE core L1 decision. Wrong TP classification wastes L2 time. Wrong FP classification means a missed attack.',
