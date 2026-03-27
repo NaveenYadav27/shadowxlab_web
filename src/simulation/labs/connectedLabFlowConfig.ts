@@ -667,7 +667,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'Data Exfiltration Detection', description: 'Identify data leaving the network',
         labId: null, simulator: 'network-analyzer-sim',
-        challenge: 'Investigate: 1) Large outbound data transfer to cloud storage at 2 AM, 2) Encrypted connection to unknown external IP with 10GB transfer, 3) DNS queries with unusually large TXT responses. Which is legitimate and which is exfiltration?',
+        challenge: 'Investigate these actual exfiltration indicators from the Network Analyzer: 1) NF-001: 2.5MB HTTPS transfer from 10.0.2.100 to 45.33.32.156 (Unknown application, high risk) — compare with NF-005: 567KB to GitHub from 10.0.3.88 (known application, no risk). Which is exfiltration? 2) NF-006: 847MB Local I/O on 10.0.2.55 in 45 seconds — this is the ransomware encrypting files. Is data leaving the network or being destroyed in place? 3) PKT-005: DNS query for update-service-cdn.xyz — cross-reference with threat intel IOC ioc-002 (tagged as "c2, exfiltration, fast-flux"). Document the full exfiltration chain: staged data → DNS resolution → HTTPS POST.',
         context5W1H: {
           what: 'Patterns indicating unauthorized data transfer: unusual volume, timing, destination, protocol abuse, and encryption to unknown endpoints.',
           why: 'Data exfiltration is often the attacker\'s objective. Detecting it is the last chance to prevent a data breach.',
