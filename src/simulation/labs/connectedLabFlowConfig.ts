@@ -584,8 +584,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 4, title: 'Privilege Escalation Detection', description: 'Identify unauthorized privilege changes in logs',
-        labId: null, simulator: 'edr-sim',
-        challenge: 'Investigate EDR alerts for: user added to Domain Admins group at 2 AM, service account running PowerShell, and scheduled task created by a non-admin. For each, assess if it is authorized or malicious.',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'event-logs' },
+        challenge: 'Investigate Windows Event Logs for privilege escalation indicators: 1) Find the service account added to Remote Desktop Users at 2:55 AM (Event 4732). 2) Identify the encoded PowerShell execution by SYSTEM (Event 4688). 3) Find the backdoor account "svc_update" created and added to Domain Admins. For each, determine if it is authorized or malicious and explain your reasoning.',
         context5W1H: {
           what: 'Privilege escalation through group membership changes, token manipulation, UAC bypass, or exploitation of misconfigured services.',
           why: 'Privilege escalation is a critical ATT&CK stage. Stopping it prevents lateral movement and data access.',
