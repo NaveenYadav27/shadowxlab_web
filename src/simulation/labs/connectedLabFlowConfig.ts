@@ -10,15 +10,29 @@ export interface LabFlowStep5W1H {
   how: string;
 }
 
+export type SimulatorComponentKey =
+  | 'asset-inventory'
+  | 'business-impact'
+  | 'soc-roles'
+  | 'data-classification'
+  | 'investigation-lab'
+  | 'endpoint-explorer'
+  | 'log-explorer'
+  | 'cia-classifier'
+  | 'risk-control'
+  | 'attack-chain';
+
 export interface ConnectedLabFlowStep {
   stepNumber: number;
   title: string;
   description: string;
   labId: string | null; // null = lab not yet built
+  simulator: SimulatorComponentKey | null; // which live simulator to embed
   context5W1H: LabFlowStep5W1H;
   prerequisiteSteps: number[]; // which steps must be completed first
   connectionNarrative: string; // how this step connects to the next
   operationalOutcome: string; // what the student can DO after this step
+  challenge?: string; // hands-on challenge prompt for the simulator
 }
 
 export interface ModuleLabFlowConfig {
