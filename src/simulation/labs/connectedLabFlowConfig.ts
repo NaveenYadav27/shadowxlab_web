@@ -1287,8 +1287,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 2, title: 'Benchmark Validation', description: 'Performance measured against SOC standards',
-        labId: null, simulator: 'vuln-scanner-sim',
-        challenge: 'Review your assessment results against enterprise benchmarks: Triage accuracy (target: 85%), MTTD (target: <5 min), MTTR (target: <15 min for Critical), FP identification rate (target: 90%), and documentation quality (target: 95%). Identify your gaps.',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'Review your assessment results against enterprise benchmarks from the GRC Dashboard: Triage accuracy (target: 85%) — how many of the 12 SIEM logs did you correctly classify as TP vs FP? MTTD (target: <5 min) — could you have detected the FIN-WS-01 compromise faster by correlating LOG-003, LOG-004, and LOG-005? MTTR (target: <15 min for Critical) — GT-001 ransomware SLA deadline was 30 minutes, was PB-002 fast enough? FP identification rate (target: 90%) — did you correctly identify LOG-N01 through LOG-N11 as noise? Documentation quality (target: 95%) — review your investigation notes against GRC compliance controls. Identify your 3 biggest gaps.',
         context5W1H: {
           what: 'Performance benchmarking against enterprise SOC L1 standards: accuracy, speed, quality, and consistency metrics.',
           why: 'Benchmarking provides objective readiness measurement. It identifies whether you meet production-grade standards.',
