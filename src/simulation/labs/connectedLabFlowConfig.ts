@@ -1129,7 +1129,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Automation Risk Assessment', description: 'Identify when automation creates harm',
         labId: null, simulator: 'soar-sim',
-        challenge: 'Review 3 automation failure scenarios: 1) Auto-block rule quarantined the CEO\'s email, 2) Auto-isolate blocked the ERP server during month-end close, 3) Auto-enrichment exceeded API rate limit during attack. For each, explain what went wrong and how to prevent it.',
+        challenge: 'Review 3 actual automation scenarios from the SOAR cases: 1) CASE-002: PB-002 auto-isolated HR-LAP-01 and killed PID 7234 (ransomware) — but HR-LAP-01 was processing employee onboarding documents. Was immediate isolation justified? 2) PB-003 "Brute Force Lockdown" locked svc_backup account after 5 failed logins — but svc_backup runs nightly database backups. The backup failed that night. How would you add a safeguard? 3) CASE-005: PB-003 blocked 450 VPN login attempts from Tor exit nodes — but rate-limiting of the Threat Intel API caused a 2-minute delay in IP enrichment during the attack. For each, explain what went wrong and propose specific safeguards using the actual playbook step structure.',
         context5W1H: {
           what: 'Automation risk scenarios where automated response causes business disruption, false positive actions, or resource exhaustion.',
           why: 'Automation without safeguards is dangerous. Auto-blocking a CEO\'s email or isolating a production server causes more damage than the original alert.',
