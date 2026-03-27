@@ -1,6 +1,7 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
 import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey } from '@/simulation/labs/connectedLabFlowConfig';
 
 // Lazy-load simulator components
@@ -153,6 +154,16 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
 
   return (
     <div className="space-y-6">
+      {/* Back to curriculum */}
+      <div className="flex items-center">
+        <Link
+          to="/curriculum"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground hover:text-primary bg-secondary/20 hover:bg-primary/5 border border-border/40 hover:border-primary/20 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Curriculum
+        </Link>
+      </div>
       {/* Narrative intro */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
         <div className="flex items-start gap-3">
