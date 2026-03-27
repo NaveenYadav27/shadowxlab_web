@@ -916,7 +916,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'EDR Investigation', description: 'Navigate EDR for active investigation',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Open the EDR Console and investigate host APEX-FIN-WS05: 1) Find all running processes, 2) Check network connections, 3) Review recent file modifications, 4) Identify the most recent user login. Document the host\'s current state.',
+        challenge: 'Open the EDR Console and investigate host FIN-WS-01 (EP-001, 10.0.2.100, risk score 95, status: compromised): 1) Review the process tree — find powershell.exe (PID 4892) spawned by explorer.exe (PID 456), 2) Check its child processes: cmd.exe (PID 5120) running "whoami /all" and curl.exe (PID 5234) POSTing to update-service-cdn.xyz, 3) Note the user (john.doe) and department (Finance), 4) Check EDR alert EDR-001 (LOLBin — encoded PowerShell) and EDR-002 (Data Exfiltration via curl.exe). Document the host\'s current compromise state.',
         context5W1H: {
           what: 'EDR (Endpoint Detection and Response) console providing real-time visibility into endpoint processes, files, network connections, and user activity.',
           why: 'EDR gives you ground truth — what is ACTUALLY happening on the endpoint, beyond what logs and SIEM show.',
