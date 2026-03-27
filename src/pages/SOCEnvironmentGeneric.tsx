@@ -28,6 +28,8 @@ import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCM
 import { getLabsByModule } from '@/simulation/labs/labDefinitions';
 import { LabEngine } from '@/simulation/labs/LabEngine';
 import type { LabDefinition } from '@/simulation/labs/LabEngine';
+import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
+import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 
 // Lazy-load existing simulators
 import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
