@@ -38,6 +38,7 @@ export interface ConnectedLabFlowStep {
   description: string;
   labId: string | null;
   simulator: SimulatorComponentKey | null;
+  simulatorProps?: Record<string, string>;
   context5W1H: LabFlowStep5W1H;
   prerequisiteSteps: number[];
   connectionNarrative: string;
