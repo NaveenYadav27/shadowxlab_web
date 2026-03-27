@@ -25,6 +25,53 @@ interface LabEventTemplate {
 
 // Templates for generating SOC events from labs
 const LAB_EVENT_TEMPLATES: LabEventTemplate[] = [
+  // Module 1: IRP Lifecycle Labs (specific matcher)
+  {
+    labPattern: 'lab-m1-irp-.*|.*irp.*|.*incident-response.*',
+    modulePattern: [],
+    events: [
+      {
+        source: 'windows_event',
+        tool: 'siem',
+        eventType: 'Suspicious Correlated Alert',
+        severity: 'high',
+        description: 'Monitoring pipeline escalated suspicious endpoint + identity activity'
+      },
+      {
+        source: 'edr_telemetry',
+        tool: 'edr',
+        eventType: 'Endpoint Compromise Indicators',
+        severity: 'high',
+        description: 'Process tree + credential-access behavior detected on executive endpoint'
+      },
+      {
+        source: 'firewall',
+        tool: 'soar',
+        eventType: 'Containment Playbook Trigger',
+        severity: 'critical',
+        description: 'Automated containment workflow initiated for active incident'
+      }
+    ],
+    socView: {
+      significance: 'This lab is connected to the full IRP lifecycle: Monitoring → Detection → Analysis → Containment → Resolution → Reporting → RCA, with evidence observed across SIEM, EDR, and SOAR.',
+      analystActions: [
+        'Validate detection signals against endpoint telemetry and attack timeline',
+        'Escalate based on severity, scope, and role-specific action boundaries',
+        'Execute containment with evidence preservation and business impact awareness',
+        'Document reporting obligations and root-cause remediation actions'
+      ],
+      escalationTriggers: [
+        {
+          condition: 'Correlated endpoint compromise with credential access indicators',
+          fromRole: 'l1_analyst',
+          toRole: 'l2_analyst',
+          slaMinutes: 15,
+          priority: 'critical'
+        }
+      ]
+    }
+  },
+
   // Module 1: Business Impact Labs
   {
     labPattern: 'lab-m1-.*',

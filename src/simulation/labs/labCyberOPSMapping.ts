@@ -9,7 +9,9 @@ export type RoleLevel = 'soc_l1' | 'soc_l2' | 'soc_l3' | 'grc_analyst';
 
 export interface LabOperationalContext {
   primaryConsole: string;
+  primaryConsolePath?: string;
   secondaryConsole?: string;
+  secondaryConsolePath?: string;
   affectedMetric: string;
   businessSensitivity: 'Low' | 'Medium' | 'High' | 'Critical';
   roleContext: RoleLevel;
@@ -61,11 +63,33 @@ function getRoleForModule(moduleId: number): RoleLevel {
 
 // Business sensitivity by module tier
 function getSensitivity(moduleId: number): 'Low' | 'Medium' | 'High' | 'Critical' {
-  if (moduleId <= 6) return 'Medium';
   if (moduleId <= 9) return 'Medium';
-  if (moduleId <= 12) return 'High';
   if (moduleId <= 15) return 'High';
   return 'Critical';
+}
+
+function getConsolePath(consoleName?: string): string | undefined {
+  if (!consoleName) return undefined;
+
+  const key = consoleName.toLowerCase();
+
+  if (key.includes('grc')) return '/tool-explorer';
+  if (key.includes('risk posture')) return '/enterprise-ops';
+  if (key.includes('adversary') || key.includes('kill chain')) return '/cyberops';
+
+  if (
+    key.includes('command center') ||
+    key.includes('siem') ||
+    key.includes('edr') ||
+    key.includes('soar') ||
+    key.includes('intrusion') ||
+    key.includes('forensics') ||
+    key.includes('network')
+  ) {
+    return '/soc-tools';
+  }
+
+  return '/soc-tools';
 }
 
 /**
@@ -78,6 +102,7 @@ export function getLabOperationalContext(moduleId: number): LabOperationalContex
   if (!alignment) {
     return {
       primaryConsole: 'Enterprise Security Command Center',
+      primaryConsolePath: '/soc-tools',
       affectedMetric: 'Stability Score',
       businessSensitivity: 'Medium',
       roleContext: 'soc_l1',
@@ -87,7 +112,9 @@ export function getLabOperationalContext(moduleId: number): LabOperationalContex
 
   return {
     primaryConsole: alignment.consoles[0] || 'Command Center',
+    primaryConsolePath: getConsolePath(alignment.consoles[0]),
     secondaryConsole: alignment.consoles[1],
+    secondaryConsolePath: getConsolePath(alignment.consoles[1]),
     affectedMetric: alignment.metricImpact.map(m => m.metric).join(' & '),
     businessSensitivity: getSensitivity(moduleId),
     roleContext: role,
