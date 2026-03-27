@@ -1216,7 +1216,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Ransomware Containment', description: 'Detect and contain ransomware while managing other incidents',
         labId: null, simulator: 'edr-sim',
-        challenge: 'WHILE the phishing response is active, EDR alerts show file encryption activity on 2 servers. This is ransomware. You must: 1) Isolate affected servers immediately, 2) Identify the encryption scope, 3) Check if backups are intact, 4) Continue managing the phishing response. Prioritize your actions.',
+        challenge: 'WHILE the phishing response is active, EDR-003 alerts show file encryption activity on HR-LAP-01 (m.patel) — svchost_update.exe (PID 7234) has encrypted 847 files with .encrypted extension. SOAR PB-002 "Ransomware Containment" is already RUNNING: Step 1 (Isolate Endpoint: SUCCESS), Step 2 (Kill Process: SUCCESS), Step 3 (Memory Dump: IN PROGRESS), Step 4 (IR Lead Approval: AWAITING). You must: 1) Verify HR-LAP-01 isolation in EDR Console (EP-010, risk score 92). 2) Check if ransomware has spread — review NF-006 showing 847MB Local I/O on 10.0.2.55. 3) Verify backup integrity for HR data. 4) Continue managing the phishing response from Step 1. Prioritize your actions.',
         context5W1H: {
           what: 'Concurrent incident handling: ransomware containment while managing an active phishing campaign response.',
           why: 'The phishing campaign may be the ransomware delivery mechanism. Both must be handled simultaneously.',
