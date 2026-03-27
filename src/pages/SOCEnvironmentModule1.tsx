@@ -18,6 +18,23 @@ import { getLabsForModule } from '@/simulation/labs/allModuleLabs';
 import { LabEngine } from '@/simulation/labs/LabEngine';
 import type { LabDefinition } from '@/simulation/labs/LabEngine';
 
+const mod = modules[0]; // Module 1
+
+const overviewData: ModuleOverviewData = {
+  moduleNumber: 1,
+  title: mod.title,
+  subtitle: mod.subtitle,
+  description: mod.description,
+  duration: mod.duration,
+  labCount: mod.labs,
+  icon: Shield,
+  outcomes: mod.outcomes,
+  tools: mod.tools,
+  labFlow: mod.labFlow,
+  topics: mod.topics,
+  nextModule: { number: 2, title: modules[1].title },
+};
+
 const tabs = [
   { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
   { id: 'hands-on', label: 'Hands-On Labs', icon: FlaskConical, description: 'Interactive IRP & scenario labs' },
