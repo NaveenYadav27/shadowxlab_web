@@ -199,6 +199,10 @@ export const EDRSimulator = () => {
   const [showSuspiciousEvents, setShowSuspiciousEvents] = useState(false);
   const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
   const [showReference, setShowReference] = useState(false);
+  const [linuxLogFilter, setLinuxLogFilter] = useState<string>('all');
+  const [showSuspiciousLinux, setShowSuspiciousLinux] = useState(false);
+  const [expandedLinuxLog, setExpandedLinuxLog] = useState<string | null>(null);
+  const [showLinuxReference, setShowLinuxReference] = useState(false);
 
   const stabilityIndex = useEndpointStability(endpoints);
 
