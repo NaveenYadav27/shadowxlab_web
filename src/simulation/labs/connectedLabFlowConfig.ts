@@ -1114,7 +1114,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Playbook Execution', description: 'Execute a response playbook for a phishing alert',
         labId: null, simulator: 'soar-sim',
-        challenge: 'A phishing alert triggers the phishing response playbook. Monitor execution: 1) Automated email analysis (safe?), 2) URL reputation check (malicious?), 3) HUMAN GATE: Quarantine email for all recipients? Your decision. 4) Automated IOC blocking. Track each step.',
+        challenge: 'LOG-009 triggered PB-001 "Phishing Response" for the malicious email from hr-update@legit-corp.biz with salary_update.xlsm attachment. Monitor the actual playbook execution: Step 1 (Extract IOCs): found 2 URLs, 1 hash, 1 IP. Step 2 (Reputation Check): URL malicious 15/90, hash malicious 42/72 on VirusTotal. Step 3 (Block Sender): domain legit-corp.biz added to blocklist. Step 4 (Search Mailboxes): 3 recipients found, 1 opened. Step 5 (Notify SOC): alert posted to #soc-alerts. HUMAN GATE: Should you quarantine the email for all 3 recipients, knowing r.sharma already opened it? Your decision determines whether the attachment payload spreads further.',
         context5W1H: {
           what: 'End-to-end playbook execution for a specific alert type, with automated steps and human intervention points.',
           why: 'Playbooks ensure consistent response regardless of which analyst is on shift. They encode best practices into repeatable workflows.',
