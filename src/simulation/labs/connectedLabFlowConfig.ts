@@ -600,7 +600,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 5, title: 'Endpoint Investigation Scenario', description: 'Complete end-to-end endpoint log investigation',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Alert: Multiple failed logins (4625) followed by successful login (4624) on APEX-HR-WS03 at 1:47 AM from IP 203.0.113.45. Then: new user created (4720), added to admins (4732), and PowerShell launched. Investigate the full chain and write your escalation report.',
+        challenge: 'Alert: 47 failed logins (4625) from Tor exit node 185.220.101.34 targeting user r.kumar, followed by successful login (4624) on APEX-DC-01 using NTLM downgrade. Then: new account "svc_update" created (4720), added to Domain Admins (4732), and encoded PowerShell payload executed (4688). Investigate the full attack chain from the Windows Event Logs and Linux Auth logs, correlate with SIEM data, and write your escalation report with MITRE ATT&CK mapping.',
         context5W1H: {
           what: 'Complete endpoint investigation combining Windows events, auth patterns, privilege changes, and process execution into a coherent attack narrative.',
           why: 'Real investigations require connecting multiple log sources into a timeline. This is the core L1 skill for endpoint-based alerts.',
