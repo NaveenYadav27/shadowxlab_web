@@ -931,7 +931,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Process Tree Analysis', description: 'Read process parent-child relationships',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Analyze this process chain: explorer.exe → outlook.exe → cmd.exe → powershell.exe → certutil.exe (downloading from external URL). At which point does the chain become suspicious? What is the likely attack technique?',
+        challenge: 'Analyze the actual process chain on FIN-WS-01: System (PID 1) → smss.exe (PID 4) → explorer.exe (PID 456, user: john.doe) → powershell.exe (PID 4892, 45% CPU, 312MB RAM, SUSPICIOUS: encoded command + network callback + memory injection). PowerShell then spawned: cmd.exe (PID 5120, running "whoami /all" to %TEMP%\\info.txt) and curl.exe (PID 5234, POSTing to update-service-cdn.xyz). At which point does the chain become suspicious? Why is explorer.exe → powershell.exe with encoded arguments a red flag? What MITRE technique is T1059.001?',
         context5W1H: {
           what: 'Process parent-child relationships showing how processes were spawned and their execution context.',
           why: 'Legitimate software has predictable process trees. Attacks create unusual chains (Word spawning PowerShell, etc.).',
