@@ -189,7 +189,11 @@ const getProcessContext = (alert: EDRAlert): { what: string; whySuspicious: stri
   };
 };
 
-export const EDRSimulator = () => {
+interface EDRSimulatorProps {
+  defaultTab?: string;
+}
+
+export const EDRSimulator = ({ defaultTab }: EDRSimulatorProps = {}) => {
   const [selectedEndpoint, setSelectedEndpoint] = useState<EDREndpoint | null>(null);
   const [selectedAlert, setSelectedAlert] = useState<EDRAlert | null>(null);
   const [endpoints, setEndpoints] = useState(edrEndpoints);
