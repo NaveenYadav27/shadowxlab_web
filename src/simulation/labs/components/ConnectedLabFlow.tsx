@@ -1,6 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
-import { FlaskConical, ChevronDown, ChevronUp, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
+import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
 import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey } from '@/simulation/labs/connectedLabFlowConfig';
 
 // Lazy-load simulator components
