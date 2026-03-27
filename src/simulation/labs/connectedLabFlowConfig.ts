@@ -1252,7 +1252,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Full Shift Simulation', description: 'Complete 8-hour shift with realistic workload',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Execute a full SOC shift: Accept handover, triage 20+ alerts, handle 2 escalations, respond to SOC Manager inquiry about a VIP system, manage an SLA-critical ticket, and prepare your end-of-shift handover. Maintain documentation standards throughout.',
+        challenge: 'Execute a full SOC shift using the SIEM dashboard. Your queue contains all 12+ actual SIEM logs (LOG-001 through LOG-012 plus noise events LOG-N01 through LOG-N11). Accept handover noting CASE-001 and CASE-002 are in_progress. Triage the queue: identify the 3 critical events (LOG-003 PowerShell, LOG-008 SQL injection, LOG-009 phishing), 4 high events (LOG-001 Tor, LOG-004 exfiltration, LOG-009 email, LOG-010 cloud ACL), and distinguish them from noise (LOG-N01 through LOG-N11). Handle escalation for CASE-003 (SQL injection assigned to you as L1). Respond to a SOC Manager inquiry about executive laptop EXEC-LAP-01 (EP-060, offline since 06:30). Prepare end-of-shift handover documenting all open cases, SLA status, and noise patterns observed.',
         context5W1H: {
           what: 'Complete SOC shift simulation: handover acceptance, alert triage, escalation handling, stakeholder communication, and shift closure.',
           why: 'This is the ultimate readiness test. You must demonstrate sustained quality over an entire shift, not just one alert.',
