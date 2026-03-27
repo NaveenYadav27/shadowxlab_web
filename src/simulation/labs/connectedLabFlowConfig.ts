@@ -1150,7 +1150,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Regulatory Awareness', description: 'Identify compliance obligations triggered by incidents',
         labId: null, simulator: 'grc-sim',
-        challenge: 'For 3 incident types, identify which regulations apply: 1) Customer data breach (DPDP Act + CERT-In), 2) Ransomware attack (CERT-In + IT Act), 3) Insider data theft (DPDP + IT Act + internal policy). What are the reporting deadlines for each?',
+        challenge: 'For 3 actual incidents from the governance tickets, identify which regulations apply: 1) GT-001 "Ransomware encryption on HR workstation cluster" — involves employee PII (DPDP Act for personal data, CERT-In 6h for cyber incident, IT Act 2000 for system damage). SLA deadline is 08:48:35Z. 2) GT-002 "SQL injection campaign against web portal" — customer-facing application (CERT-In + IT Act + PCI DSS if payment data accessed). 3) CASE-004 "Insider Data Exfiltration Attempt" by s.nakamura via USB on FIN-WS-04 — finance data (DPDP Act + IT Act Section 43 + internal policy). What are the exact reporting deadlines for each?',
         context5W1H: {
           what: 'Indian regulatory framework: IT Act 2000, CERT-In 2022 (6-hour reporting), DPDP Act 2023, RBI guidelines, SEBI requirements.',
           why: 'Non-compliance results in legal penalties, regulatory action, and organizational liability. SOC activities generate compliance evidence.',
