@@ -621,7 +621,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Firewall Log Investigation', description: 'Analyze firewall allow/deny patterns for threats',
         labId: null, simulator: 'firewall-sim',
-        challenge: 'Review firewall logs and identify: 1) Port scan (sequential port probes from single IP), 2) Outbound connection to known-bad IP, 3) Unusual protocol on standard port (non-HTTP on port 80). Document each finding.',
+        simulatorProps: { defaultTab: 'traffic-logs' },
+        challenge: 'Review the Firewall Traffic Logs and identify these 3 threat patterns from actual data: 1) FT-001: Tor exit node 203.0.113.45 connection DROP — what rule blocked it? 2) FT-002: Large outbound transfer (2.5MB) from 10.0.2.100 to 45.33.32.156 on port 443 — is this legitimate HTTPS or C2 exfiltration? 3) FT-007: Internal SSH attempt from workstation subnet 10.0.2.55 to server 10.0.1.50 DENIED by segmentation rule FW-006 — why would a workstation attempt SSH to a server? Document each finding with rule ID and threat assessment.',
         context5W1H: {
           what: 'Firewall logs showing allow/deny decisions with source, destination, port, protocol, and action for every network connection.',
           why: 'Firewalls are the first line of defense. Their logs reveal reconnaissance, unauthorized access attempts, and policy violations.',
