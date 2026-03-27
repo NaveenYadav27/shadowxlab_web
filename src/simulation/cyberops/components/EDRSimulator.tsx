@@ -843,6 +843,138 @@ export const EDRSimulator = () => {
             })}
           </div>
         </TabsContent>
+
+        {/* EVENT LOGS TAB */}
+        <TabsContent value="event-logs" className="flex-1 overflow-auto px-4 pb-4">
+          {/* Reference Panel Toggle */}
+          <div className="mt-3 mb-3">
+            <button onClick={() => setShowReference(!showReference)} className={cn("flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all w-full", showReference ? "bg-primary/10 border-primary/30 text-primary" : "bg-secondary/20 border-border/30 text-muted-foreground hover:text-foreground")}>
+              <BookOpen className="w-3.5 h-3.5" />
+              Windows Event ID Reference Guide — {showReference ? 'Click to collapse' : 'Click to expand'}
+            </button>
+            {showReference && (
+              <div className="mt-2 space-y-2">
+                {WINDOWS_EVENT_LOG_REFERENCE.map(ref => (
+                  <div key={ref.eventId} className="p-3 rounded-lg bg-secondary/20 border border-border/30">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">{ref.eventId}</span>
+                        <span className="text-xs font-semibold text-foreground">{ref.name}</span>
+                      </div>
+                      <Badge variant="outline" className="text-[9px]">{ref.category}</Badge>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed mb-1">{ref.socRelevance}</p>
+                    <div className="text-[9px] font-mono text-primary/70">MITRE: {ref.mitre}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filters */}
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <div className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+              <select className="bg-secondary/30 border border-border/30 rounded text-xs px-2 py-1.5 text-foreground focus:outline-none" value={eventIdFilter} onChange={e => setEventIdFilter(e.target.value)}>
+                {EVENT_ID_CATEGORIES.map(cat => (
+                  <option key={cat.id} value={cat.id}>{cat.label}</option>
+                ))}
+              </select>
+            </div>
+            <button onClick={() => setShowSuspiciousEvents(!showSuspiciousEvents)} className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all", showSuspiciousEvents ? "bg-destructive/10 text-destructive border-destructive/30" : "text-muted-foreground border-border/30 hover:text-foreground")}>
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {showSuspiciousEvents ? 'Suspicious Only' : 'All Events'}
+            </button>
+            <span className="text-[10px] text-muted-foreground ml-auto">{filteredEventLogs.length} events shown • Source: APEX-DC-01 Security Log</span>
+          </div>
+
+          {/* Event Log Entries */}
+          <div className="space-y-2">
+            {filteredEventLogs.map(evt => {
+              const isExpanded = expandedEvent === evt.id;
+              const severityStyles: Record<string, string> = {
+                info: 'border-border/30 bg-card/50',
+                warning: 'border-warning/30 bg-warning/5',
+                error: 'border-orange-500/30 bg-orange-500/5',
+                critical: 'border-destructive/30 bg-destructive/5',
+              };
+              const eventIdColor: Record<number, string> = {
+                4624: 'bg-success/10 text-success border-success/30',
+                4625: 'bg-destructive/10 text-destructive border-destructive/30',
+                4688: 'bg-primary/10 text-primary border-primary/30',
+                4720: 'bg-warning/10 text-warning border-warning/30',
+                4732: 'bg-orange-500/10 text-orange-400 border-orange-500/30',
+              };
+
+              return (
+                <div key={evt.id} className={cn("rounded-lg border transition-all cursor-pointer", severityStyles[evt.severity])} onClick={() => setExpandedEvent(isExpanded ? null : evt.id)}>
+                  <div className="p-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        {evt.isSuspicious && <AlertTriangle className="w-3.5 h-3.5 text-destructive flex-shrink-0" />}
+                        <span className={cn("text-[10px] font-mono font-bold px-2 py-0.5 rounded border", eventIdColor[evt.eventId] || 'bg-secondary/30 text-foreground border-border/30')}>{evt.eventId}</span>
+                        <span className="text-xs font-semibold text-foreground">{evt.eventName}</span>
+                        <span className="text-[10px] text-muted-foreground">on {evt.hostname}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-muted-foreground">{evt.timestamp}</span>
+                        {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
+                      </div>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">{evt.description}</div>
+                    {evt.isSuspicious && !isExpanded && (
+                      <div className="mt-1 text-[10px] text-destructive font-medium">⚠ Click to investigate — suspicious indicator detected</div>
+                    )}
+                  </div>
+
+                  {isExpanded && (
+                    <div className="border-t border-border/30 p-3 space-y-3">
+                      {/* Raw Log */}
+                      <div>
+                        <div className="text-[10px] font-semibold text-foreground mb-1">📋 Raw Event Log</div>
+                        <pre className="text-[9px] font-mono text-muted-foreground bg-background/80 rounded p-2 overflow-x-auto whitespace-pre-wrap border border-border/20">{evt.rawLog}</pre>
+                      </div>
+
+                      {/* Parsed Details */}
+                      <div>
+                        <div className="text-[10px] font-semibold text-foreground mb-1">🔍 Parsed Fields</div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {Object.entries(evt.details).map(([key, value]) => (
+                            <div key={key} className="text-[10px] bg-secondary/20 rounded p-1.5 border border-border/20">
+                              <span className="text-muted-foreground">{key}: </span>
+                              <span className={cn("font-medium", value.includes('SUSPICIOUS') || value.includes('COMPROMISED') || value.includes('BACKDOOR') || value.includes('TOR') ? 'text-destructive' : 'text-foreground')}>{value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* SOC Relevance */}
+                      <div className="p-2 rounded bg-primary/5 border border-primary/20">
+                        <div className="text-[10px] font-semibold text-primary mb-0.5">🎯 SOC Relevance</div>
+                        <div className="text-[10px] text-muted-foreground leading-relaxed">{evt.socRelevance}</div>
+                      </div>
+
+                      {/* Suspicious Indicator */}
+                      {evt.isSuspicious && evt.suspiciousReason && (
+                        <div className="p-2 rounded bg-destructive/5 border border-destructive/20">
+                          <div className="text-[10px] font-semibold text-destructive mb-0.5">⚠ SUSPICIOUS INDICATOR</div>
+                          <div className="text-[10px] text-muted-foreground leading-relaxed">{evt.suspiciousReason}</div>
+                        </div>
+                      )}
+
+                      {/* MITRE Mapping */}
+                      {evt.mitreMapping && (
+                        <div className="text-[10px] font-mono text-primary/70 bg-primary/5 rounded px-2 py-1 border border-primary/10">
+                          MITRE ATT&CK: {evt.mitreMapping}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
