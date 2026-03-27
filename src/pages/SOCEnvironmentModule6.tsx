@@ -106,6 +106,7 @@ const SOCEnvironmentModule6: React.FC = () => {
             <p className="text-xs text-muted-foreground">{tabs.find(t => t.id === activeTab)!.description}</p>
           </div>
           {renderContent()}
+          <ModuleNavButtons moduleNumber={6} />
         </div>
       </main>
       <Footer />
