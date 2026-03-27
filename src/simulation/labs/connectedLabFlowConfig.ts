@@ -554,7 +554,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 2, title: 'Linux Auth Log Analysis', description: 'Parse Linux authentication logs for suspicious patterns',
-        labId: null, simulator: 'edr-sim',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'linux-logs' },
         challenge: 'Parse auth.log entries showing: SSH login from foreign IP, sudo privilege escalation, failed su attempts, and cron job modification. For each, determine if the activity is normal or suspicious.',
         context5W1H: {
           what: 'Linux authentication and authorization logs (auth.log, syslog) showing login attempts, privilege changes, and system access.',
