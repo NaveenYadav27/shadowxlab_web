@@ -193,8 +193,19 @@ export const EDRSimulator = () => {
   const [endpoints, setEndpoints] = useState(edrEndpoints);
   const [deptFilter, setDeptFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [eventIdFilter, setEventIdFilter] = useState<string>('all');
+  const [showSuspiciousEvents, setShowSuspiciousEvents] = useState(false);
+  const [expandedEvent, setExpandedEvent] = useState<string | null>(null);
+  const [showReference, setShowReference] = useState(false);
 
   const stabilityIndex = useEndpointStability(endpoints);
+
+  const filteredEventLogs = useMemo(() => {
+    let result = WINDOWS_EVENT_LOGS;
+    if (eventIdFilter !== 'all') result = result.filter(e => e.eventId.toString() === eventIdFilter);
+    if (showSuspiciousEvents) result = result.filter(e => e.isSuspicious);
+    return result;
+  }, [eventIdFilter, showSuspiciousEvents]);
 
   const handleIsolate = (endpointId: string) => {
     setEndpoints(prev => prev.map(ep =>
