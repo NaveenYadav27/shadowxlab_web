@@ -297,6 +297,7 @@ export const EDRSimulator = () => {
           <TabsTrigger value="containment" className="gap-1.5 text-xs"><History className="w-3.5 h-3.5" />Containment Log</TabsTrigger>
           <TabsTrigger value="geo" className="gap-1.5 text-xs"><Globe className="w-3.5 h-3.5" />Geo Anomalies</TabsTrigger>
           <TabsTrigger value="event-logs" className="gap-1.5 text-xs"><FileText className="w-3.5 h-3.5" />Event Logs ({WINDOWS_EVENT_LOGS.length})</TabsTrigger>
+          <TabsTrigger value="linux-logs" className="gap-1.5 text-xs"><Terminal className="w-3.5 h-3.5" />Linux Auth ({LINUX_AUTH_LOGS.length})</TabsTrigger>
         </TabsList>
 
         {/* ENDPOINTS TAB */}
