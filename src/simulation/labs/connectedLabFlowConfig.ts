@@ -961,7 +961,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'Containment Decision', description: 'Execute containment with business impact justification',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'The compromised host is the Finance department file server containing payroll data. Options: 1) Full network isolation (stops attack but halts payroll), 2) Selective blocking (block C2 IP only), 3) Monitor only (gather more evidence). Choose your action and justify the business impact trade-off.',
+        challenge: 'The compromised host FIN-WS-05 (EP-005, status: isolated, risk score 78) was running credential dumping (EDR-006: Mimikatz-like behavior accessing LSASS memory, T1003.001). This host belongs to l.martinez in Finance and has access to payroll data. Options: 1) Full network isolation — already done, but payroll processing is due tomorrow. 2) Selective blocking — block only the C2 IP 45.33.32.156 at firewall. 3) Expand containment — also isolate FIN-WS-01 (john.doe) which shows related compromise. Choose your action, justify the business impact trade-off, and reference the EDR data.',
         context5W1H: {
           what: 'Containment actions: network isolation, process termination, account lockout, selective blocking — each with different effectiveness and business impact.',
           why: 'Containment stops the attack but may disrupt business. The decision requires balancing security urgency against operational impact.',
