@@ -703,7 +703,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'SIEM Navigation & Operations', description: 'Navigate the SIEM for daily triage operations',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Navigate the SIEM dashboard: 1) Find the alert queue sorted by severity, 2) Filter alerts by last 1 hour, 3) Locate the correlation rules panel, 4) Open an alert and identify all enrichment fields. Document your navigation path.',
+        challenge: 'Navigate the SIEM dashboard: 1) Find the alert queue — identify the 3 critical-severity logs (LOG-003 PowerShell execution, LOG-008 SQL injection, LOG-009 phishing email). 2) Filter to show only "high" and "critical" severity events. 3) Open LOG-003 and identify all enrichment fields: source (Endpoint), user (john.doe), hostname (WKS-FINANCE-03), MITRE technique, and raw log data. 4) Locate the Saved Queries panel — find SQ-003 "PowerShell Executions" (run count: 45). Document your navigation path.',
         context5W1H: {
           what: 'SIEM interface navigation: dashboards, alert queues, search functions, correlation views, and investigation panels.',
           why: 'The SIEM is where you live during your shift. Slow navigation = slow triage = SLA breach.',
