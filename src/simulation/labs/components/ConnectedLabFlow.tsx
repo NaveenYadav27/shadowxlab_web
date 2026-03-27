@@ -50,6 +50,16 @@ const SIMULATOR_LABELS: Record<SimulatorComponentKey, string> = {
   'cia-classifier': 'CIA Alert Classifier',
   'risk-control': 'Risk Control Engine',
   'attack-chain': 'Attack Chain Simulator',
+  'siem-sim': 'SIEM Dashboard',
+  'edr-sim': 'EDR Console',
+  'soar-sim': 'SOAR Playbook Engine',
+  'firewall-sim': 'Firewall Console',
+  'grc-sim': 'GRC Dashboard',
+  'ids-ips-sim': 'IDS/IPS Console',
+  'ticketing-sim': 'Ticketing System',
+  'threat-intel-sim': 'Threat Intelligence Feed',
+  'network-analyzer-sim': 'Network Analyzer',
+  'vuln-scanner-sim': 'Vulnerability Scanner',
 };
 
 function renderSimulator(key: SimulatorComponentKey) {
@@ -64,6 +74,16 @@ function renderSimulator(key: SimulatorComponentKey) {
     case 'cia-classifier': return <CIAAlertClassifier />;
     case 'risk-control': return <RiskControlEngine />;
     case 'attack-chain': return <AttackChainSimulator />;
+    case 'siem-sim': return <SIEMSimulator />;
+    case 'edr-sim': return <EDRSimulator />;
+    case 'soar-sim': return <SOARSimulator />;
+    case 'firewall-sim': return <FirewallSimulator />;
+    case 'grc-sim': return <GRCDashboardSimulator />;
+    case 'ids-ips-sim': return <IDSIPSSimulator />;
+    case 'ticketing-sim': return <TicketingSimulator />;
+    case 'threat-intel-sim': return <ThreatIntelFeed />;
+    case 'network-analyzer-sim': return <NetworkAnalyzerSimulator />;
+    case 'vuln-scanner-sim': return <VulnScannerSimulator />;
     default: return null;
   }
 }
