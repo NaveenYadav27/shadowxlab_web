@@ -165,7 +165,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           }>
-            {step.simulator && renderSimulator(step.simulator)}
+            {step.simulator && renderSimulator(step.simulator, step.simulatorProps)}
           </Suspense>
         </div>
 
