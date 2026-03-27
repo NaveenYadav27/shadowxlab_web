@@ -13,6 +13,7 @@ import { ShieldAlert, BookOpen, Activity, ArrowLeft, Shield, Search, MessageSqua
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
+import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 
 const mod = modules[3];
 
