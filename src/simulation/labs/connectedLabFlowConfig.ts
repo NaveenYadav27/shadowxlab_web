@@ -946,7 +946,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Timeline Reconstruction', description: 'Build incident timeline from endpoint data',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Reconstruct the incident timeline: Email received (09:15) → Attachment opened (09:17) → Macro executed (09:17) → PowerShell downloaded payload (09:18) → Scheduled task created (09:19) → Outbound C2 connection (09:20). Map each event to its MITRE ATT&CK stage.',
+        challenge: 'Reconstruct the incident timeline from actual EDR and SIEM data for the FIN-WS-01 compromise: 08:12:33 — Tor exit node connection attempt blocked (LOG-001). 08:13:10 — PowerShell encoded command starts on FIN-WS-01 (EDR-001, PID 4892). 08:13:15 — cmd.exe spawns "whoami /all" reconnaissance (PID 5120). 08:14:00 — curl.exe begins 2.4MB data POST to update-service-cdn.xyz (EDR-002, PID 5234). 08:14:22 — DNS query for update-service-cdn.xyz via 8.8.8.8 (LOG-005). Now compare: on HR-LAP-01, ransomware started at 08:18:00 (EDR-003, PID 7234 svchost_update.exe). Are these two incidents connected? Map each event to its MITRE ATT&CK stage.',
         context5W1H: {
           what: 'Chronological reconstruction of attack activity from endpoint telemetry to understand scope and sequence.',
           why: 'Timelines answer WHEN and HOW the attack progressed. Without a timeline, you cannot scope impact or plan containment.',
