@@ -13,6 +13,8 @@ import type { EDREndpoint, EDRProcess, EDRAlert } from "../types";
 import type { HistoricalInfection, ContainmentAction, SuspiciousGeoLogin } from "../data/edrData";
 import { Alert5W1HPanel } from "./Alert5W1HPanel";
 import { WINDOWS_EVENT_LOGS, WINDOWS_EVENT_LOG_REFERENCE, EVENT_ID_CATEGORIES, type WindowsEventLogEntry } from "../data/windowsEventLogData";
+import { LINUX_AUTH_LOGS, LINUX_AUTH_LOG_REFERENCE, LINUX_LOG_TYPE_CATEGORIES, type LinuxAuthLogEntry } from "../data/linuxAuthLogData";
+import { Terminal } from "lucide-react";
 
 const statusIcon: Record<string, { icon: typeof Monitor; color: string }> = {
   online: { icon: Wifi, color: 'text-success' },
