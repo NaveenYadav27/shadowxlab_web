@@ -621,7 +621,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Firewall Log Investigation', description: 'Analyze firewall allow/deny patterns for threats',
         labId: null, simulator: 'firewall-sim',
-        challenge: 'Review firewall logs and identify: 1) Port scan (sequential port probes from single IP), 2) Outbound connection to known-bad IP, 3) Unusual protocol on standard port (non-HTTP on port 80). Document each finding.',
+        simulatorProps: { defaultTab: 'traffic-logs' },
+        challenge: 'Review the Firewall Traffic Logs and identify these 3 threat patterns from actual data: 1) FT-001: Tor exit node 203.0.113.45 connection DROP — what rule blocked it? 2) FT-002: Large outbound transfer (2.5MB) from 10.0.2.100 to 45.33.32.156 on port 443 — is this legitimate HTTPS or C2 exfiltration? 3) FT-007: Internal SSH attempt from workstation subnet 10.0.2.55 to server 10.0.1.50 DENIED by segmentation rule FW-006 — why would a workstation attempt SSH to a server? Document each finding with rule ID and threat assessment.',
         context5W1H: {
           what: 'Firewall logs showing allow/deny decisions with source, destination, port, protocol, and action for every network connection.',
           why: 'Firewalls are the first line of defense. Their logs reveal reconnaissance, unauthorized access attempts, and policy violations.',
@@ -636,7 +637,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'DNS Threat Detection', description: 'Spot C2 beaconing and DNS tunneling',
         labId: null, simulator: 'network-analyzer-sim',
-        challenge: 'Analyze DNS queries and identify: 1) DGA domains (random-looking domains), 2) DNS tunneling (abnormally long subdomain queries), 3) Beaconing (regular interval queries to same domain). Calculate the beaconing interval.',
+        challenge: 'Analyze the Network Analyzer using actual packet captures and flow data: 1) PKT-005: DNS query from 10.0.2.100 to 8.8.8.8 for domain "update-service-cdn.xyz" — check the Threat Intel feed (ioc-002) to confirm this is a known C2 domain with 97% confidence. 2) NF-001: Network flow showing 2.5MB (1847 packets) to 45.33.32.156 over 2m15s — the application is "Unknown" and risk is "high". Is this data exfiltration? 3) PKT-004: Large TLS payload (2.5MB) to uncategorized domain — correlate with the DNS query in PKT-005. What is the beaconing pattern when you compare timestamps of PKT-004 and PKT-005?',
         context5W1H: {
           what: 'DNS query logs revealing domain resolution patterns that indicate C2 communication, data exfiltration via DNS tunneling, or DGA-based malware.',
           why: 'DNS is rarely blocked and often unmonitored. Attackers use it for C2 beaconing and data exfiltration because it bypasses most controls.',
@@ -651,7 +652,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Lateral Movement Tracing', description: 'Track attacker movement between hosts',
         labId: null, simulator: 'siem-sim',
-        challenge: 'In the SIEM, trace a lateral movement chain: Workstation A (compromised) → SMB connection to File Server → RDP to Domain Controller → PsExec to Database Server. Map the full path and identify which credentials were used at each hop.',
+        challenge: 'In the SIEM, trace the actual lateral movement chain from the compromised workstation FIN-WS-01 (10.0.2.100): 1) LOG-003: PowerShell encoded command execution on WKS-FINANCE-03 by john.doe — this is the initial compromise. 2) PKT-003: SMB2 Session Setup from 10.0.2.100 to domain controller 10.0.1.5 on port 445 — credential reuse for lateral movement. 3) LOG-004: HTTP POST with 2.4MB payload to update-service-cdn.xyz — data staged and exfiltrated. 4) LOG-002: Failed login attempts for svc_backup account — attacker tried other credentials. Map the full path with timestamps, credentials used (john.doe, svc_backup), and identify which MITRE ATT&CK techniques apply at each hop.',
         context5W1H: {
           what: 'Network evidence of an attacker moving between hosts using stolen credentials, remote access tools, or exploitation of trust relationships.',
           why: 'Lateral movement expands the blast radius. Stopping it early limits damage. Missing it means total compromise.',
@@ -666,7 +667,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'Data Exfiltration Detection', description: 'Identify data leaving the network',
         labId: null, simulator: 'network-analyzer-sim',
-        challenge: 'Investigate: 1) Large outbound data transfer to cloud storage at 2 AM, 2) Encrypted connection to unknown external IP with 10GB transfer, 3) DNS queries with unusually large TXT responses. Which is legitimate and which is exfiltration?',
+        challenge: 'Investigate these actual exfiltration indicators from the Network Analyzer: 1) NF-001: 2.5MB HTTPS transfer from 10.0.2.100 to 45.33.32.156 (Unknown application, high risk) — compare with NF-005: 567KB to GitHub from 10.0.3.88 (known application, no risk). Which is exfiltration? 2) NF-006: 847MB Local I/O on 10.0.2.55 in 45 seconds — this is the ransomware encrypting files. Is data leaving the network or being destroyed in place? 3) PKT-005: DNS query for update-service-cdn.xyz — cross-reference with threat intel IOC ioc-002 (tagged as "c2, exfiltration, fast-flux"). Document the full exfiltration chain: staged data → DNS resolution → HTTPS POST.',
         context5W1H: {
           what: 'Patterns indicating unauthorized data transfer: unusual volume, timing, destination, protocol abuse, and encryption to unknown endpoints.',
           why: 'Data exfiltration is often the attacker\'s objective. Detecting it is the last chance to prevent a data breach.',
@@ -681,7 +682,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 5, title: 'Multi-Source Network Investigation', description: 'Correlate evidence across network log sources',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Alert: IDS detected suspicious outbound traffic from 10.10.20.15. Investigate using: Firewall logs (what connections?), DNS logs (what domains?), Network Analyzer (what volume?), and SIEM correlation (what pattern?). Write your complete network investigation report.',
+        challenge: 'Alert: IDS detected suspicious outbound traffic from 10.0.2.100 (FIN-WS-01, john.doe). Investigate using all network sources: 1) Firewall: FT-002 shows ALLOW for 2.5MB outbound to 45.33.32.156 — rule FW-002 permitted this as standard HTTPS. Should FW-004 (Block Known Malware C2) have caught this? 2) DNS: PKT-005 resolved update-service-cdn.xyz to 45.33.32.156 via public DNS 8.8.8.8 — bypassing internal DNS. 3) Network Analyzer: NF-001 confirms 1847 packets over 2m15s to the same destination. 4) SIEM: LOG-003 (PowerShell) + LOG-004 (HTTP POST) + LOG-005 (DNS query) are all from the same host within 2 minutes. Write your complete network investigation report correlating all sources.',
         context5W1H: {
           what: 'Comprehensive network investigation correlating firewall, DNS, proxy, IDS, and flow data to build a complete picture of network-based attack.',
           why: 'No single network log source tells the complete story. Correlation across sources reveals the full attack narrative.',
@@ -702,7 +703,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'SIEM Navigation & Operations', description: 'Navigate the SIEM for daily triage operations',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Navigate the SIEM dashboard: 1) Find the alert queue sorted by severity, 2) Filter alerts by last 1 hour, 3) Locate the correlation rules panel, 4) Open an alert and identify all enrichment fields. Document your navigation path.',
+        challenge: 'Navigate the SIEM dashboard: 1) Find the alert queue — identify the 3 critical-severity logs (LOG-003 PowerShell execution, LOG-008 SQL injection, LOG-009 phishing email). 2) Filter to show only "high" and "critical" severity events. 3) Open LOG-003 and identify all enrichment fields: source (Endpoint), user (john.doe), hostname (WKS-FINANCE-03), MITRE technique, and raw log data. 4) Locate the Saved Queries panel — find SQ-003 "PowerShell Executions" (run count: 45). Document your navigation path.',
         context5W1H: {
           what: 'SIEM interface navigation: dashboards, alert queues, search functions, correlation views, and investigation panels.',
           why: 'The SIEM is where you live during your shift. Slow navigation = slow triage = SLA breach.',
@@ -717,7 +718,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Correlation Rule Analysis', description: 'Understand how SIEM rules generate alerts',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Examine 3 SIEM correlation rules: 1) "5+ failed logins in 5 minutes from same IP" (brute force), 2) "Outbound connection to threat intel IP" (C2), 3) "New admin account created outside change window" (privilege abuse). For each, identify what logs feed the rule and what could cause false positives.',
+        challenge: 'Examine 3 actual SIEM saved queries that represent correlation logic: 1) SQ-001 "Failed Logins (Last 24h)" — this matches LOG-002 (svc_backup 5 attempts in 30s) and LOG-N09 (r.sharma mistyped password). Which is a true brute force and which is benign? 2) SQ-004 "Tor/Proxy Exit Nodes" — this matches LOG-001 (203.0.113.45 from known Tor exit node). What IOCs from threat intel correlate? 3) SQ-005 "Cloud IAM Changes" — this matches LOG-010 (S3 bucket ACL changed to public-read by dev-intern). For each, identify what logs feed the query and what could cause false positives.',
         context5W1H: {
           what: 'SIEM correlation rules that combine multiple log events across sources to generate alerts when specific conditions match.',
           why: 'Understanding rules lets you know WHY an alert fired. This determines your investigation approach and helps identify false positives.',
@@ -747,7 +748,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'False Positive Tuning', description: 'Identify and document tuning opportunities',
         labId: null, simulator: 'siem-sim',
-        challenge: 'After triaging 50 alerts, you notice: 1) Backup server triggers "large data transfer" alert nightly, 2) IT admin generates "privilege escalation" alert during maintenance, 3) Health-check script triggers "port scan" alert hourly. Document tuning recommendations for each.',
+        challenge: 'After reviewing the SIEM logs, you notice these recurring patterns in the noise data: 1) LOG-N05: Windows Update service (wuauclt.exe) on WKS-SALES-02 triggers "Process Execution" alerts — this is legitimate OS maintenance. 2) LOG-N07: Database to SIEM collector log shipping (10.0.1.50→10.0.1.100 on port 514) matches "large data transfer" rules nightly. 3) LOG-N06: Kerberos TGT renewal for p.gupta triggers "authentication" alert every 30 minutes. Document tuning recommendations: which query (SQ-001 through SQ-008) would catch these FPs, and what exception rules would you propose?',
         context5W1H: {
           what: 'Identifying recurring false positive patterns and recommending rule tuning to reduce noise without missing real threats.',
           why: 'High FP rate overwhelms analysts and causes alert fatigue — leading to missed true positives. Tuning is an L1 responsibility.',
@@ -864,7 +865,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'True Positive vs False Positive', description: 'Make accurate TP/FP determinations',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Investigate 5 alerts and determine TP or FP: 1) "Malware detected" on file server (it was the antivirus scanning itself), 2) "Brute force" from a load balancer IP, 3) "Data exfiltration" from backup server to cloud backup, 4) "Suspicious PowerShell" on a dev workstation, 5) "Foreign IP login" from a VPN gateway. Document evidence for each determination.',
+        challenge: 'Investigate 5 actual SIEM alerts and determine TP or FP: 1) LOG-N05: "Windows Update service started" on WKS-SALES-02 (wuauclt.exe from System32 — is this normal?), 2) LOG-N09: "Failed login - mistyped password" for r.sharma on WKS-SALES-05 (single failure, no pattern), 3) LOG-003: "PowerShell encoded command execution" on WKS-FINANCE-03 by john.doe (Base64 encoded payload with network callback), 4) LOG-N10: "Reddit access during lunch break" by v.mehta (policy violation vs threat?), 5) LOG-012: "VPN login from unusual geolocation (Brazil)" for a.kumar normally in India. Document evidence for each TP/FP determination.',
         context5W1H: {
           what: 'Evidence-based determination of whether an alert represents a real threat (True Positive) or benign activity (False Positive).',
           why: 'This is THE core L1 decision. Wrong TP classification wastes L2 time. Wrong FP classification means a missed attack.',
@@ -915,7 +916,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'EDR Investigation', description: 'Navigate EDR for active investigation',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Open the EDR Console and investigate host APEX-FIN-WS05: 1) Find all running processes, 2) Check network connections, 3) Review recent file modifications, 4) Identify the most recent user login. Document the host\'s current state.',
+        challenge: 'Open the EDR Console and investigate host FIN-WS-01 (EP-001, 10.0.2.100, risk score 95, status: compromised): 1) Review the process tree — find powershell.exe (PID 4892) spawned by explorer.exe (PID 456), 2) Check its child processes: cmd.exe (PID 5120) running "whoami /all" and curl.exe (PID 5234) POSTing to update-service-cdn.xyz, 3) Note the user (john.doe) and department (Finance), 4) Check EDR alert EDR-001 (LOLBin — encoded PowerShell) and EDR-002 (Data Exfiltration via curl.exe). Document the host\'s current compromise state.',
         context5W1H: {
           what: 'EDR (Endpoint Detection and Response) console providing real-time visibility into endpoint processes, files, network connections, and user activity.',
           why: 'EDR gives you ground truth — what is ACTUALLY happening on the endpoint, beyond what logs and SIEM show.',
@@ -930,7 +931,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Process Tree Analysis', description: 'Read process parent-child relationships',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Analyze this process chain: explorer.exe → outlook.exe → cmd.exe → powershell.exe → certutil.exe (downloading from external URL). At which point does the chain become suspicious? What is the likely attack technique?',
+        challenge: 'Analyze the actual process chain on FIN-WS-01: System (PID 1) → smss.exe (PID 4) → explorer.exe (PID 456, user: john.doe) → powershell.exe (PID 4892, 45% CPU, 312MB RAM, SUSPICIOUS: encoded command + network callback + memory injection). PowerShell then spawned: cmd.exe (PID 5120, running "whoami /all" to %TEMP%\\info.txt) and curl.exe (PID 5234, POSTing to update-service-cdn.xyz). At which point does the chain become suspicious? Why is explorer.exe → powershell.exe with encoded arguments a red flag? What MITRE technique is T1059.001?',
         context5W1H: {
           what: 'Process parent-child relationships showing how processes were spawned and their execution context.',
           why: 'Legitimate software has predictable process trees. Attacks create unusual chains (Word spawning PowerShell, etc.).',
@@ -945,7 +946,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Timeline Reconstruction', description: 'Build incident timeline from endpoint data',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Reconstruct the incident timeline: Email received (09:15) → Attachment opened (09:17) → Macro executed (09:17) → PowerShell downloaded payload (09:18) → Scheduled task created (09:19) → Outbound C2 connection (09:20). Map each event to its MITRE ATT&CK stage.',
+        challenge: 'Reconstruct the incident timeline from actual EDR and SIEM data for the FIN-WS-01 compromise: 08:12:33 — Tor exit node connection attempt blocked (LOG-001). 08:13:10 — PowerShell encoded command starts on FIN-WS-01 (EDR-001, PID 4892). 08:13:15 — cmd.exe spawns "whoami /all" reconnaissance (PID 5120). 08:14:00 — curl.exe begins 2.4MB data POST to update-service-cdn.xyz (EDR-002, PID 5234). 08:14:22 — DNS query for update-service-cdn.xyz via 8.8.8.8 (LOG-005). Now compare: on HR-LAP-01, ransomware started at 08:18:00 (EDR-003, PID 7234 svchost_update.exe). Are these two incidents connected? Map each event to its MITRE ATT&CK stage.',
         context5W1H: {
           what: 'Chronological reconstruction of attack activity from endpoint telemetry to understand scope and sequence.',
           why: 'Timelines answer WHEN and HOW the attack progressed. Without a timeline, you cannot scope impact or plan containment.',
@@ -960,7 +961,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'Containment Decision', description: 'Execute containment with business impact justification',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'The compromised host is the Finance department file server containing payroll data. Options: 1) Full network isolation (stops attack but halts payroll), 2) Selective blocking (block C2 IP only), 3) Monitor only (gather more evidence). Choose your action and justify the business impact trade-off.',
+        challenge: 'The compromised host FIN-WS-05 (EP-005, status: isolated, risk score 78) was running credential dumping (EDR-006: Mimikatz-like behavior accessing LSASS memory, T1003.001). This host belongs to l.martinez in Finance and has access to payroll data. Options: 1) Full network isolation — already done, but payroll processing is due tomorrow. 2) Selective blocking — block only the C2 IP 45.33.32.156 at firewall. 3) Expand containment — also isolate FIN-WS-01 (john.doe) which shows related compromise. Choose your action, justify the business impact trade-off, and reference the EDR data.',
         context5W1H: {
           what: 'Containment actions: network isolation, process termination, account lockout, selective blocking — each with different effectiveness and business impact.',
           why: 'Containment stops the attack but may disrupt business. The decision requires balancing security urgency against operational impact.',
@@ -981,7 +982,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'IOC Enrichment', description: 'Enrich alerts with threat intelligence',
         labId: null, simulator: 'threat-intel-sim',
-        challenge: 'An alert contains IP 185.220.101.45 and domain evil-update[.]com. Use the Threat Intelligence Feed to: 1) Check reputation of both IOCs, 2) Find associated malware families, 3) Identify the threat actor group. How does this change your triage decision?',
+        challenge: 'An alert contains IP 203.0.113.45 and domain update-service-cdn.xyz. Use the Threat Intelligence Feed to look up actual IOC data: 1) IOC ioc-001: IP 203.0.113.45 — confidence 92%, severity critical, tagged as "tor-exit, brute-force, c2", linked to threat actor APT-SHADOW-VIPER. 2) IOC ioc-002: domain update-service-cdn.xyz — confidence 97%, severity critical, tagged as "c2, exfiltration, fast-flux", linked to APT-IRON-LOTUS. 3) Cross-reference with SIEM LOG-001 (Tor exit blocked) and LOG-004 (HTTP POST to this domain). Two different APT groups are using infrastructure against you — how does this change your triage decision?',
         context5W1H: {
           what: 'Indicators of Compromise (IOCs): IP addresses, domains, file hashes, URLs linked to known threats in threat intelligence databases.',
           why: 'IOC enrichment transforms a generic alert into a contextualized threat. Knowing the IOC is linked to APT28 changes everything.',
@@ -1032,7 +1033,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Incident Declaration', description: 'Determine when an alert becomes an incident',
         labId: null, simulator: 'siem-sim',
-        challenge: 'You have 3 related alerts: failed login attempts, successful login from suspicious IP, and data download from sensitive share. At what point do these individual alerts become an "incident"? Document your incident declaration with justification.',
+        challenge: 'You have 3 related SIEM alerts that form a pattern: LOG-002 (failed login attempts for svc_backup — 5 in 30 seconds), LOG-012 (VPN login from Brazil for a.kumar — impossible travel), and LOG-010 (S3 bucket ACL changed to public-read by dev-intern). At what point do these individual alerts become an "incident"? Are they related or independent? Document your incident declaration with evidence from each log entry.',
         context5W1H: {
           what: 'The decision to declare an incident based on alert correlation, scope assessment, and impact determination.',
           why: 'Incident declaration triggers formal response procedures, stakeholder notification, and resource allocation.',
@@ -1047,7 +1048,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Containment Execution', description: 'Select and execute containment strategy',
         labId: null, simulator: 'edr-sim',
-        challenge: 'Active incident: attacker has compromised 3 workstations and is moving toward the database server. Choose your containment strategy: 1) Isolate all 3 workstations, 2) Block the attacker\'s lateral movement path, 3) Isolate the database server preemptively. Execute your choice and document why.',
+        challenge: 'Active incident: attacker has compromised FIN-WS-01 (EDR-001: PowerShell LOLBin, EDR-002: data exfiltration) and HR-LAP-01 (EDR-003: ransomware). FIN-WS-05 shows credential dumping (EDR-006). Choose your containment strategy: 1) Isolate all 3 endpoints via EDR (stops attack but disrupts Finance and HR operations), 2) Block C2 IP 45.33.32.156 and domain update-service-cdn.xyz at firewall (limits exfiltration but attacker may pivot), 3) Isolate the database server SRV-DB-01 preemptively (protects crown jewels but halts all DB-dependent applications). Execute your choice in the EDR Console and document why.',
         context5W1H: {
           what: 'Containment strategies during active incidents: full isolation, selective blocking, account lockout, and network segmentation changes.',
           why: 'Containment stops the bleeding. Every minute of delay expands the blast radius.',
@@ -1098,7 +1099,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'SOAR Platform Operations', description: 'Navigate SOAR for playbook execution',
         labId: null, simulator: 'soar-sim',
-        challenge: 'Navigate the SOAR platform: 1) Find the active playbook library, 2) Locate the phishing response playbook, 3) Review its trigger conditions, 4) Identify all human decision gates. What happens if you skip a human gate?',
+        challenge: 'Navigate the SOAR platform: 1) Find the active playbook library — identify all 8 playbooks (PB-001 through PB-008). 2) Locate PB-001 "Phishing Response" — it has 5 steps: Extract IOCs → Reputation Check → Block Sender → Search Mailboxes → Notify SOC. 3) Review its trigger condition ("Email Gateway Alert") and note that it has run 47 times with 3 failures. 4) Check PB-002 "Ransomware Containment" — it is currently RUNNING with step 4 "IR Lead Approval" awaiting approval. What happens if you skip this human gate?',
         context5W1H: {
           what: 'SOAR (Security Orchestration, Automation, and Response) platform for executing automated response playbooks with human oversight.',
           why: 'Automation handles repetitive tasks at speed, freeing analysts for complex decisions. But poorly designed automation can cause outages.',
@@ -1113,7 +1114,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Playbook Execution', description: 'Execute a response playbook for a phishing alert',
         labId: null, simulator: 'soar-sim',
-        challenge: 'A phishing alert triggers the phishing response playbook. Monitor execution: 1) Automated email analysis (safe?), 2) URL reputation check (malicious?), 3) HUMAN GATE: Quarantine email for all recipients? Your decision. 4) Automated IOC blocking. Track each step.',
+        challenge: 'LOG-009 triggered PB-001 "Phishing Response" for the malicious email from hr-update@legit-corp.biz with salary_update.xlsm attachment. Monitor the actual playbook execution: Step 1 (Extract IOCs): found 2 URLs, 1 hash, 1 IP. Step 2 (Reputation Check): URL malicious 15/90, hash malicious 42/72 on VirusTotal. Step 3 (Block Sender): domain legit-corp.biz added to blocklist. Step 4 (Search Mailboxes): 3 recipients found, 1 opened. Step 5 (Notify SOC): alert posted to #soc-alerts. HUMAN GATE: Should you quarantine the email for all 3 recipients, knowing r.sharma already opened it? Your decision determines whether the attachment payload spreads further.',
         context5W1H: {
           what: 'End-to-end playbook execution for a specific alert type, with automated steps and human intervention points.',
           why: 'Playbooks ensure consistent response regardless of which analyst is on shift. They encode best practices into repeatable workflows.',
@@ -1128,7 +1129,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Automation Risk Assessment', description: 'Identify when automation creates harm',
         labId: null, simulator: 'soar-sim',
-        challenge: 'Review 3 automation failure scenarios: 1) Auto-block rule quarantined the CEO\'s email, 2) Auto-isolate blocked the ERP server during month-end close, 3) Auto-enrichment exceeded API rate limit during attack. For each, explain what went wrong and how to prevent it.',
+        challenge: 'Review 3 actual automation scenarios from the SOAR cases: 1) CASE-002: PB-002 auto-isolated HR-LAP-01 and killed PID 7234 (ransomware) — but HR-LAP-01 was processing employee onboarding documents. Was immediate isolation justified? 2) PB-003 "Brute Force Lockdown" locked svc_backup account after 5 failed logins — but svc_backup runs nightly database backups. The backup failed that night. How would you add a safeguard? 3) CASE-005: PB-003 blocked 450 VPN login attempts from Tor exit nodes — but rate-limiting of the Threat Intel API caused a 2-minute delay in IP enrichment during the attack. For each, explain what went wrong and propose specific safeguards using the actual playbook step structure.',
         context5W1H: {
           what: 'Automation risk scenarios where automated response causes business disruption, false positive actions, or resource exhaustion.',
           why: 'Automation without safeguards is dangerous. Auto-blocking a CEO\'s email or isolating a production server causes more damage than the original alert.',
@@ -1149,7 +1150,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Regulatory Awareness', description: 'Identify compliance obligations triggered by incidents',
         labId: null, simulator: 'grc-sim',
-        challenge: 'For 3 incident types, identify which regulations apply: 1) Customer data breach (DPDP Act + CERT-In), 2) Ransomware attack (CERT-In + IT Act), 3) Insider data theft (DPDP + IT Act + internal policy). What are the reporting deadlines for each?',
+        challenge: 'For 3 actual incidents from the governance tickets, identify which regulations apply: 1) GT-001 "Ransomware encryption on HR workstation cluster" — involves employee PII (DPDP Act for personal data, CERT-In 6h for cyber incident, IT Act 2000 for system damage). SLA deadline is 08:48:35Z. 2) GT-002 "SQL injection campaign against web portal" — customer-facing application (CERT-In + IT Act + PCI DSS if payment data accessed). 3) CASE-004 "Insider Data Exfiltration Attempt" by s.nakamura via USB on FIN-WS-04 — finance data (DPDP Act + IT Act Section 43 + internal policy). What are the exact reporting deadlines for each?',
         context5W1H: {
           what: 'Indian regulatory framework: IT Act 2000, CERT-In 2022 (6-hour reporting), DPDP Act 2023, RBI guidelines, SEBI requirements.',
           why: 'Non-compliance results in legal penalties, regulatory action, and organizational liability. SOC activities generate compliance evidence.',
@@ -1164,7 +1165,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'CERT-In Reporting', description: 'Complete mandatory incident report within deadline',
         labId: null, simulator: 'grc-sim',
-        challenge: 'A confirmed data breach occurred at 14:00 IST. CERT-In requires reporting within 6 hours (by 20:00). Draft the CERT-In incident report including: incident type, affected systems, impact assessment, containment actions, and IOCs. Submit with 30 minutes to spare.',
+        challenge: 'GT-001 ransomware incident was detected at 08:18:35Z (2026-02-16). CERT-In requires reporting within 6 hours (by 14:18:35Z IST). Draft the CERT-In incident report using actual data: Incident type — Ransomware (svchost_update.exe, Conti variant per EDR-003). Affected systems — HR-LAP-01 (m.patel), 847 files encrypted. Impact — employee PII at risk, HR operations disrupted. Containment — endpoint auto-isolated by PB-002, encryption process killed (PID 7234). IOCs — hash f7a8b9c0d1e2, file svchost_update.exe in %TEMP%. Related: FIN-WS-01 compromise (EDR-001, EDR-002) may be same campaign. Submit with 30 minutes to spare.',
         context5W1H: {
           what: 'CERT-In mandatory incident reporting format covering incident details, impact, response actions, and indicators of compromise.',
           why: 'CERT-In 2022 directive mandates 6-hour reporting for cyber incidents. Failure to report results in legal consequences.',
@@ -1200,7 +1201,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Phishing Campaign Response', description: 'Respond to organization-wide phishing under time pressure',
         labId: null, simulator: 'soar-sim',
-        challenge: 'A phishing campaign targets 200 employees. 15 users clicked the link. 3 entered credentials. The attacker is using stolen credentials NOW. Execute the phishing response playbook while prioritizing the credential compromise. Track both workstreams.',
+        challenge: 'A phishing campaign targets 200 employees. SIEM LOG-009 shows the malicious email from hr-update@legit-corp.biz with salary_update.xlsm attachment was quarantined, but SOAR PB-001 found 3 recipients and 1 (r.sharma) opened it. Meanwhile, EDR-005 confirms the macro-enabled document was detected on SRV-MAIL-01. Execute the phishing response: 1) Use PB-001 steps to quarantine remaining emails. 2) Prioritize r.sharma\'s workstation — check if credential harvest succeeded. 3) Cross-reference with CASE-003 (SQL injection from 198.51.100.78) — is this a coordinated multi-vector attack? Track both workstreams simultaneously.',
         context5W1H: {
           what: 'Large-scale phishing campaign requiring parallel response: email quarantine, user notification, credential reset, and active session termination.',
           why: 'Phishing campaigns have a time-sensitive blast radius. Every minute more credentials are harvested and used.',
@@ -1215,7 +1216,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Ransomware Containment', description: 'Detect and contain ransomware while managing other incidents',
         labId: null, simulator: 'edr-sim',
-        challenge: 'WHILE the phishing response is active, EDR alerts show file encryption activity on 2 servers. This is ransomware. You must: 1) Isolate affected servers immediately, 2) Identify the encryption scope, 3) Check if backups are intact, 4) Continue managing the phishing response. Prioritize your actions.',
+        challenge: 'WHILE the phishing response is active, EDR-003 alerts show file encryption activity on HR-LAP-01 (m.patel) — svchost_update.exe (PID 7234) has encrypted 847 files with .encrypted extension. SOAR PB-002 "Ransomware Containment" is already RUNNING: Step 1 (Isolate Endpoint: SUCCESS), Step 2 (Kill Process: SUCCESS), Step 3 (Memory Dump: IN PROGRESS), Step 4 (IR Lead Approval: AWAITING). You must: 1) Verify HR-LAP-01 isolation in EDR Console (EP-010, risk score 92). 2) Check if ransomware has spread — review NF-006 showing 847MB Local I/O on 10.0.2.55. 3) Verify backup integrity for HR data. 4) Continue managing the phishing response from Step 1. Prioritize your actions.',
         context5W1H: {
           what: 'Concurrent incident handling: ransomware containment while managing an active phishing campaign response.',
           why: 'The phishing campaign may be the ransomware delivery mechanism. Both must be handled simultaneously.',
@@ -1230,7 +1231,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Multi-Incident Coordination', description: 'Coordinate response across multiple attack vectors',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'You now have: phishing (ongoing), ransomware (contained), and a CERT-In reporting deadline in 4 hours. Prioritize: 1) Complete the CERT-In report while delegating ongoing response, 2) Write incident updates for leadership, 3) Prepare evidence preservation for all incidents. Execute all three within time constraints.',
+        challenge: 'You now have 3 concurrent incidents from actual data: 1) Phishing campaign (PB-001 completed — 3 recipients, 1 opened, domain legit-corp.biz blocked). 2) Ransomware on HR-LAP-01 (PB-002 — endpoint isolated, process killed, awaiting IR approval). 3) CERT-In reporting deadline: GT-001 was created at 08:18:35Z — you have until 14:18:35Z IST. Plus: CASE-001 (coordinated attack on FIN-WS-01) is still in_progress with 5 correlated alerts. Prioritize: complete the CERT-In report using GT-001 data and compliance controls (A.8.1, A.8.7, DE.CM-4, RS.RP-1), delegate ongoing containment to SOAR automation, and write incident updates referencing actual case timelines.',
         context5W1H: {
           what: 'Coordinating multiple concurrent incidents with competing priorities, stakeholder demands, and compliance deadlines.',
           why: 'Multi-incident scenarios test the limits of SOC operational discipline. Failure means dropped incidents, missed deadlines, and organizational harm.',
@@ -1251,7 +1252,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Full Shift Simulation', description: 'Complete 8-hour shift with realistic workload',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Execute a full SOC shift: Accept handover, triage 20+ alerts, handle 2 escalations, respond to SOC Manager inquiry about a VIP system, manage an SLA-critical ticket, and prepare your end-of-shift handover. Maintain documentation standards throughout.',
+        challenge: 'Execute a full SOC shift using the SIEM dashboard. Your queue contains all 12+ actual SIEM logs (LOG-001 through LOG-012 plus noise events LOG-N01 through LOG-N11). Accept handover noting CASE-001 and CASE-002 are in_progress. Triage the queue: identify the 3 critical events (LOG-003 PowerShell, LOG-008 SQL injection, LOG-009 phishing), 4 high events (LOG-001 Tor, LOG-004 exfiltration, LOG-009 email, LOG-010 cloud ACL), and distinguish them from noise (LOG-N01 through LOG-N11). Handle escalation for CASE-003 (SQL injection assigned to you as L1). Respond to a SOC Manager inquiry about executive laptop EXEC-LAP-01 (EP-060, offline since 06:30). Prepare end-of-shift handover documenting all open cases, SLA status, and noise patterns observed.',
         context5W1H: {
           what: 'Complete SOC shift simulation: handover acceptance, alert triage, escalation handling, stakeholder communication, and shift closure.',
           why: 'This is the ultimate readiness test. You must demonstrate sustained quality over an entire shift, not just one alert.',
@@ -1272,7 +1273,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Skills Assessment', description: 'Scenario-based practical assessment',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Complete 5 assessment scenarios covering: 1) Alert triage (TP/FP determination), 2) Endpoint investigation (process analysis), 3) Network investigation (lateral movement detection), 4) Incident response (containment decision), 5) Compliance (CERT-In reporting). Each scored independently.',
+        challenge: 'Complete 5 assessment scenarios using actual simulator data: 1) Alert Triage: Determine TP/FP for LOG-003 (PowerShell on FIN-WS-01) vs LOG-N05 (Windows Update on WKS-SALES-02). 2) Endpoint Investigation: Analyze the FIN-WS-01 process tree — find PID 4892 (powershell.exe) and its children. 3) Network Investigation: Trace lateral movement from 10.0.2.100 using firewall log FT-002 and network flow NF-001. 4) Incident Response: Execute containment for EDR-003 (ransomware on HR-LAP-01) — justify isolation vs selective blocking. 5) Compliance: Draft CERT-In 6-hour report for GT-001 ransomware incident using actual IOCs. Each scored independently.',
         context5W1H: {
           what: 'Comprehensive skills assessment covering all SOC L1 competencies through realistic scenario-based evaluation.',
           why: 'Assessment validates readiness for production SOC operations. It identifies strengths and gaps for continued development.',
@@ -1286,8 +1287,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 2, title: 'Benchmark Validation', description: 'Performance measured against SOC standards',
-        labId: null, simulator: 'vuln-scanner-sim',
-        challenge: 'Review your assessment results against enterprise benchmarks: Triage accuracy (target: 85%), MTTD (target: <5 min), MTTR (target: <15 min for Critical), FP identification rate (target: 90%), and documentation quality (target: 95%). Identify your gaps.',
+        labId: null, simulator: 'grc-sim',
+        challenge: 'Review your assessment results against enterprise benchmarks from the GRC Dashboard: Triage accuracy (target: 85%) — how many of the 12 SIEM logs did you correctly classify as TP vs FP? MTTD (target: <5 min) — could you have detected the FIN-WS-01 compromise faster by correlating LOG-003, LOG-004, and LOG-005? MTTR (target: <15 min for Critical) — GT-001 ransomware SLA deadline was 30 minutes, was PB-002 fast enough? FP identification rate (target: 90%) — did you correctly identify LOG-N01 through LOG-N11 as noise? Documentation quality (target: 95%) — review your investigation notes against GRC compliance controls. Identify your 3 biggest gaps.',
         context5W1H: {
           what: 'Performance benchmarking against enterprise SOC L1 standards: accuracy, speed, quality, and consistency metrics.',
           why: 'Benchmarking provides objective readiness measurement. It identifies whether you meet production-grade standards.',
