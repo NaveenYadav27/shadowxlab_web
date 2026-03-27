@@ -1231,7 +1231,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Multi-Incident Coordination', description: 'Coordinate response across multiple attack vectors',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'You now have: phishing (ongoing), ransomware (contained), and a CERT-In reporting deadline in 4 hours. Prioritize: 1) Complete the CERT-In report while delegating ongoing response, 2) Write incident updates for leadership, 3) Prepare evidence preservation for all incidents. Execute all three within time constraints.',
+        challenge: 'You now have 3 concurrent incidents from actual data: 1) Phishing campaign (PB-001 completed — 3 recipients, 1 opened, domain legit-corp.biz blocked). 2) Ransomware on HR-LAP-01 (PB-002 — endpoint isolated, process killed, awaiting IR approval). 3) CERT-In reporting deadline: GT-001 was created at 08:18:35Z — you have until 14:18:35Z IST. Plus: CASE-001 (coordinated attack on FIN-WS-01) is still in_progress with 5 correlated alerts. Prioritize: complete the CERT-In report using GT-001 data and compliance controls (A.8.1, A.8.7, DE.CM-4, RS.RP-1), delegate ongoing containment to SOAR automation, and write incident updates referencing actual case timelines.',
         context5W1H: {
           what: 'Coordinating multiple concurrent incidents with competing priorities, stakeholder demands, and compliance deadlines.',
           why: 'Multi-incident scenarios test the limits of SOC operational discipline. Failure means dropped incidents, missed deadlines, and organizational harm.',
