@@ -637,7 +637,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'DNS Threat Detection', description: 'Spot C2 beaconing and DNS tunneling',
         labId: null, simulator: 'network-analyzer-sim',
-        challenge: 'Analyze DNS queries and identify: 1) DGA domains (random-looking domains), 2) DNS tunneling (abnormally long subdomain queries), 3) Beaconing (regular interval queries to same domain). Calculate the beaconing interval.',
+        challenge: 'Analyze the Network Analyzer using actual packet captures and flow data: 1) PKT-005: DNS query from 10.0.2.100 to 8.8.8.8 for domain "update-service-cdn.xyz" — check the Threat Intel feed (ioc-002) to confirm this is a known C2 domain with 97% confidence. 2) NF-001: Network flow showing 2.5MB (1847 packets) to 45.33.32.156 over 2m15s — the application is "Unknown" and risk is "high". Is this data exfiltration? 3) PKT-004: Large TLS payload (2.5MB) to uncategorized domain — correlate with the DNS query in PKT-005. What is the beaconing pattern when you compare timestamps of PKT-004 and PKT-005?',
         context5W1H: {
           what: 'DNS query logs revealing domain resolution patterns that indicate C2 communication, data exfiltration via DNS tunneling, or DGA-based malware.',
           why: 'DNS is rarely blocked and often unmonitored. Attackers use it for C2 beaconing and data exfiltration because it bypasses most controls.',
