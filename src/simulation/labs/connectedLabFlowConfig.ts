@@ -718,7 +718,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'Correlation Rule Analysis', description: 'Understand how SIEM rules generate alerts',
         labId: null, simulator: 'siem-sim',
-        challenge: 'Examine 3 SIEM correlation rules: 1) "5+ failed logins in 5 minutes from same IP" (brute force), 2) "Outbound connection to threat intel IP" (C2), 3) "New admin account created outside change window" (privilege abuse). For each, identify what logs feed the rule and what could cause false positives.',
+        challenge: 'Examine 3 actual SIEM saved queries that represent correlation logic: 1) SQ-001 "Failed Logins (Last 24h)" — this matches LOG-002 (svc_backup 5 attempts in 30s) and LOG-N09 (r.sharma mistyped password). Which is a true brute force and which is benign? 2) SQ-004 "Tor/Proxy Exit Nodes" — this matches LOG-001 (203.0.113.45 from known Tor exit node). What IOCs from threat intel correlate? 3) SQ-005 "Cloud IAM Changes" — this matches LOG-010 (S3 bucket ACL changed to public-read by dev-intern). For each, identify what logs feed the query and what could cause false positives.',
         context5W1H: {
           what: 'SIEM correlation rules that combine multiple log events across sources to generate alerts when specific conditions match.',
           why: 'Understanding rules lets you know WHY an alert fired. This determines your investigation approach and helps identify false positives.',
