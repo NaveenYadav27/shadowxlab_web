@@ -12,6 +12,7 @@ import { Monitor, BookOpen, Activity, ArrowLeft, Search, MessageSquare, FlaskCon
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
+import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 
 const mod = modules[1];
 
