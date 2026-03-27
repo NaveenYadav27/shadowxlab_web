@@ -2500,7 +2500,7 @@ import {
 // Export all labs combined (SOC 1-19, MSEC 201-220)
 export const allModuleLabs: Record<number, LabDefinition[]> = {
   // SOC Analyst Course (Modules 1-19)
-  1: [...module1Labs, ...module1AdditionalLabs],
+  1: [...module1Labs, ...module1AdditionalLabs, ...module1IRPLab],
   2: [...module2Labs, ...module2AdditionalLabs],
   3: [...module3Labs, ...module3AdditionalLabs],
   4: [...module4Labs, ...module4AdditionalLabs],
