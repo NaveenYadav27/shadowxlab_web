@@ -94,20 +94,21 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
             </div>
             <div className="flex items-center gap-2">
               <button
+                onClick={() => setActiveSimulator(null)}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-secondary/40 text-foreground border border-border/50 hover:bg-secondary/60 transition-colors"
+              >
+                <ArrowRight className="w-3.5 h-3.5 rotate-180" />
+                Back to Lab
+              </button>
+              <button
                 onClick={() => {
                   setCompletedSteps(prev => new Set([...prev, step.stepNumber]));
                   setActiveSimulator(null);
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Mark Complete
-              </button>
-              <button
-                onClick={() => setActiveSimulator(null)}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/30 transition-colors"
-              >
-                <X className="w-4 h-4" />
+                Complete & Return
               </button>
             </div>
           </div>
