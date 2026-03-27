@@ -1273,7 +1273,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'Skills Assessment', description: 'Scenario-based practical assessment',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Complete 5 assessment scenarios covering: 1) Alert triage (TP/FP determination), 2) Endpoint investigation (process analysis), 3) Network investigation (lateral movement detection), 4) Incident response (containment decision), 5) Compliance (CERT-In reporting). Each scored independently.',
+        challenge: 'Complete 5 assessment scenarios using actual simulator data: 1) Alert Triage: Determine TP/FP for LOG-003 (PowerShell on FIN-WS-01) vs LOG-N05 (Windows Update on WKS-SALES-02). 2) Endpoint Investigation: Analyze the FIN-WS-01 process tree — find PID 4892 (powershell.exe) and its children. 3) Network Investigation: Trace lateral movement from 10.0.2.100 using firewall log FT-002 and network flow NF-001. 4) Incident Response: Execute containment for EDR-003 (ransomware on HR-LAP-01) — justify isolation vs selective blocking. 5) Compliance: Draft CERT-In 6-hour report for GT-001 ransomware incident using actual IOCs. Each scored independently.',
         context5W1H: {
           what: 'Comprehensive skills assessment covering all SOC L1 competencies through realistic scenario-based evaluation.',
           why: 'Assessment validates readiness for production SOC operations. It identifies strengths and gaps for continued development.',
