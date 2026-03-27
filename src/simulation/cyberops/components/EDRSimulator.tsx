@@ -989,6 +989,163 @@ export const EDRSimulator = () => {
             })}
           </div>
         </TabsContent>
+        {/* LINUX AUTH LOGS TAB */}
+        <TabsContent value="linux-logs" className="flex-1 overflow-auto px-4 pb-4">
+          {/* Reference Panel */}
+          <div className="mt-3 mb-3">
+            <button onClick={() => setShowLinuxReference(!showLinuxReference)} className={cn("flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all w-full", showLinuxReference ? "bg-primary/10 border-primary/30 text-primary" : "bg-secondary/20 border-border/30 text-muted-foreground hover:text-foreground")}>
+              <BookOpen className="w-3.5 h-3.5" />
+              Linux Auth Log Reference Guide — {showLinuxReference ? 'Click to collapse' : 'Click to expand'}
+            </button>
+            {showLinuxReference && (
+              <div className="mt-2 space-y-2">
+                {LINUX_AUTH_LOG_REFERENCE.map(ref => (
+                  <div key={ref.logType} className="p-3 rounded-lg bg-secondary/20 border border-border/30">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">{ref.logType}</span>
+                        <span className="text-xs font-semibold text-foreground">{ref.name}</span>
+                      </div>
+                      <Badge variant="outline" className="text-[9px] font-mono">{ref.file}</Badge>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed mb-1">{ref.socRelevance}</p>
+                    <div className="text-[9px] font-mono text-primary/70">MITRE: {ref.mitre}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Filters */}
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <div className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+              <select className="bg-secondary/30 border border-border/30 rounded text-xs px-2 py-1.5 text-foreground focus:outline-none" value={linuxLogFilter} onChange={e => setLinuxLogFilter(e.target.value)}>
+                {LINUX_LOG_TYPE_CATEGORIES.map(cat => (
+                  <option key={cat.id} value={cat.id}>{cat.label}</option>
+                ))}
+              </select>
+            </div>
+            <button onClick={() => setShowSuspiciousLinux(!showSuspiciousLinux)} className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all", showSuspiciousLinux ? "bg-destructive/10 text-destructive border-destructive/30" : "text-muted-foreground border-border/30 hover:text-foreground")}>
+              <AlertTriangle className="w-3.5 h-3.5" />
+              {showSuspiciousLinux ? 'Suspicious Only' : 'All Events'}
+            </button>
+            <span className="text-[10px] text-muted-foreground ml-auto">{filteredLinuxLogs.length} entries shown • Source: /var/log/auth.log</span>
+          </div>
+
+          {/* Attack Chain Summary */}
+          <div className="mb-3 rounded-lg border border-destructive/20 bg-destructive/5 p-3">
+            <div className="text-[11px] font-semibold text-destructive mb-1.5 flex items-center gap-2">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              🔗 Attack Chain Detected — db-prod-02 Full Compromise Timeline
+            </div>
+            <div className="grid grid-cols-5 gap-1.5 text-[9px]">
+              {[
+                { time: '02:34', label: 'Brute Force', desc: 'SSH brute force from Tor exit node' },
+                { time: '03:15', label: 'Web Shell', desc: 'www-data sudo attempt (RCE)' },
+                { time: '03:22', label: 'SSH Key Plant', desc: 'Unauthorized key on postgres' },
+                { time: '03:25', label: 'Backdoor Account', desc: '"sysupdate" user created' },
+                { time: '03:31', label: 'Full Root', desc: 'NOPASSWD sudo + cron persistence' },
+              ].map((step, i) => (
+                <div key={i} className="bg-background/60 rounded p-1.5 border border-destructive/10 text-center">
+                  <div className="font-mono text-destructive font-bold">{step.time}</div>
+                  <div className="font-semibold text-foreground">{step.label}</div>
+                  <div className="text-muted-foreground">{step.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Log Entries */}
+          <div className="space-y-2">
+            {filteredLinuxLogs.map(log => {
+              const isExpanded = expandedLinuxLog === log.id;
+              const severityStyles: Record<string, string> = {
+                info: 'border-border/30 bg-card/50',
+                warning: 'border-warning/30 bg-warning/5',
+                error: 'border-orange-500/30 bg-orange-500/5',
+                critical: 'border-destructive/30 bg-destructive/5',
+              };
+              const logTypeColor: Record<string, string> = {
+                auth_success: 'bg-success/10 text-success border-success/30',
+                auth_failure: 'bg-destructive/10 text-destructive border-destructive/30',
+                sudo: 'bg-primary/10 text-primary border-primary/30',
+                ssh_key: 'bg-warning/10 text-warning border-warning/30',
+                account_change: 'bg-orange-500/10 text-orange-400 border-orange-500/30',
+                privilege_escalation: 'bg-destructive/10 text-destructive border-destructive/30',
+                session: 'bg-secondary/30 text-muted-foreground border-border/30',
+                pam: 'bg-secondary/30 text-muted-foreground border-border/30',
+              };
+
+              return (
+                <div key={log.id} className={cn("rounded-lg border transition-all cursor-pointer", severityStyles[log.severity])} onClick={() => setExpandedLinuxLog(isExpanded ? null : log.id)}>
+                  <div className="p-3">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-2">
+                        {log.isSuspicious && <AlertTriangle className="w-3.5 h-3.5 text-destructive flex-shrink-0" />}
+                        <span className={cn("text-[10px] font-mono font-bold px-2 py-0.5 rounded border", logTypeColor[log.logType] || 'bg-secondary/30 text-foreground border-border/30')}>{log.logType.replace('_', ' ')}</span>
+                        <span className="text-xs font-semibold text-foreground">{log.service}[{log.pid}]</span>
+                        <span className="text-[10px] text-muted-foreground">on {log.hostname}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono text-muted-foreground">{log.timestamp}</span>
+                        {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
+                      </div>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground font-mono">{log.message}</div>
+                    {log.isSuspicious && !isExpanded && (
+                      <div className="mt-1 text-[10px] text-destructive font-medium">⚠ Click to investigate — suspicious indicator detected</div>
+                    )}
+                  </div>
+
+                  {isExpanded && (
+                    <div className="border-t border-border/30 p-3 space-y-3">
+                      {/* Raw Log */}
+                      <div>
+                        <div className="text-[10px] font-semibold text-foreground mb-1">📋 Raw Auth Log Entry</div>
+                        <pre className="text-[9px] font-mono text-muted-foreground bg-background/80 rounded p-2 overflow-x-auto whitespace-pre-wrap border border-border/20">{log.rawLog}</pre>
+                      </div>
+
+                      {/* Parsed Details */}
+                      <div>
+                        <div className="text-[10px] font-semibold text-foreground mb-1">🔍 Parsed Fields</div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {Object.entries(log.details).map(([key, value]) => (
+                            <div key={key} className="text-[10px] bg-secondary/20 rounded p-1.5 border border-border/20">
+                              <span className="text-muted-foreground">{key}: </span>
+                              <span className={cn("font-medium", value.includes('SUSPICIOUS') || value.includes('BACKDOOR') || value.includes('UNAUTHORIZED') || value.includes('WEB SHELL') || value.includes('DENIED') || value.includes('MAXIMUM') ? 'text-destructive' : 'text-foreground')}>{value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* SOC Relevance */}
+                      <div className="p-2 rounded bg-primary/5 border border-primary/20">
+                        <div className="text-[10px] font-semibold text-primary mb-0.5">🎯 SOC Relevance</div>
+                        <div className="text-[10px] text-muted-foreground leading-relaxed">{log.socRelevance}</div>
+                      </div>
+
+                      {/* Suspicious Indicator */}
+                      {log.isSuspicious && log.suspiciousReason && (
+                        <div className="p-2 rounded bg-destructive/5 border border-destructive/20">
+                          <div className="text-[10px] font-semibold text-destructive mb-0.5">⚠ SUSPICIOUS INDICATOR</div>
+                          <div className="text-[10px] text-muted-foreground leading-relaxed">{log.suspiciousReason}</div>
+                        </div>
+                      )}
+
+                      {/* MITRE Mapping */}
+                      {log.mitreMapping && (
+                        <div className="text-[10px] font-mono text-primary/70 bg-primary/5 rounded px-2 py-1 border border-primary/10">
+                          MITRE ATT&CK: {log.mitreMapping}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </TabsContent>
       </Tabs>
     </div>
   );
