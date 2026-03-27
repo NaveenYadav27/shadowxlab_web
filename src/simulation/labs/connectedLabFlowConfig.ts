@@ -539,7 +539,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     steps: [
       {
         stepNumber: 1, title: 'Windows Event ID Investigation', description: 'Master critical Windows Event IDs for SOC triage',
-        labId: null, simulator: 'edr-sim',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'event-logs' },
         challenge: 'In the EDR Console, investigate 5 critical Windows Event IDs: 4624 (successful login), 4625 (failed login), 4688 (process creation), 4720 (user account created), and 4732 (user added to security group). For each, explain WHY it matters to SOC.',
         context5W1H: {
           what: 'Windows Security Event Log Event IDs that indicate authentication, process execution, and privilege changes on endpoints.',
