@@ -238,6 +238,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
               renderSimulator(activeTab, moduleId)
             )}
           </div>
+          <ModuleNavButtons moduleNumber={moduleId} />
         </div>
       </main>
       <Footer />
