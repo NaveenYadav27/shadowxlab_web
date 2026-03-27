@@ -213,6 +213,13 @@ export const EDRSimulator = () => {
     return result;
   }, [eventIdFilter, showSuspiciousEvents]);
 
+  const filteredLinuxLogs = useMemo(() => {
+    let result = LINUX_AUTH_LOGS;
+    if (linuxLogFilter !== 'all') result = result.filter(e => e.logType === linuxLogFilter);
+    if (showSuspiciousLinux) result = result.filter(e => e.isSuspicious);
+    return result;
+  }, [linuxLogFilter, showSuspiciousLinux]);
+
   const handleIsolate = (endpointId: string) => {
     setEndpoints(prev => prev.map(ep =>
       ep.id === endpointId ? { ...ep, status: ep.status === 'isolated' ? 'online' : 'isolated' } : ep
