@@ -47,16 +47,6 @@ const tabs = [
 const SOCEnvironmentModule1: React.FC = () => {
   const [started, setStarted] = useState(false);
   const [activeTab, setActiveTab] = useState('knowledge');
-  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
-
-  const moduleLabs = getLabsForModule(1);
-  const guidelineLabs = moduleLabs.filter((lab) =>
-    REQUIRED_LAB_PHASES.every((phase) => lab.steps.some((step) => step.phase === phase))
-  );
-  const visibleLabs = (guidelineLabs.length > 0 ? guidelineLabs : moduleLabs)
-    .slice()
-    .sort((a, b) => Number(b.id.includes('irp')) - Number(a.id.includes('irp')));
-  const hiddenLabsCount = moduleLabs.length - visibleLabs.length;
 
   const renderContent = () => {
     switch (activeTab) {
