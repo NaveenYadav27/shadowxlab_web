@@ -682,7 +682,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 5, title: 'Multi-Source Network Investigation', description: 'Correlate evidence across network log sources',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Alert: IDS detected suspicious outbound traffic from 10.10.20.15. Investigate using: Firewall logs (what connections?), DNS logs (what domains?), Network Analyzer (what volume?), and SIEM correlation (what pattern?). Write your complete network investigation report.',
+        challenge: 'Alert: IDS detected suspicious outbound traffic from 10.0.2.100 (FIN-WS-01, john.doe). Investigate using all network sources: 1) Firewall: FT-002 shows ALLOW for 2.5MB outbound to 45.33.32.156 — rule FW-002 permitted this as standard HTTPS. Should FW-004 (Block Known Malware C2) have caught this? 2) DNS: PKT-005 resolved update-service-cdn.xyz to 45.33.32.156 via public DNS 8.8.8.8 — bypassing internal DNS. 3) Network Analyzer: NF-001 confirms 1847 packets over 2m15s to the same destination. 4) SIEM: LOG-003 (PowerShell) + LOG-004 (HTTP POST) + LOG-005 (DNS query) are all from the same host within 2 minutes. Write your complete network investigation report correlating all sources.',
         context5W1H: {
           what: 'Comprehensive network investigation correlating firewall, DNS, proxy, IDS, and flow data to build a complete picture of network-based attack.',
           why: 'No single network log source tells the complete story. Correlation across sources reveals the full attack narrative.',
