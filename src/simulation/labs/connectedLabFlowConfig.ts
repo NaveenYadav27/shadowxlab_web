@@ -982,7 +982,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 1, title: 'IOC Enrichment', description: 'Enrich alerts with threat intelligence',
         labId: null, simulator: 'threat-intel-sim',
-        challenge: 'An alert contains IP 185.220.101.45 and domain evil-update[.]com. Use the Threat Intelligence Feed to: 1) Check reputation of both IOCs, 2) Find associated malware families, 3) Identify the threat actor group. How does this change your triage decision?',
+        challenge: 'An alert contains IP 203.0.113.45 and domain update-service-cdn.xyz. Use the Threat Intelligence Feed to look up actual IOC data: 1) IOC ioc-001: IP 203.0.113.45 — confidence 92%, severity critical, tagged as "tor-exit, brute-force, c2", linked to threat actor APT-SHADOW-VIPER. 2) IOC ioc-002: domain update-service-cdn.xyz — confidence 97%, severity critical, tagged as "c2, exfiltration, fast-flux", linked to APT-IRON-LOTUS. 3) Cross-reference with SIEM LOG-001 (Tor exit blocked) and LOG-004 (HTTP POST to this domain). Two different APT groups are using infrastructure against you — how does this change your triage decision?',
         context5W1H: {
           what: 'Indicators of Compromise (IOCs): IP addresses, domains, file hashes, URLs linked to known threats in threat intelligence databases.',
           why: 'IOC enrichment transforms a generic alert into a contextualized threat. Knowing the IOC is linked to APT28 changes everything.',
