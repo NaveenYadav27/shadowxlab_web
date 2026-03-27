@@ -652,7 +652,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Lateral Movement Tracing', description: 'Track attacker movement between hosts',
         labId: null, simulator: 'siem-sim',
-        challenge: 'In the SIEM, trace a lateral movement chain: Workstation A (compromised) → SMB connection to File Server → RDP to Domain Controller → PsExec to Database Server. Map the full path and identify which credentials were used at each hop.',
+        challenge: 'In the SIEM, trace the actual lateral movement chain from the compromised workstation FIN-WS-01 (10.0.2.100): 1) LOG-003: PowerShell encoded command execution on WKS-FINANCE-03 by john.doe — this is the initial compromise. 2) PKT-003: SMB2 Session Setup from 10.0.2.100 to domain controller 10.0.1.5 on port 445 — credential reuse for lateral movement. 3) LOG-004: HTTP POST with 2.4MB payload to update-service-cdn.xyz — data staged and exfiltrated. 4) LOG-002: Failed login attempts for svc_backup account — attacker tried other credentials. Map the full path with timestamps, credentials used (john.doe, svc_backup), and identify which MITRE ATT&CK techniques apply at each hop.',
         context5W1H: {
           what: 'Network evidence of an attacker moving between hosts using stolen credentials, remote access tools, or exploitation of trust relationships.',
           why: 'Lateral movement expands the blast radius. Stopping it early limits damage. Missing it means total compromise.',
