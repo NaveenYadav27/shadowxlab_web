@@ -748,7 +748,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 4, title: 'False Positive Tuning', description: 'Identify and document tuning opportunities',
         labId: null, simulator: 'siem-sim',
-        challenge: 'After triaging 50 alerts, you notice: 1) Backup server triggers "large data transfer" alert nightly, 2) IT admin generates "privilege escalation" alert during maintenance, 3) Health-check script triggers "port scan" alert hourly. Document tuning recommendations for each.',
+        challenge: 'After reviewing the SIEM logs, you notice these recurring patterns in the noise data: 1) LOG-N05: Windows Update service (wuauclt.exe) on WKS-SALES-02 triggers "Process Execution" alerts — this is legitimate OS maintenance. 2) LOG-N07: Database to SIEM collector log shipping (10.0.1.50→10.0.1.100 on port 514) matches "large data transfer" rules nightly. 3) LOG-N06: Kerberos TGT renewal for p.gupta triggers "authentication" alert every 30 minutes. Document tuning recommendations: which query (SQ-001 through SQ-008) would catch these FPs, and what exception rules would you propose?',
         context5W1H: {
           what: 'Identifying recurring false positive patterns and recommending rule tuning to reduce noise without missing real threats.',
           why: 'High FP rate overwhelms analysts and causes alert fatigue — leading to missed true positives. Tuning is an L1 responsibility.',
