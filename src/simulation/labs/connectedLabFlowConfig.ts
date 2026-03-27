@@ -38,6 +38,7 @@ export interface ConnectedLabFlowStep {
   description: string;
   labId: string | null;
   simulator: SimulatorComponentKey | null;
+  simulatorProps?: Record<string, string>;
   context5W1H: LabFlowStep5W1H;
   prerequisiteSteps: number[];
   connectionNarrative: string;
@@ -538,7 +539,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     steps: [
       {
         stepNumber: 1, title: 'Windows Event ID Investigation', description: 'Master critical Windows Event IDs for SOC triage',
-        labId: null, simulator: 'edr-sim',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'event-logs' },
         challenge: 'In the EDR Console, investigate 5 critical Windows Event IDs: 4624 (successful login), 4625 (failed login), 4688 (process creation), 4720 (user account created), and 4732 (user added to security group). For each, explain WHY it matters to SOC.',
         context5W1H: {
           what: 'Windows Security Event Log Event IDs that indicate authentication, process execution, and privilege changes on endpoints.',
@@ -553,7 +554,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 2, title: 'Linux Auth Log Analysis', description: 'Parse Linux authentication logs for suspicious patterns',
-        labId: null, simulator: 'edr-sim',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'linux-logs' },
         challenge: 'Parse auth.log entries showing: SSH login from foreign IP, sudo privilege escalation, failed su attempts, and cron job modification. For each, determine if the activity is normal or suspicious.',
         context5W1H: {
           what: 'Linux authentication and authorization logs (auth.log, syslog) showing login attempts, privilege changes, and system access.',
@@ -569,7 +570,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 3, title: 'Login Pattern Analysis', description: 'Detect brute force, spray, and impossible travel',
         labId: null, simulator: 'siem-sim',
-        challenge: 'In the SIEM, analyze authentication logs and identify: 1) Brute force pattern (50+ failures, same user), 2) Password spray (1 failure each, 50 different accounts), 3) Impossible travel (login from India, then US 30 minutes later). Document each.',
+        challenge: 'In the SIEM, analyze authentication logs and identify: 1) Brute force pattern — find the svc_backup account with 5 failed attempts in 30 seconds (LOG-002). 2) Suspicious external login — locate the VPN connection from Brazil for a user normally in India (LOG-012). 3) Tor exit node connection — find the blocked inbound connection from 203.0.113.45 (LOG-001). For each, document the indicators and classify the attack type.',
         context5W1H: {
           what: 'Authentication patterns that indicate attack: brute force, password spray, credential stuffing, and impossible travel scenarios.',
           why: 'Individual failed logins are noise. PATTERNS reveal attacks. 50 failures in 1 minute = brute force. Same password across 50 accounts = spray.',
@@ -583,8 +584,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 4, title: 'Privilege Escalation Detection', description: 'Identify unauthorized privilege changes in logs',
-        labId: null, simulator: 'edr-sim',
-        challenge: 'Investigate EDR alerts for: user added to Domain Admins group at 2 AM, service account running PowerShell, and scheduled task created by a non-admin. For each, assess if it is authorized or malicious.',
+        labId: null, simulator: 'edr-sim', simulatorProps: { defaultTab: 'event-logs' },
+        challenge: 'Investigate Windows Event Logs for privilege escalation indicators: 1) Find the service account added to Remote Desktop Users at 2:55 AM (Event 4732). 2) Identify the encoded PowerShell execution by SYSTEM (Event 4688). 3) Find the backdoor account "svc_update" created and added to Domain Admins. For each, determine if it is authorized or malicious and explain your reasoning.',
         context5W1H: {
           what: 'Privilege escalation through group membership changes, token manipulation, UAC bypass, or exploitation of misconfigured services.',
           why: 'Privilege escalation is a critical ATT&CK stage. Stopping it prevents lateral movement and data access.',
@@ -599,7 +600,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 5, title: 'Endpoint Investigation Scenario', description: 'Complete end-to-end endpoint log investigation',
         labId: null, simulator: 'investigation-lab',
-        challenge: 'Alert: Multiple failed logins (4625) followed by successful login (4624) on APEX-HR-WS03 at 1:47 AM from IP 203.0.113.45. Then: new user created (4720), added to admins (4732), and PowerShell launched. Investigate the full chain and write your escalation report.',
+        challenge: 'Alert: 47 failed logins (4625) from Tor exit node 185.220.101.34 targeting user r.kumar, followed by successful login (4624) on APEX-DC-01 using NTLM downgrade. Then: new account "svc_update" created (4720), added to Domain Admins (4732), and encoded PowerShell payload executed (4688). Investigate the full attack chain from the Windows Event Logs and Linux Auth logs, correlate with SIEM data, and write your escalation report with MITRE ATT&CK mapping.',
         context5W1H: {
           what: 'Complete endpoint investigation combining Windows events, auth patterns, privilege changes, and process execution into a coherent attack narrative.',
           why: 'Real investigations require connecting multiple log sources into a timeline. This is the core L1 skill for endpoint-based alerts.',

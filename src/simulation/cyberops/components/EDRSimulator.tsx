@@ -189,7 +189,11 @@ const getProcessContext = (alert: EDRAlert): { what: string; whySuspicious: stri
   };
 };
 
-export const EDRSimulator = () => {
+interface EDRSimulatorProps {
+  defaultTab?: string;
+}
+
+export const EDRSimulator = ({ defaultTab }: EDRSimulatorProps = {}) => {
   const [selectedEndpoint, setSelectedEndpoint] = useState<EDREndpoint | null>(null);
   const [selectedAlert, setSelectedAlert] = useState<EDRAlert | null>(null);
   const [endpoints, setEndpoints] = useState(edrEndpoints);
@@ -288,7 +292,7 @@ export const EDRSimulator = () => {
         ))}
       </div>
 
-      <Tabs defaultValue="endpoints" className="flex-1 flex flex-col overflow-hidden">
+      <Tabs defaultValue={defaultTab || "endpoints"} className="flex-1 flex flex-col overflow-hidden">
         <TabsList className="mx-4 mt-3 bg-secondary/30 border border-border/30 flex-shrink-0">
           <TabsTrigger value="endpoints" className="gap-1.5 text-xs"><Monitor className="w-3.5 h-3.5" />Fleet ({endpoints.length})</TabsTrigger>
           <TabsTrigger value="alerts" className="gap-1.5 text-xs"><ShieldAlert className="w-3.5 h-3.5" />Threats ({edrAlerts.length})</TabsTrigger>

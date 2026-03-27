@@ -62,7 +62,7 @@ const SIMULATOR_LABELS: Record<SimulatorComponentKey, string> = {
   'vuln-scanner-sim': 'Vulnerability Scanner',
 };
 
-function renderSimulator(key: SimulatorComponentKey) {
+function renderSimulator(key: SimulatorComponentKey, props?: Record<string, string>) {
   switch (key) {
     case 'asset-inventory': return <EnterpriseAssetInventory />;
     case 'business-impact': return <BusinessImpactConsole />;
@@ -75,7 +75,7 @@ function renderSimulator(key: SimulatorComponentKey) {
     case 'risk-control': return <RiskControlEngine />;
     case 'attack-chain': return <AttackChainSimulator />;
     case 'siem-sim': return <SIEMSimulator />;
-    case 'edr-sim': return <EDRSimulator />;
+    case 'edr-sim': return <EDRSimulator defaultTab={props?.defaultTab} />;
     case 'soar-sim': return <SOARSimulator />;
     case 'firewall-sim': return <FirewallSimulator />;
     case 'grc-sim': return <GRCDashboardSimulator />;
@@ -165,7 +165,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
           }>
-            {step.simulator && renderSimulator(step.simulator)}
+            {step.simulator && renderSimulator(step.simulator, step.simulatorProps)}
           </Suspense>
         </div>
 
