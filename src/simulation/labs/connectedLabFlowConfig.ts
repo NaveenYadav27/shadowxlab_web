@@ -1165,7 +1165,7 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       {
         stepNumber: 2, title: 'CERT-In Reporting', description: 'Complete mandatory incident report within deadline',
         labId: null, simulator: 'grc-sim',
-        challenge: 'A confirmed data breach occurred at 14:00 IST. CERT-In requires reporting within 6 hours (by 20:00). Draft the CERT-In incident report including: incident type, affected systems, impact assessment, containment actions, and IOCs. Submit with 30 minutes to spare.',
+        challenge: 'GT-001 ransomware incident was detected at 08:18:35Z (2026-02-16). CERT-In requires reporting within 6 hours (by 14:18:35Z IST). Draft the CERT-In incident report using actual data: Incident type — Ransomware (svchost_update.exe, Conti variant per EDR-003). Affected systems — HR-LAP-01 (m.patel), 847 files encrypted. Impact — employee PII at risk, HR operations disrupted. Containment — endpoint auto-isolated by PB-002, encryption process killed (PID 7234). IOCs — hash f7a8b9c0d1e2, file svchost_update.exe in %TEMP%. Related: FIN-WS-01 compromise (EDR-001, EDR-002) may be same campaign. Submit with 30 minutes to spare.',
         context5W1H: {
           what: 'CERT-In mandatory incident reporting format covering incident details, impact, response actions, and indicators of compromise.',
           why: 'CERT-In 2022 directive mandates 6-hour reporting for cyber incidents. Failure to report results in legal consequences.',
