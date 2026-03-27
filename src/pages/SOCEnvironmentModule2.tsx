@@ -12,14 +12,7 @@ import { cn } from '@/lib/utils';
 import { Monitor, BookOpen, Activity, ArrowLeft, Search, MessageSquare, FlaskConical } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
-import { getLabsForModule } from '@/simulation/labs/allModuleLabs';
-import { LabEngine } from '@/simulation/labs/LabEngine';
-import type { LabDefinition } from '@/simulation/labs/LabEngine';
-import { getLabOperationalContext } from '@/simulation/labs/labCyberOPSMapping';
-
-const REQUIRED_LAB_PHASES: Array<LabDefinition['steps'][number]['phase']> = [
-  'concept', 'tool_intro', 'guided', 'demo', 'hands_on', 'interpret', 'takeaway',
-];
+import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
 
 const mod = modules[1];
 
