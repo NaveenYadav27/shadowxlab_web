@@ -1,5 +1,5 @@
 // SHADOWXLAB - Connected Lab Flow Configuration
-// Maps labFlow steps to actual labs with 5W1H operational context
+// Maps labFlow steps to actual simulator components with 5W1H operational context
 
 export interface LabFlowStep5W1H {
   what: string;
@@ -10,21 +10,35 @@ export interface LabFlowStep5W1H {
   how: string;
 }
 
+export type SimulatorComponentKey =
+  | 'asset-inventory'
+  | 'business-impact'
+  | 'soc-roles'
+  | 'data-classification'
+  | 'investigation-lab'
+  | 'endpoint-explorer'
+  | 'log-explorer'
+  | 'cia-classifier'
+  | 'risk-control'
+  | 'attack-chain';
+
 export interface ConnectedLabFlowStep {
   stepNumber: number;
   title: string;
   description: string;
-  labId: string | null; // null = lab not yet built
+  labId: string | null;
+  simulator: SimulatorComponentKey | null;
   context5W1H: LabFlowStep5W1H;
-  prerequisiteSteps: number[]; // which steps must be completed first
-  connectionNarrative: string; // how this step connects to the next
-  operationalOutcome: string; // what the student can DO after this step
+  prerequisiteSteps: number[];
+  connectionNarrative: string;
+  operationalOutcome: string;
+  challenge?: string;
 }
 
 export interface ModuleLabFlowConfig {
   moduleId: number;
   moduleTitle: string;
-  narrative: string; // overall story connecting all labs
+  narrative: string;
   steps: ConnectedLabFlowStep[];
 }
 
@@ -39,6 +53,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
         title: 'Asset Discovery',
         description: 'Map enterprise assets and their business criticality',
         labId: 'lab-m1-business-impact-simulation',
+        simulator: 'asset-inventory',
+        challenge: 'Use the Asset Inventory to find ALL Critical-tier assets. For each one, note its business owner and what would happen if it went offline for 24 hours.',
         context5W1H: {
           what: 'Identify all IT systems, databases, and data assets that keep the business running — ERP, CRM, e-commerce, payment systems.',
           why: 'You cannot protect what you don\'t know exists. Asset discovery is the first action in any security program because untracked assets are unprotected assets.',
@@ -56,6 +72,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
         title: 'Impact Quantification',
         description: 'Calculate business impact for different incident types',
         labId: 'lab-m1-business-impact-simulation',
+        simulator: 'business-impact',
+        challenge: 'Select the E-commerce Portal and calculate total cost of a 6-hour outage including revenue loss, regulatory fines (CERT-In 6h mandate), and customer churn. What is the total business impact in ₹?',
         context5W1H: {
           what: 'Calculate the financial, operational, regulatory, and reputational damage when critical systems go down — revenue loss, compliance fines, customer churn.',
           why: 'Impact determines priority. A ₹6 Crore/day e-commerce outage demands different urgency than a printer malfunction. Without impact context, you cannot triage effectively.',
@@ -73,6 +91,8 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
         title: 'Role Boundary Exercise',
         description: 'Route alerts to correct SOC tier based on severity',
         labId: 'lab-m1-soc-control-room-roles',
+        simulator: 'soc-roles',
+        challenge: 'A ransomware alert fires on the Finance ERP server. Determine: Which SOC tier handles initial triage? At what point does it escalate to L2? What triggers IR team activation? Route through the full escalation chain.',
         context5W1H: {
           what: 'Learn the L1 → L2 → L3 → IR → Manager escalation chain. Each tier has specific responsibilities, time limits, and decision authority.',
           why: 'Wrong routing wastes critical time. Sending a ransomware alert to IT Support instead of SOC costs hours. Escalating a false positive to L3 wastes senior analyst capacity.',
@@ -87,37 +107,41 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       },
       {
         stepNumber: 4,
-        title: 'Jurisdiction Challenge',
-        description: 'Distinguish SOC vs NOC vs IT Support responsibilities',
-        labId: 'lab-m1-soc-control-room-roles',
+        title: 'Data Sensitivity Challenge',
+        description: 'Classify organizational data by sensitivity and regulatory impact',
+        labId: 'lab-m1-data-classification',
+        simulator: 'data-classification',
+        challenge: 'Classify 5 data samples: customer PII, internal network diagrams, public marketing materials, employee salary records, and encryption keys. For each, assign the correct classification level and identify which regulation (DPDP, IT Act, RBI) governs it.',
         context5W1H: {
-          what: 'Distinguish between SOC (security threats), NOC (network/infrastructure), and IT Support (user issues). Each has a different mission and different tools.',
-          why: 'Misrouted tickets cause delays and frustration. A password reset going to SOC wastes analyst time. A DDoS attack going to IT Support gets no response. Jurisdiction clarity prevents operational chaos.',
-          who: 'SOC handles security threats and incidents. NOC handles network health and availability. IT Support handles user access, hardware, and software issues. Some events require coordination.',
-          when: 'Jurisdiction decisions happen at ticket creation and during initial triage. Grey-area cases (is network slowdown a DDoS or a hardware failure?) require cross-team consultation.',
-          where: 'Each team has its own monitoring console: SOC uses SIEM/EDR, NOC uses network monitoring tools, IT Support uses help desk systems. Escalation paths connect them.',
-          how: 'Ask: Is this a SECURITY event (threat, breach, malware)? → SOC. Is this a NETWORK event (uptime, bandwidth, routing)? → NOC. Is this a USER event (access, software, hardware)? → IT Support.'
+          what: 'Classify enterprise data into sensitivity tiers (Public, Internal, Confidential, Restricted) and understand which regulations protect each type.',
+          why: 'Data classification determines alert priority. A breach of customer PII triggers DPDP Act mandatory reporting. A leak of public marketing data is a non-event. Wrong classification = wrong response.',
+          who: 'L1 analysts reference data classification during triage to assess breach severity. Data owners assign classification. GRC enforces classification policies.',
+          when: 'During any incident involving data access, exfiltration, or exposure. Classification context is checked within the first 3 minutes of triage.',
+          where: 'Data Classification Engine, DLP policies, and data inventory registers contain classification mappings.',
+          how: 'Identify data type from alert context → Look up classification in the Data Classification Engine → Determine regulatory obligations → Adjust alert priority based on sensitivity tier.'
         },
         prerequisiteSteps: [3],
-        connectionNarrative: 'You understand team boundaries. The final piece: HOW you hand off work at shift end so nothing falls through the cracks — shift accountability.',
-        operationalOutcome: 'Correctly identify which team owns any incoming ticket and explain the jurisdiction reasoning.'
+        connectionNarrative: 'You understand data sensitivity. The final piece: HOW you hand off work at shift end so nothing falls through the cracks — shift accountability.',
+        operationalOutcome: 'Correctly classify any data type by sensitivity and identify applicable regulatory obligations.'
       },
       {
         stepNumber: 5,
-        title: 'Accountability Drill',
-        description: 'Complete shift handover with asset ownership context',
+        title: 'First Investigation',
+        description: 'Complete your first SOC investigation using all learned concepts',
         labId: 'lab-m1-irp-complete-lifecycle',
+        simulator: 'investigation-lab',
+        challenge: 'A suspicious login alert fires at 2:47 AM on the Finance ERP server from an IP in a foreign country. Use everything from Steps 1-4: Identify the asset (Step 1), assess impact (Step 2), determine escalation path (Step 3), and classify data at risk (Step 4). Document your triage decision.',
         context5W1H: {
-          what: 'Complete a shift handover: document open alerts, pending investigations, escalated tickets, and outstanding actions. Transfer situational awareness to the incoming analyst.',
-          why: 'SOC operates 24/7 across shifts. A dropped alert at shift change can mean hours of lost time. The incoming analyst needs YOUR context to continue YOUR work seamlessly.',
-          who: 'Outgoing L1 prepares the handover. Incoming L1 reviews and accepts. SOC Manager oversees handover quality. Every analyst is accountable for what happens on their shift.',
-          when: 'At every shift change (typically 8-hour rotations). Also during analyst breaks, PTO, or when reassigning cases. Handover must happen BEFORE you leave.',
-          where: 'Handover happens in the SOC war room, documented in the shift log (digital ticketing system). Critical incidents get verbal + written handover.',
-          how: 'Document: open alerts (status, context, next steps), escalated tickets (current owner, SLA status), environmental context (any ongoing attacks, maintenance windows). Brief incoming analyst verbally on priorities.'
+          what: 'Complete an end-to-end SOC investigation: receive alert → identify asset → assess impact → classify data → determine escalation → document findings.',
+          why: 'This is YOUR JOB. Every shift, you will perform this exact workflow dozens of times. This investigation ties together everything from Steps 1-4 into a real operational skill.',
+          who: 'YOU as SOC L1 analyst. This is the culmination of your Module 1 training — proving you can perform the foundational investigation workflow.',
+          when: 'Every alert you receive requires this workflow. Speed and accuracy improve with practice, but the process remains the same.',
+          where: 'SOC Investigation Lab — integrating Asset Inventory, Business Impact Console, Role Simulator, and Data Classification Engine.',
+          how: 'Alert received → Query asset inventory → Check business impact → Validate data classification → Determine correct tier → Document reasoning → Hand off or close with justification.'
         },
         prerequisiteSteps: [1, 2, 3, 4],
-        connectionNarrative: 'You have completed the Enterprise Context foundation. You know WHAT you protect, WHAT happens when it fails, WHO handles what, WHERE jurisdiction lies, and HOW to hand off accountability. You are ready for Module 2: understanding the infrastructure itself.',
-        operationalOutcome: 'Execute a complete SOC shift handover with zero dropped alerts or missing context.'
+        connectionNarrative: 'You have completed the Enterprise Context foundation. You know WHAT you protect, WHAT happens when it fails, WHO handles what, HOW data is classified, and can perform a basic investigation. You are ready for Module 2: understanding the infrastructure itself.',
+        operationalOutcome: 'Execute a complete SOC L1 triage workflow from alert to documented decision.'
       }
     ]
   },
@@ -128,9 +152,11 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     steps: [
       {
         stepNumber: 1,
-        title: 'Asset Identification',
-        description: 'Identify asset types from alert data',
+        title: 'Asset Type Recognition',
+        description: 'Identify asset types from alert data using the inventory',
         labId: 'lab-m2-process-explorer',
+        simulator: 'asset-inventory',
+        challenge: 'Filter assets by type: find all Database Servers, then all Endpoints. For each category, identify the expected operating system and primary service running. Which asset type has the highest criticality on average?',
         context5W1H: {
           what: 'Identify endpoints (workstations, laptops), servers (web, database, file), and network devices (switches, routers, firewalls) from alert metadata like hostname, IP, and OS type.',
           why: 'An alert on a database server has different severity than one on a guest WiFi device. Asset type determines investigation priority and response urgency.',
@@ -140,58 +166,64 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
           how: 'Extract hostname/IP from alert → Query CMDB for asset type, owner, criticality → Verify against EDR inventory → Apply context to triage decision.'
         },
         prerequisiteSteps: [],
-        connectionNarrative: 'You can identify the asset. Now you need to know what SHOULD be running on it — the baseline.',
+        connectionNarrative: 'You can identify the asset. Now you need to know what SHOULD be running on it — the process baseline.',
         operationalOutcome: 'Identify any asset type and its owner from alert metadata within 2 minutes.'
       },
       {
         stepNumber: 2,
-        title: 'OS Baseline Review',
+        title: 'OS & Process Baseline',
         description: 'Establish normal process baselines per OS',
         labId: 'lab-m2-process-explorer',
+        simulator: 'endpoint-explorer',
+        challenge: 'Compare a Windows Server baseline against a Linux Server baseline. List 5 processes that are EXPECTED on Windows but NOT on Linux. Then identify which parent process should spawn svchost.exe — if you see cmd.exe spawning svchost.exe, is that normal?',
         context5W1H: {
           what: 'Establish the normal baseline for Windows and Linux systems — which processes, services, and network connections are expected on each OS and server role.',
-          why: 'You cannot detect abnormal without knowing normal. If you don\'t know that svchost.exe is normal on Windows, you\'ll waste time on false positives. If you don\'t know cron is normal on Linux, you\'ll miss real threats.',
+          why: 'You cannot detect abnormal without knowing normal. If you don\'t know that svchost.exe is normal on Windows, you\'ll waste time on false positives.',
           who: 'L1/L2 analysts must know OS baselines. System administrators define and maintain them. Security engineers create detection rules based on baseline deviations.',
           when: 'Baseline knowledge is used on every endpoint alert. Formal baselines are reviewed quarterly or after major system changes.',
           where: 'Baselines are documented in the SOC knowledge base, EDR policies, and SIEM correlation rules.',
           how: 'Study expected processes per OS type → Compare alert process against baseline → Flag deviations → Correlate with other indicators before deciding.'
         },
         prerequisiteSteps: [1],
-        connectionNarrative: 'You know what should be running. Now apply that knowledge — is THIS specific process expected?',
+        connectionNarrative: 'You know what should be running. Now apply that knowledge — can you spot a suspicious process?',
         operationalOutcome: 'Recite the expected process baseline for Windows Server and Linux systems.'
       },
       {
         stepNumber: 3,
         title: 'Process Validation',
-        description: 'Determine if a running process is expected',
+        description: 'Determine if a running process is expected or malicious',
         labId: 'lab-m2-process-explorer',
+        simulator: 'endpoint-explorer',
+        challenge: 'Review the Endpoint Explorer process tree. Find any process running from %TEMP% or %AppData% — these are suspicious locations. Check the parent-child chain: is the parent legitimate? Document 3 process validation checks you performed.',
         context5W1H: {
-          what: 'Analyze a specific process: Is it expected on this asset type? Is the parent-child relationship normal? Is the file path correct? Is it signed by a known publisher?',
-          why: 'Attackers disguise malware as legitimate processes (svchost.exe in wrong directory, misspelled names). Process validation is how you catch living-off-the-land techniques.',
+          what: 'Analyze a specific process: Is it expected on this asset type? Is the parent-child relationship normal? Is the file path correct? Is it signed?',
+          why: 'Attackers disguise malware as legitimate processes (svchost.exe in wrong directory, misspelled names). Process validation catches living-off-the-land techniques.',
           who: 'L1 analysts perform initial process checks. L2 analysts conduct deep process forensics. EDR tools automate some baseline comparisons.',
           when: 'During triage of any endpoint alert involving process execution, file creation, or privilege changes.',
-          where: 'EDR console shows process trees. SIEM logs show process execution events. Task Manager/Process Explorer shows live state.',
-          how: 'Check: 1) Is process name correct (no typos)? 2) Is file path expected (%system32% vs %temp%)? 3) Is parent process normal? 4) Is it digitally signed? 5) Does it match CMDB role?'
+          where: 'EDR console shows process trees. SIEM logs show process execution events.',
+          how: 'Check: 1) Correct name? 2) Expected path? 3) Normal parent? 4) Digitally signed? 5) Matches CMDB role?'
         },
         prerequisiteSteps: [1, 2],
-        connectionNarrative: 'You can validate individual processes. The final step: connect all of this back to the alert that brought you here.',
+        connectionNarrative: 'You can validate processes. Now connect everything: map an alert back to its asset with full context.',
         operationalOutcome: 'Validate any process against the expected baseline and articulate why it is normal or suspicious.'
       },
       {
         stepNumber: 4,
-        title: 'Alert-to-Asset Mapping',
-        description: 'Link incoming alerts to asset inventory records',
+        title: 'Alert-to-Asset Investigation',
+        description: 'Link incoming alerts to asset inventory with full context',
         labId: 'lab-m2-process-explorer',
+        simulator: 'investigation-lab',
+        challenge: 'An EDR alert shows "powershell.exe launched from winword.exe" on host APEX-FIN-DB01. Use the Asset Inventory to identify this host, check its criticality, use the Endpoint Explorer to validate the process chain, and write your triage decision.',
         context5W1H: {
-          what: 'Connect an incoming SIEM/EDR alert to the specific asset in the inventory — confirming the asset exists, its role, owner, and criticality before investigating.',
-          why: 'An alert on an unknown asset might be a shadow IT device (higher risk). An alert on a decommissioned server might indicate unauthorized access. Asset mapping provides investigation context.',
-          who: 'L1 analysts perform this mapping during triage. The CMDB team ensures inventory accuracy. SOC Manager reviews unmapped-alert metrics.',
-          when: 'First step of every triage: confirm the alert\'s target asset exists in inventory and note its context.',
+          what: 'Connect an incoming SIEM/EDR alert to the specific asset — confirming it exists, its role, owner, and criticality before investigating.',
+          why: 'An alert on an unknown asset might be shadow IT (higher risk). An alert on a decommissioned server indicates unauthorized access. Asset mapping provides investigation context.',
+          who: 'L1 analysts perform this mapping during triage. The CMDB team ensures inventory accuracy.',
+          when: 'First step of every triage: confirm the alert target exists in inventory and note its context.',
           where: 'Alert console (SIEM) → CMDB lookup → EDR agent status → Network scan results.',
-          how: 'Extract asset identifiers from alert → Search CMDB by hostname/IP → Verify EDR agent is reporting → Check asset criticality tier → Document asset context in ticket.'
+          how: 'Extract asset identifiers from alert → Search CMDB → Verify EDR agent → Check criticality → Document asset context in ticket.'
         },
         prerequisiteSteps: [1, 2, 3],
-        connectionNarrative: 'You can now identify any asset, validate its processes, and map alerts to inventory. You are ready for Module 3: understanding the NETWORK that connects these assets.',
+        connectionNarrative: 'You can now identify any asset, validate its processes, and map alerts to inventory. Module 3: understanding the NETWORK that connects these assets.',
         operationalOutcome: 'Complete an alert-to-asset mapping with full context in under 3 minutes.'
       }
     ]
@@ -199,92 +231,64 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
   3: {
     moduleId: 3,
     moduleTitle: 'Network Monitoring Foundations',
-    narrative: 'You know the assets (Module 2). Now you need to understand how they COMMUNICATE. Network traffic tells the story of every attack — lateral movement, data exfiltration, command-and-control. Can you read it?',
+    narrative: 'You know the assets (Module 2). Now understand how they COMMUNICATE. Network traffic tells the story of every attack — lateral movement, data exfiltration, command-and-control.',
     steps: [
       {
         stepNumber: 1,
-        title: 'IP Context Analysis',
-        description: 'Determine if source/destination IPs are internal or external',
+        title: 'Log Structure Analysis',
+        description: 'Parse and understand different log formats',
         labId: 'lab-m3-network-traffic',
+        simulator: 'log-explorer',
+        challenge: 'Open the Log Explorer and examine 3 different log formats: Windows Event Log, Syslog, and Firewall Log. For each, identify the timestamp, source IP, destination IP, and action fields. Which format is hardest to parse and why?',
         context5W1H: {
-          what: 'Analyze IP addresses in alerts to determine if traffic is internal-to-internal, internal-to-external, or external-to-internal — each pattern has different threat implications.',
-          why: 'Internal → external to a known-bad IP = data exfiltration. External → internal on port 3389 = potential RDP attack. The direction and endpoints define the threat.',
-          who: 'L1 analysts check IP context during triage. NOC provides network topology data. Threat Intel feeds identify known-bad external IPs.',
-          when: 'On every network-based alert. IP context is checked within the first minute of triage.',
-          where: 'SIEM shows source/destination. Firewall logs show allowed/blocked. Threat Intel platforms flag reputation.',
-          how: 'Check IP against internal ranges (10.x, 172.16-31.x, 192.168.x) → Query threat intel for external IPs → Map to asset inventory → Assess direction and intent.'
+          what: 'Parse raw log entries from firewalls, IDS/IPS, and network devices to extract source/dest IPs, ports, protocols, and actions.',
+          why: 'Network logs are the primary evidence for lateral movement and exfiltration. If you can\'t read them, you miss the attack story.',
+          who: 'L1 analysts parse logs during triage. Detection engineers write parsing rules. SIEM normalizes most formats automatically.',
+          when: 'Every network-based alert requires log analysis. Raw logs appear in escalations and forensic evidence.',
+          where: 'Firewall logs, IDS/IPS alerts, proxy logs, DNS query logs, NetFlow data.',
+          how: 'Identify log format → Extract key fields → Normalize timestamps to UTC → Map IPs to assets → Correlate across sources.'
         },
         prerequisiteSteps: [],
-        connectionNarrative: 'You can identify WHO is talking. Now understand WHAT language they\'re speaking — the protocol.',
-        operationalOutcome: 'Classify any IP pair as internal/external and assess directional threat implications.'
+        connectionNarrative: 'You can read network logs. Now determine if the traffic patterns are normal or suspicious.',
+        operationalOutcome: 'Parse any common network log format and extract investigation-relevant fields.'
       },
       {
         stepNumber: 2,
-        title: 'Protocol Recognition',
-        description: 'Identify expected vs unexpected protocol usage',
+        title: 'Traffic Pattern Analysis',
+        description: 'Identify normal vs suspicious network communication',
         labId: 'lab-m3-network-traffic',
+        simulator: 'asset-inventory',
+        challenge: 'Using the Asset Inventory, identify all assets in the DMZ zone. For each DMZ asset, list which internal assets it SHOULD communicate with. If you see DMZ-to-Database traffic, is that expected? Document the normal communication paths.',
         context5W1H: {
-          what: 'Identify network protocols (HTTP/S, DNS, SMB, RDP, SSH) and determine if their usage is expected for the source asset and destination.',
-          why: 'DNS over port 443 (DoH) can hide C2 traffic. RDP from a workstation to a server at 3AM is suspicious. Protocol awareness catches evasion techniques.',
-          who: 'L1 analysts check protocol context. Network security engineers create detection rules. NDR tools automate protocol anomaly detection.',
-          when: 'During triage of any network alert, especially those involving unusual ports or protocol mismatches.',
-          where: 'Firewall logs, proxy logs, NDR alerts, and packet captures reveal protocol details.',
-          how: 'Identify protocol from port + payload → Check if protocol is expected for source/dest pair → Flag mismatches (DNS on non-53 ports, HTTP on high ports) → Correlate with time and volume.'
+          what: 'Map expected network communication paths between assets and identify deviations that indicate lateral movement, C2, or exfiltration.',
+          why: 'A workstation talking directly to a database server bypasses the application tier — that\'s a segmentation violation and possible attack.',
+          who: 'L1 checks basic traffic patterns. Network security engineers design segmentation. NDR tools automate anomaly detection.',
+          when: 'When alerts show traffic between hosts that shouldn\'t communicate directly, especially cross-zone traffic.',
+          where: 'Network topology maps, firewall rules, NDR dashboards, VLAN assignments.',
+          how: 'Identify source/dest from alert → Check if communication path is expected → Flag violations → Correlate with time and volume.'
         },
         prerequisiteSteps: [1],
-        connectionNarrative: 'You know the participants and the protocol. Now look at the PATTERN — is this communication normal?',
-        operationalOutcome: 'Identify protocol anomalies that indicate evasion or malicious communication.'
+        connectionNarrative: 'You understand traffic patterns. Now investigate a real network-based alert end-to-end.',
+        operationalOutcome: 'Identify normal vs anomalous traffic patterns across network zones.'
       },
       {
         stepNumber: 3,
-        title: 'Traffic Pattern Review',
-        description: 'Spot abnormal communication patterns',
+        title: 'Network Alert Triage',
+        description: 'Correlate network evidence for triage decisions',
         labId: 'lab-m3-network-traffic',
+        simulator: 'investigation-lab',
+        challenge: 'A firewall alert shows repeated outbound connections from an internal workstation to an external IP on port 443 at exact 60-second intervals. This is beaconing. Use your log analysis skills and asset knowledge to determine: Is this C2 traffic or a legitimate heartbeat? Document your investigation.',
         context5W1H: {
-          what: 'Analyze traffic volume, timing, and frequency to spot beaconing (regular C2 check-ins), data exfiltration (large outbound transfers), and scanning (rapid port sweeps).',
-          why: 'Malware beacons at regular intervals. Data theft shows as unusual outbound volume. Network reconnaissance shows as sequential port connections. Patterns reveal intent.',
-          who: 'L1 spots obvious patterns. L2 performs deep traffic analysis. NDR tools use ML to detect anomalies automatically.',
-          when: 'When alerts show unusual traffic volumes, timing patterns, or connection frequencies that deviate from baseline.',
-          where: 'NDR dashboards, flow data (NetFlow/sFlow), firewall connection logs, and proxy access logs.',
-          how: 'Baseline normal traffic volume per host → Compare against alert traffic → Check timing regularity (beaconing) → Assess data volume (exfiltration) → Map connection patterns (scanning).'
-        },
-        prerequisiteSteps: [1, 2],
-        connectionNarrative: 'You can spot abnormal patterns. But does the traffic cross network boundaries it shouldn\'t? That\'s segmentation validation.',
-        operationalOutcome: 'Identify beaconing, exfiltration, and scanning patterns from network traffic data.'
-      },
-      {
-        stepNumber: 4,
-        title: 'Segmentation Validation',
-        description: 'Check if traffic crosses expected network boundaries',
-        labId: 'lab-m3-network-traffic',
-        context5W1H: {
-          what: 'Verify that network traffic respects segmentation boundaries — production vs development, user VLAN vs server VLAN, DMZ vs internal network.',
-          why: 'Lateral movement crosses segments. A workstation talking directly to the database server bypasses the application tier. Segmentation violations are high-confidence threat indicators.',
-          who: 'L1 checks segment context. Network engineers design and enforce segmentation. Firewall teams manage inter-segment rules.',
-          when: 'When alerts show traffic between segments that shouldn\'t communicate directly, especially cross-zone traffic.',
-          where: 'Firewall rules define allowed cross-segment traffic. Network diagrams show segment boundaries. VLAN assignments map assets to segments.',
-          how: 'Identify source/dest segments from IP ranges → Check firewall rules for allowed paths → Flag violations → Assess if violation indicates lateral movement or misconfiguration.'
-        },
-        prerequisiteSteps: [1, 2, 3],
-        connectionNarrative: 'You understand segment boundaries. Now combine all network context to assess whether an alert is real.',
-        operationalOutcome: 'Detect network segmentation violations and assess whether they indicate lateral movement.'
-      },
-      {
-        stepNumber: 5,
-        title: 'Alert Correlation',
-        description: 'Use network context to assess alert validity',
-        labId: 'lab-m3-network-traffic',
-        context5W1H: {
-          what: 'Combine IP context, protocol analysis, traffic patterns, and segmentation data to make a triage decision: is this alert a true positive requiring investigation or a false positive to close?',
-          why: 'No single data point is conclusive. A connection to a foreign IP might be legitimate (cloud service). Combined with unusual port, off-hours timing, and segmentation violation — it\'s an attack.',
-          who: 'L1 analysts correlate basic indicators. L2 performs multi-source correlation. SIEM correlation rules automate common patterns.',
+          what: 'Combine log parsing, traffic patterns, and asset context to make triage decisions on network-based alerts.',
+          why: 'No single data point is conclusive. A foreign IP connection might be legitimate cloud traffic. Combined with beaconing pattern and off-hours timing — it\'s an attack.',
+          who: 'L1 correlates basic indicators. L2 performs deep analysis. SIEM correlation rules automate common patterns.',
           when: 'At the conclusion of network-based triage, before making the escalate/close decision.',
           where: 'SIEM correlation dashboard, analyst workbench, investigation notes.',
-          how: 'Gather all network indicators → Weight each factor → Look for corroborating evidence → Apply threshold: 3+ suspicious factors = escalate. 1 factor with explanation = close with documentation.'
+          how: 'Gather all network indicators → Weight each factor → Look for corroborating evidence → 3+ suspicious factors = escalate.'
         },
-        prerequisiteSteps: [1, 2, 3, 4],
-        connectionNarrative: 'You can now read network traffic like a story. Module 4 teaches you the FRAMEWORK behind every security decision — threats, vulnerabilities, risks, and controls.',
-        operationalOutcome: 'Make a justified triage decision using correlated network evidence.'
+        prerequisiteSteps: [1, 2],
+        connectionNarrative: 'You can investigate network alerts. Module 4: the FRAMEWORK behind every security decision — threats, vulnerabilities, risks, and controls.',
+        operationalOutcome: 'Make justified triage decisions using correlated network evidence.'
       }
     ]
   },
@@ -295,163 +299,162 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     steps: [
       {
         stepNumber: 1,
-        title: 'CIA Classification',
-        description: 'Classify sample alerts by confidentiality, integrity, or availability impact',
+        title: 'CIA Alert Classification',
+        description: 'Classify alerts by confidentiality, integrity, or availability impact',
         labId: null,
+        simulator: 'cia-classifier',
+        challenge: 'Classify 5 sample alerts using the CIA Classifier: unauthorized database query (C), modified config file (I), DDoS on web server (A), stolen credentials (C), and corrupted backup (I). For each, explain WHY you chose that classification.',
         context5W1H: {
-          what: 'Apply the CIA Triad to categorize alerts: Does this alert threaten data Confidentiality (unauthorized access), Integrity (unauthorized modification), or Availability (service disruption)?',
-          why: 'CIA classification determines response strategy. Confidentiality breach → contain and investigate data exposure. Integrity violation → validate data accuracy. Availability attack → restore service.',
-          who: 'L1 analysts apply CIA during initial classification. L2 refines the assessment. GRC teams use CIA mapping for risk reporting.',
+          what: 'Apply the CIA Triad to categorize alerts: Confidentiality (unauthorized access), Integrity (unauthorized modification), or Availability (service disruption).',
+          why: 'CIA classification determines response strategy. Confidentiality breach → contain and investigate data exposure. Availability attack → restore service.',
+          who: 'L1 analysts apply CIA during initial classification. GRC teams use CIA mapping for risk reporting.',
           when: 'During alert classification, immediately after confirming the alert is a true positive.',
-          where: 'Alert classification field in the ticketing system. SIEM dashboards can filter by CIA category.',
-          how: 'Read the alert → Ask: Is data being accessed without authorization (C)? Is data being changed (I)? Is a service being disrupted (A)? → Tag accordingly → Prioritize based on business impact from Module 1.'
+          where: 'CIA Alert Classifier tool, alert classification field in ticketing system.',
+          how: 'Read the alert → Ask: Is data being accessed without authorization (C)? Changed (I)? Service disrupted (A)? → Tag accordingly.'
         },
         prerequisiteSteps: [],
-        connectionNarrative: 'You can classify the IMPACT. Now understand WHY it happened — which security control failed.',
+        connectionNarrative: 'You can classify the IMPACT. Now understand which security control failed and why the attack succeeded.',
         operationalOutcome: 'Classify any alert by its CIA impact category with operational justification.'
       },
       {
         stepNumber: 2,
-        title: 'Control Gap Analysis',
-        description: 'Identify which control failed for a given incident',
+        title: 'Risk Assessment',
+        description: 'Assess and prioritize risks using the risk matrix',
         labId: null,
+        simulator: 'risk-control',
+        challenge: 'Use the Risk Control Engine to assess 3 scenarios: unpatched critical server (High likelihood × Critical impact), social engineering attempt on intern (Medium × Low), and misconfigured firewall rule (High × High). Rank them by risk score and justify your prioritization.',
         context5W1H: {
-          what: 'For a given incident, identify which security control (preventive, detective, or corrective) failed or was missing, and why the attack succeeded.',
-          why: 'Understanding control failures prevents recurrence. If the firewall rule was too permissive, tighten it. If EDR was disabled, investigate why. Control analysis drives remediation.',
-          who: 'L2 analysts identify control failures during investigation. GRC teams track control effectiveness. Security engineers remediate gaps.',
-          when: 'During post-triage investigation and especially during post-incident review (PIR).',
-          where: 'Security control inventory, firewall rule tables, EDR policy configs, access control lists.',
-          how: 'Map the attack path → At each step, identify what control SHOULD have stopped it → Determine if the control existed, was configured correctly, and was monitored → Document the gap.'
+          what: 'Combine threat likelihood, vulnerability severity, and business impact to calculate risk and prioritize. Risk = Threat × Vulnerability × Impact.',
+          why: 'You will always have more alerts than time. Risk prioritization ensures you work on what matters most.',
+          who: 'L1 applies risk-based prioritization. SOC Managers set thresholds. GRC defines the risk framework.',
+          when: 'Continuously during shift — every alert is risk-assessed relative to the current queue.',
+          where: 'Risk Control Engine, alert queue sorted by calculated risk score, risk registers.',
+          how: 'Assess threat × vulnerability × impact → Calculate risk score → Prioritize queue accordingly.'
         },
         prerequisiteSteps: [1],
-        connectionNarrative: 'You know the impact and the control failure. Now map WHERE the attack entered — the attack surface.',
-        operationalOutcome: 'Trace any incident to the specific control failure that allowed it.'
+        connectionNarrative: 'You can quantify risk. Now map WHERE attacks enter — the attack surface.',
+        operationalOutcome: 'Prioritize any alert queue by calculated business risk with documented reasoning.'
       },
       {
         stepNumber: 3,
         title: 'Attack Surface Mapping',
         description: 'Map alert origins to enterprise attack surfaces',
         labId: null,
+        simulator: 'attack-chain',
+        challenge: 'Use the Attack Chain Simulator to trace a phishing attack: Email delivery → User clicks link → Credential harvested → VPN login from foreign IP → Lateral movement to file server. At each stage, identify which control SHOULD have stopped it.',
         context5W1H: {
-          what: 'Identify which attack surface the threat exploited: email (phishing), web applications (injection), endpoints (malware), network perimeter (scanning), or insider access (privilege abuse).',
-          why: 'Attack surface mapping tells you WHERE to look for more evidence. Email attack surface → check other recipients. Network perimeter → check other ports. Endpoint → check lateral movement.',
-          who: 'L1 analysts identify the initial attack vector. L2 maps the full attack surface exposure. Vulnerability management teams reduce attack surfaces proactively.',
-          when: 'During investigation to scope the potential impact and during security reviews to reduce exposure.',
-          where: 'Vulnerability scanners, penetration test reports, asset exposure dashboards, email gateway logs.',
-          how: 'Identify initial entry point from alert → Map all connected surfaces → Check for exploitation of adjacent surfaces → Assess total exposure.'
+          what: 'Map the full attack chain from initial entry to objective, identifying every attack surface exploited along the way.',
+          why: 'Attack surface mapping tells you WHERE to look for more evidence. Email attack → check other recipients. Endpoint → check lateral movement.',
+          who: 'L1 identifies initial vector. L2 maps the full chain. Vulnerability management teams reduce attack surfaces proactively.',
+          when: 'During investigation to scope potential impact and during security reviews to reduce exposure.',
+          where: 'Attack Chain Simulator, MITRE ATT&CK framework, vulnerability scanners.',
+          how: 'Identify initial entry point → Map all attack stages → Check for exploitation of adjacent surfaces → Assess total exposure.'
         },
         prerequisiteSteps: [1, 2],
-        connectionNarrative: 'You understand the full threat picture: impact, control failure, and entry point. Now rank the risk.',
-        operationalOutcome: 'Map any alert to its originating attack surface and assess related exposure.'
+        connectionNarrative: 'You understand the full threat picture. Now apply all frameworks in a real investigation.',
+        operationalOutcome: 'Trace any attack chain from entry to objective and identify control failures at each stage.'
       },
       {
         stepNumber: 4,
-        title: 'Risk Prioritization',
-        description: 'Rank alerts by business risk using threat-vulnerability pairing',
+        title: 'Framework-Based Investigation',
+        description: 'Apply CIA, risk, and attack chain analysis to a real alert',
         labId: null,
+        simulator: 'investigation-lab',
+        challenge: 'Alert: A database server shows unusual query patterns accessing customer PII at 3 AM. Apply: CIA classification (which dimension?), risk assessment (likelihood × impact), and attack chain analysis (how did they get database access?). Write your complete triage report.',
         context5W1H: {
-          what: 'Combine threat likelihood, vulnerability severity, and business impact to calculate risk and prioritize alerts. Risk = Threat × Vulnerability × Impact.',
-          why: 'You will always have more alerts than time. Risk prioritization ensures you work on what matters most. A low-risk alert on a test server waits; a high-risk alert on production goes first.',
-          who: 'L1 analysts apply risk-based prioritization during triage queue management. SOC Managers set risk thresholds. GRC defines the risk framework.',
-          when: 'Continuously during shift — every alert is risk-assessed relative to the current queue.',
-          where: 'Alert queue sorted by calculated risk score. Risk registers provide baseline risk assessments.',
-          how: 'Assess threat (active attacker vs automated scan) × vulnerability (unpatched critical vs informational) × impact (from Module 1 BIA data) → Calculate risk score → Prioritize queue accordingly.'
+          what: 'Combine all Module 4 frameworks (CIA, risk assessment, attack chain) into a single investigation workflow.',
+          why: 'Real investigations require multiple analytical frameworks simultaneously. This is how senior analysts think.',
+          who: 'YOU applying everything from this module in a realistic scenario.',
+          when: 'Every complex alert requires multi-framework analysis.',
+          where: 'Investigation Lab integrating CIA Classifier, Risk Engine, and Attack Chain tools.',
+          how: 'Classify CIA impact → Assess risk score → Map attack chain → Correlate evidence → Make triage decision with full documentation.'
         },
         prerequisiteSteps: [1, 2, 3],
-        connectionNarrative: 'You can now assess threats through a security framework lens. Module 5 teaches you to think like the ADVERSARY — what they want and how they attack.',
-        operationalOutcome: 'Prioritize any alert queue by calculated business risk with documented reasoning.'
+        connectionNarrative: 'You can now assess threats through a security framework lens. Module 5 teaches you to think like the ADVERSARY.',
+        operationalOutcome: 'Apply multiple security frameworks to investigate and document a complex alert.'
       }
     ]
   },
   5: {
     moduleId: 5,
     moduleTitle: 'Adversary Modeling',
-    narrative: 'You understand defense (Modules 1-4). Now understand OFFENSE. Every alert was generated because an adversary took an action. Understanding their playbook — malware, phishing, credential attacks, insider threats — lets you predict their next move.',
+    narrative: 'You understand defense (Modules 1-4). Now understand OFFENSE. Every alert was generated because an adversary took an action. Understanding their playbook lets you predict their next move.',
     steps: [
       {
         stepNumber: 1,
-        title: 'Malware Behavior Analysis',
-        description: 'Identify malware type from observed system behaviors',
+        title: 'Attack Chain Walkthrough',
+        description: 'Trace a complete attack from initial access to objective',
         labId: null,
+        simulator: 'attack-chain',
+        challenge: 'Walk through a ransomware attack chain: Phishing email → Macro execution → PowerShell download → Privilege escalation → Lateral movement → Data encryption. At each MITRE ATT&CK stage, identify what the SOC should have detected.',
         context5W1H: {
-          what: 'Identify malware types (ransomware, trojan, worm, RAT, cryptominer) from their observable behaviors: file encryption, process injection, network beaconing, resource consumption.',
-          why: 'Different malware types require different response strategies. Ransomware needs immediate isolation. A RAT needs covert investigation. A worm needs network containment. Wrong response = worse outcome.',
-          who: 'L1 analysts identify initial malware indicators. L2 performs behavioral analysis. Malware analysts (L3) do deep reverse engineering.',
-          when: 'When endpoint alerts show suspicious process behavior, file system changes, or unusual network connections.',
-          where: 'EDR console shows process behavior. Sandbox environments allow safe detonation. Threat Intel platforms provide malware family identification.',
-          how: 'Observe behaviors → Map to malware taxonomy → Cross-reference with threat intel → Determine malware family → Apply appropriate response playbook.'
+          what: 'Trace complete attack chains using MITRE ATT&CK framework — from Initial Access through Exfiltration/Impact.',
+          why: 'Understanding the full chain lets you predict the attacker\'s next move and cut the kill chain early.',
+          who: 'L1 identifies initial stages. L2 maps the full chain. Threat hunters proactively search for attack chain indicators.',
+          when: 'During advanced investigation and threat hunting exercises.',
+          where: 'Attack Chain Simulator, MITRE ATT&CK Navigator.',
+          how: 'Map observed behaviors to ATT&CK tactics → Identify the current stage → Predict next stages → Proactively hunt for indicators of predicted stages.'
         },
         prerequisiteSteps: [],
-        connectionNarrative: 'You can identify malware. But most attacks START with a human being tricked — phishing.',
-        operationalOutcome: 'Identify malware type from behavioral indicators and select the correct response playbook.'
+        connectionNarrative: 'You understand how attacks flow. Now examine the endpoint evidence that each attack stage generates.',
+        operationalOutcome: 'Map any observed attack to its MITRE ATT&CK chain and predict next stages.'
       },
       {
         stepNumber: 2,
-        title: 'Phishing Indicator Review',
-        description: 'Analyze email samples for threat indicators',
+        title: 'Endpoint Evidence Analysis',
+        description: 'Identify attack artifacts on compromised endpoints',
         labId: null,
+        simulator: 'endpoint-explorer',
+        challenge: 'Examine the Endpoint Explorer for signs of compromise: Look for processes running from unusual locations, unexpected parent-child relationships, and processes making outbound network connections. Document 3 suspicious findings with evidence.',
         context5W1H: {
-          what: 'Analyze email headers, sender reputation, URLs, and attachments to identify phishing attempts: spear-phishing, business email compromise (BEC), credential harvesting, and malware delivery.',
-          why: 'Phishing is the #1 initial attack vector. 90% of breaches start with a phishing email. If you can spot phishing indicators, you prevent the attack chain from starting.',
-          who: 'L1 analysts analyze reported phishing emails. Email security teams manage gateway rules. Users report suspicious emails.',
-          when: 'When users report suspicious emails or email gateway alerts fire on blocked/delivered threats.',
-          where: 'Email gateway console, phishing report queue, email header analysis tools.',
-          how: 'Check sender domain (spoofed?). Analyze URL destinations (typosquatting?). Inspect attachments (macros?). Review email headers (origin IP). Cross-reference with threat intel.'
+          what: 'Identify malicious artifacts on endpoints: suspicious processes, unusual file locations, persistence mechanisms, and network connections.',
+          why: 'Different attack types leave different endpoint footprints. Ransomware encrypts files. RATs beacon outbound. Miners consume CPU. Knowing the evidence helps you classify the threat.',
+          who: 'L1 spots initial indicators. L2 performs deep forensics. EDR automates some detection.',
+          when: 'When endpoint alerts fire on suspicious process behavior, file changes, or network connections.',
+          where: 'Endpoint Explorer process trees, file system browser, network connection viewer.',
+          how: 'Review process tree → Check file paths → Analyze parent-child chains → Inspect network connections → Cross-reference with known IOCs.'
         },
         prerequisiteSteps: [1],
-        connectionNarrative: 'Phishing often leads to credential theft. Now understand how attackers use stolen or guessed credentials.',
-        operationalOutcome: 'Analyze any suspicious email and identify specific phishing indicators with confidence.'
+        connectionNarrative: 'You can find evidence on endpoints. Now understand what that evidence means in terms of data at risk.',
+        operationalOutcome: 'Identify attack artifacts on endpoints and classify the threat type from behavioral evidence.'
       },
       {
         stepNumber: 3,
-        title: 'Credential Attack Patterns',
-        description: 'Distinguish brute force from password spray in auth logs',
+        title: 'Data Impact Assessment',
+        description: 'Determine what data is at risk from an active attack',
         labId: null,
+        simulator: 'data-classification',
+        challenge: 'An attacker has compromised a workstation in the Finance department. Use the Data Classification Engine to identify: What types of data does Finance handle? What is the highest classification level at risk? Which regulations apply if this data is exfiltrated?',
         context5W1H: {
-          what: 'Identify credential attack patterns in authentication logs: brute force (many passwords against one account), password spray (one password against many accounts), credential stuffing (leaked credentials).',
-          why: 'Each attack type requires different detection and response. Brute force triggers account lockout. Password spray evades lockout. Credential stuffing requires leaked-credential intelligence.',
-          who: 'L1 analysts spot patterns in auth failure alerts. IAM teams manage lockout policies. L2 investigates successful compromises after credential attacks.',
-          when: 'When auth failure alerts exceed thresholds, when successful logins follow failed attempts, or when unusual login locations/times are detected.',
-          where: 'SIEM auth event logs, Active Directory security logs (Event IDs 4625/4624), cloud identity provider logs.',
-          how: 'Analyze: One account, many failures → brute force. Many accounts, same password → spray. Known leaked passwords → stuffing. Successful login after failures → compromise. Map geographic anomalies.'
+          what: 'Determine which data classifications are at risk based on the compromised asset\'s department, role, and data access permissions.',
+          why: 'Data at risk determines incident severity. Customer PII exposure triggers regulatory reporting. Internal documents may not. The classification drives the urgency.',
+          who: 'L1 assesses initial data exposure risk. DLP teams provide data flow visibility. Legal advises on regulatory obligations.',
+          when: 'During any incident involving potential data access, exfiltration, or exposure.',
+          where: 'Data Classification Engine, DLP policies, access control lists.',
+          how: 'Identify compromised asset → Determine its data access scope → Classify data at risk → Map to regulatory requirements → Escalate based on classification level.'
         },
         prerequisiteSteps: [1, 2],
-        connectionNarrative: 'External attackers use malware and stolen credentials. But what about threats from INSIDE the organization?',
-        operationalOutcome: 'Distinguish credential attack types from auth logs and recommend targeted countermeasures.'
+        connectionNarrative: 'You understand the adversary, the evidence, and the data at risk. Now put it all together in an investigation.',
+        operationalOutcome: 'Assess data impact of any compromise by mapping asset access to data classifications.'
       },
       {
         stepNumber: 4,
-        title: 'Insider Threat Signals',
-        description: 'Identify behavioral anomalies indicating insider risk',
+        title: 'Adversary-Aware Investigation',
+        description: 'Investigate a multi-stage attack using adversary knowledge',
         labId: null,
+        simulator: 'investigation-lab',
+        challenge: 'Scenario: SIEM shows a phishing email delivered → user clicked link → PowerShell executed → outbound connection to unknown IP. Use Attack Chain (what stage?), Endpoint Explorer (what evidence?), Data Classification (what\'s at risk?), and write your incident escalation report.',
         context5W1H: {
-          what: 'Recognize insider threat indicators: unusual data access patterns, off-hours activity, bulk downloads, privilege abuse, policy violations, and pre-departure data hoarding.',
-          why: 'Insiders have legitimate access, making detection harder. Insider threats cause the highest per-incident damage because insiders know where the valuable data is.',
-          who: 'L1 spots anomalous user behavior alerts. HR provides context (resignation, performance issues). Legal guides investigation boundaries. UEBA tools automate detection.',
-          when: 'When user behavior analytics (UEBA) flags anomalies, during employment transitions, or when DLP alerts fire on unusual data movements.',
-          where: 'UEBA dashboards, DLP alerts, access logs, file share audit logs, print/USB logs.',
-          how: 'Baseline normal user behavior → Flag deviations (time, volume, scope) → Correlate with HR context → Assess intent vs accident → Follow insider threat investigation protocols (legal review required).'
+          what: 'Conduct a full investigation of a multi-stage attack using adversary modeling, endpoint forensics, and data impact assessment.',
+          why: 'This is the real-world workflow. Adversary knowledge + endpoint evidence + data classification = informed, fast, accurate triage.',
+          who: 'YOU as L1 analyst performing the investigation with all available tools.',
+          when: 'When a confirmed multi-stage attack is in progress and requires rapid assessment.',
+          where: 'Investigation Lab with access to all Module 5 simulators.',
+          how: 'Map attack chain stage → Collect endpoint evidence → Assess data at risk → Calculate business impact → Write escalation report with full context.'
         },
         prerequisiteSteps: [1, 2, 3],
-        connectionNarrative: 'You can identify external and internal threat actors. The final step: link attack behaviors back to adversary profiles.',
-        operationalOutcome: 'Identify insider threat behavioral indicators and follow proper investigation protocols.'
-      },
-      {
-        stepNumber: 5,
-        title: 'Attribution Exercise',
-        description: 'Match attack patterns to adversary profiles',
-        labId: null,
-        context5W1H: {
-          what: 'Map observed attack techniques to known adversary groups using MITRE ATT&CK framework — linking TTPs (Tactics, Techniques, Procedures) to threat actor profiles.',
-          why: 'Attribution helps predict the attacker\'s next move. If you identify APT28 TTPs, you know their typical second-stage payloads. This enables proactive defense and informed escalation.',
-          who: 'L2/L3 analysts perform TTP mapping. Threat Intel teams maintain adversary profiles. SOC Manager uses attribution for executive briefings.',
-          when: 'During advanced investigation after initial triage confirms a sophisticated attack, and during post-incident analysis.',
-          where: 'MITRE ATT&CK Navigator, threat intelligence platforms, adversary profile databases.',
-          how: 'Document observed TTPs → Map to MITRE ATT&CK matrix → Search for adversary groups using those TTPs → Assess confidence level → Use attribution to predict next steps and harden defenses.'
-        },
-        prerequisiteSteps: [1, 2, 3, 4],
         connectionNarrative: 'You understand the adversary. Module 6 teaches you the RAW MATERIAL of every investigation — logs and evidence.',
-        operationalOutcome: 'Map observed attack behaviors to MITRE ATT&CK and use attribution for predictive defense.'
+        operationalOutcome: 'Investigate a multi-stage attack using adversary modeling and produce a professional escalation report.'
       }
     ]
   },
@@ -462,69 +465,58 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     steps: [
       {
         stepNumber: 1,
-        title: 'Log Parsing',
-        description: 'Extract key fields from raw log entries',
+        title: 'Log Format Mastery',
+        description: 'Parse and interpret multiple log formats',
         labId: null,
+        simulator: 'log-explorer',
+        challenge: 'Open the Log Explorer and parse 4 different log types: Windows Security Event Log (Event ID 4625), Apache access log, Syslog from a firewall, and JSON-formatted cloud audit log. Extract timestamp, source, action, and result from each.',
         context5W1H: {
           what: 'Parse raw log entries to extract investigation-critical fields: timestamp, source, destination, action, severity, user, and event ID.',
-          why: 'SIEM normalizes most logs, but raw logs appear in escalations, forensic evidence, and systems without SIEM integration. If you can\'t read raw logs, you\'re blind during critical moments.',
-          who: 'L1 analysts parse common log formats during triage. L2 handles complex multi-source parsing. Log engineers configure SIEM parsers.',
-          when: 'During any investigation that goes beyond SIEM dashboard views — especially when reviewing raw evidence or logs from non-integrated sources.',
-          where: 'Raw log files on endpoints, syslog servers, cloud service logs, application logs.',
-          how: 'Identify log format (JSON, syslog, CSV, W3C) → Extract key fields using known delimiters → Normalize timestamps to UTC → Map source/dest to assets → Correlate across log sources.'
+          why: 'SIEM normalizes most logs, but raw logs appear in escalations and forensic evidence. If you can\'t read raw logs, you\'re blind during critical moments.',
+          who: 'L1 analysts parse common formats. L2 handles complex multi-source parsing. Log engineers configure SIEM parsers.',
+          when: 'During any investigation beyond SIEM dashboard views — especially when reviewing raw evidence.',
+          where: 'Log Explorer, raw log files on endpoints, syslog servers, cloud service logs.',
+          how: 'Identify log format → Extract key fields → Normalize timestamps to UTC → Map source/dest to assets → Correlate across sources.'
         },
         prerequisiteSteps: [],
-        connectionNarrative: 'You can read individual logs. Now learn to CLASSIFY events — which ones matter?',
+        connectionNarrative: 'You can read individual logs. Now learn to sort events — which ones demand action?',
         operationalOutcome: 'Parse any common log format and extract investigation-relevant fields accurately.'
       },
       {
         stepNumber: 2,
-        title: 'Event Classification',
-        description: 'Sort events into alert-worthy vs noise categories',
+        title: 'Event Classification Challenge',
+        description: 'Sort events into categories using CIA and business context',
         labId: null,
+        simulator: 'cia-classifier',
+        challenge: 'You receive 10 log events. Classify each as: Noise (ignore), Alert (triage needed), or Incident (immediate action). Use the CIA Classifier to tag each event. How many false positives did you correctly identify?',
         context5W1H: {
-          what: 'Classify log events as informational (noise), alert-worthy (requires attention), or incident-trigger (requires immediate action). Not every log entry is a security event.',
-          why: 'SOC receives thousands of events per second. Without classification, analysts drown in noise. Effective classification filters signal from noise and ensures real threats get attention.',
-          who: 'SIEM correlation rules perform automated classification. L1 analysts review classified alerts. Detection engineers tune classification rules.',
-          when: 'Continuously by SIEM, and during manual log review when investigating reported issues.',
-          where: 'SIEM classification rules, correlation engine, alert dashboard.',
-          how: 'Assess event against detection rules → Check severity and confidence → Apply environmental context (is this expected?) → Classify as: noise (log only), alert (triage), or incident (immediate action).'
+          what: 'Classify log events as informational (noise), alert-worthy (requires attention), or incident-trigger (requires immediate action).',
+          why: 'SOC receives thousands of events per second. Without classification, analysts drown in noise.',
+          who: 'SIEM rules automate classification. L1 reviews classified alerts. Detection engineers tune rules.',
+          when: 'Continuously by SIEM, and during manual log review.',
+          where: 'CIA Classifier, SIEM classification rules, alert dashboard.',
+          how: 'Assess event → Check severity and confidence → Apply environmental context → Classify as noise, alert, or incident.'
         },
         prerequisiteSteps: [1],
-        connectionNarrative: 'You can classify events. But when does an alert become an INCIDENT? That trigger point is critical.',
+        connectionNarrative: 'You can classify events. Now understand when evidence needs legal-grade handling.',
         operationalOutcome: 'Classify any event stream into noise, alerts, and incidents with consistent criteria.'
       },
       {
         stepNumber: 3,
-        title: 'Alert-to-Incident Trigger',
-        description: 'Identify when an alert becomes an incident',
+        title: 'Evidence Preservation Lab',
+        description: 'Apply chain-of-custody procedures to critical logs',
         labId: null,
+        simulator: 'investigation-lab',
+        challenge: 'A confirmed data breach is declared. The SOC Manager says: "Preserve all evidence." Use the Investigation Lab to: 1) Identify which logs are critical evidence, 2) Document the chain of custody, 3) Explain why modifying a log file would make it inadmissible. What are the CERT-In and DPDP Act evidence requirements?',
         context5W1H: {
-          what: 'Determine the trigger conditions that escalate an alert to an incident: confirmed compromise, data breach evidence, active threat actor, or business impact threshold exceeded.',
-          why: 'Incidents activate the full response team, cost resources, and trigger compliance obligations. False incident declarations waste resources. Missed incidents cause damage. The trigger decision must be accurate.',
-          who: 'L1 analysts make the initial recommendation. L2 or SOC Manager confirms the incident declaration. IR team activates upon declaration.',
-          when: 'When triage evidence crosses the threshold from "suspicious" to "confirmed." Defined by the incident classification matrix.',
-          where: 'Incident declaration happens in the ticketing system with formal status change and notification triggers.',
-          how: 'Evaluate: Is there confirmed compromise (not just suspicious activity)? Is there business impact? Is there data exposure? → If yes to any, apply incident classification matrix → Declare incident level (P1-P4) → Activate response team.'
+          what: 'Apply evidence preservation: chain of custody, write-protection, hash verification, secure storage for logs needed in legal proceedings.',
+          why: 'If logs are modified or improperly handled, they become inadmissible. CERT-In and DPDP Act require preserved, verifiable evidence.',
+          who: 'L1 initiates preservation by flagging critical logs. Forensic analysts handle formal preservation. Legal advises on retention.',
+          when: 'As soon as an event is classified as a confirmed incident, especially involving data breach or regulatory violation.',
+          where: 'Investigation Lab, write-once storage, forensic evidence servers.',
+          how: 'Identify critical logs → Create forensic copies → Calculate hash values → Document chain of custody → Store in tamper-evident location.'
         },
         prerequisiteSteps: [1, 2],
-        connectionNarrative: 'You know when to declare an incident. The final piece: when that log becomes EVIDENCE with legal implications.',
-        operationalOutcome: 'Make accurate incident declaration decisions using defined trigger criteria.'
-      },
-      {
-        stepNumber: 4,
-        title: 'Evidence Handling',
-        description: 'Apply preservation procedures to critical logs',
-        labId: null,
-        context5W1H: {
-          what: 'Apply evidence preservation procedures: chain of custody documentation, write-protection, hash verification, secure storage, and access logging for logs that may be needed for legal or regulatory proceedings.',
-          why: 'If logs are modified, deleted, or improperly handled, they become inadmissible as evidence. Regulatory investigations (CERT-In, DPDP Act) require preserved, verifiable log evidence.',
-          who: 'L1 analysts initiate evidence preservation by flagging critical logs. Forensic analysts handle formal preservation. Legal team advises on retention requirements.',
-          when: 'As soon as an event is classified as a confirmed incident, especially if it involves data breach, regulatory violation, or potential legal action.',
-          where: 'Evidence is preserved in write-once storage, forensic evidence servers, or dedicated evidence management platforms.',
-          how: 'Identify critical logs → Create forensic copies (never work on originals) → Calculate and record hash values → Document chain of custody (who, when, what) → Store in tamper-evident, access-logged location.'
-        },
-        prerequisiteSteps: [1, 2, 3],
         connectionNarrative: 'You have completed the SOC Foundation. You can identify assets, read network traffic, assess threats, understand adversaries, parse logs, and preserve evidence. You are ready for Stage 2: Detection & Triage.',
         operationalOutcome: 'Execute evidence preservation procedures that maintain admissibility for legal proceedings.'
       }
