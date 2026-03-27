@@ -228,6 +228,16 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                 {/* Expanded content */}
                 {isExpanded && (
                   <div className="px-4 pb-5 pt-0 border-t border-border/20">
+                    {/* Back to lab home */}
+                    <div className="mt-3 mb-3">
+                      <button
+                        onClick={() => setExpandedStep(null)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/30 hover:bg-secondary/50 border border-border/40 transition-colors"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        Back to Lab Home
+                      </button>
+                    </div>
                     {/* 5W1H Grid */}
                     <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {W1H_LABELS.map(({ key, label, color }) => (
