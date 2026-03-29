@@ -3813,6 +3813,20 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Extended ACL: permit tcp 10.10.10.0/24 host 10.10.100.5 eq 443 log. deny ip 10.10.10.0/24 10.10.100.0/24 log. This allows VLAN 10 to reach only the web server on HTTPS, denies everything else to the server subnet, and logs both. SOC sees: Finance user tried SSH to database server → DENY log → investigate.",
       whyItMatters: "ACL deny logs are among the highest-value data sources in a SOC. They show what was attempted but blocked — reconnaissance scans, lateral movement attempts, and policy violations all appear here.",
+      fiveW1H: {
+        what: "Ordered rule lists evaluated sequentially by routers and switches for each packet. Standard ACLs filter on source IP only. Extended ACLs filter on source/destination IP, protocol, and ports. Each ACL ends with an implicit 'deny all'. The 'log' keyword generates syslog entries for matched packets.",
+        why: "ACLs are the enforcement mechanism for network segmentation policy. Without ACLs, VLANs can communicate freely via routing. ACL deny logs are a primary SOC data source — they show every connection attempt that was blocked, revealing reconnaissance, lateral movement, and policy violations.",
+        who: "Network engineers write and maintain ACLs. Security architects define the segmentation policy ACLs implement. SOC analysts consume ACL deny logs as a primary alert/investigation data source. Compliance auditors verify ACL rules match documented policies.",
+        when: "ACLs are evaluated on every packet traversing the interface. ACL logs are reviewed continuously by SIEM correlation rules. Manual ACL review happens during: change management, incident investigation, compliance audits, and penetration test remediation.",
+        where: "ACLs are applied on: router interfaces, L3 switch SVIs, firewall policies, cloud security groups (AWS/Azure equivalent), and VPN concentrator policies. ACL logs flow to: syslog servers, SIEM platforms, and compliance dashboards.",
+        how: "Step 1: Read ACL deny log entry (source IP, dest IP, protocol, port). Step 2: Classify the denied traffic (legitimate user error? reconnaissance? lateral movement?). Step 3: Check frequency — 1 deny = noise, 1000 denies from same source = scan. Step 4: Cross-reference source with asset inventory. Step 5: If systematic scanning detected → escalate as potential reconnaissance."
+      },
+      domainIntegration: {
+        soc: "ACL deny logs are a primary SIEM data source — every blocked connection attempt is visible for correlation",
+        grc: "ACL rulesets are audited for PCI-DSS, HIPAA, and ISO 27001 compliance to verify segmentation",
+        dataSecurity: "ACLs enforce data boundary controls — prevent unauthorized access to sensitive data segments",
+        iam: "ACLs work with identity-based policies — restrict management access to authorized admin subnets only"
+      },
       frameworks: [
         { name: "CIS Controls", reference: "Control 4.4 - Implement and manage a firewall on servers" },
         { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
