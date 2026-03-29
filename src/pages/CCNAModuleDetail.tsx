@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { enrichTextWithGlossary } from "@/lib/glossaryEnricher";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
@@ -18,6 +19,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
+import { getCertMapping } from "@/data/ccnaCertMapping";
 
 
 // ── 5W1H derive logic ──────────────────────────────────────────
@@ -299,9 +301,9 @@ const CCNAModuleDetail = () => {
                               <AIcon className={cn("w-5 h-5", activeConfig?.color || 'text-primary')} />
                               <h4 className="font-display font-bold text-sm text-muted-foreground">{activeConfig?.heading}</h4>
                             </div>
-                            <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line mb-6">
-                              {value}
-                            </p>
+                            <div className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line mb-6">
+                              {enrichTextWithGlossary(value)}
+                            </div>
                           </div>
                         );
                       })()}
@@ -349,7 +351,7 @@ const CCNAModuleDetail = () => {
                           </div>
                           <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Real-World Deployment</h4>
                         </div>
-                        <p className="text-sm text-foreground/85 leading-relaxed">{concept.realWorldExample}</p>
+                        <p className="text-sm text-foreground/85 leading-relaxed">{enrichTextWithGlossary(concept.realWorldExample)}</p>
                       </div>
 
                       {/* Escalation Triggers */}
@@ -374,7 +376,7 @@ const CCNAModuleDetail = () => {
                               <span className="w-5 h-5 rounded bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
                                 {idx + 1}
                               </span>
-                              <span className="text-xs text-muted-foreground leading-relaxed">{point}</span>
+                              <span className="text-xs text-muted-foreground leading-relaxed">{enrichTextWithGlossary(point)}</span>
                             </div>
                           ))}
                         </div>
@@ -393,11 +395,65 @@ const CCNAModuleDetail = () => {
                   )}
 
                   {/* ═══ Frameworks & Standards View ═══ */}
-                  {activeKBView === 'frameworks' && concept && (
+                  {activeKBView === 'frameworks' && concept && (() => {
+                    const certObjectives = getCertMapping(moduleId);
+                    const ccnaObjs = certObjectives.filter(c => c.cert === 'CCNA 200-301');
+                    const comptiaObjs = certObjectives.filter(c => c.cert === 'CompTIA N+ N10-009');
+                    return (
                     <div className="space-y-4">
+                      {/* Certification Exam Objectives */}
+                      {certObjectives.length > 0 && (
+                        <div className="space-y-4">
+                          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                            <Network className="w-4 h-4 text-primary" /> Certification Exam Alignment
+                          </h4>
+                          
+                          {/* CCNA Objectives */}
+                          {ccnaObjs.length > 0 && (
+                            <div className="p-4 rounded-xl border border-primary/30 bg-primary/5">
+                              <div className="flex items-center gap-2 mb-3">
+                                <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">CCNA 200-301</span>
+                                <span className="text-[10px] text-muted-foreground">Cisco Certified Network Associate</span>
+                              </div>
+                              <div className="space-y-2">
+                                {ccnaObjs.map((obj, idx) => (
+                                  <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-background/40">
+                                    <span className="text-[10px] font-mono text-primary/70 shrink-0 mt-0.5">{obj.domain.split(' ')[0]}</span>
+                                    <span className="text-xs text-muted-foreground leading-relaxed">{obj.objective}</span>
+                                    <span className="text-[9px] text-primary/50 shrink-0 ml-auto">{obj.weight}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* CompTIA N+ Objectives */}
+                          {comptiaObjs.length > 0 && (
+                            <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/5">
+                              <div className="flex items-center gap-2 mb-3">
+                                <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 text-[10px] font-bold">CompTIA N+ N10-009</span>
+                                <span className="text-[10px] text-muted-foreground">CompTIA Network+</span>
+                              </div>
+                              <div className="space-y-2">
+                                {comptiaObjs.map((obj, idx) => (
+                                  <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-background/40">
+                                    <span className="text-[10px] font-mono text-green-400/70 shrink-0 mt-0.5">{obj.domain.split(' ')[0]}</span>
+                                    <span className="text-xs text-muted-foreground leading-relaxed">{obj.objective}</span>
+                                    <span className="text-[9px] text-green-400/50 shrink-0 ml-auto">{obj.weight}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Framework Mappings */}
                       {concept.frameworks && concept.frameworks.length > 0 ? (
                         <div className="space-y-3">
+                          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-blue-400" /> Industry Standards
+                          </h4>
                           {concept.frameworks.map((fw, idx) => (
                             <div key={idx} className="p-4 rounded-xl border border-border/50 bg-card/40 hover:bg-card/60 transition-colors">
                               <div className="flex items-center gap-3 mb-2">
@@ -412,12 +468,7 @@ const CCNAModuleDetail = () => {
                             </div>
                           ))}
                         </div>
-                      ) : (
-                        <div className="p-5 rounded-xl border border-border/30 bg-card/30 text-center">
-                          <FileText className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-                          <p className="text-sm text-muted-foreground">Framework mappings for this topic are being developed</p>
-                        </div>
-                      )}
+                      ) : null}
 
                       {/* Cross-Domain Integration (moved here) */}
                       {concept.domainIntegration && (() => {
@@ -458,7 +509,8 @@ const CCNAModuleDetail = () => {
                         );
                       })()}
                     </div>
-                  )}
+                    );
+                  })()}
 
                   {/* ═══ Ops Runbook View ═══ */}
                   {activeKBView === 'ops-runbook' && concept && (
@@ -472,7 +524,7 @@ const CCNAModuleDetail = () => {
                             </div>
                             <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Standard Operating Procedure</h4>
                           </div>
-                          <p className="text-sm text-foreground/85 leading-relaxed">{concept.operationalContext.analystAction}</p>
+                          <p className="text-sm text-foreground/85 leading-relaxed">{enrichTextWithGlossary(concept.operationalContext.analystAction)}</p>
                         </div>
                       )}
 
@@ -487,7 +539,7 @@ const CCNAModuleDetail = () => {
                               <div className="w-6 h-6 rounded-full border-2 border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-cyan-500/10 transition-colors">
                                 <span className="text-[10px] font-bold text-cyan-400">{idx + 1}</span>
                               </div>
-                              <span className="text-xs text-muted-foreground leading-relaxed">{point}</span>
+                              <span className="text-xs text-muted-foreground leading-relaxed">{enrichTextWithGlossary(point)}</span>
                             </div>
                           ))}
                         </div>
