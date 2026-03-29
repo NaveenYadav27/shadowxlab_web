@@ -70,30 +70,7 @@ const moduleTabs: { key: ModuleTab; label: string; icon: React.ElementType }[] =
   { key: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
-// ── Progression builder ────────────────────────────────────────
-function buildProgression(concept: ConceptDefinition) {
-  const hasEscalation = !!concept.operationalContext?.escalationTrigger;
-  const hasFrameworks = (concept.frameworks?.length || 0) > 0;
-  return [
-    { level: 'learn', label: 'Learn — Understand the Concept', icon: BookOpen, color: 'text-info', bg: 'bg-info/10 border-info/30',
-      tasks: [`Read the 5W1H breakdown for "${concept.topic}"`, `Identify why this matters in real operations`,
-        ...(hasFrameworks ? [`Map to ${concept.frameworks![0].name} framework reference`] : []), `Explain this concept to a colleague without notes`] },
-    { level: 'do', label: 'Do — First Hands-On', icon: Target, color: 'text-success', bg: 'bg-success/10 border-success/30',
-      tasks: [concept.operationalContext?.analystAction ? `Follow: ${concept.operationalContext.analystAction}` : `Locate this configuration in the network console`,
-        `Find a real example relating to ${concept.topic.toLowerCase()}`, `Document your observation with context and evidence`] },
-    { level: 'practise', label: 'Practise — Repeat Under Pressure', icon: Wrench, color: 'text-warning', bg: 'bg-warning/10 border-warning/30',
-      tasks: [`Troubleshoot 5 scenarios related to ${concept.topic.toLowerCase()} under time pressure`, `Distinguish correct from misconfiguration`,
-        hasEscalation ? `Practice escalation: "${concept.operationalContext!.escalationTrigger}"` : `Practice documenting findings in ticket format`,
-        `Handle a conflicting signal — fault or expected behavior?`] },
-    { level: 'implement', label: 'Implement — Build Workflow', icon: Rocket, color: 'text-primary', bg: 'bg-primary/10 border-primary/30',
-      tasks: [`Create a troubleshooting checklist for ${concept.topic.toLowerCase()} issues`, `Write a standard operating procedure`,
-        hasFrameworks ? `Map workflow to ${concept.frameworks!.map(f => f.name).join(', ')} controls` : `Document your procedure for team playbook`,
-        `Build a handover template covering this topic`] },
-    { level: 'excel', label: 'Excel — Lead & Mentor', icon: Trophy, color: 'text-destructive', bg: 'bg-destructive/10 border-destructive/30',
-      tasks: [`Handle a multi-component incident involving ${concept.topic.toLowerCase()}`, `Present impact assessment to network management`,
-        `Identify design gaps and propose improvements`, `Train a new engineer on this topic using real scenarios`] },
-  ];
-}
+// (Learn→Excel progression removed)
 
 // ── Knowledge Base Sub-tabs ──────────────────────────────────
 type KBView = '5w1h' | 'progression' | 'scenario' | 'visual';
