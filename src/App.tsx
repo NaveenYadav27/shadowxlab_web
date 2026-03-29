@@ -87,6 +87,7 @@ import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 import AdminPanel from "./pages/AdminPanel";
 import AdminLeadDashboard from "./pages/AdminLeadDashboard";
 import AdminAIMentor from "./pages/AdminAIMentor";
+import CourseTOCPage from "./pages/CourseTOCPage";
 
 // ─── Portal (role-isolated) ───
 import { PortalShell } from "./portal/PortalShell";
@@ -155,6 +156,9 @@ const App = () => (
                 } />
                 <Route path="/curriculum" element={
                   <PageGuard pageKey="curriculum"><ErrorBoundary><Curriculum /></ErrorBoundary></PageGuard>
+                } />
+                <Route path="/course-toc" element={
+                  <ProtectedRoute><ErrorBoundary><CourseTOCPage /></ErrorBoundary></ProtectedRoute>
                 } />
                 <Route path="/profile" element={
                   <ProtectedRoute><PageGuard pageKey="profile"><ErrorBoundary><Profile /></ErrorBoundary></PageGuard></ProtectedRoute>
