@@ -4183,6 +4183,9 @@ Object.assign(conceptDefinitions, cyberopsConceptDefinitions);
 Object.assign(conceptDefinitions, eopsConceptDefinitions);
 Object.assign(conceptDefinitions, vaptConceptDefinitions);
 Object.assign(conceptDefinitions, blockchainConceptDefinitions);
+Object.assign(conceptDefinitions, ccnaMissingConcepts);
+Object.assign(conceptDefinitions, ccnaConceptsFundamentals);
+Object.assign(conceptDefinitions, ccnaConceptsAdvanced);
 
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
