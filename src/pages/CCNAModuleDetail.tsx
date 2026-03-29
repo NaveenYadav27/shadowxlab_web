@@ -19,6 +19,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
+import { getCertMapping } from "@/data/ccnaCertMapping";
 
 
 // ── 5W1H derive logic ──────────────────────────────────────────
