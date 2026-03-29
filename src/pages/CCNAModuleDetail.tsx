@@ -237,12 +237,13 @@ const CCNAModuleDetail = () => {
                     </h3>
                   </div>
 
-                  {/* KB View Tabs (5W1H / Learn→Excel / Scenarios / Visual) */}
+                  {/* KB View Tabs */}
                   <div className="flex gap-1.5 mb-5 overflow-x-auto pb-1 border-b border-border/30">
                     {([
-                      { key: '5w1h' as KBView, label: '5W1H', icon: HelpCircle },
-                      { key: 'scenario' as KBView, label: 'Scenarios', icon: Globe },
-                      { key: 'visual' as KBView, label: 'Visual', icon: Eye },
+                      { key: '5w1h' as KBView, label: '5W1H Deep Dive', icon: HelpCircle },
+                      { key: 'field-intel' as KBView, label: 'Field Intel', icon: Globe },
+                      { key: 'frameworks' as KBView, label: 'Frameworks & Standards', icon: FileText },
+                      { key: 'ops-runbook' as KBView, label: 'Ops Runbook', icon: Wrench },
                     ]).map(v => {
                       const VIcon = v.icon;
                       return (
