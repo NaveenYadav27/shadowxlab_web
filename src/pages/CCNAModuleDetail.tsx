@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { enrichTextWithGlossary } from "@/lib/glossaryEnricher";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
