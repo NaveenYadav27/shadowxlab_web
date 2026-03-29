@@ -7,6 +7,7 @@ import {
   Play, Clock, FlaskConical, Target, Wrench, ArrowRight, 
   ChevronRight, CheckCircle, BookOpen, MessageSquare, type LucideIcon
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const fadeIn = {
   hidden: { opacity: 0, y: 16 },
@@ -34,6 +35,12 @@ export interface ModuleOverviewData {
   /** Optional next/prev module links */
   prevModule?: { number: number; title: string };
   nextModule?: { number: number; title: string };
+  /** Course theming */
+  courseLabel?: string;
+  accentColor?: string;
+  accentBg?: string;
+  accentBorder?: string;
+  interviewStages?: string[];
 }
 
 interface ModuleOverviewProps {
