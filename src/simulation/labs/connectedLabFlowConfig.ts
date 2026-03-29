@@ -53,7 +53,9 @@ export interface ModuleLabFlowConfig {
   steps: ConnectedLabFlowStep[];
 }
 
-export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
+import { ccnaLabFlowConfigs } from './ccnaLabFlowConfig';
+
+const socLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
   1: {
     moduleId: 1,
     moduleTitle: 'Enterprise Context & SOC Mission',
@@ -1302,4 +1304,9 @@ export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
       }
     ]
   }
+};
+
+export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
+  ...socLabFlowConfigs,
+  ...ccnaLabFlowConfigs,
 };
