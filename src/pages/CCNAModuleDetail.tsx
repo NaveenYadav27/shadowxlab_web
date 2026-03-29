@@ -18,7 +18,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
-import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
+
 
 // ── 5W1H derive logic ──────────────────────────────────────────
 function derive5W1H(concept: ConceptDefinition) {
@@ -73,7 +73,7 @@ const moduleTabs: { key: ModuleTab; label: string; icon: React.ElementType }[] =
 // (Learn→Excel progression removed)
 
 // ── Knowledge Base Sub-tabs ──────────────────────────────────
-type KBView = '5w1h' | 'scenario' | 'visual';
+type KBView = '5w1h' | 'field-intel' | 'frameworks' | 'ops-runbook';
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
@@ -237,12 +237,13 @@ const CCNAModuleDetail = () => {
                     </h3>
                   </div>
 
-                  {/* KB View Tabs (5W1H / Learn→Excel / Scenarios / Visual) */}
+                  {/* KB View Tabs */}
                   <div className="flex gap-1.5 mb-5 overflow-x-auto pb-1 border-b border-border/30">
                     {([
-                      { key: '5w1h' as KBView, label: '5W1H', icon: HelpCircle },
-                      { key: 'scenario' as KBView, label: 'Scenarios', icon: Globe },
-                      { key: 'visual' as KBView, label: 'Visual', icon: Eye },
+                      { key: '5w1h' as KBView, label: '5W1H Deep Dive', icon: HelpCircle },
+                      { key: 'field-intel' as KBView, label: 'Field Intel', icon: Globe },
+                      { key: 'frameworks' as KBView, label: 'Frameworks & Standards', icon: FileText },
+                      { key: 'ops-runbook' as KBView, label: 'Ops Runbook', icon: Wrench },
                     ]).map(v => {
                       const VIcon = v.icon;
                       return (
@@ -334,8 +335,92 @@ const CCNAModuleDetail = () => {
                         </div>
                       )}
 
-                      {/* Cross-Domain Integration */}
-                      {concept?.domainIntegration && (() => {
+                    </div>
+                  )}
+
+                  {/* ═══ Field Intel View ═══ */}
+                  {activeKBView === 'field-intel' && concept && (
+                    <div className="space-y-4">
+                      {/* Real-World Scenario */}
+                      <div className="p-5 rounded-xl bg-gradient-to-br from-cyan-500/5 to-transparent border border-cyan-500/20">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-7 h-7 rounded-lg bg-cyan-500/20 flex items-center justify-center">
+                            <Globe className="w-4 h-4 text-cyan-400" />
+                          </div>
+                          <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Real-World Deployment</h4>
+                        </div>
+                        <p className="text-sm text-foreground/85 leading-relaxed">{concept.realWorldExample}</p>
+                      </div>
+
+                      {/* Escalation Triggers */}
+                      {concept.operationalContext?.escalationTrigger && (
+                        <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                            <h4 className="text-xs font-bold text-destructive uppercase tracking-wider">Escalation Trigger</h4>
+                          </div>
+                          <p className="text-sm text-destructive/80 font-medium leading-relaxed">{concept.operationalContext.escalationTrigger}</p>
+                        </div>
+                      )}
+
+                      {/* Key Intelligence Points */}
+                      <div className="p-5 rounded-xl bg-card/60 border border-border/50">
+                        <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                          <Zap className="w-4 h-4 text-warning" /> Critical Intelligence Points
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {concept.keyPoints.map((point, idx) => (
+                            <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-background/50 border border-border/30">
+                              <span className="w-5 h-5 rounded bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                                {idx + 1}
+                              </span>
+                              <span className="text-xs text-muted-foreground leading-relaxed">{point}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Shift Relevance */}
+                      {concept.operationalContext?.shiftRelevance && (
+                        <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                          <h4 className="text-xs font-bold text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Clock className="w-3.5 h-3.5" /> Shift Relevance
+                          </h4>
+                          <p className="text-sm text-foreground/80 leading-relaxed">{concept.operationalContext.shiftRelevance}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* ═══ Frameworks & Standards View ═══ */}
+                  {activeKBView === 'frameworks' && concept && (
+                    <div className="space-y-4">
+                      {/* Framework Mappings */}
+                      {concept.frameworks && concept.frameworks.length > 0 ? (
+                        <div className="space-y-3">
+                          {concept.frameworks.map((fw, idx) => (
+                            <div key={idx} className="p-4 rounded-xl border border-border/50 bg-card/40 hover:bg-card/60 transition-colors">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-8 h-8 rounded-lg bg-blue-500/15 flex items-center justify-center">
+                                  <FileText className="w-4 h-4 text-blue-400" />
+                                </div>
+                                <div>
+                                  <h4 className="text-sm font-bold text-foreground">{fw.name}</h4>
+                                  <span className="text-[10px] text-blue-400 font-mono">{fw.reference}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="p-5 rounded-xl border border-border/30 bg-card/30 text-center">
+                          <FileText className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
+                          <p className="text-sm text-muted-foreground">Framework mappings for this topic are being developed</p>
+                        </div>
+                      )}
+
+                      {/* Cross-Domain Integration (moved here) */}
+                      {concept.domainIntegration && (() => {
                         const domainConfig = [
                           { key: 'soc', label: 'SOC Operations', icon: AlertTriangle, color: 'text-primary' },
                           { key: 'grc', label: 'GRC & Compliance', icon: FileText, color: 'text-blue-400' },
@@ -346,20 +431,24 @@ const CCNAModuleDetail = () => {
                         const activeDomains = domainConfig.filter(d => concept.domainIntegration?.[d.key as keyof typeof concept.domainIntegration]);
                         if (activeDomains.length === 0) return null;
                         return (
-                          <div className="mt-4 p-4 rounded-lg bg-card/50 border border-border/50">
-                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                              <Sparkles className="w-3 h-3" /> Cross-Domain Integration
+                          <div className="p-5 rounded-xl bg-card/50 border border-border/50">
+                            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                              <Sparkles className="w-4 h-4 text-cyan-400" /> Cross-Domain Integration
                             </h4>
-                            <div className="grid grid-cols-1 gap-2">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {activeDomains.map(({ key, label, icon: DIcon, color }) => {
                                 const val = concept.domainIntegration?.[key as keyof typeof concept.domainIntegration];
                                 if (!val) return null;
                                 return (
-                                  <div key={key} className="flex items-start gap-2 p-2 rounded bg-background/40 border border-border/30">
-                                    <DIcon className={cn("w-4 h-4 mt-0.5 shrink-0", color)} />
+                                  <div key={key} className="flex items-start gap-3 p-3 rounded-lg bg-background/40 border border-border/30">
+                                    <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0", 
+                                      key === 'soc' ? 'bg-primary/15' : key === 'grc' ? 'bg-blue-500/15' : key === 'dataSecurity' ? 'bg-purple-500/15' : key === 'iam' ? 'bg-green-500/15' : 'bg-yellow-500/15'
+                                    )}>
+                                      <DIcon className={cn("w-4 h-4", color)} />
+                                    </div>
                                     <div>
-                                      <span className={cn("text-xs font-semibold", color)}>{label}:</span>
-                                      <p className="text-xs text-muted-foreground mt-0.5">{val}</p>
+                                      <span className={cn("text-xs font-bold", color)}>{label}</span>
+                                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{val}</p>
                                     </div>
                                   </div>
                                 );
@@ -371,47 +460,68 @@ const CCNAModuleDetail = () => {
                     </div>
                   )}
 
-                  {/* ═══ Scenarios View ═══ */}
-                  {activeKBView === 'scenario' && concept && (
-                    <div className="space-y-3">
-                      <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
-                        <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-2">
-                          <Globe className="w-4 h-4 text-info" />In the Field — Real Scenario
-                        </h4>
-                        <p className="text-sm text-muted-foreground leading-relaxed">{concept.realWorldExample}</p>
-                      </div>
-                      {concept.operationalContext?.escalationTrigger && (
-                        <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
-                          <h4 className="text-xs font-semibold text-destructive mb-1 flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4" />Escalation Trigger
-                          </h4>
-                          <p className="text-sm text-destructive/80 font-medium">{concept.operationalContext.escalationTrigger}</p>
+                  {/* ═══ Ops Runbook View ═══ */}
+                  {activeKBView === 'ops-runbook' && concept && (
+                    <div className="space-y-4">
+                      {/* Analyst Action */}
+                      {concept.operationalContext?.analystAction && (
+                        <div className="p-5 rounded-xl bg-gradient-to-br from-green-500/5 to-transparent border border-green-500/20">
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-7 h-7 rounded-lg bg-green-500/20 flex items-center justify-center">
+                              <CheckCircle2 className="w-4 h-4 text-green-400" />
+                            </div>
+                            <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Standard Operating Procedure</h4>
+                          </div>
+                          <p className="text-sm text-foreground/85 leading-relaxed">{concept.operationalContext.analystAction}</p>
                         </div>
                       )}
-                      <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
-                        <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-2">
-                          <Eye className="w-4 h-4 text-primary" />Key Analyst Knowledge
+
+                      {/* Key Points as Runbook Steps */}
+                      <div className="p-5 rounded-xl bg-card/60 border border-border/50">
+                        <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                          <Activity className="w-4 h-4 text-cyan-400" /> Operational Checklist
                         </h4>
-                        <ul className="space-y-1">
+                        <div className="space-y-2">
                           {concept.keyPoints.map((point, idx) => (
-                            <li key={idx} className="text-xs text-muted-foreground flex items-start gap-2">
-                              <Zap className="w-3 h-3 text-primary mt-0.5 shrink-0" /><span>{point}</span>
-                            </li>
+                            <div key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-background/40 border border-border/30 group hover:border-cyan-500/30 transition-colors">
+                              <div className="w-6 h-6 rounded-full border-2 border-cyan-500/30 flex items-center justify-center shrink-0 mt-0.5 group-hover:bg-cyan-500/10 transition-colors">
+                                <span className="text-[10px] font-bold text-cyan-400">{idx + 1}</span>
+                              </div>
+                              <span className="text-xs text-muted-foreground leading-relaxed">{point}</span>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       </div>
+
+                      {/* Escalation Protocol */}
+                      {concept.operationalContext?.escalationTrigger && (
+                        <div className="p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+                            <h4 className="text-xs font-bold text-destructive uppercase tracking-wider">Escalation Protocol</h4>
+                          </div>
+                          <p className="text-sm text-destructive/80 font-medium leading-relaxed">{concept.operationalContext.escalationTrigger}</p>
+                        </div>
+                      )}
+
+                      {/* Shift Handoff Brief */}
+                      {concept.operationalContext?.shiftRelevance && (
+                        <div className="p-4 rounded-xl bg-warning/5 border border-warning/20">
+                          <h4 className="text-xs font-bold text-warning uppercase tracking-wider mb-2 flex items-center gap-2">
+                            <Clock className="w-3.5 h-3.5" /> Shift Handoff Brief
+                          </h4>
+                          <p className="text-sm text-foreground/80 leading-relaxed">{concept.operationalContext.shiftRelevance}</p>
+                        </div>
+                      )}
                     </div>
                   )}
 
-                  {/* ═══ Visual View ═══ */}
-                  {activeKBView === 'visual' && (
-                    concept?.visualExample ? (
-                      <div className="rounded-lg border border-cyan-500/20 bg-background/80 p-4">
-                        <StyledVisualRenderer items={concept.visualExample.items} title={concept.visualExample.title} accent="text-cyan-400" />
-                      </div>
-                    ) : (
-                      <div className="text-center py-8 text-muted-foreground text-sm">No visual for this topic yet</div>
-                    )
+                  {/* No concept for ops/field/frameworks */}
+                  {!concept && activeKBView !== '5w1h' && (
+                    <div className="py-8 text-center text-muted-foreground">
+                      <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                      <p>Select a topic above to view resources</p>
+                    </div>
                   )}
 
                   {/* No concept fallback */}
