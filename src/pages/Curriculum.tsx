@@ -40,7 +40,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { getAllRoleTiers, canTierAccessModule } from "@/config/roleTierMapping";
 import {
   Clock, FlaskConical, GraduationCap, Target, Shield, Network,
-  Headset, Lock, CheckCircle2, ShieldCheck, Terminal, Bug, Crosshair, Building2, Link as LinkIcon,
+  Headset, Lock, CheckCircle2, ShieldCheck, Terminal, Bug, Crosshair, Building2, Link as LinkIcon, FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
