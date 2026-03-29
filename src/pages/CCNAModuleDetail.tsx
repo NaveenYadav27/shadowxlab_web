@@ -473,7 +473,7 @@ const CCNAModuleDetail = () => {
                             </div>
                             <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Standard Operating Procedure</h4>
                           </div>
-                          <p className="text-sm text-foreground/85 leading-relaxed">{concept.operationalContext.analystAction}</p>
+                          <p className="text-sm text-foreground/85 leading-relaxed">{enrichTextWithGlossary(concept.operationalContext.analystAction)}</p>
                         </div>
                       )}
 
