@@ -51,6 +51,12 @@ interface ModuleOverviewProps {
 export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart }) => {
   const Icon = data.icon;
 
+  const accentText = data.accentColor || 'text-primary';
+  const accentBgClass = data.accentBg || 'bg-primary/10';
+  const accentBorderClass = data.accentBorder || 'border-primary/20';
+  const courseLabel = data.courseLabel || 'SOC L1';
+  const stages = data.interviewStages || ['Panel Round', 'Team Lead', 'SOC Manager', 'CISO', 'HR Round'];
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <motion.div initial="hidden" animate="visible" variants={stagger}>
@@ -68,27 +74,27 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
         <motion.div variants={fadeIn} className="rounded-2xl border border-border/50 bg-card/50 p-8 md:p-10 mb-8">
           <div className="flex flex-col md:flex-row md:items-start gap-6">
             <div className="flex-shrink-0">
-              <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <Icon className="w-8 h-8 text-primary" />
+              <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center border", accentBgClass, accentBorderClass)}>
+                <Icon className={cn("w-8 h-8", accentText)} />
               </div>
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-2">
-                <span className="text-[10px] font-bold text-primary tracking-widest uppercase">
-                  SOC L1 — Module {data.moduleNumber}
+                <span className={cn("text-[10px] font-bold tracking-widest uppercase", accentText)}>
+                  {courseLabel} — Module {data.moduleNumber}
                 </span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full border border-border/50 bg-secondary/30 text-muted-foreground">
                   {data.stageName || 'Visibility & Awareness'}
                 </span>
               </div>
               <h1 className="font-display text-2xl md:text-3xl font-bold mb-1">{data.title}</h1>
-              <p className="text-sm text-primary/70 italic mb-3">{data.subtitle}</p>
+              <p className={cn("text-sm italic mb-3", accentText, "opacity-70")}>{data.subtitle}</p>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">{data.description}</p>
               
               <div className="flex items-center gap-5 mt-5 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary/60" />{data.duration}</span>
-                <span className="flex items-center gap-1.5"><FlaskConical className="w-4 h-4 text-primary/60" />{data.labCount} Labs</span>
-                <span className="flex items-center gap-1.5"><BookOpen className="w-4 h-4 text-primary/60" />{data.topics.length} Topics</span>
+                <span className="flex items-center gap-1.5"><Clock className={cn("w-4 h-4 opacity-60", accentText)} />{data.duration}</span>
+                <span className="flex items-center gap-1.5"><FlaskConical className={cn("w-4 h-4 opacity-60", accentText)} />{data.labCount} Labs</span>
+                <span className="flex items-center gap-1.5"><BookOpen className={cn("w-4 h-4 opacity-60", accentText)} />{data.topics.length} Topics</span>
               </div>
             </div>
           </div>
