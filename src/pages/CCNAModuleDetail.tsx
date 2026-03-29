@@ -335,40 +335,6 @@ const CCNAModuleDetail = () => {
                         </div>
                       )}
 
-                      {/* Cross-Domain Integration */}
-                      {concept?.domainIntegration && (() => {
-                        const domainConfig = [
-                          { key: 'soc', label: 'SOC Operations', icon: AlertTriangle, color: 'text-primary' },
-                          { key: 'grc', label: 'GRC & Compliance', icon: FileText, color: 'text-blue-400' },
-                          { key: 'dataSecurity', label: 'Data Security', icon: Database, color: 'text-purple-400' },
-                          { key: 'iam', label: 'Identity & Access', icon: Users, color: 'text-green-400' },
-                          { key: 'ai', label: 'AI & Automation', icon: Brain, color: 'text-yellow-400' },
-                        ];
-                        const activeDomains = domainConfig.filter(d => concept.domainIntegration?.[d.key as keyof typeof concept.domainIntegration]);
-                        if (activeDomains.length === 0) return null;
-                        return (
-                          <div className="mt-4 p-4 rounded-lg bg-card/50 border border-border/50">
-                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-                              <Sparkles className="w-3 h-3" /> Cross-Domain Integration
-                            </h4>
-                            <div className="grid grid-cols-1 gap-2">
-                              {activeDomains.map(({ key, label, icon: DIcon, color }) => {
-                                const val = concept.domainIntegration?.[key as keyof typeof concept.domainIntegration];
-                                if (!val) return null;
-                                return (
-                                  <div key={key} className="flex items-start gap-2 p-2 rounded bg-background/40 border border-border/30">
-                                    <DIcon className={cn("w-4 h-4 mt-0.5 shrink-0", color)} />
-                                    <div>
-                                      <span className={cn("text-xs font-semibold", color)}>{label}:</span>
-                                      <p className="text-xs text-muted-foreground mt-0.5">{val}</p>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })()}
                     </div>
                   )}
 
