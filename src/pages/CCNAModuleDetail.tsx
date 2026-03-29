@@ -241,7 +241,6 @@ const CCNAModuleDetail = () => {
                   <div className="flex gap-1.5 mb-5 overflow-x-auto pb-1 border-b border-border/30">
                     {([
                       { key: '5w1h' as KBView, label: '5W1H', icon: HelpCircle },
-                      { key: 'progression' as KBView, label: 'Learn→Excel', icon: Rocket },
                       { key: 'scenario' as KBView, label: 'Scenarios', icon: Globe },
                       { key: 'visual' as KBView, label: 'Visual', icon: Eye },
                     ]).map(v => {
