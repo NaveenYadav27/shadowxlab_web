@@ -2921,10 +2921,24 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       },
       realWorldExample: "SIEM alert shows suspicious traffic from 10.20.5.100 to an external IP on port 443. Knowing the architecture: 10.20.x.x = Finance VLAN at the access layer. Distribution switch logs confirm the traffic passed ACLs. Core switch shows it reached the firewall. Now you know this is real outbound traffic from a Finance workstation, not spoofed.",
       whyItMatters: "Without understanding network architecture, you cannot determine if an alert is from a server, a user endpoint, or a network device. Architecture knowledge turns raw IP addresses into business context.",
+      fiveW1H: {
+        what: "A hierarchical design model (Access → Distribution → Core) that organizes enterprise networks into functional layers. Each layer has specific roles: Access connects users, Distribution enforces policies, Core provides high-speed backbone. Variations include collapsed core (SMB) and spine-leaf (data center).",
+        why: "Every alert you triage includes source and destination IPs. Without understanding where these IPs sit in the architecture, you cannot assess business impact. A compromised access-layer workstation is different from a compromised core router — the architecture tells you the blast radius.",
+        who: "Network architects design the topology. NOC teams maintain it. SOC L1 analysts use architecture diagrams during every investigation to map alert data to physical/logical location. L2/L3 analysts assess lateral movement paths through the architecture.",
+        when: "Architecture context is needed within the first 30 seconds of every alert triage. Before classifying severity, you must know: Is this from the DMZ? Server VLAN? User access layer? Guest network? The answer determines your entire response path.",
+        where: "Architecture documentation lives in: network topology diagrams, IPAM (IP Address Management) tools, CMDB (Configuration Management Database), and SOC runbooks. SIEM should have asset context enrichment that maps IPs to architecture zones.",
+        how: "Step 1: Read source/destination IPs from alert. Step 2: Look up IPs in IPAM or asset inventory. Step 3: Map to architecture layer (access/distribution/core/DMZ). Step 4: Assess criticality based on zone. Step 5: Check if traffic direction is expected for that zone. Step 6: Factor architecture context into severity classification."
+      },
       frameworks: [
         { name: "Cisco", reference: "Three-tier hierarchical network design" },
         { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
       ],
+      domainIntegration: {
+        soc: "Architecture layer determines alert priority — core/distribution events are higher severity than access layer",
+        grc: "Network architecture documentation required for ISO 27001 A.13 and PCI DSS network segmentation audits",
+        dataSecurity: "Data flow maps depend on architecture — sensitive data crossing architecture boundaries triggers DLP controls",
+        iam: "Architecture zones define trust boundaries — administrative access is restricted by architecture layer"
+      },
       operationalContext: {
         shiftRelevance: "Every alert you triage requires knowing WHERE in the network the event occurred",
         analystAction: "Map source/destination IPs to network zones before classifying alert severity",
@@ -3345,10 +3359,24 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       },
       realWorldExample: "Firewall log shows 50,000 SYN packets from 200+ source IPs to web server port 443 in 60 seconds, zero ACK completions. This is a distributed SYN flood. Server's half-open connection queue is full, legitimate users get 'connection timeout'. Mitigation: Enable SYN cookies on the server, rate-limit SYN at firewall.",
       whyItMatters: "TCP state analysis is the foundation of network-based intrusion detection. Firewalls track connection states, IDS rules match TCP flag combinations, and SOC playbooks reference TCP behavior for attack classification.",
+      fiveW1H: {
+        what: "TCP's three-way handshake (SYN → SYN-ACK → ACK) establishes reliable, ordered, error-checked connections. Each side exchanges initial sequence numbers. The four-way teardown (FIN → ACK → FIN → ACK) gracefully closes connections. Abnormal states (half-open, RST floods, out-of-order flags) are direct attack indicators.",
+        why: "Every firewall is a stateful TCP tracker. Every IDS rule references TCP flags. SYN floods remain a top-5 DDoS vector. If you cannot read TCP states in logs and packet captures, you cannot distinguish between a legitimate slow connection and an active attack.",
+        who: "Application developers choose TCP for reliability. Network engineers configure TCP parameters on servers and load balancers. Firewall admins write stateful rules. SOC analysts read TCP states in connection logs, flow data, and packet captures daily.",
+        when: "TCP state analysis happens during: DDoS triage (SYN flood detection), connection analysis (established vs half-open), firewall log review (state tracking violations), and packet capture investigation (flag analysis).",
+        where: "TCP states appear in: firewall connection tables, netstat/ss output, Wireshark packet captures, IDS signatures, SIEM correlation rules, and load balancer health checks.",
+        how: "Step 1: Identify the TCP flags in the log/capture (SYN, ACK, FIN, RST, PSH). Step 2: Map to connection state (establishing, established, closing, reset). Step 3: Check for anomalies (SYN without ACK = scan/flood, RST flood = disruption, unusual flag combos = craft). Step 4: Calculate SYN-to-ACK ratio — ratio > 10:1 = likely SYN flood."
+      },
       frameworks: [
         { name: "MITRE ATT&CK", reference: "T1498 - Network Denial of Service" },
         { name: "RFC 793", reference: "Transmission Control Protocol" }
       ],
+      domainIntegration: {
+        soc: "TCP state analysis is used in every network-based alert triage — SYN floods, port scans, and C2 connections all have distinct TCP patterns",
+        grc: "DDoS protection requirements appear in business continuity standards and SLA agreements",
+        dataSecurity: "TCP session hijacking can intercept sensitive data in transit — TLS mitigates but doesn't eliminate the risk",
+        iam: "Failed TCP connections to authentication services may indicate brute force attacks"
+      },
       operationalContext: {
         shiftRelevance: "SYN flood alerts are high-frequency during DDoS campaigns",
         analystAction: "Check SYN-to-ACK ratio in flow data → if ratio > 10:1, likely SYN flood",
@@ -3441,7 +3469,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "802.1Q tag: 4-byte VLAN tag inserted after source MAC"
       ],
       realWorldExample: "Packet capture shows frame: DST=ff:ff:ff:ff:ff:ff SRC=aa:bb:cc:11:22:33 Type=0x0806. Decode: Broadcast destination (all hosts), source MAC from a specific NIC, EtherType 0x0806 = ARP. This is an ARP request — normal. But if you see thousands per second from one MAC → ARP flood/spoofing attack.",
-      whyItMatters: "Packet analysis tools (Wireshark) display Ethernet frames. Knowing the frame structure helps you read captures and identify L2 anomalies like MAC spoofing or VLAN tag manipulation."
+      whyItMatters: "Packet analysis tools (Wireshark) display Ethernet frames. Knowing the frame structure helps you read captures and identify L2 anomalies like MAC spoofing or VLAN tag manipulation.",
+      fiveW1H: {
+        what: "The Layer 2 Protocol Data Unit (PDU) consisting of: Preamble (7 bytes sync), SFD (1 byte), Destination MAC (6 bytes), Source MAC (6 bytes), 802.1Q tag (optional 4 bytes for VLAN), EtherType (2 bytes identifying L3 protocol), Payload (46-1500 bytes), and FCS (4 bytes CRC). This structure wraps every IP packet on a LAN.",
+        why: "Every packet capture starts at L2 — you see Ethernet frames before anything else. MAC addresses identify devices at the physical layer. EtherType tells you what protocol is inside. FCS errors indicate hardware problems. 802.1Q tags reveal VLAN membership. Without frame-level understanding, packet analysis is impossible.",
+        who: "Switch ASICs process frames in hardware at line speed. Network engineers analyze frames during troubleshooting. SOC analysts read frame headers in Wireshark during forensic investigations. IDS/IPS sensors inspect frame contents for attack signatures.",
+        when: "Frame analysis is needed during: packet capture investigations, ARP anomaly detection, VLAN tag verification, MAC spoofing detection, and network performance troubleshooting (FCS errors, runts, giants).",
+        where: "Ethernet frames are visible in: Wireshark packet captures, SPAN/mirror port outputs, network TAP devices, IDS packet logs, and switch port statistics (frame counters, error counters).",
+        how: "Step 1: Open capture in Wireshark. Step 2: Read Destination MAC (broadcast? unicast? multicast?). Step 3: Read Source MAC and OUI lookup for manufacturer. Step 4: Check EtherType (0x0800=IPv4, 0x0806=ARP, 0x8100=802.1Q). Step 5: If 802.1Q tagged, read VLAN ID. Step 6: Examine payload based on EtherType."
+      },
+      domainIntegration: {
+        soc: "L2 analysis in packet captures identifies ARP spoofing, MAC flooding, and VLAN hopping attacks",
+        grc: "Network segmentation audits verify that VLAN tags are correctly applied at the frame level",
+        dataSecurity: "802.1Q tags enforce data boundary separation — tagged frames crossing VLAN boundaries indicate misconfiguration",
+        iam: "MAC-based network access control (NAC) uses frame source MAC for device authentication"
+      }
     },
     {
       topic: "MAC address format and OUI lookup",
@@ -3513,11 +3555,25 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Ransomware compromises a workstation in VLAN 10 (Sales). Without segmentation, it scans and infects all 500 hosts on the flat network. With VLANs: Sales (VLAN 10) is isolated. Ransomware can only reach 50 Sales hosts. Engineering (VLAN 20), Finance (VLAN 30), and Servers (VLAN 100) are unreachable — firewall between VLANs blocks the scan.",
       whyItMatters: "VLANs are the #1 reason lateral movement is contained in well-designed networks. Without VLANs, one compromised host can reach every other host on the network.",
+      fiveW1H: {
+        what: "A logical segmentation technology that creates isolated broadcast domains on a physical switch. Each VLAN has its own MAC address table, broadcast scope, and IP subnet. Inter-VLAN communication requires L3 routing, enabling security policy enforcement at the routing boundary.",
+        why: "VLANs limit blast radius — the single most important factor in incident containment. Without VLANs, ransomware spreads to every host. With VLANs, lateral movement is confined to one segment. This is why every compliance framework mandates network segmentation.",
+        who: "Network engineers design VLAN architecture. Security architects define segmentation policies. SOC analysts use VLAN information to assess blast radius during incidents. Compliance auditors verify VLAN segmentation meets PCI-DSS and ISO 27001 requirements.",
+        when: "VLAN context is critical during: incident containment (which VLANs are affected?), lateral movement detection (is traffic crossing VLAN boundaries?), access control review (are VLANs properly isolated?), and change management (will this change affect segmentation?).",
+        where: "VLAN configuration exists on: switches (access/trunk port assignments), routers/L3 switches (inter-VLAN routing), firewalls (VLAN-aware rules), SIEM (VLAN context enrichment), and network documentation (VLAN-to-subnet mapping).",
+        how: "Step 1: Identify the VLAN of the affected host from the IP subnet. Step 2: Check VLAN boundaries — what other hosts are in the same VLAN? Step 3: Verify inter-VLAN ACLs — can the attacker cross to other VLANs? Step 4: Assess blast radius based on segmentation. Step 5: Consider quarantine VLAN isolation as containment action."
+      },
       frameworks: [
         { name: "NIST SP 800-41", reference: "Network segmentation with VLANs" },
         { name: "CIS Controls", reference: "Control 12 - Network Infrastructure Management" },
         { name: "PCI DSS", reference: "Requirement 1.2 - Network segmentation" }
       ],
+      domainIntegration: {
+        soc: "VLAN boundaries determine blast radius — the first thing to check during any lateral movement alert",
+        grc: "PCI-DSS requires cardholder data environment to be segmented from the rest of the network via VLANs",
+        dataSecurity: "VLANs enforce data isolation — sensitive data VLANs have restricted inter-VLAN access",
+        iam: "VLAN assignment can be dynamic based on user identity (802.1X + RADIUS VLAN assignment)"
+      },
       operationalContext: {
         shiftRelevance: "VLAN boundaries determine blast radius during active incidents",
         analystAction: "During lateral movement alerts, check if source and destination are in the same VLAN",
@@ -3623,6 +3679,20 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Monday morning: Entire building loses network. All switches show 100% CPU. Investigation: Cleaning crew over the weekend accidentally connected a spare cable between two wall jacks, creating a loop between two access switches. STP was disabled on these ports for a 'performance optimization' that was actually a catastrophic misconfiguration.",
       whyItMatters: "Broadcast storms mimic DDoS attacks from the SOC perspective — network goes down, monitoring goes blind. Understanding STP helps SOC analysts quickly determine if an outage is a loop (accidental) or an attack.",
+      fiveW1H: {
+        what: "An uncontrolled feedback loop where broadcast frames circulate endlessly between switches connected by redundant links without STP. Each switch receives a broadcast, floods it out all ports, the other switch does the same — exponential amplification. A single loop can generate millions of frames per second.",
+        why: "A broadcast storm takes down the entire network within seconds — switches hit 100% CPU, all legitimate traffic is drowned, and monitoring goes blind. The SOC cannot distinguish this from a DDoS attack without understanding STP. Knowing the difference is critical for correct incident classification.",
+        who: "Network engineers configure STP and redundant links. NOC teams monitor for topology changes. SOC analysts must differentiate storms from attacks. Help desk receives the flood of 'network is down' tickets.",
+        when: "Storms occur when: new cables create unintended loops, STP is misconfigured/disabled, or an attacker deliberately creates loops. Most common after physical moves, adds, or changes (MAC operations).",
+        where: "Storm symptoms appear on: switch CPU monitors (100%), interface counters (broadcast floods), SIEM (if it can still receive data), NMS dashboards (mass device unreachable alerts).",
+        how: "Step 1: Check if all switches show 100% CPU simultaneously (storm indicator). Step 2: Check STP status — is there a topology change? Step 3: Look for recently added/changed cables. Step 4: Identify the loop by checking interface broadcast counters. Step 5: Disconnect the loop or enable STP on affected ports."
+      },
+      domainIntegration: {
+        soc: "Broadcast storms cause total loss of visibility — the SOC goes blind until the loop is resolved",
+        grc: "Business continuity plans must account for broadcast storm scenarios and recovery procedures",
+        dataSecurity: "During a storm, security monitoring is completely disrupted — potential cover for concurrent attacks",
+        iam: "Authentication services (RADIUS, AD) become unreachable during storms — no new logins possible"
+      },
       frameworks: [
         { name: "IEEE 802.1D", reference: "Spanning Tree Protocol" },
         { name: "IEEE 802.1w", reference: "Rapid Spanning Tree Protocol" }
@@ -3743,6 +3813,20 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Extended ACL: permit tcp 10.10.10.0/24 host 10.10.100.5 eq 443 log. deny ip 10.10.10.0/24 10.10.100.0/24 log. This allows VLAN 10 to reach only the web server on HTTPS, denies everything else to the server subnet, and logs both. SOC sees: Finance user tried SSH to database server → DENY log → investigate.",
       whyItMatters: "ACL deny logs are among the highest-value data sources in a SOC. They show what was attempted but blocked — reconnaissance scans, lateral movement attempts, and policy violations all appear here.",
+      fiveW1H: {
+        what: "Ordered rule lists evaluated sequentially by routers and switches for each packet. Standard ACLs filter on source IP only. Extended ACLs filter on source/destination IP, protocol, and ports. Each ACL ends with an implicit 'deny all'. The 'log' keyword generates syslog entries for matched packets.",
+        why: "ACLs are the enforcement mechanism for network segmentation policy. Without ACLs, VLANs can communicate freely via routing. ACL deny logs are a primary SOC data source — they show every connection attempt that was blocked, revealing reconnaissance, lateral movement, and policy violations.",
+        who: "Network engineers write and maintain ACLs. Security architects define the segmentation policy ACLs implement. SOC analysts consume ACL deny logs as a primary alert/investigation data source. Compliance auditors verify ACL rules match documented policies.",
+        when: "ACLs are evaluated on every packet traversing the interface. ACL logs are reviewed continuously by SIEM correlation rules. Manual ACL review happens during: change management, incident investigation, compliance audits, and penetration test remediation.",
+        where: "ACLs are applied on: router interfaces, L3 switch SVIs, firewall policies, cloud security groups (AWS/Azure equivalent), and VPN concentrator policies. ACL logs flow to: syslog servers, SIEM platforms, and compliance dashboards.",
+        how: "Step 1: Read ACL deny log entry (source IP, dest IP, protocol, port). Step 2: Classify the denied traffic (legitimate user error? reconnaissance? lateral movement?). Step 3: Check frequency — 1 deny = noise, 1000 denies from same source = scan. Step 4: Cross-reference source with asset inventory. Step 5: If systematic scanning detected → escalate as potential reconnaissance."
+      },
+      domainIntegration: {
+        soc: "ACL deny logs are a primary SIEM data source — every blocked connection attempt is visible for correlation",
+        grc: "ACL rulesets are audited for PCI-DSS, HIPAA, and ISO 27001 compliance to verify segmentation",
+        dataSecurity: "ACLs enforce data boundary controls — prevent unauthorized access to sensitive data segments",
+        iam: "ACLs work with identity-based policies — restrict management access to authorized admin subnets only"
+      },
       frameworks: [
         { name: "CIS Controls", reference: "Control 4.4 - Implement and manage a firewall on servers" },
         { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
@@ -3794,7 +3878,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Internet: Cheapest, least reliable, requires VPN for security"
       ],
       realWorldExample: "Company has MPLS between HQ and branches but uses internet VPN for remote workers. MPLS traffic doesn't traverse public internet (relatively secure). VPN traffic does (encrypted but traverses untrusted networks). SOC monitors VPN logs for failed authentications and unusual connection patterns. MPLS monitoring focuses on availability and performance.",
-      whyItMatters: "Different WAN technologies create different security monitoring requirements. VPN logs, MPLS circuit monitoring, and SD-WAN analytics all feed into the SOC differently."
+      whyItMatters: "Different WAN technologies create different security monitoring requirements. VPN logs, MPLS circuit monitoring, and SD-WAN analytics all feed into the SOC differently.",
+      fiveW1H: {
+        what: "Technologies that connect geographically separated networks: MPLS (provider-managed label switching), IPsec VPN (encrypted tunnels over internet), SD-WAN (software-defined overlay with intelligent path selection), and dedicated leased lines. Each offers different performance, cost, security, and monitoring characteristics.",
+        why: "WAN links carry inter-site traffic including replication, email, VoIP, and remote access. Each WAN type has different security exposure. MPLS stays in provider network (no encryption needed). VPN traverses public internet (encryption required). SD-WAN uses multiple paths (complex monitoring). Understanding this determines what SOC monitors and how.",
+        who: "Network architects select WAN technologies. ISP/carrier manages MPLS circuits. Security teams manage VPN configurations and certificates. SOC monitors WAN for: tunnel failures, authentication anomalies, traffic volume deviations, and unauthorized connections.",
+        when: "WAN monitoring is continuous — tunnel up/down events, authentication logs, and bandwidth utilization are real-time SOC data feeds. WAN failover events trigger SOC alerts because traffic rerouting changes the security profile.",
+        where: "WAN telemetry appears in: firewall VPN logs, router interface counters, SD-WAN controller dashboards, MPLS SLA reports, and SIEM WAN-specific correlation rules.",
+        how: "Step 1: Identify the WAN technology connecting the affected site. Step 2: Check tunnel status (up/down, authentication state). Step 3: Review traffic patterns for anomalies. Step 4: Verify encryption is active (for VPN). Step 5: Check for unauthorized VPN tunnels or unknown peers."
+      },
+      domainIntegration: {
+        soc: "VPN tunnel events and WAN anomalies are critical SOC alerts — failed auth attempts may indicate credential theft",
+        grc: "WAN encryption requirements are mandated by PCI-DSS for cardholder data in transit and HIPAA for health data",
+        dataSecurity: "WAN links carry data between sites — encryption strength and key management are data security concerns",
+        iam: "VPN authentication logs feed into identity monitoring — unusual VPN access patterns may indicate compromised credentials"
+      }
     },
     {
       topic: "Site-to-site VPN concepts",
@@ -3825,7 +3923,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Guest SSID: Isolated network for visitors (captive portal)"
       ],
       realWorldExample: "WLC dashboard shows 450 APs, 3,200 connected clients. SSID 'Corp-Secure' uses 802.1X with certificate auth. SSID 'Guest' uses captive portal with internet-only access. SOC monitors for: rogue APs (not managed by WLC), deauth attacks, unauthorized SSIDs, and unusual client behavior patterns.",
-      whyItMatters: "Wireless is the most exposed attack surface — signals extend beyond building walls. Enterprise wireless architecture provides centralized security and monitoring that SOC depends on."
+      whyItMatters: "Wireless is the most exposed attack surface — signals extend beyond building walls. Enterprise wireless architecture provides centralized security and monitoring that SOC depends on.",
+      fiveW1H: {
+        what: "Controller-based wireless architecture where lightweight APs handle radio functions and a central WLC manages security, roaming, and radio resources. CAPWAP tunnels connect APs to the WLC. Multiple SSIDs serve different security levels (corporate 802.1X, guest captive portal). This centralized model enables consistent policy enforcement across all APs.",
+        why: "Wireless signals propagate beyond physical building boundaries — making wireless the most exposed attack surface. Without centralized management, each AP is an independent security risk. WLC-based architecture provides: consistent policy enforcement, rogue AP detection, centralized logging for SOC, and coordinated incident response.",
+        who: "Wireless engineers configure and maintain WLC and APs. Security teams define wireless policies (authentication, encryption, guest access). SOC monitors wireless events: rogue AP alerts, deauth attacks, unauthorized SSID broadcasts. Users connect via SSIDs configured for their role.",
+        when: "Wireless monitoring is continuous — rogue AP scans run 24/7. Authentication events are logged in real-time. Deauth attack detection triggers immediately. Guest network isolation is enforced constantly. Wireless incidents are common during conferences and events (many devices, rogue hotspots).",
+        where: "Wireless telemetry appears in: WLC logs and dashboard, RADIUS authentication logs, SIEM wireless event correlation, rogue AP detection reports, and RF spectrum analysis tools.",
+        how: "Step 1: Check WLC for rogue AP alerts (any unknown BSSIDs?). Step 2: Verify corporate SSID is using proper encryption (WPA3/WPA2-Enterprise). Step 3: Confirm guest SSID is properly isolated from corporate network. Step 4: Review authentication logs for failures. Step 5: Check for deauth frame floods (potential DoS attack)."
+      },
+      domainIntegration: {
+        soc: "Rogue AP alerts and deauth attacks are wireless-specific SOC events requiring immediate triage",
+        grc: "PCI-DSS requires quarterly wireless scans for unauthorized APs in cardholder data environments",
+        dataSecurity: "Wireless encryption (WPA3) protects data in transit over the air — weak encryption exposes all wireless traffic",
+        iam: "802.1X wireless authentication ties network access to user identity — enables role-based VLAN assignment"
+      }
     },
     {
       topic: "Rogue AP detection",
@@ -3856,7 +3968,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Response format: JSON (most common) or XML"
       ],
       realWorldExample: "SOAR playbook: When SIEM detects compromised host, automatically call firewall API: POST /api/rules {\"action\": \"deny\", \"source\": \"10.50.3.22\", \"destination\": \"any\"}. Firewall adds block rule in seconds — no human intervention needed. Previously this took 15 minutes to do manually during an active incident.",
-      whyItMatters: "API-driven network automation enables real-time incident response. SOC can quarantine hosts, block IPs, and collect evidence through APIs in seconds instead of minutes."
+      whyItMatters: "API-driven network automation enables real-time incident response. SOC can quarantine hosts, block IPs, and collect evidence through APIs in seconds instead of minutes.",
+      fiveW1H: {
+        what: "Programmatic interfaces (REST APIs) that allow software to interact with network devices using HTTP methods (GET/POST/PUT/DELETE). Modern switches, routers, firewalls, and security tools expose APIs that replace manual CLI operations. Responses are typically JSON-formatted structured data.",
+        why: "Manual incident response is too slow — by the time an analyst logs into a firewall and types a block rule, the attacker has moved laterally. API-driven automation enables sub-second containment. SOAR platforms orchestrate dozens of API calls across multiple tools in a single playbook execution.",
+        who: "Network developers build automation scripts. Security engineers create SOAR playbooks. SOC analysts trigger automated responses via SOAR. Platform teams maintain API credentials and access controls. Every modern security role touches APIs.",
+        when: "APIs are called during: automated incident response (block host, isolate VLAN), scheduled compliance checks (verify configurations), real-time monitoring (query device status), and forensic investigation (collect evidence programmatically).",
+        where: "APIs are exposed by: firewalls (Palo Alto, Fortinet), switches/routers (Cisco DNA Center, Meraki), SIEM (Splunk, Elastic), EDR (CrowdStrike, SentinelOne), cloud platforms (AWS, Azure), and SOAR orchestrators.",
+        how: "Step 1: Authenticate to the device API (API key, token, OAuth2). Step 2: Send HTTP request (GET to query, POST to create). Step 3: Parse JSON response for relevant data. Step 4: Process results or trigger next action. Step 5: Log all API actions for audit trail."
+      },
+      domainIntegration: {
+        soc: "SOAR playbooks use APIs to automate containment — block IPs, isolate hosts, collect evidence in seconds",
+        grc: "API-based compliance checks automate configuration auditing across hundreds of devices",
+        dataSecurity: "APIs enable automated DLP response — quarantine files, revoke access, notify data owners programmatically",
+        iam: "API authentication and authorization must be secured — compromised API keys = full device control"
+      }
     },
     {
       topic: "JSON and data formats",
@@ -3888,7 +4014,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Step 7: Document (for knowledge base and audit trail)"
       ],
       realWorldExample: "Ticket: 'Users in Building B cannot access email.' Step 1: Only Building B, all users, email only. Step 2: Building B uses VLAN 30, email server is 10.10.100.5. Step 3: Ping from VLAN 30 to server fails. Ping to gateway succeeds. Step 4: Issue is between Building B core switch and server VLAN. Step 5: Found ACL blocking TCP 993 (IMAP) — recently added by mistake. Step 6: Removed ACL entry, email works. Step 7: Documented in change log.",
-      whyItMatters: "Random troubleshooting wastes time and risks making problems worse. SOC investigations follow the same disciplined approach — define, gather, analyze, isolate, fix, verify, document."
+      whyItMatters: "Random troubleshooting wastes time and risks making problems worse. SOC investigations follow the same disciplined approach — define, gather, analyze, isolate, fix, verify, document.",
+      fiveW1H: {
+        what: "A structured, evidence-based approach to identifying and resolving network issues. The 7-step methodology (Define → Gather → Analyze → Isolate → Fix → Verify → Document) ensures systematic investigation. This is identical to SOC incident investigation workflows — both require disciplined, repeatable processes.",
+        why: "Random troubleshooting misses root causes, wastes time, and can make problems worse. A systematic approach ensures: nothing is overlooked, changes are controlled (one at a time), fixes are verified before closing, and documentation enables knowledge sharing. This methodology is directly transferable to security incident investigation.",
+        who: "Network engineers apply this methodology to connectivity issues. SOC analysts apply the same methodology to security incidents. Help desk uses simplified versions for tier-1 triage. All levels benefit from systematic approaches.",
+        when: "Applied to every network issue and security incident — from simple connectivity problems to complex multi-site outages. The methodology scales: minor issues may skip documentation, critical incidents require all 7 steps with formal documentation.",
+        where: "Troubleshooting data comes from: CLI diagnostic tools, switch/router logs, SIEM events, NMS dashboards, user reports, and configuration management databases. Documentation goes into: ticketing systems, knowledge bases, and post-incident reports.",
+        how: "Step 1: User says 'email is down' → refine: 'IMAP on port 993 from VLAN 30 to 10.10.100.5 times out'. Step 2: Gather ping, traceroute, ACL logs. Step 3: Compare against working VLANs. Step 4: Isolate to L3 ACL on SVI. Step 5: Remove offending ACL entry. Step 6: Test IMAP connectivity. Step 7: Document in change log with root cause."
+      },
+      domainIntegration: {
+        soc: "SOC investigation methodology mirrors network troubleshooting — define, gather, analyze, isolate, contain, verify, document",
+        grc: "Documented troubleshooting procedures are required for ISO 27001 incident management and change management audits",
+        dataSecurity: "Troubleshooting methodology ensures data integrity — controlled changes prevent accidental exposure during fixes",
+        iam: "Access to troubleshooting tools and commands must be role-based — not all analysts need router CLI access"
+      }
     },
     {
       topic: "Command-line diagnostic tools",
