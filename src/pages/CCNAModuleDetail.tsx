@@ -89,7 +89,7 @@ const CCNAModuleDetail = () => {
   const [activeTopic, setActiveTopic] = useState<string>('');
   const [activeW1H, setActiveW1H] = useState<string>('what');
   const [activeKBView, setActiveKBView] = useState<KBView>('5w1h');
-  const [progressionLevel, setProgressionLevel] = useState('learn');
+  
 
   // Set initial topic
   useMemo(() => {
