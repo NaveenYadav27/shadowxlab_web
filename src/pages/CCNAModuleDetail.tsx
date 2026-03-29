@@ -73,7 +73,7 @@ const moduleTabs: { key: ModuleTab; label: string; icon: React.ElementType }[] =
 // (Learn→Excel progression removed)
 
 // ── Knowledge Base Sub-tabs ──────────────────────────────────
-type KBView = '5w1h' | 'scenario' | 'visual';
+type KBView = '5w1h' | 'field-intel' | 'frameworks' | 'ops-runbook';
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
