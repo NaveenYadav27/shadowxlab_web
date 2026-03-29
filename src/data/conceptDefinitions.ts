@@ -6,6 +6,7 @@ import { cyberopsConceptDefinitions } from "./deepContent/cyberopsConceptDefinit
 import { eopsConceptDefinitions } from "./deepContent/eopsConceptDefinitions";
 import { vaptConceptDefinitions } from "./deepContent/vaptConceptDefinitions";
 import { blockchainConceptDefinitions } from "./deepContent/blockchainConceptDefinitions";
+import { ccnaMissingConcepts } from "./deepContent/ccnaMissingConcepts";
 
 export interface ConceptDefinition {
   topic: string;
