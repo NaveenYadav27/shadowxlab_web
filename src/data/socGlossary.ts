@@ -142,7 +142,7 @@ export const socGlossary: Record<string, GlossaryEntry> = {
   // ═══ Networking Fundamentals Glossary (CompTIA N+ / CCNA) ═══
   // Beginner-friendly definitions for absolute freshers
 
-  "osi model": { term: "OSI Model", definition: "Open Systems Interconnection model — a 7-layer framework describing how network communication works from physical to application layer. Think of it like the postal system: Physical (road), Data Link (truck), Network (address), Transport (tracking), Session (conversation), Presentation (language), Application (letter content)." },
+  // "osi model" already defined above with beginner-friendly text
   "lan": { term: "LAN", definition: "Local Area Network — a network confined to a small area like an office or building. All the computers in your office connected to the same Wi-Fi or switch form a LAN." },
   "wan": { term: "WAN", definition: "Wide Area Network — connects LANs across large distances (cities, countries). The internet is the biggest WAN. When your office in Mumbai connects to your office in Delhi, that's a WAN link." },
   "man": { term: "MAN", definition: "Metropolitan Area Network — covers a city-sized area, larger than a LAN but smaller than a WAN. Example: a city government connecting all its buildings across town." },
