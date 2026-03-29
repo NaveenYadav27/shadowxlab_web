@@ -15,6 +15,7 @@ import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from 
 import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
 import type { CourseCode } from "@/data/courses";
 import { getInvestigationContent } from "@/data/socInvestigationContent";
+import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
 
 // Course-specific theming
 const accentMap: Record<string, { accent: string; accentBg: string; accentBorder: string }> = {
