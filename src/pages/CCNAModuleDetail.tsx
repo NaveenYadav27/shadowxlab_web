@@ -12,8 +12,8 @@ import {
   Clock, FlaskConical, ChevronLeft, ChevronRight,
   CheckCircle2, BookOpen, Play, ArrowLeft,
   Network, Activity, MessageSquare, Lock, HelpCircle,
-  Target, Users, MapPin, Wrench, Eye, Globe, AlertTriangle,
-  Zap, Search, Sparkles, Rocket, Trophy, Brain, FileText, Database,
+  Zap, Search, Sparkles, Brain, FileText, Database,
+} from "lucide-react";
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
