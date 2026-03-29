@@ -3968,7 +3968,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Response format: JSON (most common) or XML"
       ],
       realWorldExample: "SOAR playbook: When SIEM detects compromised host, automatically call firewall API: POST /api/rules {\"action\": \"deny\", \"source\": \"10.50.3.22\", \"destination\": \"any\"}. Firewall adds block rule in seconds — no human intervention needed. Previously this took 15 minutes to do manually during an active incident.",
-      whyItMatters: "API-driven network automation enables real-time incident response. SOC can quarantine hosts, block IPs, and collect evidence through APIs in seconds instead of minutes."
+      whyItMatters: "API-driven network automation enables real-time incident response. SOC can quarantine hosts, block IPs, and collect evidence through APIs in seconds instead of minutes.",
+      fiveW1H: {
+        what: "Programmatic interfaces (REST APIs) that allow software to interact with network devices using HTTP methods (GET/POST/PUT/DELETE). Modern switches, routers, firewalls, and security tools expose APIs that replace manual CLI operations. Responses are typically JSON-formatted structured data.",
+        why: "Manual incident response is too slow — by the time an analyst logs into a firewall and types a block rule, the attacker has moved laterally. API-driven automation enables sub-second containment. SOAR platforms orchestrate dozens of API calls across multiple tools in a single playbook execution.",
+        who: "Network developers build automation scripts. Security engineers create SOAR playbooks. SOC analysts trigger automated responses via SOAR. Platform teams maintain API credentials and access controls. Every modern security role touches APIs.",
+        when: "APIs are called during: automated incident response (block host, isolate VLAN), scheduled compliance checks (verify configurations), real-time monitoring (query device status), and forensic investigation (collect evidence programmatically).",
+        where: "APIs are exposed by: firewalls (Palo Alto, Fortinet), switches/routers (Cisco DNA Center, Meraki), SIEM (Splunk, Elastic), EDR (CrowdStrike, SentinelOne), cloud platforms (AWS, Azure), and SOAR orchestrators.",
+        how: "Step 1: Authenticate to the device API (API key, token, OAuth2). Step 2: Send HTTP request (GET to query, POST to create). Step 3: Parse JSON response for relevant data. Step 4: Process results or trigger next action. Step 5: Log all API actions for audit trail."
+      },
+      domainIntegration: {
+        soc: "SOAR playbooks use APIs to automate containment — block IPs, isolate hosts, collect evidence in seconds",
+        grc: "API-based compliance checks automate configuration auditing across hundreds of devices",
+        dataSecurity: "APIs enable automated DLP response — quarantine files, revoke access, notify data owners programmatically",
+        iam: "API authentication and authorization must be secured — compromised API keys = full device control"
+      }
     },
     {
       topic: "JSON and data formats",
