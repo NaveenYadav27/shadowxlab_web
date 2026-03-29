@@ -160,7 +160,6 @@ const App = () => (
                 <Route path="/course-toc" element={
                   <ProtectedRoute><ErrorBoundary><CourseTOCPage /></ErrorBoundary></ProtectedRoute>
                 } />
-                } />
                 <Route path="/profile" element={
                   <ProtectedRoute><PageGuard pageKey="profile"><ErrorBoundary><Profile /></ErrorBoundary></PageGuard></ProtectedRoute>
                 } />
