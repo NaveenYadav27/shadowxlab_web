@@ -3469,7 +3469,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "802.1Q tag: 4-byte VLAN tag inserted after source MAC"
       ],
       realWorldExample: "Packet capture shows frame: DST=ff:ff:ff:ff:ff:ff SRC=aa:bb:cc:11:22:33 Type=0x0806. Decode: Broadcast destination (all hosts), source MAC from a specific NIC, EtherType 0x0806 = ARP. This is an ARP request — normal. But if you see thousands per second from one MAC → ARP flood/spoofing attack.",
-      whyItMatters: "Packet analysis tools (Wireshark) display Ethernet frames. Knowing the frame structure helps you read captures and identify L2 anomalies like MAC spoofing or VLAN tag manipulation."
+      whyItMatters: "Packet analysis tools (Wireshark) display Ethernet frames. Knowing the frame structure helps you read captures and identify L2 anomalies like MAC spoofing or VLAN tag manipulation.",
+      fiveW1H: {
+        what: "The Layer 2 Protocol Data Unit (PDU) consisting of: Preamble (7 bytes sync), SFD (1 byte), Destination MAC (6 bytes), Source MAC (6 bytes), 802.1Q tag (optional 4 bytes for VLAN), EtherType (2 bytes identifying L3 protocol), Payload (46-1500 bytes), and FCS (4 bytes CRC). This structure wraps every IP packet on a LAN.",
+        why: "Every packet capture starts at L2 — you see Ethernet frames before anything else. MAC addresses identify devices at the physical layer. EtherType tells you what protocol is inside. FCS errors indicate hardware problems. 802.1Q tags reveal VLAN membership. Without frame-level understanding, packet analysis is impossible.",
+        who: "Switch ASICs process frames in hardware at line speed. Network engineers analyze frames during troubleshooting. SOC analysts read frame headers in Wireshark during forensic investigations. IDS/IPS sensors inspect frame contents for attack signatures.",
+        when: "Frame analysis is needed during: packet capture investigations, ARP anomaly detection, VLAN tag verification, MAC spoofing detection, and network performance troubleshooting (FCS errors, runts, giants).",
+        where: "Ethernet frames are visible in: Wireshark packet captures, SPAN/mirror port outputs, network TAP devices, IDS packet logs, and switch port statistics (frame counters, error counters).",
+        how: "Step 1: Open capture in Wireshark. Step 2: Read Destination MAC (broadcast? unicast? multicast?). Step 3: Read Source MAC and OUI lookup for manufacturer. Step 4: Check EtherType (0x0800=IPv4, 0x0806=ARP, 0x8100=802.1Q). Step 5: If 802.1Q tagged, read VLAN ID. Step 6: Examine payload based on EtherType."
+      },
+      domainIntegration: {
+        soc: "L2 analysis in packet captures identifies ARP spoofing, MAC flooding, and VLAN hopping attacks",
+        grc: "Network segmentation audits verify that VLAN tags are correctly applied at the frame level",
+        dataSecurity: "802.1Q tags enforce data boundary separation — tagged frames crossing VLAN boundaries indicate misconfiguration",
+        iam: "MAC-based network access control (NAC) uses frame source MAC for device authentication"
+      }
     },
     {
       topic: "MAC address format and OUI lookup",
