@@ -3555,11 +3555,25 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Ransomware compromises a workstation in VLAN 10 (Sales). Without segmentation, it scans and infects all 500 hosts on the flat network. With VLANs: Sales (VLAN 10) is isolated. Ransomware can only reach 50 Sales hosts. Engineering (VLAN 20), Finance (VLAN 30), and Servers (VLAN 100) are unreachable — firewall between VLANs blocks the scan.",
       whyItMatters: "VLANs are the #1 reason lateral movement is contained in well-designed networks. Without VLANs, one compromised host can reach every other host on the network.",
+      fiveW1H: {
+        what: "A logical segmentation technology that creates isolated broadcast domains on a physical switch. Each VLAN has its own MAC address table, broadcast scope, and IP subnet. Inter-VLAN communication requires L3 routing, enabling security policy enforcement at the routing boundary.",
+        why: "VLANs limit blast radius — the single most important factor in incident containment. Without VLANs, ransomware spreads to every host. With VLANs, lateral movement is confined to one segment. This is why every compliance framework mandates network segmentation.",
+        who: "Network engineers design VLAN architecture. Security architects define segmentation policies. SOC analysts use VLAN information to assess blast radius during incidents. Compliance auditors verify VLAN segmentation meets PCI-DSS and ISO 27001 requirements.",
+        when: "VLAN context is critical during: incident containment (which VLANs are affected?), lateral movement detection (is traffic crossing VLAN boundaries?), access control review (are VLANs properly isolated?), and change management (will this change affect segmentation?).",
+        where: "VLAN configuration exists on: switches (access/trunk port assignments), routers/L3 switches (inter-VLAN routing), firewalls (VLAN-aware rules), SIEM (VLAN context enrichment), and network documentation (VLAN-to-subnet mapping).",
+        how: "Step 1: Identify the VLAN of the affected host from the IP subnet. Step 2: Check VLAN boundaries — what other hosts are in the same VLAN? Step 3: Verify inter-VLAN ACLs — can the attacker cross to other VLANs? Step 4: Assess blast radius based on segmentation. Step 5: Consider quarantine VLAN isolation as containment action."
+      },
       frameworks: [
         { name: "NIST SP 800-41", reference: "Network segmentation with VLANs" },
         { name: "CIS Controls", reference: "Control 12 - Network Infrastructure Management" },
         { name: "PCI DSS", reference: "Requirement 1.2 - Network segmentation" }
       ],
+      domainIntegration: {
+        soc: "VLAN boundaries determine blast radius — the first thing to check during any lateral movement alert",
+        grc: "PCI-DSS requires cardholder data environment to be segmented from the rest of the network via VLANs",
+        dataSecurity: "VLANs enforce data isolation — sensitive data VLANs have restricted inter-VLAN access",
+        iam: "VLAN assignment can be dynamic based on user identity (802.1X + RADIUS VLAN assignment)"
+      },
       operationalContext: {
         shiftRelevance: "VLAN boundaries determine blast radius during active incidents",
         analystAction: "During lateral movement alerts, check if source and destination are in the same VLAN",
