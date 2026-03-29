@@ -12,8 +12,8 @@ import {
   Clock, FlaskConical, ChevronLeft, ChevronRight,
   CheckCircle2, BookOpen, Play, ArrowLeft,
   Network, Activity, MessageSquare, Lock, HelpCircle,
-  Target, Users, MapPin, Wrench, Eye, Globe, AlertTriangle,
-  Zap, Search, Sparkles, Rocket, Trophy, Brain, FileText, Database,
+  Users, MapPin, Wrench, Eye, Globe, AlertTriangle,
+  Zap, Search, Sparkles, Brain, FileText, Database,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
@@ -70,33 +70,10 @@ const moduleTabs: { key: ModuleTab; label: string; icon: React.ElementType }[] =
   { key: 'interview', label: 'Interview Prep', icon: MessageSquare },
 ];
 
-// ── Progression builder ────────────────────────────────────────
-function buildProgression(concept: ConceptDefinition) {
-  const hasEscalation = !!concept.operationalContext?.escalationTrigger;
-  const hasFrameworks = (concept.frameworks?.length || 0) > 0;
-  return [
-    { level: 'learn', label: 'Learn — Understand the Concept', icon: BookOpen, color: 'text-info', bg: 'bg-info/10 border-info/30',
-      tasks: [`Read the 5W1H breakdown for "${concept.topic}"`, `Identify why this matters in real operations`,
-        ...(hasFrameworks ? [`Map to ${concept.frameworks![0].name} framework reference`] : []), `Explain this concept to a colleague without notes`] },
-    { level: 'do', label: 'Do — First Hands-On', icon: Target, color: 'text-success', bg: 'bg-success/10 border-success/30',
-      tasks: [concept.operationalContext?.analystAction ? `Follow: ${concept.operationalContext.analystAction}` : `Locate this configuration in the network console`,
-        `Find a real example relating to ${concept.topic.toLowerCase()}`, `Document your observation with context and evidence`] },
-    { level: 'practise', label: 'Practise — Repeat Under Pressure', icon: Wrench, color: 'text-warning', bg: 'bg-warning/10 border-warning/30',
-      tasks: [`Troubleshoot 5 scenarios related to ${concept.topic.toLowerCase()} under time pressure`, `Distinguish correct from misconfiguration`,
-        hasEscalation ? `Practice escalation: "${concept.operationalContext!.escalationTrigger}"` : `Practice documenting findings in ticket format`,
-        `Handle a conflicting signal — fault or expected behavior?`] },
-    { level: 'implement', label: 'Implement — Build Workflow', icon: Rocket, color: 'text-primary', bg: 'bg-primary/10 border-primary/30',
-      tasks: [`Create a troubleshooting checklist for ${concept.topic.toLowerCase()} issues`, `Write a standard operating procedure`,
-        hasFrameworks ? `Map workflow to ${concept.frameworks!.map(f => f.name).join(', ')} controls` : `Document your procedure for team playbook`,
-        `Build a handover template covering this topic`] },
-    { level: 'excel', label: 'Excel — Lead & Mentor', icon: Trophy, color: 'text-destructive', bg: 'bg-destructive/10 border-destructive/30',
-      tasks: [`Handle a multi-component incident involving ${concept.topic.toLowerCase()}`, `Present impact assessment to network management`,
-        `Identify design gaps and propose improvements`, `Train a new engineer on this topic using real scenarios`] },
-  ];
-}
+// (Learn→Excel progression removed)
 
 // ── Knowledge Base Sub-tabs ──────────────────────────────────
-type KBView = '5w1h' | 'progression' | 'scenario' | 'visual';
+type KBView = '5w1h' | 'scenario' | 'visual';
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
@@ -112,7 +89,7 @@ const CCNAModuleDetail = () => {
   const [activeTopic, setActiveTopic] = useState<string>('');
   const [activeW1H, setActiveW1H] = useState<string>('what');
   const [activeKBView, setActiveKBView] = useState<KBView>('5w1h');
-  const [progressionLevel, setProgressionLevel] = useState('learn');
+  
 
   // Set initial topic
   useMemo(() => {
@@ -143,7 +120,7 @@ const CCNAModuleDetail = () => {
 
   const w1hData = concept ? derive5W1H(concept) : null;
   const keyConcepts = concept ? extractKeyConcepts(concept) : [];
-  const progression = concept ? buildProgression(concept) : [];
+  
 
   return (
     <div className="min-h-screen bg-background">
@@ -264,7 +241,6 @@ const CCNAModuleDetail = () => {
                   <div className="flex gap-1.5 mb-5 overflow-x-auto pb-1 border-b border-border/30">
                     {([
                       { key: '5w1h' as KBView, label: '5W1H', icon: HelpCircle },
-                      { key: 'progression' as KBView, label: 'Learn→Excel', icon: Rocket },
                       { key: 'scenario' as KBView, label: 'Scenarios', icon: Globe },
                       { key: 'visual' as KBView, label: 'Visual', icon: Eye },
                     ]).map(v => {
@@ -392,42 +368,6 @@ const CCNAModuleDetail = () => {
                           </div>
                         );
                       })()}
-                    </div>
-                  )}
-
-                  {/* ═══ Learn→Excel View ═══ */}
-                  {activeKBView === 'progression' && concept && (
-                    <div className="space-y-3">
-                      <div className="flex gap-1.5 overflow-x-auto pb-1">
-                        {progression.map(s => {
-                          const SIcon = s.icon;
-                          return (
-                            <button
-                              key={s.level}
-                              onClick={() => setProgressionLevel(s.level)}
-                              className={cn(
-                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border whitespace-nowrap transition-all text-xs font-medium",
-                                progressionLevel === s.level ? cn(s.bg, "ring-1") : "bg-secondary/30 border-border/50 text-muted-foreground hover:bg-secondary/50"
-                              )}
-                            >
-                              <SIcon className="w-3.5 h-3.5" />{s.level.charAt(0).toUpperCase() + s.level.slice(1)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {progression.filter(s => s.level === progressionLevel).map(stage => (
-                        <div key={stage.level} className={cn("p-4 rounded-xl border", stage.bg)}>
-                          <h4 className="font-display font-bold text-sm mb-2">{stage.label}</h4>
-                          <div className="space-y-2">
-                            {stage.tasks.map((task, i) => (
-                              <div key={i} className="flex items-start gap-2 text-sm">
-                                <span className="w-5 h-5 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
-                                <span className="text-muted-foreground text-xs">{task}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   )}
 

@@ -7,6 +7,8 @@ import { eopsConceptDefinitions } from "./deepContent/eopsConceptDefinitions";
 import { vaptConceptDefinitions } from "./deepContent/vaptConceptDefinitions";
 import { blockchainConceptDefinitions } from "./deepContent/blockchainConceptDefinitions";
 import { ccnaMissingConcepts } from "./deepContent/ccnaMissingConcepts";
+import { ccnaConceptsFundamentals } from "./deepContent/ccnaConceptsFundamentals";
+import { ccnaConceptsAdvanced } from "./deepContent/ccnaConceptsAdvanced";
 
 export interface ConceptDefinition {
   topic: string;
@@ -4181,6 +4183,9 @@ Object.assign(conceptDefinitions, cyberopsConceptDefinitions);
 Object.assign(conceptDefinitions, eopsConceptDefinitions);
 Object.assign(conceptDefinitions, vaptConceptDefinitions);
 Object.assign(conceptDefinitions, blockchainConceptDefinitions);
+Object.assign(conceptDefinitions, ccnaMissingConcepts);
+Object.assign(conceptDefinitions, ccnaConceptsFundamentals);
+Object.assign(conceptDefinitions, ccnaConceptsAdvanced);
 
 export const getConceptDefinition = (moduleId: number, topic: string): ConceptDefinition | undefined => {
   const moduleConcepts = conceptDefinitions[moduleId];
