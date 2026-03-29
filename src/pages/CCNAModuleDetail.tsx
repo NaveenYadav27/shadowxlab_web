@@ -4,280 +4,513 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { ccnaModules, ccnaStageInfo } from "@/data/ccnaModules";
-import { CourseConceptExplorer } from "@/components/modules/CourseConceptExplorer";
 import { ConnectedLabFlow } from "@/simulation/labs/components/ConnectedLabFlow";
 import { SOCModuleInterviewTab } from "@/simulation/soc-training/components/SOCModuleInterviewTab";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   Clock, FlaskConical, ChevronLeft, ChevronRight,
-  CheckCircle2, Wrench, Target, BookOpen, Play, ArrowLeft,
-  Network, Activity, MessageSquare, Lock,
+  CheckCircle2, BookOpen, Play, ArrowLeft,
+  Network, Activity, MessageSquare, Lock, HelpCircle,
+  Target, Users, MapPin, Wrench, Eye, Globe, AlertTriangle,
+  Zap, Search, Sparkles, Rocket, Trophy, Brain, FileText, Database,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
+import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
+import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
+
+// ── 5W1H derive logic ──────────────────────────────────────────
+function derive5W1H(concept: ConceptDefinition) {
+  if (concept.fiveW1H) return concept.fiveW1H;
+  return {
+    what: concept.definition,
+    why: concept.whyItMatters,
+    who: concept.domainIntegration
+      ? Object.entries(concept.domainIntegration).filter(([, v]) => v).map(([k, v]) => `${k.toUpperCase()}: ${v}`).join('\n')
+      : 'Network Engineer — your primary responsibility during operations.',
+    when: concept.operationalContext?.shiftRelevance || 'Relevant during every shift — monitor and respond as events arrive.',
+    where: concept.frameworks
+      ? concept.frameworks.map(f => `${f.name} → ${f.reference}`).join('\n')
+      : 'Applied across network consoles, monitoring dashboards, and configuration tools.',
+    how: concept.operationalContext?.analystAction || concept.keyPoints.join(' → '),
+  };
+}
+
+// Extract key concepts from definition text
+function extractKeyConcepts(concept: ConceptDefinition): string[] {
+  const concepts: string[] = [];
+  const kp = concept.keyPoints || [];
+  kp.slice(0, 4).forEach(p => {
+    // Take first ~5 words as a concept label
+    const words = p.split(' ').slice(0, 6).join(' ');
+    concepts.push(words);
+  });
+  if (concepts.length === 0 && concept.topic) {
+    concepts.push(concept.topic);
+  }
+  return concepts;
+}
+
+// ── 5W1H tab config ──────────────────────────────────────────
+const w1hTabs = [
+  { key: 'what', label: 'WHAT', icon: Eye, color: 'text-primary', heading: 'WHAT — Definition & Context' },
+  { key: 'why', label: 'WHY', icon: AlertTriangle, color: 'text-warning', heading: 'WHY — Business Impact' },
+  { key: 'who', label: 'WHO', icon: Users, color: 'text-info', heading: 'WHO — Teams & Roles' },
+  { key: 'when', label: 'WHEN', icon: Clock, color: 'text-success', heading: 'WHEN — Operational Trigger' },
+  { key: 'where', label: 'WHERE', icon: MapPin, color: 'text-accent-foreground', heading: 'WHERE — Frameworks' },
+  { key: 'how', label: 'HOW', icon: Wrench, color: 'text-destructive', heading: 'HOW — Your Actions' },
+] as const;
+
+// ── Top-level module tabs ──────────────────────────────────────
+type ModuleTab = 'kb' | 'labs' | 'interview';
+const moduleTabs: { key: ModuleTab; label: string; icon: React.ElementType }[] = [
+  { key: 'kb', label: 'Knowledge Base', icon: BookOpen },
+  { key: 'labs', label: 'Hands-On Labs', icon: FlaskConical },
+  { key: 'interview', label: 'Interview Prep', icon: MessageSquare },
+];
+
+// ── Progression builder ────────────────────────────────────────
+function buildProgression(concept: ConceptDefinition) {
+  const hasEscalation = !!concept.operationalContext?.escalationTrigger;
+  const hasFrameworks = (concept.frameworks?.length || 0) > 0;
+  return [
+    { level: 'learn', label: 'Learn — Understand the Concept', icon: BookOpen, color: 'text-info', bg: 'bg-info/10 border-info/30',
+      tasks: [`Read the 5W1H breakdown for "${concept.topic}"`, `Identify why this matters in real operations`,
+        ...(hasFrameworks ? [`Map to ${concept.frameworks![0].name} framework reference`] : []), `Explain this concept to a colleague without notes`] },
+    { level: 'do', label: 'Do — First Hands-On', icon: Target, color: 'text-success', bg: 'bg-success/10 border-success/30',
+      tasks: [concept.operationalContext?.analystAction ? `Follow: ${concept.operationalContext.analystAction}` : `Locate this configuration in the network console`,
+        `Find a real example relating to ${concept.topic.toLowerCase()}`, `Document your observation with context and evidence`] },
+    { level: 'practise', label: 'Practise — Repeat Under Pressure', icon: Wrench, color: 'text-warning', bg: 'bg-warning/10 border-warning/30',
+      tasks: [`Troubleshoot 5 scenarios related to ${concept.topic.toLowerCase()} under time pressure`, `Distinguish correct from misconfiguration`,
+        hasEscalation ? `Practice escalation: "${concept.operationalContext!.escalationTrigger}"` : `Practice documenting findings in ticket format`,
+        `Handle a conflicting signal — fault or expected behavior?`] },
+    { level: 'implement', label: 'Implement — Build Workflow', icon: Rocket, color: 'text-primary', bg: 'bg-primary/10 border-primary/30',
+      tasks: [`Create a troubleshooting checklist for ${concept.topic.toLowerCase()} issues`, `Write a standard operating procedure`,
+        hasFrameworks ? `Map workflow to ${concept.frameworks!.map(f => f.name).join(', ')} controls` : `Document your procedure for team playbook`,
+        `Build a handover template covering this topic`] },
+    { level: 'excel', label: 'Excel — Lead & Mentor', icon: Trophy, color: 'text-destructive', bg: 'bg-destructive/10 border-destructive/30',
+      tasks: [`Handle a multi-component incident involving ${concept.topic.toLowerCase()}`, `Present impact assessment to network management`,
+        `Identify design gaps and propose improvements`, `Train a new engineer on this topic using real scenarios`] },
+  ];
+}
+
+// ── Knowledge Base Sub-tabs ──────────────────────────────────
+type KBView = '5w1h' | 'progression' | 'scenario' | 'visual';
 
 const CCNAModuleDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const moduleId = Number(id);
-
   const module = useMemo(() => ccnaModules.find((m) => m.id === moduleId), [moduleId]);
   const moduleIndex = useMemo(() => ccnaModules.findIndex((m) => m.id === moduleId), [moduleId]);
   const prevModule = moduleIndex > 0 ? ccnaModules[moduleIndex - 1] : null;
   const nextModule = moduleIndex < ccnaModules.length - 1 ? ccnaModules[moduleIndex + 1] : null;
   const { user } = useAuth();
 
-  const [activeSection, setActiveSection] = useState<'concepts' | 'labs' | 'interview'>('concepts');
+  const [activeTab, setActiveTab] = useState<ModuleTab>('kb');
+  const [activeTopic, setActiveTopic] = useState<string>('');
+  const [activeW1H, setActiveW1H] = useState<string>('what');
+  const [activeKBView, setActiveKBView] = useState<KBView>('5w1h');
+  const [progressionLevel, setProgressionLevel] = useState('learn');
+
+  // Set initial topic
+  useMemo(() => {
+    if (module && !activeTopic) setActiveTopic(module.topics[0] ?? '');
+  }, [module]);
 
   if (!module) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-display font-bold mb-4">CCNA Module Not Found</h1>
-          <Link to="/curriculum?course=ccna">
-            <Button variant="outline">Back to CCNA Curriculum</Button>
-          </Link>
+          <Link to="/curriculum?course=ccna"><Button variant="outline">Back to CCNA Curriculum</Button></Link>
         </div>
       </div>
     );
   }
 
   const stageData = ccnaStageInfo[module.stage];
+  const investigation = getCCNAInvestigationContent(moduleId);
+  
+  const concept = (() => {
+    const exact = getConceptDefinition(moduleId, activeTopic);
+    if (exact) return exact;
+    const topicIndex = module.topics.indexOf(activeTopic);
+    if (topicIndex >= 0) return getConceptByIndex(moduleId, topicIndex);
+    return undefined;
+  })();
+
+  const w1hData = concept ? derive5W1H(concept) : null;
+  const keyConcepts = concept ? extractKeyConcepts(concept) : [];
+  const progression = concept ? buildProgression(concept) : [];
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-24">
         {/* ═══ Hero Section ═══ */}
-        <section className="relative py-16 overflow-hidden">
+        <section className="relative py-12 overflow-hidden">
           <CyberGrid className="absolute inset-0" />
           <GlowOrb className="top-0 right-0" size="lg" />
-
           <div className="container mx-auto px-4 relative z-10">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-6">
               <Link to="/curriculum?course=ccna" className="hover:text-cyan-400 transition-colors">CCNA Curriculum</Link>
               <span>/</span>
               <span className="text-foreground">Module {module.id}</span>
             </div>
-
             <div className="max-w-4xl">
-              {/* Stage & Module Number */}
               <div className="flex items-center gap-4 mb-4">
-                <span className="font-mono text-5xl font-bold text-muted-foreground/20">
-                  {String(module.id).padStart(3, '0')}
-                </span>
+                <span className="font-mono text-5xl font-bold text-muted-foreground/20">{String(module.id).padStart(3, '0')}</span>
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border bg-cyan-500/10 text-cyan-400 border-cyan-500/30 flex items-center gap-1.5">
-                  <Activity className="w-3 h-3" />
-                  {stageData.name}
+                  <Activity className="w-3 h-3" />{stageData.name}
                 </span>
               </div>
-
-              {/* Title */}
-              <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
-                {module.title}
-              </h1>
+              <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">{module.title}</h1>
               <p className="text-xl text-cyan-400 font-medium mb-4">{module.subtitle}</p>
-              <p className="text-lg text-muted-foreground mb-8">{module.description}</p>
-
-              {/* Meta */}
-              <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-cyan-400" />
-                  <span>{module.duration}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FlaskConical className="w-5 h-5 text-cyan-400" />
-                  <span>{module.labs} Interactive Labs</span>
-                </div>
+              <p className="text-lg text-muted-foreground mb-6">{module.description}</p>
+              <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-6">
+                <div className="flex items-center gap-2"><Clock className="w-5 h-5 text-cyan-400" /><span>{module.duration}</span></div>
+                <div className="flex items-center gap-2"><FlaskConical className="w-5 h-5 text-cyan-400" /><span>{module.labs} Interactive Labs</span></div>
               </div>
-
-              {/* Sign-in Notice */}
               {!user && (
                 <div className="mb-6 p-4 rounded-lg bg-muted/50 border border-border/50">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Lock className="w-5 h-5" />
-                    <span className="font-medium">Sign in to access labs</span>
-                  </div>
-                  <Link to="/login" className="mt-2 inline-block">
-                    <Button size="sm" variant="outline">Sign In</Button>
-                  </Link>
+                  <div className="flex items-center gap-2 text-muted-foreground"><Lock className="w-5 h-5" /><span className="font-medium">Sign in to access labs</span></div>
+                  <Link to="/login" className="mt-2 inline-block"><Button size="sm" variant="outline">Sign In</Button></Link>
                 </div>
               )}
-
-              {/* View Mode Toggle */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-card/60 border border-border/50">
-                <button
-                  onClick={() => setActiveSection('concepts')}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                    activeSection === 'concepts'
-                      ? "bg-cyan-500/20 text-cyan-400 shadow-sm border border-cyan-500/30"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <BookOpen className="w-4 h-4" />
-                  Knowledge Base
-                </button>
-                <button
-                  onClick={() => setActiveSection('labs')}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                    activeSection === 'labs'
-                      ? "bg-cyan-500/20 text-cyan-400 shadow-sm border border-cyan-500/30"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <FlaskConical className="w-4 h-4" />
-                  Hands-On Labs
-                </button>
-                <button
-                  onClick={() => setActiveSection('interview')}
-                  className={cn(
-                    "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                    activeSection === 'interview'
-                      ? "bg-cyan-500/20 text-cyan-400 shadow-sm border border-cyan-500/30"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  Interview Prep
-                </button>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* ═══ Content Sections ═══ */}
-        <section className="py-16 bg-card/30">
+        {/* ═══ Module-level Tab Bar (matches SOC screenshot) ═══ */}
+        <div className="border-b border-border/50 bg-card/30 sticky top-16 z-20">
           <div className="container mx-auto px-4">
-            {activeSection === 'labs' ? (
-              <div className="max-w-5xl mx-auto">
-                <ConnectedLabFlow moduleId={module.id} />
-              </div>
-            ) : activeSection === 'interview' ? (
-              <div className="max-w-5xl mx-auto">
-                <SOCModuleInterviewTab moduleNumber={module.id} moduleTitle={module.title} />
-              </div>
-            ) : (
-              /* ═══ Concept View — matches SOC layout ═══ */
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Left Column */}
-                <div className="lg:col-span-2 space-y-8">
-                  {/* Knowledge Base (5W1H Explorer) */}
-                  <CourseConceptExplorer
-                    moduleId={module.id}
-                    topics={module.topics}
-                    courseCode="ccna"
-                    socRelevance={module.socRelevance}
-                    enterpriseScenario={module.enterpriseScenario}
-                  />
+            <div className="flex items-center gap-1 overflow-x-auto py-2">
+              {moduleTabs.map(t => {
+                const Icon = t.icon;
+                const isActive = activeTab === t.key;
+                return (
+                  <button
+                    key={t.key}
+                    onClick={() => setActiveTab(t.key)}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all",
+                      isActive
+                        ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />{t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
-                  {/* Topics Covered */}
-                  <div className="p-6 rounded-xl bg-background border border-border/50">
-                    <div className="flex items-center gap-2 mb-4">
-                      <BookOpen className="w-5 h-5 text-cyan-400" />
-                      <h2 className="font-display text-xl font-semibold">Topics Covered</h2>
-                    </div>
-                    <ul className="space-y-3">
-                      {module.topics.map((topic, index) => (
-                        <li key={index} className="flex items-start gap-3 text-muted-foreground">
-                          <CheckCircle2 className="w-5 h-5 text-success mt-0.5 flex-shrink-0" />
-                          <span>{topic}</span>
-                        </li>
-                      ))}
-                    </ul>
+        {/* ═══ Content ═══ */}
+        <section className="py-8 bg-card/20">
+          <div className="container mx-auto px-4">
+            {activeTab === 'labs' ? (
+              <div className="max-w-5xl mx-auto"><ConnectedLabFlow moduleId={module.id} /></div>
+            ) : activeTab === 'interview' ? (
+              <div className="max-w-5xl mx-auto"><SOCModuleInterviewTab moduleNumber={module.id} moduleTitle={module.title} /></div>
+            ) : (
+              /* ═══ Knowledge Base — SOC Gold Standard Format ═══ */
+              <div className="max-w-6xl mx-auto">
+                {/* KB Header */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-8 h-8 rounded bg-cyan-500/20 flex items-center justify-center">
+                    <BookOpen className="w-5 h-5 text-cyan-400" />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-lg font-semibold">Knowledge Base</h2>
+                    <p className="text-xs text-muted-foreground">5W1H investigative learning</p>
+                  </div>
+                </div>
+
+                {/* Horizontal Topic Pills */}
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {module.topics.map(t => (
+                    <button
+                      key={t}
+                      onClick={() => { setActiveTopic(t); setActiveW1H('what'); setActiveKBView('5w1h'); }}
+                      className={cn(
+                        "px-4 py-2 rounded-lg border text-sm font-medium transition-all",
+                        t === activeTopic
+                          ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/40 shadow-lg shadow-cyan-500/10"
+                          : "bg-card/50 border-border/50 text-muted-foreground hover:text-foreground hover:border-cyan-500/20"
+                      )}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Content Card */}
+                <div className="rounded-2xl border border-border/50 bg-background/60 p-6">
+                  {/* Module Topic Badge + Title */}
+                  <div className="mb-4">
+                    <span className="inline-block px-3 py-1 rounded-md bg-muted/50 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                      Module Topic
+                    </span>
+                    <h3 className="font-display text-xl font-bold text-foreground">
+                      {activeTopic}
+                    </h3>
                   </div>
 
-                  {/* Lab Flow */}
-                  <div className="p-6 rounded-xl bg-background border border-border/50">
-                    <div className="flex items-center gap-2 mb-4">
-                      <FlaskConical className="w-5 h-5 text-cyan-400" />
-                      <h2 className="font-display text-xl font-semibold">Lab Flow</h2>
-                    </div>
-                    <div className="space-y-4">
-                      {module.labFlow.map((step, index) => (
-                        <div key={index} className="flex items-start gap-4">
-                          <div className="flex-shrink-0 w-8 h-8 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-mono text-sm font-bold">
-                            {index + 1}
-                          </div>
+                  {/* KB View Tabs (5W1H / Learn→Excel / Scenarios / Visual) */}
+                  <div className="flex gap-1.5 mb-5 overflow-x-auto pb-1 border-b border-border/30">
+                    {([
+                      { key: '5w1h' as KBView, label: '5W1H', icon: HelpCircle },
+                      { key: 'progression' as KBView, label: 'Learn→Excel', icon: Rocket },
+                      { key: 'scenario' as KBView, label: 'Scenarios', icon: Globe },
+                      { key: 'visual' as KBView, label: 'Visual', icon: Eye },
+                    ]).map(v => {
+                      const VIcon = v.icon;
+                      return (
+                        <button
+                          key={v.key}
+                          onClick={() => setActiveKBView(v.key)}
+                          className={cn(
+                            "flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-xs font-medium whitespace-nowrap transition-all border-b-2",
+                            activeKBView === v.key
+                              ? "border-cyan-400 text-cyan-400 bg-cyan-500/5"
+                              : "border-transparent text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <VIcon className="w-3.5 h-3.5" />{v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* ═══ 5W1H View ═══ */}
+                  {activeKBView === '5w1h' && (
+                    <div>
+                      {/* Horizontal 5W1H Tabs */}
+                      <div className="flex gap-2 mb-5 overflow-x-auto">
+                        {w1hTabs.map(tab => {
+                          const TIcon = tab.icon;
+                          const isActive = activeW1H === tab.key;
+                          return (
+                            <button
+                              key={tab.key}
+                              onClick={() => setActiveW1H(tab.key)}
+                              className={cn(
+                                "flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm font-semibold whitespace-nowrap transition-all",
+                                isActive
+                                  ? "bg-cyan-500/15 border-cyan-500/40 text-cyan-400"
+                                  : "bg-secondary/30 border-border/50 text-muted-foreground hover:bg-secondary/50"
+                              )}
+                            >
+                              <TIcon className="w-4 h-4" />{tab.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Active 5W1H Content */}
+                      {w1hData && (() => {
+                        const activeConfig = w1hTabs.find(t => t.key === activeW1H);
+                        const AIcon = activeConfig?.icon || Eye;
+                        const value = w1hData[activeW1H as keyof typeof w1hData] || '';
+                        return (
                           <div>
-                            <h4 className="font-medium text-foreground">{step.step}</h4>
-                            <p className="text-sm text-muted-foreground">{step.description}</p>
+                            <div className="flex items-center gap-2 mb-3">
+                              <AIcon className={cn("w-5 h-5", activeConfig?.color || 'text-primary')} />
+                              <h4 className="font-display font-bold text-sm text-muted-foreground">{activeConfig?.heading}</h4>
+                            </div>
+                            <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line mb-6">
+                              {value}
+                            </p>
+                          </div>
+                        );
+                      })()}
+
+                      {/* KEY CONCEPTS pills */}
+                      {keyConcepts.length > 0 && (
+                        <div className="mt-4 p-4 rounded-lg bg-card/50 border border-border/50">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
+                              <Eye className="w-3.5 h-3.5 text-cyan-400" /> KEY CONCEPTS
+                            </h4>
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                              <Brain className="w-3 h-3" /> Click to ask AI Mentor
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {keyConcepts.map((kc, i) => (
+                              <span
+                                key={i}
+                                className={cn(
+                                  "px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-all hover:shadow-md",
+                                  i < 2
+                                    ? "bg-cyan-500/15 border-cyan-500/30 text-cyan-400"
+                                    : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground"
+                                )}
+                              >
+                                {kc}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Cross-Domain Integration */}
+                      {concept?.domainIntegration && (() => {
+                        const domainConfig = [
+                          { key: 'soc', label: 'SOC Operations', icon: AlertTriangle, color: 'text-primary' },
+                          { key: 'grc', label: 'GRC & Compliance', icon: FileText, color: 'text-blue-400' },
+                          { key: 'dataSecurity', label: 'Data Security', icon: Database, color: 'text-purple-400' },
+                          { key: 'iam', label: 'Identity & Access', icon: Users, color: 'text-green-400' },
+                          { key: 'ai', label: 'AI & Automation', icon: Brain, color: 'text-yellow-400' },
+                        ];
+                        const activeDomains = domainConfig.filter(d => concept.domainIntegration?.[d.key as keyof typeof concept.domainIntegration]);
+                        if (activeDomains.length === 0) return null;
+                        return (
+                          <div className="mt-4 p-4 rounded-lg bg-card/50 border border-border/50">
+                            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
+                              <Sparkles className="w-3 h-3" /> Cross-Domain Integration
+                            </h4>
+                            <div className="grid grid-cols-1 gap-2">
+                              {activeDomains.map(({ key, label, icon: DIcon, color }) => {
+                                const val = concept.domainIntegration?.[key as keyof typeof concept.domainIntegration];
+                                if (!val) return null;
+                                return (
+                                  <div key={key} className="flex items-start gap-2 p-2 rounded bg-background/40 border border-border/30">
+                                    <DIcon className={cn("w-4 h-4 mt-0.5 shrink-0", color)} />
+                                    <div>
+                                      <span className={cn("text-xs font-semibold", color)}>{label}:</span>
+                                      <p className="text-xs text-muted-foreground mt-0.5">{val}</p>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
+
+                  {/* ═══ Learn→Excel View ═══ */}
+                  {activeKBView === 'progression' && concept && (
+                    <div className="space-y-3">
+                      <div className="flex gap-1.5 overflow-x-auto pb-1">
+                        {progression.map(s => {
+                          const SIcon = s.icon;
+                          return (
+                            <button
+                              key={s.level}
+                              onClick={() => setProgressionLevel(s.level)}
+                              className={cn(
+                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border whitespace-nowrap transition-all text-xs font-medium",
+                                progressionLevel === s.level ? cn(s.bg, "ring-1") : "bg-secondary/30 border-border/50 text-muted-foreground hover:bg-secondary/50"
+                              )}
+                            >
+                              <SIcon className="w-3.5 h-3.5" />{s.level.charAt(0).toUpperCase() + s.level.slice(1)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {progression.filter(s => s.level === progressionLevel).map(stage => (
+                        <div key={stage.level} className={cn("p-4 rounded-xl border", stage.bg)}>
+                          <h4 className="font-display font-bold text-sm mb-2">{stage.label}</h4>
+                          <div className="space-y-2">
+                            {stage.tasks.map((task, i) => (
+                              <div key={i} className="flex items-start gap-2 text-sm">
+                                <span className="w-5 h-5 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
+                                <span className="text-muted-foreground text-xs">{task}</span>
+                              </div>
+                            ))}
                           </div>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  )}
 
-                  {/* Learning Outcomes */}
-                  <div className="p-6 rounded-xl bg-background border border-border/50">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Target className="w-5 h-5 text-cyan-400" />
-                      <h2 className="font-display text-xl font-semibold">Learning Outcomes</h2>
-                    </div>
-                    <ul className="space-y-3">
-                      {module.outcomes.map((outcome, index) => (
-                        <li key={index} className="flex items-start gap-3 text-muted-foreground">
-                          <div className="w-2 h-2 rounded-full bg-cyan-400 mt-2 flex-shrink-0" />
-                          <span>{outcome}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Right Sidebar */}
-                <div className="space-y-6">
-                  {/* Tools & Simulators */}
-                  <div className="p-6 rounded-xl bg-background border border-border/50">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Wrench className="w-5 h-5 text-cyan-400" />
-                      <h3 className="font-display text-lg font-semibold">Tools & Simulators</h3>
-                    </div>
-                    <ul className="space-y-2">
-                      {module.tools.map((tool, index) => (
-                        <li key={index}>
-                          <div className="w-full text-left text-sm px-3 py-2 rounded-lg bg-secondary/30 border border-transparent text-muted-foreground">
-                            {tool}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* SOC Relevance */}
-                  {module.socRelevance && (
-                    <div className="p-6 rounded-xl bg-background border border-border/50">
-                      <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2">
-                        <Network className="w-5 h-5 text-cyan-400" />
-                        SOC Integration
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{module.socRelevance}</p>
+                  {/* ═══ Scenarios View ═══ */}
+                  {activeKBView === 'scenario' && concept && (
+                    <div className="space-y-3">
+                      <div className="p-3 rounded-lg bg-secondary/30 border border-border/50">
+                        <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-2">
+                          <Globe className="w-4 h-4 text-info" />In the Field — Real Scenario
+                        </h4>
+                        <p className="text-sm text-muted-foreground leading-relaxed">{concept.realWorldExample}</p>
+                      </div>
+                      {concept.operationalContext?.escalationTrigger && (
+                        <div className="p-3 rounded-lg bg-destructive/5 border border-destructive/20">
+                          <h4 className="text-xs font-semibold text-destructive mb-1 flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4" />Escalation Trigger
+                          </h4>
+                          <p className="text-sm text-destructive/80 font-medium">{concept.operationalContext.escalationTrigger}</p>
+                        </div>
+                      )}
+                      <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
+                        <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center gap-2">
+                          <Eye className="w-4 h-4 text-primary" />Key Analyst Knowledge
+                        </h4>
+                        <ul className="space-y-1">
+                          {concept.keyPoints.map((point, idx) => (
+                            <li key={idx} className="text-xs text-muted-foreground flex items-start gap-2">
+                              <Zap className="w-3 h-3 text-primary mt-0.5 shrink-0" /><span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   )}
 
-                  {/* Enterprise Scenario */}
-                  {module.enterpriseScenario && (
-                    <div className="p-6 rounded-xl bg-background border border-border/50">
-                      <h3 className="font-display text-lg font-semibold mb-3 flex items-center gap-2">
-                        <Activity className="w-5 h-5 text-cyan-400" />
-                        Enterprise Scenario
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{module.enterpriseScenario}</p>
+                  {/* ═══ Visual View ═══ */}
+                  {activeKBView === 'visual' && (
+                    concept?.visualExample ? (
+                      <div className="rounded-lg border border-cyan-500/20 bg-background/80 p-4">
+                        <StyledVisualRenderer items={concept.visualExample.items} title={concept.visualExample.title} accent="text-cyan-400" />
+                      </div>
+                    ) : (
+                      <div className="text-center py-8 text-muted-foreground text-sm">No visual for this topic yet</div>
+                    )
+                  )}
+
+                  {/* No concept fallback */}
+                  {!concept && activeKBView === '5w1h' && (
+                    <div className="py-8 text-center text-muted-foreground">
+                      <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                      <p>Select a topic above to access the operational knowledge base</p>
                     </div>
                   )}
 
-                  {/* Stage Info */}
-                  <div className="p-6 rounded-xl border border-cyan-500/20 bg-cyan-500/5">
-                    <h3 className="font-display text-lg font-semibold mb-2 flex items-center gap-2">
-                      <span>{stageData.icon}</span>
-                      {stageData.name}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {stageData.description}
-                    </p>
-                  </div>
+                  {/* Investigation Prompt */}
+                  {investigation && (
+                    <div className="mt-6 p-4 rounded-lg bg-accent/30 border border-accent/50">
+                      <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <Search className="w-4 h-4 text-primary" />Investigation Prompt
+                      </h4>
+                      <p className="text-sm text-foreground/80 leading-relaxed">{investigation.investigationPrompt}</p>
+                      {investigation.scenario && (
+                        <div className="mt-2 p-2 rounded bg-muted/50 border border-border/30">
+                          <p className="text-xs text-muted-foreground italic"><span className="font-semibold not-italic">Scenario:</span> {investigation.scenario}</p>
+                        </div>
+                      )}
+                      {investigation.activity && (
+                        <div className="mt-2 p-2 rounded bg-muted/50 border border-border/30">
+                          <p className="text-xs text-muted-foreground italic"><span className="font-semibold not-italic">Activity:</span> {investigation.activity}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Curiosity Question */}
+                  {investigation && (
+                    <div className="mt-3 p-4 rounded-lg bg-secondary/40 border border-secondary">
+                      <h4 className="text-sm font-semibold text-foreground mb-2 flex items-center gap-2">
+                        <HelpCircle className="w-4 h-4 text-warning" />Think About This
+                      </h4>
+                      <p className="text-sm text-foreground/80 leading-relaxed italic">{investigation.curiosityQuestion}</p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -299,7 +532,6 @@ const CCNAModuleDetail = () => {
                   </Button>
                 </Link>
               ) : <div />}
-
               {nextModule ? (
                 <Link to={`/ccna/modules/${nextModule.id}`}>
                   <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
