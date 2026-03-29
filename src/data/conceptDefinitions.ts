@@ -3923,7 +3923,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Guest SSID: Isolated network for visitors (captive portal)"
       ],
       realWorldExample: "WLC dashboard shows 450 APs, 3,200 connected clients. SSID 'Corp-Secure' uses 802.1X with certificate auth. SSID 'Guest' uses captive portal with internet-only access. SOC monitors for: rogue APs (not managed by WLC), deauth attacks, unauthorized SSIDs, and unusual client behavior patterns.",
-      whyItMatters: "Wireless is the most exposed attack surface — signals extend beyond building walls. Enterprise wireless architecture provides centralized security and monitoring that SOC depends on."
+      whyItMatters: "Wireless is the most exposed attack surface — signals extend beyond building walls. Enterprise wireless architecture provides centralized security and monitoring that SOC depends on.",
+      fiveW1H: {
+        what: "Controller-based wireless architecture where lightweight APs handle radio functions and a central WLC manages security, roaming, and radio resources. CAPWAP tunnels connect APs to the WLC. Multiple SSIDs serve different security levels (corporate 802.1X, guest captive portal). This centralized model enables consistent policy enforcement across all APs.",
+        why: "Wireless signals propagate beyond physical building boundaries — making wireless the most exposed attack surface. Without centralized management, each AP is an independent security risk. WLC-based architecture provides: consistent policy enforcement, rogue AP detection, centralized logging for SOC, and coordinated incident response.",
+        who: "Wireless engineers configure and maintain WLC and APs. Security teams define wireless policies (authentication, encryption, guest access). SOC monitors wireless events: rogue AP alerts, deauth attacks, unauthorized SSID broadcasts. Users connect via SSIDs configured for their role.",
+        when: "Wireless monitoring is continuous — rogue AP scans run 24/7. Authentication events are logged in real-time. Deauth attack detection triggers immediately. Guest network isolation is enforced constantly. Wireless incidents are common during conferences and events (many devices, rogue hotspots).",
+        where: "Wireless telemetry appears in: WLC logs and dashboard, RADIUS authentication logs, SIEM wireless event correlation, rogue AP detection reports, and RF spectrum analysis tools.",
+        how: "Step 1: Check WLC for rogue AP alerts (any unknown BSSIDs?). Step 2: Verify corporate SSID is using proper encryption (WPA3/WPA2-Enterprise). Step 3: Confirm guest SSID is properly isolated from corporate network. Step 4: Review authentication logs for failures. Step 5: Check for deauth frame floods (potential DoS attack)."
+      },
+      domainIntegration: {
+        soc: "Rogue AP alerts and deauth attacks are wireless-specific SOC events requiring immediate triage",
+        grc: "PCI-DSS requires quarterly wireless scans for unauthorized APs in cardholder data environments",
+        dataSecurity: "Wireless encryption (WPA3) protects data in transit over the air — weak encryption exposes all wireless traffic",
+        iam: "802.1X wireless authentication ties network access to user identity — enables role-based VLAN assignment"
+      }
     },
     {
       topic: "Rogue AP detection",
