@@ -7,6 +7,8 @@ import { eopsConceptDefinitions } from "./deepContent/eopsConceptDefinitions";
 import { vaptConceptDefinitions } from "./deepContent/vaptConceptDefinitions";
 import { blockchainConceptDefinitions } from "./deepContent/blockchainConceptDefinitions";
 import { ccnaMissingConcepts } from "./deepContent/ccnaMissingConcepts";
+import { ccnaConceptsFundamentals } from "./deepContent/ccnaConceptsFundamentals";
+import { ccnaConceptsAdvanced } from "./deepContent/ccnaConceptsAdvanced";
 
 export interface ConceptDefinition {
   topic: string;
