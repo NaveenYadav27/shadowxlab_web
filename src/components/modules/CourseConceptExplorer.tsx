@@ -211,6 +211,7 @@ export function CourseConceptExplorer({
 
   const investigation = useMemo(() => {
     if (courseCode === 'soc') return getInvestigationContent(moduleId);
+    if (courseCode === 'ccna') return getCCNAInvestigationContent(moduleId);
     return undefined;
   }, [courseCode, moduleId]);
 
