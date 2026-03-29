@@ -18,7 +18,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { getConceptDefinition, getConceptByIndex, type ConceptDefinition } from "@/data/conceptDefinitions";
 import { getCCNAInvestigationContent } from "@/data/ccnaInvestigationContent";
-import { StyledVisualRenderer } from "@/components/ui/StyledVisualRenderer";
+
 
 // ── 5W1H derive logic ──────────────────────────────────────────
 function derive5W1H(concept: ConceptDefinition) {
