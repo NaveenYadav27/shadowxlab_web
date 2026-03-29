@@ -107,12 +107,12 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Learning Outcomes */}
             <div className="rounded-xl border border-border/50 bg-background/50 p-6">
               <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
-                <Target className="w-4 h-4 text-primary" /> Learning Outcomes
+                <Target className={cn("w-4 h-4", accentText)} /> Learning Outcomes
               </h2>
               <ul className="space-y-2.5">
                 {data.outcomes.map((outcome, i) => (
                   <li key={i} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                    <CheckCircle className="w-4 h-4 text-primary/50 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className={cn("w-4 h-4 mt-0.5 flex-shrink-0 opacity-50", accentText)} />
                     <span>{outcome}</span>
                   </li>
                 ))}
@@ -122,12 +122,12 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Lab Flow */}
             <div className="rounded-xl border border-border/50 bg-background/50 p-6">
               <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
-                <FlaskConical className="w-4 h-4 text-primary" /> Lab Flow
+                <FlaskConical className={cn("w-4 h-4", accentText)} /> Lab Flow
               </h2>
               <div className="space-y-3">
                 {data.labFlow.map((lab, i) => (
                   <div key={i} className="flex items-start gap-3">
-                    <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[11px] font-bold text-primary">
+                    <div className={cn("flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold border", accentBgClass, accentBorderClass, accentText)}>
                       {i + 1}
                     </div>
                     <div className="min-w-0 pt-0.5">
@@ -145,7 +145,7 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Tools & Simulators */}
             <div className="rounded-xl border border-border/50 bg-background/50 p-6">
               <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
-                <Wrench className="w-4 h-4 text-primary" /> Tools & Simulators
+                <Wrench className={cn("w-4 h-4", accentText)} /> Tools & Simulators
               </h2>
               <div className="flex flex-wrap gap-2">
                 {data.tools.map((tool) => (
@@ -159,12 +159,12 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Topics Covered */}
             <div className="rounded-xl border border-border/50 bg-background/50 p-6">
               <h2 className="flex items-center gap-2 text-sm font-bold mb-4">
-                <BookOpen className="w-4 h-4 text-primary" /> Topics Covered
+                <BookOpen className={cn("w-4 h-4", accentText)} /> Topics Covered
               </h2>
               <ul className="space-y-2">
                 {data.topics.map((topic, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                    <ChevronRight className="w-3 h-3 text-primary/40 mt-0.5 flex-shrink-0" />
+                    <ChevronRight className={cn("w-3 h-3 mt-0.5 flex-shrink-0 opacity-40", accentText)} />
                     <span>{topic}</span>
                   </li>
                 ))}
@@ -174,22 +174,22 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             {/* Interview Practice Preview */}
             <div className="rounded-xl border border-border/50 bg-background/50 p-6">
               <h2 className="flex items-center gap-2 text-sm font-bold mb-3">
-                <MessageSquare className="w-4 h-4 text-primary" /> Interview Practice
+                <MessageSquare className={cn("w-4 h-4", accentText)} /> Interview Practice
               </h2>
               <p className="text-xs text-muted-foreground mb-3">
                 5-stage interview pipeline aligned to this module's content:
               </p>
               <div className="space-y-1.5 mb-3">
-                {['Panel Round', 'Team Lead', 'SOC Manager', 'CISO', 'HR Round'].map((stage, i) => (
+                {stages.map((stage, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <div className="w-5 h-5 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[9px] font-bold text-primary">{i + 1}</div>
+                    <div className={cn("w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold border", accentBgClass, accentBorderClass, accentText)}>{i + 1}</div>
                     <span>{stage}</span>
                   </div>
                 ))}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {data.topics.slice(0, 4).map((topic, i) => (
-                  <span key={i} className="text-[10px] px-2 py-0.5 rounded-full border border-primary/20 bg-primary/5 text-primary/80">
+                  <span key={i} className={cn("text-[10px] px-2 py-0.5 rounded-full border", accentBorderClass, accentBgClass, accentText, "opacity-80")}>
                     {topic}
                   </span>
                 ))}
@@ -200,7 +200,9 @@ export const ModuleOverview: React.FC<ModuleOverviewProps> = ({ data, onStart })
             </div>
 
             {/* Start CTA */}
-            <Button onClick={onStart} size="lg" className="w-full bg-primary text-primary-foreground py-6 text-base">
+            <Button onClick={onStart} size="lg" className={cn("w-full py-6 text-base text-white", 
+              data.accentColor?.includes('cyan') ? 'bg-cyan-600 hover:bg-cyan-700' : 'bg-primary text-primary-foreground'
+            )}>
               <Play className="w-5 h-5 mr-2" /> Start Module {data.moduleNumber}
             </Button>
 
