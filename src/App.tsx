@@ -87,6 +87,7 @@ import AdminUniversityAssignment from "./pages/AdminUniversityAssignment";
 import AdminPanel from "./pages/AdminPanel";
 import AdminLeadDashboard from "./pages/AdminLeadDashboard";
 import AdminAIMentor from "./pages/AdminAIMentor";
+import CourseTOCPage from "./pages/CourseTOCPage";
 
 // ─── Portal (role-isolated) ───
 import { PortalShell } from "./portal/PortalShell";
