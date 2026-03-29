@@ -3679,6 +3679,20 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       ],
       realWorldExample: "Monday morning: Entire building loses network. All switches show 100% CPU. Investigation: Cleaning crew over the weekend accidentally connected a spare cable between two wall jacks, creating a loop between two access switches. STP was disabled on these ports for a 'performance optimization' that was actually a catastrophic misconfiguration.",
       whyItMatters: "Broadcast storms mimic DDoS attacks from the SOC perspective — network goes down, monitoring goes blind. Understanding STP helps SOC analysts quickly determine if an outage is a loop (accidental) or an attack.",
+      fiveW1H: {
+        what: "An uncontrolled feedback loop where broadcast frames circulate endlessly between switches connected by redundant links without STP. Each switch receives a broadcast, floods it out all ports, the other switch does the same — exponential amplification. A single loop can generate millions of frames per second.",
+        why: "A broadcast storm takes down the entire network within seconds — switches hit 100% CPU, all legitimate traffic is drowned, and monitoring goes blind. The SOC cannot distinguish this from a DDoS attack without understanding STP. Knowing the difference is critical for correct incident classification.",
+        who: "Network engineers configure STP and redundant links. NOC teams monitor for topology changes. SOC analysts must differentiate storms from attacks. Help desk receives the flood of 'network is down' tickets.",
+        when: "Storms occur when: new cables create unintended loops, STP is misconfigured/disabled, or an attacker deliberately creates loops. Most common after physical moves, adds, or changes (MAC operations).",
+        where: "Storm symptoms appear on: switch CPU monitors (100%), interface counters (broadcast floods), SIEM (if it can still receive data), NMS dashboards (mass device unreachable alerts).",
+        how: "Step 1: Check if all switches show 100% CPU simultaneously (storm indicator). Step 2: Check STP status — is there a topology change? Step 3: Look for recently added/changed cables. Step 4: Identify the loop by checking interface broadcast counters. Step 5: Disconnect the loop or enable STP on affected ports."
+      },
+      domainIntegration: {
+        soc: "Broadcast storms cause total loss of visibility — the SOC goes blind until the loop is resolved",
+        grc: "Business continuity plans must account for broadcast storm scenarios and recovery procedures",
+        dataSecurity: "During a storm, security monitoring is completely disrupted — potential cover for concurrent attacks",
+        iam: "Authentication services (RADIUS, AD) become unreachable during storms — no new logins possible"
+      },
       frameworks: [
         { name: "IEEE 802.1D", reference: "Spanning Tree Protocol" },
         { name: "IEEE 802.1w", reference: "Rapid Spanning Tree Protocol" }
