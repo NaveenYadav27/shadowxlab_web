@@ -1305,3 +1305,8 @@ const socLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
     ]
   }
 };
+
+export const moduleLabFlowConfigs: Record<number, ModuleLabFlowConfig> = {
+  ...socLabFlowConfigs,
+  ...ccnaLabFlowConfigs,
+};
