@@ -4014,7 +4014,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Step 7: Document (for knowledge base and audit trail)"
       ],
       realWorldExample: "Ticket: 'Users in Building B cannot access email.' Step 1: Only Building B, all users, email only. Step 2: Building B uses VLAN 30, email server is 10.10.100.5. Step 3: Ping from VLAN 30 to server fails. Ping to gateway succeeds. Step 4: Issue is between Building B core switch and server VLAN. Step 5: Found ACL blocking TCP 993 (IMAP) — recently added by mistake. Step 6: Removed ACL entry, email works. Step 7: Documented in change log.",
-      whyItMatters: "Random troubleshooting wastes time and risks making problems worse. SOC investigations follow the same disciplined approach — define, gather, analyze, isolate, fix, verify, document."
+      whyItMatters: "Random troubleshooting wastes time and risks making problems worse. SOC investigations follow the same disciplined approach — define, gather, analyze, isolate, fix, verify, document.",
+      fiveW1H: {
+        what: "A structured, evidence-based approach to identifying and resolving network issues. The 7-step methodology (Define → Gather → Analyze → Isolate → Fix → Verify → Document) ensures systematic investigation. This is identical to SOC incident investigation workflows — both require disciplined, repeatable processes.",
+        why: "Random troubleshooting misses root causes, wastes time, and can make problems worse. A systematic approach ensures: nothing is overlooked, changes are controlled (one at a time), fixes are verified before closing, and documentation enables knowledge sharing. This methodology is directly transferable to security incident investigation.",
+        who: "Network engineers apply this methodology to connectivity issues. SOC analysts apply the same methodology to security incidents. Help desk uses simplified versions for tier-1 triage. All levels benefit from systematic approaches.",
+        when: "Applied to every network issue and security incident — from simple connectivity problems to complex multi-site outages. The methodology scales: minor issues may skip documentation, critical incidents require all 7 steps with formal documentation.",
+        where: "Troubleshooting data comes from: CLI diagnostic tools, switch/router logs, SIEM events, NMS dashboards, user reports, and configuration management databases. Documentation goes into: ticketing systems, knowledge bases, and post-incident reports.",
+        how: "Step 1: User says 'email is down' → refine: 'IMAP on port 993 from VLAN 30 to 10.10.100.5 times out'. Step 2: Gather ping, traceroute, ACL logs. Step 3: Compare against working VLANs. Step 4: Isolate to L3 ACL on SVI. Step 5: Remove offending ACL entry. Step 6: Test IMAP connectivity. Step 7: Document in change log with root cause."
+      },
+      domainIntegration: {
+        soc: "SOC investigation methodology mirrors network troubleshooting — define, gather, analyze, isolate, contain, verify, document",
+        grc: "Documented troubleshooting procedures are required for ISO 27001 incident management and change management audits",
+        dataSecurity: "Troubleshooting methodology ensures data integrity — controlled changes prevent accidental exposure during fixes",
+        iam: "Access to troubleshooting tools and commands must be role-based — not all analysts need router CLI access"
+      }
     },
     {
       topic: "Command-line diagnostic tools",
