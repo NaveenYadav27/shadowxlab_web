@@ -300,9 +300,9 @@ const CCNAModuleDetail = () => {
                               <AIcon className={cn("w-5 h-5", activeConfig?.color || 'text-primary')} />
                               <h4 className="font-display font-bold text-sm text-muted-foreground">{activeConfig?.heading}</h4>
                             </div>
-                            <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line mb-6">
-                              {value}
-                            </p>
+                            <div className="text-sm text-foreground/90 leading-relaxed whitespace-pre-line mb-6">
+                              {enrichTextWithGlossary(value)}
+                            </div>
                           </div>
                         );
                       })()}
