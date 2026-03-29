@@ -350,7 +350,7 @@ const CCNAModuleDetail = () => {
                           </div>
                           <h4 className="text-sm font-bold text-foreground uppercase tracking-wider">Real-World Deployment</h4>
                         </div>
-                        <p className="text-sm text-foreground/85 leading-relaxed">{concept.realWorldExample}</p>
+                        <p className="text-sm text-foreground/85 leading-relaxed">{enrichTextWithGlossary(concept.realWorldExample)}</p>
                       </div>
 
                       {/* Escalation Triggers */}
