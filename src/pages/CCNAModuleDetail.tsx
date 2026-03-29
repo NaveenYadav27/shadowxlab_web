@@ -509,7 +509,8 @@ const CCNAModuleDetail = () => {
                         );
                       })()}
                     </div>
-                  )}
+                    );
+                  })()}
 
                   {/* ═══ Ops Runbook View ═══ */}
                   {activeKBView === 'ops-runbook' && concept && (
