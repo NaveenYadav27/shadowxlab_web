@@ -3359,10 +3359,24 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       },
       realWorldExample: "Firewall log shows 50,000 SYN packets from 200+ source IPs to web server port 443 in 60 seconds, zero ACK completions. This is a distributed SYN flood. Server's half-open connection queue is full, legitimate users get 'connection timeout'. Mitigation: Enable SYN cookies on the server, rate-limit SYN at firewall.",
       whyItMatters: "TCP state analysis is the foundation of network-based intrusion detection. Firewalls track connection states, IDS rules match TCP flag combinations, and SOC playbooks reference TCP behavior for attack classification.",
+      fiveW1H: {
+        what: "TCP's three-way handshake (SYN → SYN-ACK → ACK) establishes reliable, ordered, error-checked connections. Each side exchanges initial sequence numbers. The four-way teardown (FIN → ACK → FIN → ACK) gracefully closes connections. Abnormal states (half-open, RST floods, out-of-order flags) are direct attack indicators.",
+        why: "Every firewall is a stateful TCP tracker. Every IDS rule references TCP flags. SYN floods remain a top-5 DDoS vector. If you cannot read TCP states in logs and packet captures, you cannot distinguish between a legitimate slow connection and an active attack.",
+        who: "Application developers choose TCP for reliability. Network engineers configure TCP parameters on servers and load balancers. Firewall admins write stateful rules. SOC analysts read TCP states in connection logs, flow data, and packet captures daily.",
+        when: "TCP state analysis happens during: DDoS triage (SYN flood detection), connection analysis (established vs half-open), firewall log review (state tracking violations), and packet capture investigation (flag analysis).",
+        where: "TCP states appear in: firewall connection tables, netstat/ss output, Wireshark packet captures, IDS signatures, SIEM correlation rules, and load balancer health checks.",
+        how: "Step 1: Identify the TCP flags in the log/capture (SYN, ACK, FIN, RST, PSH). Step 2: Map to connection state (establishing, established, closing, reset). Step 3: Check for anomalies (SYN without ACK = scan/flood, RST flood = disruption, unusual flag combos = craft). Step 4: Calculate SYN-to-ACK ratio — ratio > 10:1 = likely SYN flood."
+      },
       frameworks: [
         { name: "MITRE ATT&CK", reference: "T1498 - Network Denial of Service" },
         { name: "RFC 793", reference: "Transmission Control Protocol" }
       ],
+      domainIntegration: {
+        soc: "TCP state analysis is used in every network-based alert triage — SYN floods, port scans, and C2 connections all have distinct TCP patterns",
+        grc: "DDoS protection requirements appear in business continuity standards and SLA agreements",
+        dataSecurity: "TCP session hijacking can intercept sensitive data in transit — TLS mitigates but doesn't eliminate the risk",
+        iam: "Failed TCP connections to authentication services may indicate brute force attacks"
+      },
       operationalContext: {
         shiftRelevance: "SYN flood alerts are high-frequency during DDoS campaigns",
         analystAction: "Check SYN-to-ACK ratio in flow data → if ratio > 10:1, likely SYN flood",
