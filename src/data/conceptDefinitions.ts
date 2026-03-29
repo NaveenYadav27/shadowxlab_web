@@ -2921,10 +2921,24 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
       },
       realWorldExample: "SIEM alert shows suspicious traffic from 10.20.5.100 to an external IP on port 443. Knowing the architecture: 10.20.x.x = Finance VLAN at the access layer. Distribution switch logs confirm the traffic passed ACLs. Core switch shows it reached the firewall. Now you know this is real outbound traffic from a Finance workstation, not spoofed.",
       whyItMatters: "Without understanding network architecture, you cannot determine if an alert is from a server, a user endpoint, or a network device. Architecture knowledge turns raw IP addresses into business context.",
+      fiveW1H: {
+        what: "A hierarchical design model (Access → Distribution → Core) that organizes enterprise networks into functional layers. Each layer has specific roles: Access connects users, Distribution enforces policies, Core provides high-speed backbone. Variations include collapsed core (SMB) and spine-leaf (data center).",
+        why: "Every alert you triage includes source and destination IPs. Without understanding where these IPs sit in the architecture, you cannot assess business impact. A compromised access-layer workstation is different from a compromised core router — the architecture tells you the blast radius.",
+        who: "Network architects design the topology. NOC teams maintain it. SOC L1 analysts use architecture diagrams during every investigation to map alert data to physical/logical location. L2/L3 analysts assess lateral movement paths through the architecture.",
+        when: "Architecture context is needed within the first 30 seconds of every alert triage. Before classifying severity, you must know: Is this from the DMZ? Server VLAN? User access layer? Guest network? The answer determines your entire response path.",
+        where: "Architecture documentation lives in: network topology diagrams, IPAM (IP Address Management) tools, CMDB (Configuration Management Database), and SOC runbooks. SIEM should have asset context enrichment that maps IPs to architecture zones.",
+        how: "Step 1: Read source/destination IPs from alert. Step 2: Look up IPs in IPAM or asset inventory. Step 3: Map to architecture layer (access/distribution/core/DMZ). Step 4: Assess criticality based on zone. Step 5: Check if traffic direction is expected for that zone. Step 6: Factor architecture context into severity classification."
+      },
       frameworks: [
         { name: "Cisco", reference: "Three-tier hierarchical network design" },
         { name: "NIST SP 800-41", reference: "Guidelines on Firewalls and Firewall Policy" }
       ],
+      domainIntegration: {
+        soc: "Architecture layer determines alert priority — core/distribution events are higher severity than access layer",
+        grc: "Network architecture documentation required for ISO 27001 A.13 and PCI DSS network segmentation audits",
+        dataSecurity: "Data flow maps depend on architecture — sensitive data crossing architecture boundaries triggers DLP controls",
+        iam: "Architecture zones define trust boundaries — administrative access is restricted by architecture layer"
+      },
       operationalContext: {
         shiftRelevance: "Every alert you triage requires knowing WHERE in the network the event occurred",
         analystAction: "Map source/destination IPs to network zones before classifying alert severity",
