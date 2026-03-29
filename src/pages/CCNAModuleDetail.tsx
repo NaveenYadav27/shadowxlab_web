@@ -371,42 +371,6 @@ const CCNAModuleDetail = () => {
                     </div>
                   )}
 
-                  {/* ═══ Learn→Excel View ═══ */}
-                  {activeKBView === 'progression' && concept && (
-                    <div className="space-y-3">
-                      <div className="flex gap-1.5 overflow-x-auto pb-1">
-                        {progression.map(s => {
-                          const SIcon = s.icon;
-                          return (
-                            <button
-                              key={s.level}
-                              onClick={() => setProgressionLevel(s.level)}
-                              className={cn(
-                                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border whitespace-nowrap transition-all text-xs font-medium",
-                                progressionLevel === s.level ? cn(s.bg, "ring-1") : "bg-secondary/30 border-border/50 text-muted-foreground hover:bg-secondary/50"
-                              )}
-                            >
-                              <SIcon className="w-3.5 h-3.5" />{s.level.charAt(0).toUpperCase() + s.level.slice(1)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {progression.filter(s => s.level === progressionLevel).map(stage => (
-                        <div key={stage.level} className={cn("p-4 rounded-xl border", stage.bg)}>
-                          <h4 className="font-display font-bold text-sm mb-2">{stage.label}</h4>
-                          <div className="space-y-2">
-                            {stage.tasks.map((task, i) => (
-                              <div key={i} className="flex items-start gap-2 text-sm">
-                                <span className="w-5 h-5 rounded-full bg-background/50 flex items-center justify-center text-[10px] font-bold shrink-0">{i + 1}</span>
-                                <span className="text-muted-foreground text-xs">{task}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
                   {/* ═══ Scenarios View ═══ */}
                   {activeKBView === 'scenario' && concept && (
                     <div className="space-y-3">
