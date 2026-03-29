@@ -120,7 +120,7 @@ const CCNAModuleDetail = () => {
 
   const w1hData = concept ? derive5W1H(concept) : null;
   const keyConcepts = concept ? extractKeyConcepts(concept) : [];
-  const progression = concept ? buildProgression(concept) : [];
+  
 
   return (
     <div className="min-h-screen bg-background">
