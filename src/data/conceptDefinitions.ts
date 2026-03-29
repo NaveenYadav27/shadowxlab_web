@@ -3878,7 +3878,21 @@ export const conceptDefinitions: Record<number, ConceptDefinition[]> = {
         "Internet: Cheapest, least reliable, requires VPN for security"
       ],
       realWorldExample: "Company has MPLS between HQ and branches but uses internet VPN for remote workers. MPLS traffic doesn't traverse public internet (relatively secure). VPN traffic does (encrypted but traverses untrusted networks). SOC monitors VPN logs for failed authentications and unusual connection patterns. MPLS monitoring focuses on availability and performance.",
-      whyItMatters: "Different WAN technologies create different security monitoring requirements. VPN logs, MPLS circuit monitoring, and SD-WAN analytics all feed into the SOC differently."
+      whyItMatters: "Different WAN technologies create different security monitoring requirements. VPN logs, MPLS circuit monitoring, and SD-WAN analytics all feed into the SOC differently.",
+      fiveW1H: {
+        what: "Technologies that connect geographically separated networks: MPLS (provider-managed label switching), IPsec VPN (encrypted tunnels over internet), SD-WAN (software-defined overlay with intelligent path selection), and dedicated leased lines. Each offers different performance, cost, security, and monitoring characteristics.",
+        why: "WAN links carry inter-site traffic including replication, email, VoIP, and remote access. Each WAN type has different security exposure. MPLS stays in provider network (no encryption needed). VPN traverses public internet (encryption required). SD-WAN uses multiple paths (complex monitoring). Understanding this determines what SOC monitors and how.",
+        who: "Network architects select WAN technologies. ISP/carrier manages MPLS circuits. Security teams manage VPN configurations and certificates. SOC monitors WAN for: tunnel failures, authentication anomalies, traffic volume deviations, and unauthorized connections.",
+        when: "WAN monitoring is continuous — tunnel up/down events, authentication logs, and bandwidth utilization are real-time SOC data feeds. WAN failover events trigger SOC alerts because traffic rerouting changes the security profile.",
+        where: "WAN telemetry appears in: firewall VPN logs, router interface counters, SD-WAN controller dashboards, MPLS SLA reports, and SIEM WAN-specific correlation rules.",
+        how: "Step 1: Identify the WAN technology connecting the affected site. Step 2: Check tunnel status (up/down, authentication state). Step 3: Review traffic patterns for anomalies. Step 4: Verify encryption is active (for VPN). Step 5: Check for unauthorized VPN tunnels or unknown peers."
+      },
+      domainIntegration: {
+        soc: "VPN tunnel events and WAN anomalies are critical SOC alerts — failed auth attempts may indicate credential theft",
+        grc: "WAN encryption requirements are mandated by PCI-DSS for cardholder data in transit and HIPAA for health data",
+        dataSecurity: "WAN links carry data between sites — encryption strength and key management are data security concerns",
+        iam: "VPN authentication logs feed into identity monitoring — unusual VPN access patterns may indicate compromised credentials"
+      }
     },
     {
       topic: "Site-to-site VPN concepts",
