@@ -396,16 +396,87 @@ const CCNAModuleDetail = () => {
 
                   {/* ═══ Frameworks & Standards View ═══ */}
                   {activeKBView === 'frameworks' && concept && (() => {
+                    const alignment = getModuleCertAlignment(moduleId);
                     const certObjectives = getCertMapping(moduleId);
                     const ccnaObjs = certObjectives.filter(c => c.cert === 'CCNA 200-301');
                     const comptiaObjs = certObjectives.filter(c => c.cert === 'CompTIA N+ N10-009');
                     return (
-                    <div className="space-y-4">
+                    <div className="space-y-5">
+
+                      {/* ── Cert Domain Focus Banner ── */}
+                      {alignment && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">CCNA 200-301</span>
+                            </div>
+                            <p className="text-sm font-semibold text-foreground">{alignment.ccnaDomainFocus}</p>
+                          </div>
+                          <div className="p-4 rounded-xl bg-green-500/5 border border-green-500/20">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 text-[10px] font-bold">CompTIA N+ N10-009</span>
+                            </div>
+                            <p className="text-sm font-semibold text-foreground">{alignment.comptiaDomainFocus}</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* ── Real Job Task ── */}
+                      {alignment?.realJobTask && (
+                        <div className="p-4 rounded-xl bg-gradient-to-r from-cyan-500/5 to-blue-500/5 border border-cyan-500/20">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-6 h-6 rounded bg-cyan-500/20 flex items-center justify-center">
+                              <Wrench className="w-3.5 h-3.5 text-cyan-400" />
+                            </div>
+                            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">What You'll Actually Do On The Job</h4>
+                          </div>
+                          <p className="text-sm text-foreground/90 leading-relaxed">{alignment.realJobTask}</p>
+                          {alignment.ciscoCommand && (
+                            <div className="mt-3 p-2.5 rounded-lg bg-background/60 border border-border/40 font-mono">
+                              <span className="text-[10px] text-muted-foreground block mb-1">Cisco IOS Commands Used:</span>
+                              <span className="text-xs text-cyan-400">{alignment.ciscoCommand}</span>
+                            </div>
+                          )}
+                          {alignment.enterpriseToolUsed && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {alignment.enterpriseToolUsed.split(', ').map((tool, i) => (
+                                <span key={i} className="px-2 py-0.5 rounded bg-secondary/50 border border-border/30 text-[10px] text-muted-foreground font-medium">{tool}</span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* ── Enterprise Correlation ── */}
+                      {alignment?.enterpriseCorrelations && alignment.enterpriseCorrelations.length > 0 && (
+                        <div className="p-5 rounded-xl bg-card/50 border border-border/50">
+                          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <Database className="w-4 h-4 text-purple-400" /> Enterprise Operations Correlation
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {alignment.enterpriseCorrelations.map((corr, idx) => (
+                              <div key={idx} className="p-3.5 rounded-lg bg-background/50 border border-border/30 hover:border-primary/30 transition-colors group">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                    <Network className="w-4 h-4 text-primary" />
+                                  </div>
+                                  <div>
+                                    <span className="text-xs font-bold text-foreground block leading-tight">{corr.department}</span>
+                                    <span className="text-[10px] text-primary/70 font-mono">{corr.system}</span>
+                                  </div>
+                                </div>
+                                <p className="text-[11px] text-muted-foreground leading-relaxed">{corr.impact}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Certification Exam Objectives */}
                       {certObjectives.length > 0 && (
                         <div className="space-y-4">
                           <h4 className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                            <Network className="w-4 h-4 text-primary" /> Certification Exam Alignment
+                            <Network className="w-4 h-4 text-primary" /> Certification Exam Objectives Covered
                           </h4>
                           
                           {/* CCNA Objectives */}
@@ -414,13 +485,14 @@ const CCNAModuleDetail = () => {
                               <div className="flex items-center gap-2 mb-3">
                                 <span className="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-bold">CCNA 200-301</span>
                                 <span className="text-[10px] text-muted-foreground">Cisco Certified Network Associate</span>
+                                <span className="ml-auto text-[9px] text-primary/60 font-mono">{ccnaObjs.length} objective{ccnaObjs.length > 1 ? 's' : ''}</span>
                               </div>
                               <div className="space-y-2">
                                 {ccnaObjs.map((obj, idx) => (
-                                  <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-background/40">
-                                    <span className="text-[10px] font-mono text-primary/70 shrink-0 mt-0.5">{obj.domain.split(' ')[0]}</span>
-                                    <span className="text-xs text-muted-foreground leading-relaxed">{obj.objective}</span>
-                                    <span className="text-[9px] text-primary/50 shrink-0 ml-auto">{obj.weight}</span>
+                                  <div key={idx} className="flex items-start gap-2 p-2.5 rounded-lg bg-background/40 hover:bg-background/60 transition-colors">
+                                    <span className="text-[10px] font-mono text-primary/70 shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-primary/10">{obj.domain.split(' ')[0]}</span>
+                                    <span className="text-xs text-muted-foreground leading-relaxed flex-1">{obj.objective}</span>
+                                    <span className="text-[9px] text-primary/50 shrink-0 ml-2 font-semibold">{obj.weight}</span>
                                   </div>
                                 ))}
                               </div>
@@ -433,13 +505,14 @@ const CCNAModuleDetail = () => {
                               <div className="flex items-center gap-2 mb-3">
                                 <span className="px-2 py-0.5 rounded bg-green-500/20 text-green-400 text-[10px] font-bold">CompTIA N+ N10-009</span>
                                 <span className="text-[10px] text-muted-foreground">CompTIA Network+</span>
+                                <span className="ml-auto text-[9px] text-green-400/60 font-mono">{comptiaObjs.length} objective{comptiaObjs.length > 1 ? 's' : ''}</span>
                               </div>
                               <div className="space-y-2">
                                 {comptiaObjs.map((obj, idx) => (
-                                  <div key={idx} className="flex items-start gap-2 p-2 rounded-lg bg-background/40">
-                                    <span className="text-[10px] font-mono text-green-400/70 shrink-0 mt-0.5">{obj.domain.split(' ')[0]}</span>
-                                    <span className="text-xs text-muted-foreground leading-relaxed">{obj.objective}</span>
-                                    <span className="text-[9px] text-green-400/50 shrink-0 ml-auto">{obj.weight}</span>
+                                  <div key={idx} className="flex items-start gap-2 p-2.5 rounded-lg bg-background/40 hover:bg-background/60 transition-colors">
+                                    <span className="text-[10px] font-mono text-green-400/70 shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-green-500/10">{obj.domain.split(' ')[0]}</span>
+                                    <span className="text-xs text-muted-foreground leading-relaxed flex-1">{obj.objective}</span>
+                                    <span className="text-[9px] text-green-400/50 shrink-0 ml-2 font-semibold">{obj.weight}</span>
                                   </div>
                                 ))}
                               </div>
@@ -470,7 +543,7 @@ const CCNAModuleDetail = () => {
                         </div>
                       ) : null}
 
-                      {/* Cross-Domain Integration (moved here) */}
+                      {/* Cross-Domain Integration */}
                       {concept.domainIntegration && (() => {
                         const domainConfig = [
                           { key: 'soc', label: 'SOC Operations', icon: AlertTriangle, color: 'text-primary' },
