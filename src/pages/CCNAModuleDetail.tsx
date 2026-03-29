@@ -375,7 +375,7 @@ const CCNAModuleDetail = () => {
                               <span className="w-5 h-5 rounded bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
                                 {idx + 1}
                               </span>
-                              <span className="text-xs text-muted-foreground leading-relaxed">{point}</span>
+                              <span className="text-xs text-muted-foreground leading-relaxed">{enrichTextWithGlossary(point)}</span>
                             </div>
                           ))}
                         </div>
