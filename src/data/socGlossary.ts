@@ -152,7 +152,7 @@ export const socGlossary: Record<string, GlossaryEntry> = {
   // "ip address" — defined above
   "ipv4": { term: "IPv4", definition: "Internet Protocol version 4 — uses 32-bit addresses written as four numbers (0-255) separated by dots, like 192.168.1.1. Supports ~4.3 billion addresses. Most networks still run IPv4 today." },
   "ipv6": { term: "IPv6", definition: "Internet Protocol version 6 — uses 128-bit addresses written in hexadecimal (like 2001:0db8::1). Supports virtually unlimited addresses. Created because IPv4 addresses are running out." },
-  "subnet": { term: "Subnet", definition: "A logical subdivision of an IP network. Subnetting divides a large network into smaller, manageable pieces — like dividing a building into floors. Each subnet has its own address range and can be secured independently." },
+  // "subnet" — defined above
   "subnet mask": { term: "Subnet Mask", definition: "A 32-bit number that separates an IP address into network and host portions. Example: 255.255.255.0 means the first 3 octets identify the network, the last octet identifies individual devices. Written in CIDR as /24." },
   "cidr": { term: "CIDR", definition: "Classless Inter-Domain Routing — a compact way to write subnet masks using slash notation. Example: 192.168.1.0/24 means the first 24 bits are the network part. Replaced the old Class A/B/C system." },
   "default gateway": { term: "Default Gateway", definition: "The router IP address that devices use to reach other networks. When your computer wants to access the internet, it sends traffic to the default gateway first. Usually the first or last usable IP in your subnet." },
