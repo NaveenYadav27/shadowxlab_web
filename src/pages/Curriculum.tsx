@@ -221,6 +221,12 @@ const Curriculum = () => {
                         </button>
                       );
                     })}
+                    <Link to="/course-toc">
+                      <Button variant="outline" size="sm" className="border-primary/30 text-primary hover:bg-primary/10 gap-2">
+                        <FileText className="w-4 h-4" />
+                        Full Course TOC & PDF
+                      </Button>
+                    </Link>
                   </div>
 
                   {/* Course Description */}
