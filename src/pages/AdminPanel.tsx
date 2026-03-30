@@ -963,7 +963,9 @@ const AdminPanel = () => {
 
               {/* ACCESS TAB */}
               {detailTab === "access" && user && (
-                <PageAccessManager userId={u.user_id} adminId={user.id} />
+                <ScrollArea className="h-[420px] pr-2">
+                  <PageAccessManager userId={u.user_id} adminId={user.id} />
+                </ScrollArea>
               )}
 
               {/* ASSIGNMENT TAB — Move user to Subscribed by enrolling in courses */}
