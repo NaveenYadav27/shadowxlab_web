@@ -1,8 +1,9 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useCallback, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
-import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
+import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey } from '@/simulation/labs/connectedLabFlowConfig';
+import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey, type ModuleLabFlowConfig } from '@/simulation/labs/connectedLabFlowConfig';
+import jsPDF from 'jspdf';
 
 // Lazy-load simulator components
 const EnterpriseAssetInventory = lazy(() => import('@/simulation/soc-training/components/EnterpriseAssetInventory').then(m => ({ default: m.EnterpriseAssetInventory })));
