@@ -1,333 +1,179 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
-import { Button } from "@/components/ui/button";
-import { LabEngine } from "@/simulation/labs/LabEngine";
-import type { LabDefinition } from "@/simulation/labs/LabEngine";
-import { getLabsByModule } from "@/simulation/labs/labDefinitions";
+import { KnowledgeBase5W1H } from "@/simulation/soc-training/components/KnowledgeBase5W1H";
+import { ModuleOverview, type ModuleOverviewData } from "@/components/modules/ModuleOverview";
+import { ConnectedLabFlow } from "@/simulation/labs/components/ConnectedLabFlow";
+import { ModuleNavButtons } from "@/components/modules/ModuleNavButtons";
 import { linuxModules, linuxStageInfo } from "@/data/linuxModules";
-import { CourseModuleContent } from "@/components/modules/CourseModuleContent";
-import { useToast } from "@/hooks/use-toast";
+import { LINUX_KB_TOPICS } from "@/data/kbLinuxModules";
 import { useAuth } from "@/hooks/useAuth";
 import { useRBAC } from "@/hooks/useRBAC";
-import { UpgradeModal } from "@/components/modals/UpgradeModal";
-import { useUserProgress } from "@/hooks/useUserProgress";
-import { useLabCompletions } from "@/hooks/useLocalStorage";
 import { useLearningSession } from "@/hooks/useLearningSession";
 import { cn } from "@/lib/utils";
-import { 
-  Clock, FlaskConical, Lock, Play, ArrowLeft, CheckCircle2, Target, Terminal 
+import {
+  BookOpen, FlaskConical, Terminal, Shield, Lock, Network,
+  Activity, ChevronLeft, ChevronRight, Home,
+  type LucideIcon
 } from "lucide-react";
+
+const moduleIcons: Record<number, LucideIcon> = {
+  501: Terminal, 502: Lock, 503: Shield, 504: Activity,
+  505: Network, 506: BookOpen, 507: Shield, 508: Terminal,
+  509: Lock, 510: Activity,
+};
+
+const tabs = [
+  { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen, description: '5W1H investigative learning' },
+  { id: 'hands-on', label: 'Hands-On Labs', icon: FlaskConical, description: 'Connected learning journey' },
+];
 
 const LinuxModuleDetail = () => {
   const { id } = useParams();
-  const moduleId = Number(id);
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const moduleId = Number(id);
   const { user } = useAuth();
   const { isAdmin, canAccessModule: rbacCanAccess } = useRBAC();
-  const { updateProgress } = useUserProgress();
-  const { markLabComplete } = useLabCompletions();
-  const [showUpgrade, setShowUpgrade] = useState(false);
 
-  const module = useMemo(
-    () => linuxModules.find((m) => m.id === moduleId),
-    [moduleId]
-  );
+  const [started, setStarted] = useState(false);
+  const [activeTab, setActiveTab] = useState('knowledge');
 
-  const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
+  const module = useMemo(() => linuxModules.find((m) => m.id === moduleId), [moduleId]);
   const canAccessModule = isAdmin || rbacCanAccess(moduleId);
 
-  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
-  const [activeTool, setActiveTool] = useState<string | null>(null);
-  
-  useLearningSession({ courseCode: "linux", moduleId, sessionType: activeLab ? "lab" : "module" });
+  useLearningSession({ courseCode: "linux", moduleId, sessionType: "module" });
 
-  if (!module) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-display font-bold mb-4">Linux Module Not Found</h1>
-          <Link to="/curriculum?course=linux">
-            <Button variant="outline">Back to Linux Curriculum</Button>
-          </Link>
-        </div>
-      </div>
-    );
+  if (!module || moduleId < 501 || moduleId > 510) {
+    return <Navigate to="/curriculum?course=linux" replace />;
   }
 
-  const handleStart = () => {
-    if (user && !canAccessModule) {
-      toast({
-        title: "Enrollment required",
-        description: "You need to be enrolled in the Linux Security course to access this module.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (moduleLabs.length > 0) {
-      setActiveLab(moduleLabs[0]);
-      return;
-    }
-
-    toast({
-      title: "Labs coming soon",
-      description: "This Linux module doesn't have labs wired up yet.",
-    });
-  };
-
-  const handleToolLaunch = () => {
-    if (activeTool && moduleLabs.length > 0) {
-      setActiveLab(moduleLabs[0]);
-      setActiveTool(null);
-    } else {
-      toast({
-        title: "Simulator Loading...",
-        description: `${activeTool} will be available in upcoming labs.`,
-      });
-      setActiveTool(null);
-    }
-  };
-
   const stageData = linuxStageInfo[module.stage];
+  const Icon = moduleIcons[moduleId] || Terminal;
+  const kbTopics = LINUX_KB_TOPICS[moduleId];
 
-  if (activeLab) {
+  const prevMod = moduleId > 501 ? linuxModules.find(m => m.id === moduleId - 1) : undefined;
+  const nextMod = moduleId < 510 ? linuxModules.find(m => m.id === moduleId + 1) : undefined;
+
+  const overviewData: ModuleOverviewData = {
+    moduleNumber: moduleId,
+    title: module.title,
+    subtitle: module.subtitle,
+    description: module.description,
+    duration: module.duration,
+    labCount: module.labs,
+    icon: Icon,
+    outcomes: module.outcomes,
+    tools: module.tools,
+    labFlow: module.labFlow,
+    topics: module.topics,
+    stageName: stageData.name,
+    prevModule: prevMod ? { number: prevMod.id, title: prevMod.title } : undefined,
+    nextModule: nextMod ? { number: nextMod.id, title: nextMod.title } : undefined,
+  };
+
+  if (!started) {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="min-h-screen bg-background flex flex-col">
         <Header />
-        <main className="pt-24 pb-12">
-          <div className="container mx-auto px-4">
-            <div className="mb-6">
-              <Button
-                variant="ghost"
-                onClick={() => setActiveLab(null)}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Module {module.id}
-              </Button>
-            </div>
-
-            <LabEngine
-              lab={activeLab}
-              onComplete={() => {
-                if (activeLab) {
-                  markLabComplete(activeLab.id, 100);
-                  localStorage.setItem(`lab_${activeLab.id}_complete`, "true");
-                  const completedCount = moduleLabs.filter(
-                    (l) => l.id === activeLab.id || localStorage.getItem(`lab_${l.id}_complete`) === "true"
-                  ).length;
-                  const allDone = completedCount >= moduleLabs.length;
-                  updateProgress(moduleId, {
-                    status: allDone ? "completed" : "in_progress",
-                    completedLabs: completedCount,
-                  });
-                  toast({ title: "🎉 Lab Completed!", description: `Great work on ${activeLab.title}!` });
-                }
-              }}
-              onExit={() => setActiveLab(null)}
-            />
-          </div>
+        <main className="flex-1">
+          <ModuleOverview data={overviewData} onStart={() => setStarted(true)} />
         </main>
         <Footer />
       </div>
     );
   }
 
+  const activeTabMeta = tabs.find(t => t.id === activeTab);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <main className="pt-24">
-        {/* Hero Section */}
-        <section className="relative py-16 overflow-hidden">
-          <CyberGrid className="absolute inset-0" />
-          <GlowOrb className="top-0 right-0" size="lg" />
-
-          <div className="container mx-auto px-4 relative z-10">
-            {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-8">
-              <Link to="/curriculum?course=linux" className="hover:text-emerald-400 transition-colors">
-                Linux Security Curriculum
-              </Link>
-              <span>/</span>
-              <span className="text-foreground">Module {module.id}</span>
-            </div>
-
-            <div className="max-w-4xl">
-              <div className="flex items-center gap-4 mb-4">
-                <span className="font-mono text-5xl font-bold text-emerald-400/20">
-                  {String(module.id).padStart(3, '0')}
-                </span>
-                <div className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
-                  <span className="text-sm text-emerald-400 font-medium">
-                    {stageData.icon} {stageData.name}
-                  </span>
+      <main className="flex-1">
+        {/* Module Header Bar */}
+        <div className="border-b border-border/50 bg-card/30 backdrop-blur-sm">
+          <div className="max-w-[1400px] mx-auto px-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10 border border-primary/30">
+                  <Icon className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-primary tracking-widest">LINUX SECURITY — MODULE {moduleId}</span>
+                    <span className="text-[10px] text-muted-foreground px-2 py-0.5 rounded bg-secondary/30 flex items-center gap-1">
+                      <Activity className="w-3 h-3" />{stageData.name.toUpperCase()}
+                    </span>
+                  </div>
+                  <h1 className="text-lg font-bold mt-0.5">{module.title}</h1>
                 </div>
               </div>
-
-              <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">
-                {module.title}
-              </h1>
-              <p className="text-xl text-emerald-400 font-medium mb-4">{module.subtitle}</p>
-              <p className="text-lg text-muted-foreground mb-8">{module.description}</p>
-
-              <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-8">
-                <div className="flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-emerald-400" />
-                  <span>{module.duration}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FlaskConical className="w-5 h-5 text-emerald-400" />
-                  <span>
-                    {moduleLabs.length > 0
-                      ? `${moduleLabs.length} Interactive Labs`
-                      : `${module.labs} Labs (Coming Soon)`}
-                  </span>
-                </div>
-                {isAdmin && (
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-5 h-5 text-success" />
-                    <span>Admin access</span>
-                  </div>
+              <div className="flex items-center gap-2">
+                <Link to="/curriculum?course=linux" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                  <Home className="w-3.5 h-3.5" />
+                  <span>Curriculum</span>
+                </Link>
+                {prevMod && (
+                  <Link to={`/linux/modules/${prevMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Module {prevMod.id}</span>
+                  </Link>
+                )}
+                {nextMod && (
+                  <Link to={`/linux/modules/${nextMod.id}`} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors px-3 py-2 rounded-lg hover:bg-primary/5 border border-border/30 hover:border-primary/20">
+                    <span className="hidden sm:inline">Module {nextMod.id}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
                 )}
               </div>
-
-              {user && !canAccessModule && (
-                <div className="mb-6 p-4 rounded-lg bg-warning/10 border border-warning/30">
-                  <div className="flex items-center gap-2 text-warning">
-                    <Lock className="w-5 h-5" />
-                    <span className="font-medium">Enrollment Required</span>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    You need Linux Security enrollment to access labs in this module.
-                  </p>
-                </div>
-              )}
-
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  size="lg"
-                  className="bg-emerald-600 text-white hover:bg-emerald-700"
-                  onClick={handleStart}
-                  disabled={user && !canAccessModule}
-                >
-                  {user && !canAccessModule ? (
-                    <>
-                      <Lock className="w-5 h-5 mr-2" />
-                      Locked
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-5 h-5 mr-2" />
-                      Start Learning
-                    </>
-                  )}
-                </Button>
-
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => navigate("/labs")}
-                  className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
-                >
-                  Browse Labs
-                </Button>
-              </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        {/* Module Labs Section */}
-        <section className="py-12 bg-emerald-500/5 border-y border-emerald-500/20">
-          <div className="container mx-auto px-4">
-            <h2 className="font-display text-2xl font-bold mb-6 flex items-center gap-2">
-              <FlaskConical className="w-6 h-6 text-emerald-400" />
-              Module Labs
-            </h2>
-            {moduleLabs.length === 0 ? (
-              <div className="p-6 rounded-lg bg-card/50 border border-border/50 text-muted-foreground">
-                Labs for this Linux Security module are being developed.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {moduleLabs.map((lab, index) => (
+        {/* Tab Navigation */}
+        <div className="border-b border-border/30 bg-secondary/5">
+          <div className="max-w-[1400px] mx-auto px-4">
+            <div className="flex items-center gap-1 overflow-x-auto py-2">
+              {tabs.map(tab => {
+                const TabIcon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
                   <button
-                    key={lab.id}
-                    onClick={() => setActiveLab(lab)}
-                    className="text-left p-4 rounded-xl border border-emerald-500/30 bg-card hover:border-emerald-400/50 transition-all group"
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={cn(
+                      'flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap',
+                      isActive
+                        ? 'bg-primary/10 text-primary border border-primary/30'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-secondary/30'
+                    )}
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className={cn(
-                        "px-2 py-1 rounded text-xs font-medium",
-                        lab.difficulty === 'beginner' && "bg-success/20 text-success",
-                        lab.difficulty === 'intermediate' && "bg-warning/20 text-warning",
-                        lab.difficulty === 'advanced' && "bg-destructive/20 text-destructive"
-                      )}>
-                        {lab.difficulty}
-                      </div>
-                    </div>
-                    <h3 className="font-semibold mb-1 group-hover:text-emerald-400 transition-colors">
-                      Lab {index + 1}: {lab.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-2">{lab.description}</p>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {lab.duration} min
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Target className="w-3 h-3" />
-                        {lab.steps.length} steps
-                      </span>
-                    </div>
+                    <TabIcon className="w-4 h-4" />
+                    <span>{tab.label}</span>
                   </button>
-                ))}
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="max-w-[1400px] mx-auto px-4 py-6">
+          <div className="min-h-[60vh]">
+            {activeTab === 'knowledge' && kbTopics && (
+              <KnowledgeBase5W1H topics={kbTopics} />
+            )}
+            {activeTab === 'knowledge' && !kbTopics && (
+              <div className="flex items-center justify-center min-h-[40vh] text-muted-foreground text-sm">
+                <p>Knowledge Base content for this module is being developed.</p>
               </div>
             )}
+            {activeTab === 'hands-on' && (
+              <ConnectedLabFlow moduleId={moduleId} />
+            )}
           </div>
-        </section>
-
-        {/* Full Content Section */}
-        <section className="py-16 bg-card/30">
-          <div className="container mx-auto px-4">
-            <CourseModuleContent
-              module={module}
-              courseCode="linux"
-              onToolClick={setActiveTool}
-              activeTool={activeTool}
-              onLaunchTool={handleToolLaunch}
-              onCancelTool={() => setActiveTool(null)}
-            />
-          </div>
-        </section>
-
-        {/* Navigation */}
-        <section className="py-8 border-t border-border/50">
-          <div className="container mx-auto px-4">
-            <div className="flex justify-between items-center">
-              {moduleId > 501 && (
-                <Link to={`/linux/modules/${moduleId - 1}`}>
-                  <Button variant="ghost" className="text-emerald-400 hover:text-emerald-300">
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    Previous Module
-                  </Button>
-                </Link>
-              )}
-              <div className="flex-1" />
-              {moduleId < 510 && (
-                <Link to={`/linux/modules/${moduleId + 1}`}>
-                  <Button variant="ghost" className="text-emerald-400 hover:text-emerald-300">
-                    Next Module
-                    <Terminal className="w-4 h-4 ml-2" />
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </div>
-        </section>
+          <ModuleNavButtons moduleNumber={moduleId} />
+        </div>
       </main>
       <Footer />
     </div>
