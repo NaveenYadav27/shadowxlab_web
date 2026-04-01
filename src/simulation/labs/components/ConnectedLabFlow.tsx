@@ -1,8 +1,9 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useCallback, lazy, Suspense } from 'react';
 import { cn } from '@/lib/utils';
-import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target } from 'lucide-react';
+import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey } from '@/simulation/labs/connectedLabFlowConfig';
+import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey, type ModuleLabFlowConfig } from '@/simulation/labs/connectedLabFlowConfig';
+import jsPDF from 'jspdf';
 
 // Lazy-load simulator components
 const EnterpriseAssetInventory = lazy(() => import('@/simulation/soc-training/components/EnterpriseAssetInventory').then(m => ({ default: m.EnterpriseAssetInventory })));
@@ -88,12 +89,303 @@ function renderSimulator(key: SimulatorComponentKey, props?: Record<string, stri
   }
 }
 
+function generateLabPDF(cfg: ModuleLabFlowConfig) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, margin = 15, contentW = W - margin * 2;
+  let y = 0;
+
+  const addPage = () => { doc.addPage(); y = margin; drawHeader(); };
+  const checkSpace = (need: number) => { if (y + need > 280) addPage(); };
+
+  const drawHeader = () => {
+    doc.setFillColor(15, 20, 25);
+    doc.rect(0, 0, W, 297, 'F');
+    doc.setDrawColor(26, 159, 255);
+    doc.setLineWidth(0.5);
+    doc.line(margin, 10, W - margin, 10);
+    doc.setFontSize(6);
+    doc.setTextColor(100, 116, 139);
+    doc.text('ShadowXLab SOC L1 Hands-On Lab Manual', W / 2, 7, { align: 'center' });
+  };
+
+  // Cover
+  doc.setFillColor(15, 20, 25);
+  doc.rect(0, 0, W, 297, 'F');
+  doc.setDrawColor(26, 159, 255);
+  doc.setLineWidth(2);
+  doc.line(30, 60, W - 30, 60);
+  doc.setFontSize(12);
+  doc.setTextColor(26, 159, 255);
+  doc.text('SHADOWXLAB', W / 2, 80, { align: 'center' });
+  doc.setFontSize(22);
+  doc.setTextColor(226, 232, 240);
+  doc.text(`Module ${cfg.moduleId}`, W / 2, 100, { align: 'center' });
+  doc.setFontSize(16);
+  doc.text(cfg.moduleTitle, W / 2, 112, { align: 'center' });
+  doc.setFontSize(9);
+  doc.setTextColor(148, 163, 184);
+  const narLines = doc.splitTextToSize(cfg.narrative, contentW - 20);
+  doc.text(narLines, W / 2, 130, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setTextColor(239, 68, 68);
+  doc.text('Confidential Training Material', W / 2, 260, { align: 'center' });
+
+  // Steps
+  for (const step of cfg.steps) {
+    addPage();
+    y = margin + 5;
+
+    // Step title
+    doc.setFontSize(13);
+    doc.setTextColor(226, 232, 240);
+    doc.text(`Step ${step.stepNumber}: ${step.title}`, margin, y);
+    y += 5;
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.text(step.description, margin, y);
+    y += 8;
+
+    // Challenge
+    if (step.challenge) {
+      doc.setFontSize(8);
+      doc.setTextColor(239, 68, 68);
+      doc.text('YOUR CHALLENGE', margin, y);
+      y += 5;
+      doc.setFontSize(8.5);
+      doc.setTextColor(203, 213, 225);
+      const cLines = doc.splitTextToSize(step.challenge, contentW - 4);
+      checkSpace(cLines.length * 4 + 5);
+      doc.text(cLines, margin + 2, y);
+      y += cLines.length * 4 + 5;
+    }
+
+    // 5W1H
+    const ctx = step.context5W1H;
+    if (ctx) {
+      const items: [string, string, number[]][] = [
+        ['WHAT', ctx.what, [59, 130, 246]],
+        ['WHY', ctx.why, [245, 158, 11]],
+        ['WHO', ctx.who, [34, 197, 94]],
+        ['WHEN', ctx.when, [168, 85, 247]],
+        ['WHERE', ctx.where, [244, 63, 94]],
+        ['HOW', ctx.how, [6, 182, 212]],
+      ];
+      doc.setFontSize(8);
+      doc.setTextColor(26, 159, 255);
+      checkSpace(8);
+      doc.text('5W1H OPERATIONAL CONTEXT', margin, y);
+      y += 5;
+
+      for (const [label, value, rgb] of items) {
+        const lines = doc.splitTextToSize(`${label}: ${value}`, contentW - 6);
+        checkSpace(lines.length * 3.5 + 3);
+        doc.setFontSize(7.5);
+        doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+        doc.text(label + ':', margin + 2, y);
+        doc.setTextColor(203, 213, 225);
+        const valLines = doc.splitTextToSize(value, contentW - 18);
+        doc.text(valLines, margin + 16, y);
+        y += Math.max(valLines.length * 3.5, 4) + 1;
+      }
+    }
+
+    // Outcome
+    if (step.operationalOutcome) {
+      checkSpace(10);
+      doc.setFontSize(8);
+      doc.setTextColor(34, 197, 94);
+      const oLines = doc.splitTextToSize(`OUTCOME: ${step.operationalOutcome}`, contentW - 4);
+      doc.text(oLines, margin, y);
+      y += oLines.length * 3.5 + 3;
+    }
+
+    // Connection
+    if (step.connectionNarrative) {
+      checkSpace(10);
+      doc.setFontSize(7.5);
+      doc.setTextColor(245, 158, 11);
+      const nLines = doc.splitTextToSize(`> ${step.connectionNarrative}`, contentW - 4);
+      doc.text(nLines, margin, y);
+      y += nLines.length * 3.5 + 3;
+    }
+  }
+
+  doc.save(`SOC_L1_Module_${cfg.moduleId}_Lab_Manual.pdf`);
+}
+
+function generateAllLabsPDF() {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W = 210, margin = 15, contentW = W - margin * 2;
+  let y = 0;
+  let isFirstPage = true;
+
+  const newPage = () => {
+    if (!isFirstPage) doc.addPage();
+    isFirstPage = false;
+    y = margin;
+    doc.setFillColor(15, 20, 25);
+    doc.rect(0, 0, W, 297, 'F');
+    doc.setDrawColor(26, 159, 255);
+    doc.setLineWidth(0.5);
+    doc.line(margin, 10, W - margin, 10);
+    doc.setFontSize(6);
+    doc.setTextColor(100, 116, 139);
+    doc.text('ShadowXLab SOC L1 Hands-On Lab Manual', W / 2, 7, { align: 'center' });
+  };
+  const checkSpace = (need: number) => { if (y + need > 280) newPage(); };
+
+  // Cover
+  doc.setFillColor(15, 20, 25);
+  doc.rect(0, 0, W, 297, 'F');
+  doc.setDrawColor(26, 159, 255);
+  doc.setLineWidth(2);
+  doc.line(30, 60, W - 30, 60);
+  doc.setFontSize(12);
+  doc.setTextColor(26, 159, 255);
+  doc.text('SHADOWXLAB', W / 2, 80, { align: 'center' });
+  doc.setFontSize(22);
+  doc.setTextColor(226, 232, 240);
+  doc.text('SOC L1 Analyst', W / 2, 100, { align: 'center' });
+  doc.setFontSize(16);
+  doc.text('Complete Hands-On Lab Manual', W / 2, 112, { align: 'center' });
+  doc.setFontSize(9);
+  doc.setTextColor(148, 163, 184);
+  doc.text('Modules 1-19 | All Lab Instructions with 5W1H Context', W / 2, 128, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setTextColor(245, 158, 11);
+  doc.text('Apex Global Holdings - SOC Training Division', W / 2, 200, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setTextColor(239, 68, 68);
+  doc.text('Confidential Training Material', W / 2, 260, { align: 'center' });
+  isFirstPage = false;
+
+  // All SOC modules (1-19)
+  const socModuleIds = Object.keys(moduleLabFlowConfigs)
+    .map(Number)
+    .filter(id => id >= 1 && id <= 19)
+    .sort((a, b) => a - b);
+
+  for (const modId of socModuleIds) {
+    const cfg = moduleLabFlowConfigs[modId];
+    if (!cfg) continue;
+
+    newPage();
+    y = margin + 5;
+
+    // Module header
+    doc.setFontSize(9);
+    doc.setTextColor(239, 68, 68);
+    doc.text(`MODULE ${modId}`, margin, y);
+    y += 6;
+    doc.setFontSize(16);
+    doc.setTextColor(26, 159, 255);
+    doc.text(cfg.moduleTitle, margin, y);
+    y += 5;
+    doc.setDrawColor(42, 48, 66);
+    doc.line(margin, y, W - margin, y);
+    y += 5;
+    doc.setFontSize(8.5);
+    doc.setTextColor(148, 163, 184);
+    const narLines = doc.splitTextToSize(cfg.narrative, contentW);
+    doc.text(narLines, margin, y);
+    y += narLines.length * 3.8 + 5;
+
+    for (const step of cfg.steps) {
+      checkSpace(40);
+
+      doc.setFontSize(12);
+      doc.setTextColor(226, 232, 240);
+      doc.text(`Step ${step.stepNumber}: ${step.title}`, margin, y);
+      y += 4.5;
+      doc.setFontSize(7.5);
+      doc.setTextColor(148, 163, 184);
+      doc.text(step.description, margin, y);
+      y += 6;
+
+      if (step.challenge) {
+        doc.setFontSize(7.5);
+        doc.setTextColor(239, 68, 68);
+        doc.text('YOUR CHALLENGE', margin, y);
+        y += 4;
+        doc.setFontSize(8);
+        doc.setTextColor(203, 213, 225);
+        const cLines = doc.splitTextToSize(step.challenge, contentW - 4);
+        checkSpace(cLines.length * 3.5 + 4);
+        doc.text(cLines, margin + 2, y);
+        y += cLines.length * 3.5 + 4;
+      }
+
+      const ctx = step.context5W1H;
+      if (ctx) {
+        const items: [string, string, number[]][] = [
+          ['WHAT', ctx.what, [59, 130, 246]],
+          ['WHY', ctx.why, [245, 158, 11]],
+          ['WHO', ctx.who, [34, 197, 94]],
+          ['WHEN', ctx.when, [168, 85, 247]],
+          ['WHERE', ctx.where, [244, 63, 94]],
+          ['HOW', ctx.how, [6, 182, 212]],
+        ];
+        checkSpace(8);
+        doc.setFontSize(7.5);
+        doc.setTextColor(26, 159, 255);
+        doc.text('5W1H OPERATIONAL CONTEXT', margin, y);
+        y += 4;
+        for (const [label, value, rgb] of items) {
+          checkSpace(8);
+          doc.setFontSize(7);
+          doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+          doc.text(label + ':', margin + 2, y);
+          doc.setTextColor(203, 213, 225);
+          const valLines = doc.splitTextToSize(value, contentW - 18);
+          doc.text(valLines, margin + 16, y);
+          y += Math.max(valLines.length * 3.2, 3.5) + 1;
+        }
+        y += 2;
+      }
+
+      if (step.operationalOutcome) {
+        checkSpace(8);
+        doc.setFontSize(7.5);
+        doc.setTextColor(34, 197, 94);
+        const oLines = doc.splitTextToSize(`OUTCOME: ${step.operationalOutcome}`, contentW - 4);
+        doc.text(oLines, margin, y);
+        y += oLines.length * 3.2 + 2;
+      }
+
+      if (step.connectionNarrative) {
+        checkSpace(8);
+        doc.setFontSize(7);
+        doc.setTextColor(245, 158, 11);
+        const nLines = doc.splitTextToSize(`> ${step.connectionNarrative}`, contentW - 4);
+        doc.text(nLines, margin, y);
+        y += nLines.length * 3.2 + 2;
+      }
+
+      y += 3;
+      doc.setDrawColor(42, 48, 66);
+      doc.setLineWidth(0.3);
+      doc.line(margin + 20, y, W - margin - 20, y);
+      y += 4;
+    }
+  }
+
+  doc.save('SOC_L1_Complete_Lab_Manual.pdf');
+}
+
 export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
   const [expandedStep, setExpandedStep] = useState<number | null>(null);
   const [activeSimulator, setActiveSimulator] = useState<{ step: ConnectedLabFlowStep } | null>(null);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
 
   const config = moduleLabFlowConfigs[moduleId];
+
+  const handleDownloadModule = useCallback(() => {
+    if (config) generateLabPDF(config);
+  }, [config]);
+
+  const handleDownloadAll = useCallback(() => {
+    generateAllLabsPDF();
+  }, []);
 
   if (!config) {
     return (
@@ -184,8 +476,8 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
 
   return (
     <div className="space-y-6">
-      {/* Back to curriculum */}
-      <div className="flex items-center">
+      {/* Back to curriculum + Download buttons */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <Link
           to="/curriculum"
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-muted-foreground hover:text-primary bg-secondary/20 hover:bg-primary/5 border border-border/40 hover:border-primary/20 transition-colors"
@@ -193,6 +485,22 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Curriculum
         </Link>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleDownloadModule}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-primary hover:text-primary-foreground bg-primary/10 hover:bg-primary border border-primary/30 hover:border-primary transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download This Module
+          </button>
+          <button
+            onClick={handleDownloadAll}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-foreground bg-destructive/10 hover:bg-destructive hover:text-destructive-foreground border border-destructive/30 hover:border-destructive transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download All 19 Modules
+          </button>
+        </div>
       </div>
       {/* Narrative intro */}
       <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
