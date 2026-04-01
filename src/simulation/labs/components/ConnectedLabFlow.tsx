@@ -89,177 +89,368 @@ function renderSimulator(key: SimulatorComponentKey, props?: Record<string, stri
   }
 }
 
-function generateLabPDF(cfg: ModuleLabFlowConfig) {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const W = 210, margin = 15, contentW = W - margin * 2;
-  let y = 0;
+// ─── PDF Helper utilities ───
+const PDF_COLORS = {
+  bg: [15, 20, 25] as [number, number, number],
+  accent: [26, 159, 255] as [number, number, number],
+  text: [226, 232, 240] as [number, number, number],
+  muted: [148, 163, 184] as [number, number, number],
+  red: [239, 68, 68] as [number, number, number],
+  green: [34, 197, 94] as [number, number, number],
+  amber: [245, 158, 11] as [number, number, number],
+  cyan: [6, 182, 212] as [number, number, number],
+  purple: [168, 85, 247] as [number, number, number],
+  rose: [244, 63, 94] as [number, number, number],
+  blue: [59, 130, 246] as [number, number, number],
+  sectionBg: [22, 28, 36] as [number, number, number],
+  cardBg: [28, 35, 45] as [number, number, number],
+  border: [42, 48, 66] as [number, number, number],
+};
 
-  const addPage = () => { doc.addPage(); y = margin; drawHeader(); };
-  const checkSpace = (need: number) => { if (y + need > 280) addPage(); };
+const W5H_ITEMS: { key: keyof ConnectedLabFlowStep['context5W1H']; label: string; color: [number, number, number]; icon: string }[] = [
+  { key: 'what', label: 'WHAT', color: PDF_COLORS.blue, icon: '?' },
+  { key: 'why', label: 'WHY', color: PDF_COLORS.amber, icon: '!' },
+  { key: 'who', label: 'WHO', color: PDF_COLORS.green, icon: '@' },
+  { key: 'when', label: 'WHEN', color: PDF_COLORS.purple, icon: '#' },
+  { key: 'where', label: 'WHERE', color: PDF_COLORS.rose, icon: '>' },
+  { key: 'how', label: 'HOW', color: PDF_COLORS.cyan, icon: '*' },
+];
 
-  const drawHeader = () => {
-    doc.setFillColor(15, 20, 25);
-    doc.rect(0, 0, W, 297, 'F');
-    doc.setDrawColor(26, 159, 255);
-    doc.setLineWidth(0.5);
-    doc.line(margin, 10, W - margin, 10);
-    doc.setFontSize(6);
-    doc.setTextColor(100, 116, 139);
-    doc.text('ShadowXLab SOC L1 Hands-On Lab Manual', W / 2, 7, { align: 'center' });
-  };
+function pdfDrawBg(doc: jsPDF) {
+  doc.setFillColor(...PDF_COLORS.bg);
+  doc.rect(0, 0, 210, 297, 'F');
+}
 
-  // Cover
-  doc.setFillColor(15, 20, 25);
-  doc.rect(0, 0, W, 297, 'F');
-  doc.setDrawColor(26, 159, 255);
-  doc.setLineWidth(2);
-  doc.line(30, 60, W - 30, 60);
-  doc.setFontSize(12);
-  doc.setTextColor(26, 159, 255);
-  doc.text('SHADOWXLAB', W / 2, 80, { align: 'center' });
-  doc.setFontSize(22);
-  doc.setTextColor(226, 232, 240);
-  doc.text(`Module ${cfg.moduleId}`, W / 2, 100, { align: 'center' });
-  doc.setFontSize(16);
-  doc.text(cfg.moduleTitle, W / 2, 112, { align: 'center' });
-  doc.setFontSize(9);
-  doc.setTextColor(148, 163, 184);
-  const narLines = doc.splitTextToSize(cfg.narrative, contentW - 20);
-  doc.text(narLines, W / 2, 130, { align: 'center' });
+function pdfDrawHeader(doc: jsPDF, title: string) {
+  doc.setDrawColor(...PDF_COLORS.accent);
+  doc.setLineWidth(0.5);
+  doc.line(15, 10, 195, 10);
+  doc.setFontSize(6);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text(title, 105, 7, { align: 'center' });
+}
+
+function pdfDrawFooter(doc: jsPDF, page: number) {
+  doc.setFontSize(6);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text(`Page ${page}`, 105, 292, { align: 'center' });
+  doc.text('CONFIDENTIAL - ShadowXLab Training Material', 15, 292);
+}
+
+function pdfDrawSectionBox(doc: jsPDF, x: number, y: number, w: number, h: number) {
+  doc.setFillColor(...PDF_COLORS.cardBg);
+  doc.setDrawColor(...PDF_COLORS.border);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(x, y, w, h, 2, 2, 'FD');
+}
+
+function pdfWriteStep(doc: jsPDF, step: ConnectedLabFlowStep, y: number, margin: number, contentW: number, checkSpace: (n: number) => void, newPage: () => void): number {
+  // Step header bar
+  checkSpace(55);
+  doc.setFillColor(...PDF_COLORS.sectionBg);
+  doc.roundedRect(margin, y, contentW, 10, 1, 1, 'F');
+  doc.setFontSize(11);
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text(`STEP ${step.stepNumber}`, margin + 3, y + 6.5);
+  doc.setTextColor(...PDF_COLORS.text);
+  doc.text(step.title, margin + 22, y + 6.5);
+  y += 13;
+
+  // Description
   doc.setFontSize(8);
-  doc.setTextColor(239, 68, 68);
-  doc.text('Confidential Training Material', W / 2, 260, { align: 'center' });
+  doc.setTextColor(...PDF_COLORS.muted);
+  const descLines = doc.splitTextToSize(step.description, contentW - 4);
+  doc.text(descLines, margin + 2, y);
+  y += descLines.length * 3.5 + 3;
 
-  // Steps
-  for (const step of cfg.steps) {
-    addPage();
-    y = margin + 5;
-
-    // Step title
-    doc.setFontSize(13);
-    doc.setTextColor(226, 232, 240);
-    doc.text(`Step ${step.stepNumber}: ${step.title}`, margin, y);
-    y += 5;
-    doc.setFontSize(8);
-    doc.setTextColor(148, 163, 184);
-    doc.text(step.description, margin, y);
-    y += 8;
-
-    // Challenge
-    if (step.challenge) {
-      doc.setFontSize(8);
-      doc.setTextColor(239, 68, 68);
-      doc.text('YOUR CHALLENGE', margin, y);
-      y += 5;
-      doc.setFontSize(8.5);
-      doc.setTextColor(203, 213, 225);
-      const cLines = doc.splitTextToSize(step.challenge, contentW - 4);
-      checkSpace(cLines.length * 4 + 5);
-      doc.text(cLines, margin + 2, y);
-      y += cLines.length * 4 + 5;
-    }
-
-    // 5W1H
-    const ctx = step.context5W1H;
-    if (ctx) {
-      const items: [string, string, number[]][] = [
-        ['WHAT', ctx.what, [59, 130, 246]],
-        ['WHY', ctx.why, [245, 158, 11]],
-        ['WHO', ctx.who, [34, 197, 94]],
-        ['WHEN', ctx.when, [168, 85, 247]],
-        ['WHERE', ctx.where, [244, 63, 94]],
-        ['HOW', ctx.how, [6, 182, 212]],
-      ];
-      doc.setFontSize(8);
-      doc.setTextColor(26, 159, 255);
-      checkSpace(8);
-      doc.text('5W1H OPERATIONAL CONTEXT', margin, y);
-      y += 5;
-
-      for (const [label, value, rgb] of items) {
-        const lines = doc.splitTextToSize(`${label}: ${value}`, contentW - 6);
-        checkSpace(lines.length * 3.5 + 3);
-        doc.setFontSize(7.5);
-        doc.setTextColor(rgb[0], rgb[1], rgb[2]);
-        doc.text(label + ':', margin + 2, y);
-        doc.setTextColor(203, 213, 225);
-        const valLines = doc.splitTextToSize(value, contentW - 18);
-        doc.text(valLines, margin + 16, y);
-        y += Math.max(valLines.length * 3.5, 4) + 1;
-      }
-    }
-
-    // Outcome
-    if (step.operationalOutcome) {
-      checkSpace(10);
-      doc.setFontSize(8);
-      doc.setTextColor(34, 197, 94);
-      const oLines = doc.splitTextToSize(`OUTCOME: ${step.operationalOutcome}`, contentW - 4);
-      doc.text(oLines, margin, y);
-      y += oLines.length * 3.5 + 3;
-    }
-
-    // Connection
-    if (step.connectionNarrative) {
-      checkSpace(10);
-      doc.setFontSize(7.5);
-      doc.setTextColor(245, 158, 11);
-      const nLines = doc.splitTextToSize(`> ${step.connectionNarrative}`, contentW - 4);
-      doc.text(nLines, margin, y);
-      y += nLines.length * 3.5 + 3;
-    }
+  // ── TOOL / SIMULATOR BADGE ──
+  if (step.simulator) {
+    const toolName = SIMULATOR_LABELS[step.simulator] || step.simulator;
+    checkSpace(14);
+    doc.setFillColor(26, 60, 90);
+    doc.roundedRect(margin, y, contentW, 10, 1, 1, 'F');
+    doc.setFontSize(7);
+    doc.setTextColor(...PDF_COLORS.cyan);
+    doc.text('REQUIRED TOOL:', margin + 3, y + 4);
+    doc.setFontSize(9);
+    doc.setTextColor(...PDF_COLORS.text);
+    doc.text(toolName.toUpperCase(), margin + 32, y + 4);
+    // Simulator key as reference
+    doc.setFontSize(6);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(`Platform: ShadowXLab CyberOPS Console  |  Simulator ID: ${step.simulator}`, margin + 3, y + 8.5);
+    y += 13;
   }
 
-  doc.save(`SOC_L1_Module_${cfg.moduleId}_Lab_Manual.pdf`);
+  // ── YOUR CHALLENGE (the actual lab task) ──
+  if (step.challenge) {
+    checkSpace(25);
+    const challengeLines = doc.splitTextToSize(step.challenge, contentW - 10);
+    const boxH = challengeLines.length * 3.8 + 12;
+    checkSpace(boxH + 3);
+
+    // Red-bordered challenge box
+    doc.setFillColor(40, 20, 20);
+    doc.setDrawColor(...PDF_COLORS.red);
+    doc.setLineWidth(0.6);
+    doc.roundedRect(margin, y, contentW, boxH, 2, 2, 'FD');
+
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.red);
+    doc.text('YOUR CHALLENGE — HANDS-ON LAB TASK', margin + 3, y + 5);
+    doc.setDrawColor(...PDF_COLORS.red);
+    doc.line(margin + 3, y + 7, margin + contentW - 3, y + 7);
+
+    doc.setFontSize(8.5);
+    doc.setTextColor(...PDF_COLORS.text);
+    doc.text(challengeLines, margin + 5, y + 11);
+    y += boxH + 4;
+  }
+
+  // ── STEP-BY-STEP LAB PROCEDURE (extracted from 5W1H HOW) ──
+  const ctx = step.context5W1H;
+  if (ctx?.how) {
+    checkSpace(20);
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.green);
+    doc.text('LAB PROCEDURE — STEP-BY-STEP EXECUTION', margin + 2, y);
+    y += 4;
+
+    // Parse HOW into procedure steps
+    const howText = ctx.how;
+    const procedures = howText.split(/[→→]|→/).map(s => s.trim()).filter(Boolean);
+
+    for (let pi = 0; pi < procedures.length; pi++) {
+      checkSpace(8);
+      doc.setFontSize(7.5);
+      doc.setTextColor(...PDF_COLORS.green);
+      doc.text(`${pi + 1}.`, margin + 4, y);
+      doc.setTextColor(...PDF_COLORS.text);
+      const procLines = doc.splitTextToSize(procedures[pi], contentW - 14);
+      doc.text(procLines, margin + 10, y);
+      y += procLines.length * 3.5 + 1.5;
+    }
+    y += 3;
+  }
+
+  // ── 5W1H OPERATIONAL CONTEXT (full) ──
+  if (ctx) {
+    checkSpace(12);
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.accent);
+    doc.text('5W1H OPERATIONAL CONTEXT', margin + 2, y);
+    y += 1;
+    doc.setDrawColor(...PDF_COLORS.accent);
+    doc.setLineWidth(0.3);
+    doc.line(margin + 2, y, margin + 55, y);
+    y += 4;
+
+    for (const item of W5H_ITEMS) {
+      const value = ctx[item.key];
+      if (!value) continue;
+      const valLines = doc.splitTextToSize(value, contentW - 22);
+      checkSpace(valLines.length * 3.3 + 4);
+
+      // Color label
+      doc.setFontSize(7);
+      doc.setTextColor(...item.color);
+      doc.text(`[${item.label}]`, margin + 3, y);
+
+      // Value text
+      doc.setTextColor(203, 213, 225);
+      doc.setFontSize(7.2);
+      doc.text(valLines, margin + 18, y);
+      y += Math.max(valLines.length * 3.3, 4) + 1.5;
+    }
+    y += 2;
+  }
+
+  // ── EXPECTED OUTCOME (what success looks like) ──
+  if (step.operationalOutcome) {
+    checkSpace(14);
+    doc.setFillColor(20, 40, 30);
+    const outLines = doc.splitTextToSize(step.operationalOutcome, contentW - 10);
+    const outH = outLines.length * 3.8 + 8;
+    doc.roundedRect(margin, y, contentW, outH, 1, 1, 'F');
+    doc.setFontSize(7);
+    doc.setTextColor(...PDF_COLORS.green);
+    doc.text('EXPECTED OUTCOME — SUCCESS CRITERIA', margin + 3, y + 4);
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.text);
+    doc.text(outLines, margin + 3, y + 8);
+    y += outH + 3;
+  }
+
+  // ── CONNECTION NARRATIVE (why this leads to next step) ──
+  if (step.connectionNarrative) {
+    checkSpace(10);
+    doc.setFontSize(7);
+    doc.setTextColor(...PDF_COLORS.amber);
+    doc.text('NEXT:', margin + 2, y);
+    const nLines = doc.splitTextToSize(step.connectionNarrative, contentW - 14);
+    doc.setTextColor(203, 213, 225);
+    doc.text(nLines, margin + 12, y);
+    y += nLines.length * 3.2 + 4;
+  }
+
+  // Divider
+  doc.setDrawColor(...PDF_COLORS.border);
+  doc.setLineWidth(0.3);
+  doc.line(margin + 30, y, 210 - margin - 30, y);
+  y += 5;
+
+  return y;
+}
+
+function generateLabPDF(cfg: ModuleLabFlowConfig) {
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const margin = 15, contentW = 210 - margin * 2;
+  let y = 0;
+  let pageNum = 1;
+
+  const newPage = () => {
+    doc.addPage();
+    pageNum++;
+    pdfDrawBg(doc);
+    pdfDrawHeader(doc, `ShadowXLab SOC L1 | Module ${cfg.moduleId} Lab Manual`);
+    pdfDrawFooter(doc, pageNum);
+    y = 16;
+  };
+  const checkSpace = (need: number) => { if (y + need > 278) newPage(); };
+
+  // ── COVER PAGE ──
+  pdfDrawBg(doc);
+  doc.setDrawColor(...PDF_COLORS.accent);
+  doc.setLineWidth(2);
+  doc.line(30, 55, 180, 55);
+  doc.setFontSize(10);
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text('SHADOWXLAB', 105, 70, { align: 'center' });
+  doc.setFontSize(7);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text('Apex Global Holdings — SOC Training Division', 105, 78, { align: 'center' });
+  doc.setFontSize(22);
+  doc.setTextColor(...PDF_COLORS.text);
+  doc.text(`Module ${cfg.moduleId}`, 105, 100, { align: 'center' });
+  doc.setFontSize(14);
+  doc.text(cfg.moduleTitle, 105, 110, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text('HANDS-ON LAB MANUAL', 105, 125, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_COLORS.muted);
+  const narLines = doc.splitTextToSize(cfg.narrative, contentW - 20);
+  doc.text(narLines, 105, 140, { align: 'center' });
+
+  // Lab summary box
+  const labCount = cfg.steps.length;
+  const toolsUsed = [...new Set(cfg.steps.map(s => s.simulator).filter(Boolean))];
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_COLORS.text);
+  doc.text(`Total Labs: ${labCount}  |  Tools: ${toolsUsed.length}  |  Format: Investigative Lab Flow`, 105, 175, { align: 'center' });
+  doc.setFontSize(7);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text(`Tools: ${toolsUsed.map(t => SIMULATOR_LABELS[t!] || t).join(', ')}`, 105, 182, { align: 'center' });
+
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_COLORS.red);
+  doc.text('CONFIDENTIAL — For Authorized Training Use Only', 105, 260, { align: 'center' });
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.setFontSize(7);
+  doc.text(`Generated: ${new Date().toISOString().split('T')[0]}`, 105, 268, { align: 'center' });
+  pdfDrawFooter(doc, 1);
+
+  // ── LAB STEPS ──
+  for (const step of cfg.steps) {
+    newPage();
+    y = 18;
+    y = pdfWriteStep(doc, step, y, margin, contentW, checkSpace, newPage);
+  }
+
+  doc.save(`SOC_L1_Module_${cfg.moduleId}_HandsOn_Lab_Manual.pdf`);
 }
 
 function generateAllLabsPDF() {
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const W = 210, margin = 15, contentW = W - margin * 2;
+  const margin = 15, contentW = 210 - margin * 2;
   let y = 0;
+  let pageNum = 1;
   let isFirstPage = true;
 
   const newPage = () => {
     if (!isFirstPage) doc.addPage();
     isFirstPage = false;
-    y = margin;
-    doc.setFillColor(15, 20, 25);
-    doc.rect(0, 0, W, 297, 'F');
-    doc.setDrawColor(26, 159, 255);
-    doc.setLineWidth(0.5);
-    doc.line(margin, 10, W - margin, 10);
-    doc.setFontSize(6);
-    doc.setTextColor(100, 116, 139);
-    doc.text('ShadowXLab SOC L1 Hands-On Lab Manual', W / 2, 7, { align: 'center' });
+    pageNum++;
+    pdfDrawBg(doc);
+    pdfDrawHeader(doc, 'ShadowXLab SOC L1 Complete Hands-On Lab Manual');
+    pdfDrawFooter(doc, pageNum);
+    y = 16;
   };
-  const checkSpace = (need: number) => { if (y + need > 280) newPage(); };
+  const checkSpace = (need: number) => { if (y + need > 278) newPage(); };
 
-  // Cover
-  doc.setFillColor(15, 20, 25);
-  doc.rect(0, 0, W, 297, 'F');
-  doc.setDrawColor(26, 159, 255);
+  // ── COVER PAGE ──
+  pdfDrawBg(doc);
+  doc.setDrawColor(...PDF_COLORS.accent);
   doc.setLineWidth(2);
-  doc.line(30, 60, W - 30, 60);
-  doc.setFontSize(12);
-  doc.setTextColor(26, 159, 255);
-  doc.text('SHADOWXLAB', W / 2, 80, { align: 'center' });
-  doc.setFontSize(22);
-  doc.setTextColor(226, 232, 240);
-  doc.text('SOC L1 Analyst', W / 2, 100, { align: 'center' });
-  doc.setFontSize(16);
-  doc.text('Complete Hands-On Lab Manual', W / 2, 112, { align: 'center' });
-  doc.setFontSize(9);
-  doc.setTextColor(148, 163, 184);
-  doc.text('Modules 1-19 | All Lab Instructions with 5W1H Context', W / 2, 128, { align: 'center' });
+  doc.line(30, 45, 180, 45);
+
   doc.setFontSize(10);
-  doc.setTextColor(245, 158, 11);
-  doc.text('Apex Global Holdings - SOC Training Division', W / 2, 200, { align: 'center' });
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text('SHADOWXLAB', 105, 60, { align: 'center' });
+  doc.setFontSize(7);
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text('Apex Global Holdings — SOC Training Division', 105, 67, { align: 'center' });
+
+  doc.setFontSize(22);
+  doc.setTextColor(...PDF_COLORS.text);
+  doc.text('SOC L1 Analyst', 105, 90, { align: 'center' });
+  doc.setFontSize(16);
+  doc.text('Complete Hands-On Lab Manual', 105, 102, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text('ALL 19 MODULES — FULL LAB INSTRUCTIONS', 105, 118, { align: 'center' });
+
   doc.setFontSize(8);
-  doc.setTextColor(239, 68, 68);
-  doc.text('Confidential Training Material', W / 2, 260, { align: 'center' });
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.text('Modules 1-19 | Simulators | 5W1H Context | Step-by-Step Procedures', 105, 130, { align: 'center' });
+
+  // Operational stages
+  const stages = [
+    { name: 'STAGE 1: Orientation & Visibility', modules: 'Modules 1-6', color: PDF_COLORS.blue },
+    { name: 'STAGE 2: Detection & Triage', modules: 'Modules 7-12', color: PDF_COLORS.green },
+    { name: 'STAGE 3: Response & Governance', modules: 'Modules 13-16', color: PDF_COLORS.amber },
+    { name: 'STAGE 4: Operational Validation', modules: 'Modules 17-19', color: PDF_COLORS.red },
+  ];
+  let stageY = 150;
+  for (const stage of stages) {
+    doc.setFontSize(8);
+    doc.setTextColor(...stage.color);
+    doc.text(stage.name, 60, stageY);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(stage.modules, 155, stageY);
+    stageY += 7;
+  }
+
+  doc.setFontSize(8);
+  doc.setTextColor(...PDF_COLORS.red);
+  doc.text('CONFIDENTIAL — For Authorized Training Use Only', 105, 255, { align: 'center' });
+  doc.setTextColor(...PDF_COLORS.muted);
+  doc.setFontSize(7);
+  doc.text(`Generated: ${new Date().toISOString().split('T')[0]}  |  For Physical Infrastructure Implementation`, 105, 263, { align: 'center' });
+  pdfDrawFooter(doc, 1);
   isFirstPage = false;
 
-  // All SOC modules (1-19)
+  // ── TABLE OF CONTENTS ──
+  newPage();
+  y = 18;
+  doc.setFontSize(14);
+  doc.setTextColor(...PDF_COLORS.accent);
+  doc.text('TABLE OF CONTENTS', margin, y);
+  y += 3;
+  doc.setDrawColor(...PDF_COLORS.accent);
+  doc.line(margin, y, margin + 50, y);
+  y += 7;
+
   const socModuleIds = Object.keys(moduleLabFlowConfigs)
     .map(Number)
     .filter(id => id >= 1 && id <= 19)
@@ -268,108 +459,80 @@ function generateAllLabsPDF() {
   for (const modId of socModuleIds) {
     const cfg = moduleLabFlowConfigs[modId];
     if (!cfg) continue;
+    checkSpace(8);
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.accent);
+    doc.text(`Module ${modId}`, margin + 2, y);
+    doc.setTextColor(...PDF_COLORS.text);
+    doc.text(cfg.moduleTitle, margin + 28, y);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(`${cfg.steps.length} labs`, margin + contentW - 10, y);
+    y += 5;
+  }
 
+  // ── MODULE PAGES ──
+  for (const modId of socModuleIds) {
+    const cfg = moduleLabFlowConfigs[modId];
+    if (!cfg) continue;
+
+    // Module title page
     newPage();
-    y = margin + 5;
+    y = 18;
 
-    // Module header
+    // Stage indicator
+    let stageName = '';
+    let stageColor = PDF_COLORS.accent;
+    if (modId <= 6) { stageName = 'STAGE 1: ORIENTATION & VISIBILITY'; stageColor = PDF_COLORS.blue; }
+    else if (modId <= 12) { stageName = 'STAGE 2: DETECTION & TRIAGE'; stageColor = PDF_COLORS.green; }
+    else if (modId <= 16) { stageName = 'STAGE 3: RESPONSE & GOVERNANCE'; stageColor = PDF_COLORS.amber; }
+    else { stageName = 'STAGE 4: OPERATIONAL VALIDATION'; stageColor = PDF_COLORS.red; }
+
+    doc.setFontSize(7);
+    doc.setTextColor(...stageColor);
+    doc.text(stageName, margin, y);
+    y += 5;
+
     doc.setFontSize(9);
-    doc.setTextColor(239, 68, 68);
+    doc.setTextColor(...PDF_COLORS.red);
     doc.text(`MODULE ${modId}`, margin, y);
-    y += 6;
+    y += 7;
     doc.setFontSize(16);
-    doc.setTextColor(26, 159, 255);
-    doc.text(cfg.moduleTitle, margin, y);
+    doc.setTextColor(...PDF_COLORS.accent);
+    const titleLines = doc.splitTextToSize(cfg.moduleTitle, contentW);
+    doc.text(titleLines, margin, y);
+    y += titleLines.length * 7 + 2;
+
+    doc.setDrawColor(...PDF_COLORS.border);
+    doc.line(margin, y, 210 - margin, y);
     y += 5;
-    doc.setDrawColor(42, 48, 66);
-    doc.line(margin, y, W - margin, y);
-    y += 5;
+
+    // Narrative
     doc.setFontSize(8.5);
-    doc.setTextColor(148, 163, 184);
+    doc.setTextColor(...PDF_COLORS.muted);
     const narLines = doc.splitTextToSize(cfg.narrative, contentW);
     doc.text(narLines, margin, y);
     y += narLines.length * 3.8 + 5;
 
+    // Module summary
+    const toolsUsed = [...new Set(cfg.steps.map(s => s.simulator).filter(Boolean))];
+    doc.setFillColor(...PDF_COLORS.cardBg);
+    doc.roundedRect(margin, y, contentW, 14, 1, 1, 'F');
+    doc.setFontSize(7);
+    doc.setTextColor(...PDF_COLORS.cyan);
+    doc.text(`LABS: ${cfg.steps.length}  |  TOOLS: ${toolsUsed.map(t => SIMULATOR_LABELS[t!] || t).join(', ')}`, margin + 3, y + 5);
+    doc.setTextColor(...PDF_COLORS.muted);
+    doc.text(`Lab IDs: ${cfg.steps.map(s => s.labId || 'interactive').join(', ')}`, margin + 3, y + 10);
+    y += 18;
+
+    // Steps
     for (const step of cfg.steps) {
-      checkSpace(40);
-
-      doc.setFontSize(12);
-      doc.setTextColor(226, 232, 240);
-      doc.text(`Step ${step.stepNumber}: ${step.title}`, margin, y);
-      y += 4.5;
-      doc.setFontSize(7.5);
-      doc.setTextColor(148, 163, 184);
-      doc.text(step.description, margin, y);
-      y += 6;
-
-      if (step.challenge) {
-        doc.setFontSize(7.5);
-        doc.setTextColor(239, 68, 68);
-        doc.text('YOUR CHALLENGE', margin, y);
-        y += 4;
-        doc.setFontSize(8);
-        doc.setTextColor(203, 213, 225);
-        const cLines = doc.splitTextToSize(step.challenge, contentW - 4);
-        checkSpace(cLines.length * 3.5 + 4);
-        doc.text(cLines, margin + 2, y);
-        y += cLines.length * 3.5 + 4;
-      }
-
-      const ctx = step.context5W1H;
-      if (ctx) {
-        const items: [string, string, number[]][] = [
-          ['WHAT', ctx.what, [59, 130, 246]],
-          ['WHY', ctx.why, [245, 158, 11]],
-          ['WHO', ctx.who, [34, 197, 94]],
-          ['WHEN', ctx.when, [168, 85, 247]],
-          ['WHERE', ctx.where, [244, 63, 94]],
-          ['HOW', ctx.how, [6, 182, 212]],
-        ];
-        checkSpace(8);
-        doc.setFontSize(7.5);
-        doc.setTextColor(26, 159, 255);
-        doc.text('5W1H OPERATIONAL CONTEXT', margin, y);
-        y += 4;
-        for (const [label, value, rgb] of items) {
-          checkSpace(8);
-          doc.setFontSize(7);
-          doc.setTextColor(rgb[0], rgb[1], rgb[2]);
-          doc.text(label + ':', margin + 2, y);
-          doc.setTextColor(203, 213, 225);
-          const valLines = doc.splitTextToSize(value, contentW - 18);
-          doc.text(valLines, margin + 16, y);
-          y += Math.max(valLines.length * 3.2, 3.5) + 1;
-        }
-        y += 2;
-      }
-
-      if (step.operationalOutcome) {
-        checkSpace(8);
-        doc.setFontSize(7.5);
-        doc.setTextColor(34, 197, 94);
-        const oLines = doc.splitTextToSize(`OUTCOME: ${step.operationalOutcome}`, contentW - 4);
-        doc.text(oLines, margin, y);
-        y += oLines.length * 3.2 + 2;
-      }
-
-      if (step.connectionNarrative) {
-        checkSpace(8);
-        doc.setFontSize(7);
-        doc.setTextColor(245, 158, 11);
-        const nLines = doc.splitTextToSize(`> ${step.connectionNarrative}`, contentW - 4);
-        doc.text(nLines, margin, y);
-        y += nLines.length * 3.2 + 2;
-      }
-
-      y += 3;
-      doc.setDrawColor(42, 48, 66);
-      doc.setLineWidth(0.3);
-      doc.line(margin + 20, y, W - margin - 20, y);
-      y += 4;
+      if (y > 100) newPage();
+      y = 18;
+      y = pdfWriteStep(doc, step, y, margin, contentW, checkSpace, newPage);
     }
   }
 
-  doc.save('SOC_L1_Complete_Lab_Manual.pdf');
+  doc.save('SOC_L1_Complete_HandsOn_Lab_Manual.pdf');
 }
 
 export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
