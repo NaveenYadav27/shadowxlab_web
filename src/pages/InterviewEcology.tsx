@@ -76,10 +76,10 @@ const InterviewEcology = () => {
                     Sign In
                   </Button>
                 </Link>
-                <Link to="/bootcamp">
+                <Link to="/register">
                   <Button size="sm" className="h-8 text-xs gap-1.5 bg-primary hover:bg-primary/90">
                     <Zap className="w-3 h-3" />
-                    Join Bootcamp
+                    Create Account
                   </Button>
                 </Link>
               </div>
