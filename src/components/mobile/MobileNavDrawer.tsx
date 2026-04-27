@@ -19,7 +19,7 @@ const publicNavItems = [
   { label: "Home", path: "/", icon: Home },
   { label: "About", path: "/about", icon: Info },
   { label: "University", path: "/university", icon: GraduationCap },
-  { label: "Bootcamp", path: "/bootcamp", icon: BookOpen },
+  
   { label: "Demo", path: "/demo", icon: Play },
 ];
 
