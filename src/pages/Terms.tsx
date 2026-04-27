@@ -36,19 +36,25 @@ const sections = [
 ];
 
 const Terms = () => {
+  useEffect(() => {
+    document.title = "Terms & Conditions | SHADOWXLAB Cyber Operations Training";
+    const desc = "Terms & Conditions for enrollment and use of the SHADOWXLAB Cyber Operations training platform, simulation environments, and cohort programs.";
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", desc);
+    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = "https://shadowxlab.com/terms";
+  }, []);
+
   return (
     <>
-      <Helmet>
-        <title>Terms & Conditions | SHADOWXLAB Cyber Operations Training</title>
-        <meta
-          name="description"
-          content="Terms & Conditions for enrollment and use of the SHADOWXLAB Cyber Operations training platform, simulation environments, and cohort programs."
-        />
-        <link rel="canonical" href="https://shadowxlab.com/terms" />
-      </Helmet>
-
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
+
 
         <main className="flex-1">
           {/* Hero */}
