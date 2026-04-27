@@ -173,6 +173,14 @@ const Register = () => {
               />
             </div>
 
+            <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+              By creating an account, you agree to our{" "}
+              <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                Terms &amp; Conditions
+              </a>{" "}
+              and acknowledge our handling of your data for cohort delivery and learning analytics.
+            </p>
+
             <Button
               type="submit"
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
