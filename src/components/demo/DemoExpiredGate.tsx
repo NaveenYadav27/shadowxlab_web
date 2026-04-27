@@ -30,10 +30,10 @@ export const DemoExpiredGate = () => {
               Sign In
             </Button>
           </Link>
-          <Link to="/bootcamp" className="block">
+          <Link to="/register" className="block">
             <Button variant="outline" className="w-full gap-2" size="lg">
               <GraduationCap className="w-4 h-4" />
-              Join Bootcamp
+              Create Account
             </Button>
           </Link>
         </div>
