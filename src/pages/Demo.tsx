@@ -67,10 +67,10 @@ const Demo = () => {
                   Register Now
                 </Button>
               </Link>
-              <Link to="/bootcamp">
+              <Link to="/curriculum">
                 <Button size="lg" variant="outline" className="border-primary/30 text-primary">
                   <BookOpen className="w-4 h-4 mr-2" />
-                  8-Week SOC Bootcamp
+                  Explore Curriculum
                 </Button>
               </Link>
             </div>

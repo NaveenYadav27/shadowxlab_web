@@ -23,8 +23,8 @@ export const UpgradeModal = ({ open, onOpenChange, resourceType = "content", res
             {resourceName ? `"${resourceName}" is Locked` : "Content Locked"}
           </DialogTitle>
           <DialogDescription className="text-center">
-            This {resourceType} is part of the 8-Week SOC Analyst Bootcamp.
-            Apply to unlock full access.
+            This {resourceType} is part of the SOC Analyst cohort program.
+            Contact us to unlock full access.
           </DialogDescription>
         </DialogHeader>
 
@@ -44,9 +44,9 @@ export const UpgradeModal = ({ open, onOpenChange, resourceType = "content", res
         </div>
 
         <div className="flex flex-col gap-2">
-          <Link to="/bootcamp" onClick={() => onOpenChange(false)}>
+          <Link to="/contact" onClick={() => onOpenChange(false)}>
             <Button className="w-full bg-primary text-primary-foreground">
-              Apply for Cohort
+              Request Cohort Access
               <ChevronRight className="w-4 h-4 ml-2" />
             </Button>
           </Link>

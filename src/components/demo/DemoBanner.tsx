@@ -59,7 +59,7 @@ export const DemoBanner = () => {
               Sign In
             </Button>
           </Link>
-          <Link to="/bootcamp">
+          <Link to="/register">
             <Button size="sm" className="h-6 text-[11px] gap-1 px-2">
               Get Full Access
             </Button>

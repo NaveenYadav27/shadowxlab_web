@@ -76,10 +76,10 @@ const InterviewEcology = () => {
                     Sign In
                   </Button>
                 </Link>
-                <Link to="/bootcamp">
+                <Link to="/register">
                   <Button size="sm" className="h-8 text-xs gap-1.5 bg-primary hover:bg-primary/90">
                     <Zap className="w-3 h-3" />
-                    Join Bootcamp
+                    Create Account
                   </Button>
                 </Link>
               </div>
@@ -145,12 +145,6 @@ function DemoGateOverlay() {
             <Zap className="w-4 h-4" />
             Create Free Account
             <ArrowRight className="w-4 h-4" />
-          </Button>
-        </Link>
-        <Link to="/bootcamp" className="block">
-          <Button variant="outline" className="w-full gap-2 h-10 text-xs border-primary/30 hover:bg-primary/5">
-            <Trophy className="w-4 h-4 text-primary" />
-            Join 8-Week SOC Bootcamp
           </Button>
         </Link>
         <div className="text-center">
