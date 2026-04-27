@@ -99,7 +99,7 @@ const Index = () => {
 
             {/* Sub */}
             <motion.p variants={fadeInUp} className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-              Two elite 7-day programs in <span className="text-foreground font-semibold">Cybersecurity</span> and <span className="text-foreground font-semibold">IT Operations</span>. Live training, real labs, interview-ready outcomes.
+              An elite 7-day <span className="text-foreground font-semibold">SOC Analyst</span> program. Live training, real labs, interview-ready outcomes.
             </motion.p>
 
             {/* Trust strip */}
@@ -118,33 +118,32 @@ const Index = () => {
             </motion.div>
           </motion.div>
 
-          {/* Two Program Cards — SOC Featured */}
+          {/* SOC Analyst Program — Single Featured Card */}
           <motion.div
             initial="hidden"
             animate="visible"
             variants={stagger}
-            className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto"
+            className="max-w-xl mx-auto"
           >
-            {/* SOC — FEATURED */}
             <motion.div variants={fadeInUp} className="relative group">
               {/* Glow */}
               <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-primary/60 to-primary rounded-2xl opacity-60 group-hover:opacity-100 blur-md transition-opacity" />
               <div className="relative rounded-2xl border-2 border-primary bg-card overflow-hidden flex flex-col h-full">
                 {/* Featured ribbon */}
                 <div className="absolute top-0 right-0 px-3 py-1 bg-primary text-primary-foreground text-[10px] font-display font-bold tracking-widest uppercase rounded-bl-lg flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> Most Popular
+                  <Sparkles className="w-3 h-3" /> Cohort Open
                 </div>
                 <div className="h-1.5 bg-gradient-to-r from-primary via-accent to-primary" />
-                <div className="p-7 flex flex-col flex-1">
+                <div className="p-7 md:p-8 flex flex-col flex-1">
                   <div className="w-12 h-12 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center mb-5">
                     <Shield className="w-6 h-6 text-primary" />
                   </div>
                   <div className="text-[10px] font-display font-bold tracking-[0.18em] uppercase text-primary mb-2">
                     Cybersecurity
                   </div>
-                  <h3 className="font-display text-2xl font-bold mb-3">SOC Analyst (SC-900)</h3>
-                  <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-                    Learn SOC fundamentals, alerts, incident response, and prepare for cybersecurity interviews.
+                  <h3 className="font-display text-2xl md:text-3xl font-bold mb-3">SOC Analyst</h3>
+                  <p className="text-sm md:text-base text-muted-foreground mb-5 leading-relaxed">
+                    Learn SOC fundamentals, alert triage, and incident response. Built to prepare you for real cybersecurity interviews and L1 analyst roles.
                   </p>
                   <ul className="space-y-2.5 mb-6 flex-1">
                     {[
@@ -163,46 +162,6 @@ const Index = () => {
                     <Button size="lg" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display tracking-wide group/btn">
                       Join SOC Program
                       <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-0.5 transition-transform" />
-                    </Button>
-                  </Link>
-                  <p className="text-[11px] text-center text-muted-foreground mt-3">
-                    7 days · ₹999 intro · batch starts this week
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* ITSM */}
-            <motion.div variants={fadeInUp} className="relative group">
-              <div className="rounded-2xl border border-border bg-card/60 overflow-hidden flex flex-col h-full transition-colors hover:border-accent/40">
-                <div className="h-1.5 bg-accent/40" />
-                <div className="p-7 flex flex-col flex-1">
-                  <div className="w-12 h-12 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center mb-5">
-                    <Settings className="w-6 h-6 text-accent" />
-                  </div>
-                  <div className="text-[10px] font-display font-bold tracking-[0.18em] uppercase text-accent mb-2">
-                    IT Operations
-                  </div>
-                  <h3 className="font-display text-2xl font-bold mb-3">ITSM / ServiceNow</h3>
-                  <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-                    Learn ITSM workflows, ticket handling, and prepare for ServiceNow and IT support roles.
-                  </p>
-                  <ul className="space-y-2.5 mb-6 flex-1">
-                    {[
-                      "Incident, Problem, Change end-to-end",
-                      "CMDB, Service Catalog & Workflows",
-                      "ServiceNow / IT support interview prep",
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
-                        <span className="text-foreground/90">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/contact" className="block">
-                    <Button size="lg" variant="outline" className="w-full border-accent/40 text-foreground hover:bg-accent/10 hover:border-accent font-display tracking-wide">
-                      Join ITSM Program
-                      <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>
                   </Link>
                   <p className="text-[11px] text-center text-muted-foreground mt-3">
