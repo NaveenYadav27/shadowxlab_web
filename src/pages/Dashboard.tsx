@@ -222,8 +222,8 @@ const Dashboard = () => {
                       <Link to="/curriculum">
                         <ActionButton icon={BookOpen} label="View Curriculum" />
                       </Link>
-                      <Link to="/bootcamp">
-                        <ActionButton icon={Flame} label="Bootcamp Details" />
+                      <Link to="/contact">
+                        <ActionButton icon={Bell} label="Request Cohort Access" />
                       </Link>
                       <Link to="/contact">
                         <ActionButton icon={Bell} label="Request Access" />
