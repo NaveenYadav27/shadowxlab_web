@@ -58,7 +58,6 @@ const adminExtraNavItems = [
   { label: "Portal L3", path: "/portal/l3" },
   { label: "Platform Overview", path: "/platform-overview" },
   { label: "Live Labs", path: "/live-labs" },
-  { label: "Free Intro", path: "/free-intro" },
 ];
 
 export const Header = () => {
