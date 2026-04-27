@@ -6,7 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { 
   Shield, ChevronRight, Star, Building2, GraduationCap, Users,
   Activity, AlertTriangle, Gauge, BarChart3, TrendingUp, FileCheck,
-  CheckCircle, ArrowRight,
+  CheckCircle, ArrowRight, Settings, Sparkles,
 } from "lucide-react";
 import heroBg from "@/assets/hero-cybersecurity.jpg";
 import { CurriculumPreview } from "@/components/sections/CurriculumPreview";
@@ -71,46 +71,145 @@ const Index = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
-      {/* Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-24 relative min-h-[70vh] flex items-center">
+      {/* Hero — Two-Program Cohort */}
+      <section className="pt-32 pb-20 md:pt-40 md:pb-28 relative overflow-hidden">
         <div className="absolute inset-0">
-          <img src={heroBg} alt="Cybersecurity operations command center" className="w-full h-full object-cover" loading="eager" />
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background via-background/60 to-background" />
+          <img src={heroBg} alt="Cybersecurity operations command center" className="w-full h-full object-cover opacity-60" loading="eager" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_hsl(var(--background))_75%)]" />
         </div>
+
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div className="max-w-4xl mx-auto text-center" initial="hidden" animate="visible" variants={stagger}>
-            <motion.h1 variants={fadeInUp} className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-              Enterprise Cybersecurity Stability<br />
-              & <span className="text-primary">SOC Readiness Platform</span>
+          <motion.div className="max-w-4xl mx-auto text-center mb-14" initial="hidden" animate="visible" variants={stagger}>
+            {/* Cohort Live Badge */}
+            <motion.div variants={fadeInUp} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/40 bg-primary/10 mb-8">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="text-[11px] font-display font-semibold tracking-[0.18em] uppercase text-primary">
+                Cohort Live · Batch Starts This Week
+              </span>
+            </motion.div>
+
+            {/* Headline */}
+            <motion.h1 variants={fadeInUp} className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.05]">
+              Engineered for the<br />
+              <span className="bg-gradient-to-r from-primary via-foreground/80 to-accent bg-clip-text text-transparent">
+                job you deserve.
+              </span>
             </motion.h1>
-            <motion.p variants={fadeInUp} className="text-lg md:text-xl text-muted-foreground mb-4 tracking-wide font-display">
-              <span className="text-primary">Measure</span> · <span className="text-primary">Strengthen</span> · <span className="text-primary">Validate</span>
+
+            {/* Sub */}
+            <motion.p variants={fadeInUp} className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+              Two elite 7-day programs in <span className="text-foreground font-semibold">Cybersecurity</span> and <span className="text-foreground font-semibold">IT Operations</span>. Live training, real labs, interview-ready outcomes.
             </motion.p>
-            <motion.p variants={fadeInUp} className="text-sm md:text-base text-muted-foreground/70 mb-10 max-w-2xl mx-auto">
-              Operational resilience across Detection, Response, Identity, Cloud & Governance.
-            </motion.p>
-            <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/enterprise">
-                <Button size="lg" className="w-full sm:w-auto bg-primary text-primary-foreground px-8 py-6 text-base">
-                  For Enterprises <ChevronRight className="w-5 h-5 ml-1" />
-                </Button>
-              </Link>
-              <Link to="/academic">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto border-border/50 px-8 py-6 text-base text-muted-foreground hover:text-foreground">
-                  For Academic Institutions
-                </Button>
-              </Link>
-              <Link to="/cyberops">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto border-primary/30 px-8 py-6 text-base text-primary hover:bg-primary/10">
-                  Explore CyberOPS
-                </Button>
-              </Link>
-              <Link to="/enterprise-ops">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto border-accent/30 px-8 py-6 text-base text-accent-foreground hover:bg-accent/10">
-                  Enterprise OPS
-                </Button>
-              </Link>
+
+            {/* Trust strip */}
+            <motion.div variants={fadeInUp} className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground mb-6">
+              <span className="inline-flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-primary" /> Hands-on labs</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-primary" /> Live mentor support</span>
+              <span className="inline-flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5 text-primary" /> Interview-focused</span>
+              <span className="inline-flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-primary fill-primary" /> 4.9 / 5 from learners</span>
+            </motion.div>
+
+            {/* Pricing */}
+            <motion.div variants={fadeInUp} className="text-sm text-muted-foreground">
+              <span className="font-display tracking-wider uppercase text-xs">Intro Pricing</span>{" "}
+              <span className="text-primary font-bold text-lg ml-2">₹999</span>{" "}
+              <span className="line-through text-muted-foreground/60 text-sm ml-1">₹4,999</span>
+            </motion.div>
+          </motion.div>
+
+          {/* Two Program Cards — SOC Featured */}
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={stagger}
+            className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto"
+          >
+            {/* SOC — FEATURED */}
+            <motion.div variants={fadeInUp} className="relative group">
+              {/* Glow */}
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary via-primary/60 to-primary rounded-2xl opacity-60 group-hover:opacity-100 blur-md transition-opacity" />
+              <div className="relative rounded-2xl border-2 border-primary bg-card overflow-hidden flex flex-col h-full">
+                {/* Featured ribbon */}
+                <div className="absolute top-0 right-0 px-3 py-1 bg-primary text-primary-foreground text-[10px] font-display font-bold tracking-widest uppercase rounded-bl-lg flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" /> Most Popular
+                </div>
+                <div className="h-1.5 bg-gradient-to-r from-primary via-accent to-primary" />
+                <div className="p-7 flex flex-col flex-1">
+                  <div className="w-12 h-12 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center mb-5">
+                    <Shield className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="text-[10px] font-display font-bold tracking-[0.18em] uppercase text-primary mb-2">
+                    Cybersecurity
+                  </div>
+                  <h3 className="font-display text-2xl font-bold mb-3">SOC Analyst (SC-900)</h3>
+                  <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                    Learn SOC fundamentals, alerts, incident response, and prepare for cybersecurity interviews.
+                  </p>
+                  <ul className="space-y-2.5 mb-6 flex-1">
+                    {[
+                      "Microsoft Defender, Entra & Sentinel hands-on",
+                      "Real alert triage & incident response",
+                      "SOC interview question bank",
+                      "Live mentor calls & shift simulation",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
+                        <span className="text-foreground/90">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/contact" className="block">
+                    <Button size="lg" className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-display tracking-wide group/btn">
+                      Join SOC Program
+                      <ArrowRight className="w-4 h-4 ml-2 group-hover/btn:translate-x-0.5 transition-transform" />
+                    </Button>
+                  </Link>
+                  <p className="text-[11px] text-center text-muted-foreground mt-3">
+                    7 days · ₹999 intro · batch starts this week
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* ITSM */}
+            <motion.div variants={fadeInUp} className="relative group">
+              <div className="rounded-2xl border border-border bg-card/60 overflow-hidden flex flex-col h-full transition-colors hover:border-accent/40">
+                <div className="h-1.5 bg-accent/40" />
+                <div className="p-7 flex flex-col flex-1">
+                  <div className="w-12 h-12 rounded-lg bg-accent/10 border border-accent/30 flex items-center justify-center mb-5">
+                    <Settings className="w-6 h-6 text-accent" />
+                  </div>
+                  <div className="text-[10px] font-display font-bold tracking-[0.18em] uppercase text-accent mb-2">
+                    IT Operations
+                  </div>
+                  <h3 className="font-display text-2xl font-bold mb-3">ITSM / ServiceNow</h3>
+                  <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                    Learn ITSM workflows, ticket handling, and prepare for ServiceNow and IT support roles.
+                  </p>
+                  <ul className="space-y-2.5 mb-6 flex-1">
+                    {[
+                      "Incident, Problem, Change end-to-end",
+                      "CMDB, Service Catalog & Workflows",
+                      "ServiceNow / IT support interview prep",
+                    ].map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" />
+                        <span className="text-foreground/90">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/contact" className="block">
+                    <Button size="lg" variant="outline" className="w-full border-accent/40 text-foreground hover:bg-accent/10 hover:border-accent font-display tracking-wide">
+                      Join ITSM Program
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </Link>
+                  <p className="text-[11px] text-center text-muted-foreground mt-3">
+                    7 days · ₹999 intro · batch starts this week
+                  </p>
+                </div>
+              </div>
             </motion.div>
           </motion.div>
         </div>
