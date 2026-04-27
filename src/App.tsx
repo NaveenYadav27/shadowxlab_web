@@ -37,6 +37,7 @@ import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
 import WhyShadowXLab from "./pages/WhyShadowXLab";
 import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
 import InterviewEcology from "./pages/InterviewEcology";
+import Terms from "./pages/Terms";
 
 // ─── Auth pages (public) ───
 import SignIn from "./pages/SignIn";
