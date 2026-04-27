@@ -147,12 +147,6 @@ function DemoGateOverlay() {
             <ArrowRight className="w-4 h-4" />
           </Button>
         </Link>
-        <Link to="/bootcamp" className="block">
-          <Button variant="outline" className="w-full gap-2 h-10 text-xs border-primary/30 hover:bg-primary/5">
-            <Trophy className="w-4 h-4 text-primary" />
-            Join 8-Week SOC Bootcamp
-          </Button>
-        </Link>
         <div className="text-center">
           <Link to="/signin" className="text-xs text-muted-foreground hover:text-primary transition-colors">
             Already have an account? Sign in
