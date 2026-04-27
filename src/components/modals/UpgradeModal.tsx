@@ -23,8 +23,8 @@ export const UpgradeModal = ({ open, onOpenChange, resourceType = "content", res
             {resourceName ? `"${resourceName}" is Locked` : "Content Locked"}
           </DialogTitle>
           <DialogDescription className="text-center">
-            This {resourceType} is part of the 8-Week SOC Analyst Bootcamp.
-            Apply to unlock full access.
+            This {resourceType} is part of the SOC Analyst cohort program.
+            Contact us to unlock full access.
           </DialogDescription>
         </DialogHeader>
 
