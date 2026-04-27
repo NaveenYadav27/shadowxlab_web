@@ -61,8 +61,8 @@ const offerings = [
   },
   {
     icon: Users, title: "Individuals",
-    items: ["SOC Analyst Bootcamp", "Live Enterprise CyberOPS Access", "Shift Simulation & Assessment"],
-    cta: "Apply for Cohort", link: "/bootcamp",
+    items: ["SOC Analyst Cohort Programs", "Live Enterprise CyberOPS Access", "Shift Simulation & Assessment"],
+    cta: "Explore Curriculum", link: "/curriculum",
   },
 ];
 
