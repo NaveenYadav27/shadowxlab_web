@@ -139,6 +139,8 @@ const App = () => (
                 <Route path="/why-shadowxlab" element={<WhyShadowXLab />} />
                 <Route path="/soc-curriculum" element={<SOCCurriculumViewer />} />
                 <Route path="/interview-ecology" element={<InterviewEcology />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/terms-of-service" element={<Terms />} />
 
                 {/* ══════ AUTH ROUTES (public) ══════ */}
                 <Route path="/signin" element={<SignIn />} />
