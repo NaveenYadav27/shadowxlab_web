@@ -8,12 +8,11 @@ import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 
-// Public nav: Home | About | Bootcamp | Demo | Login
+// Public nav: Home | About | University | Demo | Login
 const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "University", path: "/university" },
-  { label: "Bootcamp", path: "/bootcamp" },
   { label: "Demo", path: "/demo" },
 ];
 
