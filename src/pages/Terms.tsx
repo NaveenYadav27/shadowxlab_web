@@ -6,7 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShieldCheck, FileText, Mail } from "lucide-react";
-import { Helmet } from "react-helmet-async";
+import { useEffect } from "react";
 
 const EFFECTIVE_DATE = "27 April 2026";
 
