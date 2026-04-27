@@ -113,7 +113,6 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <DemoAccessProvider>
-              <DemoBanner />
               <DemoExpiredGate />
               <Routes>
                 {/* ══════ PUBLIC ROUTES ══════ */}
