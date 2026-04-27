@@ -110,8 +110,6 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <DemoAccessProvider>
-              <DemoExpiredGate />
               <Routes>
                 {/* ══════ PUBLIC ROUTES ══════ */}
                 <Route path="/" element={<Index />} />
@@ -284,7 +282,6 @@ const App = () => (
               <PageTracker />
               <SOCMentorPanel />
               <TeachingWindow />
-              </DemoAccessProvider>
             </BrowserRouter>
           </TooltipProvider>
         </SOCEnvironmentProvider>
