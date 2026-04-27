@@ -110,12 +110,6 @@ const Index = () => {
               <span className="inline-flex items-center gap-1.5"><Star className="w-3.5 h-3.5 text-primary fill-primary" /> 4.9 / 5 from learners</span>
             </motion.div>
 
-            {/* Pricing */}
-            <motion.div variants={fadeInUp} className="text-sm text-muted-foreground">
-              <span className="font-display tracking-wider uppercase text-xs">Intro Pricing</span>{" "}
-              <span className="text-primary font-bold text-lg ml-2">₹999</span>{" "}
-              <span className="line-through text-muted-foreground/60 text-sm ml-1">₹4,999</span>
-            </motion.div>
           </motion.div>
 
           {/* SOC Analyst Program — Single Featured Card */}
@@ -167,7 +161,7 @@ const Index = () => {
                     </Button>
                   </Link>
                   <p className="text-[11px] text-center text-muted-foreground mt-3">
-                    7 days · ₹999 intro · batch starts this week
+                    7 days · batch starts this week
                   </p>
                 </div>
               </div>
