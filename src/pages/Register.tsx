@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { UserPlus, Mail, Lock, ArrowLeft } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
 import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 import { lovable } from "@/integrations/lovable";
 
@@ -16,6 +17,7 @@ const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -36,6 +38,15 @@ const Register = () => {
       toast({
         title: "Weak Password",
         description: "Password must be at least 8 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!acceptedTerms) {
+      toast({
+        title: "Terms & Conditions Required",
+        description: "You must accept the Terms & Conditions to create an account.",
         variant: "destructive",
       });
       return;
@@ -173,18 +184,35 @@ const Register = () => {
               />
             </div>
 
-            <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-              By creating an account, you agree to our{" "}
-              <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                Terms &amp; Conditions
-              </a>{" "}
-              and acknowledge our handling of your data for cohort delivery and learning analytics.
-            </p>
+            <div className="flex items-start gap-2.5 pt-1">
+              <Checkbox
+                id="terms"
+                checked={acceptedTerms}
+                onCheckedChange={(checked) => setAcceptedTerms(checked === true)}
+                className="mt-0.5"
+              />
+              <Label
+                htmlFor="terms"
+                className="text-[11px] text-muted-foreground/90 leading-relaxed font-normal cursor-pointer"
+              >
+                I have read and agree to the{" "}
+                <Link
+                  to="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline font-medium"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Terms &amp; Conditions
+                </Link>
+                {" "}and acknowledge ShadowXLab's handling of my data for cohort delivery, lab access, and learning analytics.
+              </Label>
+            </div>
 
             <Button
               type="submit"
               className="w-full bg-primary text-primary-foreground hover:bg-primary/90 glow-primary"
-              disabled={isLoading}
+              disabled={isLoading || !acceptedTerms}
             >
               {isLoading ? (
                 "Creating Account..."

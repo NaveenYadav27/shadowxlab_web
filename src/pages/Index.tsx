@@ -143,18 +143,20 @@ const Index = () => {
                   </div>
                   <h3 className="font-display text-2xl md:text-3xl font-bold mb-3">SOC Analyst</h3>
                   <p className="text-sm md:text-base text-muted-foreground mb-5 leading-relaxed">
-                    Learn SOC fundamentals, alert triage, and incident response. Built to prepare you for real cybersecurity interviews and L1 analyst roles.
+                    A complete SOC operator path — from triage fundamentals to incident response and shift execution. Built to prepare you for real interviews and L1–L3 analyst roles.
                   </p>
                   <ul className="space-y-2.5 mb-6 flex-1">
                     {[
-                      "Microsoft Defender, Entra & Sentinel hands-on",
-                      "Real alert triage & incident response",
-                      "SOC interview question bank",
-                      "Live mentor calls & shift simulation",
-                    ].map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-sm">
-                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-                        <span className="text-foreground/90">{item}</span>
+                      { tier: "L1", text: "Triage Analyst — enterprise context, asset visibility, log literacy & threat baseline" },
+                      { tier: "L2", text: "Investigation & Containment — endpoint logs, SIEM, alert triage & EDR response" },
+                      { tier: "L3", text: "Threat Analyst & IR — MITRE, IR lifecycle, SOAR automation, GRC alignment" },
+                      { tier: "Mgr", text: "SOC Manager / CISO — multi-incident stress, full shift execution, readiness benchmarking" },
+                    ].map(({ tier, text }) => (
+                      <li key={tier} className="flex items-start gap-3 text-sm">
+                        <span className="mt-0.5 inline-flex items-center justify-center min-w-[2.25rem] px-1.5 py-0.5 rounded-md bg-primary/15 border border-primary/30 text-primary text-[10px] font-display font-bold tracking-wider flex-shrink-0">
+                          {tier}
+                        </span>
+                        <span className="text-foreground/90 leading-snug">{text}</span>
                       </li>
                     ))}
                   </ul>
