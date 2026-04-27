@@ -151,29 +151,19 @@ const Dashboard = () => {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Platform Overview */}
                 <div className="lg:col-span-2 space-y-8">
-                  {/* Free Preview Lab */}
-                  {randomFreeLab && (
+                  {/* Free Preview Lab — hidden */}
+                  {false && randomFreeLab && (
                     <div className="p-6 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/30">
                       <div className="flex items-center gap-2 mb-3">
                         <FlaskConical className="w-5 h-5 text-primary" />
-                        <span className="text-sm font-medium text-primary">Free Preview Lab</span>
+                        <span className="text-sm font-medium text-primary">Preview Lab</span>
                       </div>
                       <h2 className="font-display text-xl font-bold mb-2">{randomFreeLab.title}</h2>
                       <p className="text-sm text-muted-foreground mb-4">{randomFreeLab.description}</p>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                        <div className="flex items-center gap-1">
-                          <Clock className="w-4 h-4" />
-                          <span>{randomFreeLab.duration} min</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Zap className="w-4 h-4" />
-                          <span className="capitalize">{randomFreeLab.difficulty}</span>
-                        </div>
-                      </div>
                       <Link to={getModuleRoute(randomFreeLab.moduleId)}>
                         <Button className="bg-primary text-primary-foreground glow-primary">
                           <Play className="w-4 h-4 mr-2" />
-                          Try Free Lab
+                          Try Preview Lab
                         </Button>
                       </Link>
                     </div>
