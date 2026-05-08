@@ -13,6 +13,7 @@ const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "University", path: "/university" },
+  { label: "SIEM", path: "/siem" },
   { label: "Demo", path: "/demo" },
 ];
 
@@ -28,6 +29,7 @@ const approvedNavItems = [
   { label: "Curriculum", path: "/curriculum" },
   { label: "University", path: "/university" },
   { label: "Enterprise OPS", path: "/enterprise-ops" },
+  { label: "SIEM", path: "/siem" },
   { label: "Interview Ecology", path: "/interview-ecology" },
   { label: "Labs", path: "/labs" },
   { label: "Assessment", path: "/assessment" },
