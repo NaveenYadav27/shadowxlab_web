@@ -35,6 +35,7 @@ import WhyShadowXLab from "./pages/WhyShadowXLab";
 import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
 import InterviewEcology from "./pages/InterviewEcology";
 import Terms from "./pages/Terms";
+import SIEM from "./pages/SIEM";
 
 // ─── Auth pages (public) ───
 import SignIn from "./pages/SignIn";
@@ -135,6 +136,7 @@ const App = () => (
                 <Route path="/interview-ecology" element={<InterviewEcology />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/terms-of-service" element={<Terms />} />
+                <Route path="/siem" element={<SIEM />} />
 
                 {/* ══════ AUTH ROUTES (public) ══════ */}
                 <Route path="/signin" element={<SignIn />} />
