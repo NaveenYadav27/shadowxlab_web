@@ -8,6 +8,7 @@ import { modules, stageInfo } from "@/data/modules";
 import { L1_CONTENT } from "@/portal/content/l1Content";
 import { SIEM_ALERT_STAGES, MODULE_ATTACK_REFERENCES } from "@/data/siemAlertStages";
 import { MODULE_LABS } from "@/data/siemModuleLabs";
+import { SiemLabSimulator } from "@/components/siem/SiemLabSimulator";
 
 const SIEM_BASE_URL = "https://siem.shadowxlab.com";
 
