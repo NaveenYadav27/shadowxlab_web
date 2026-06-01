@@ -68,109 +68,120 @@ const SIEM = () => {
       </div>
 
       {/* Workspace */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[280px_240px_1fr]">
-        {/* Module rail */}
-        <aside className="flex flex-col border-r border-border bg-card min-h-0 max-h-[35vh] lg:max-h-none">
-          <div className="flex-shrink-0 p-3 border-b border-border">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search modules…"
-                className="w-full pl-8 pr-3 py-2 text-xs rounded-md bg-background border border-border focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
-              />
-            </div>
-            <p className="text-[10px] text-muted-foreground mt-2 font-mono uppercase tracking-wider">
-              SOC L1 · {filtered.length} of {modules.length}
-            </p>
+      <div className="flex-1 min-h-0 relative flex">
+        {/* Auto-hide combined sidebar (module + topic rails) */}
+        <aside className="group/rail absolute z-30 inset-y-0 left-0 w-[16px] hover:w-[520px] focus-within:w-[520px] transition-[width] duration-300 ease-out overflow-hidden bg-card border-r border-border shadow-2xl flex">
+          {/* Collapsed indicator strip */}
+          <div className="absolute inset-y-0 left-0 w-[16px] flex items-center justify-center bg-gradient-to-r from-primary/20 to-transparent group-hover/rail:opacity-0 transition-opacity pointer-events-none">
+            <span className="text-[9px] font-mono text-primary tracking-[0.3em] [writing-mode:vertical-rl] rotate-180 uppercase">
+              Modules · Topics
+            </span>
           </div>
 
-          <ScrollArea className="flex-1 min-h-0">
-            <div className="p-2 space-y-1">
-              {filtered.map((m) => {
-                const isActive = m.id === activeId;
-                const stage = stageInfo[m.stage];
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      setActiveId(m.id);
-                      setActiveTopicIdx(0);
-                    }}
-                    className={`w-full text-left p-2.5 rounded-md border transition-all group ${
-                      isActive
-                        ? "border-primary/60 bg-primary/10"
-                        : "border-transparent hover:border-border hover:bg-muted/40"
-                    }`}
-                  >
-                    <div className="flex items-start gap-2">
-                      <span
-                        className={`mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded text-[10px] font-mono font-bold shrink-0 ${
-                          isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {m.id}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-medium text-foreground line-clamp-2 leading-snug">
-                          {m.title}
+          {/* Module rail */}
+          <div className="w-[280px] flex flex-col min-h-0 border-r border-border opacity-0 group-hover/rail:opacity-100 focus-within:opacity-100 transition-opacity duration-200 delay-75">
+            <div className="flex-shrink-0 p-3 border-b border-border">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search modules…"
+                  className="w-full pl-8 pr-3 py-2 text-xs rounded-md bg-background border border-border focus:outline-none focus:ring-1 focus:ring-primary text-foreground placeholder:text-muted-foreground"
+                />
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-2 font-mono uppercase tracking-wider">
+                SOC L1 · {filtered.length} of {modules.length}
+              </p>
+            </div>
+
+            <ScrollArea className="flex-1 min-h-0">
+              <div className="p-2 space-y-1">
+                {filtered.map((m) => {
+                  const isActive = m.id === activeId;
+                  const stage = stageInfo[m.stage];
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => {
+                        setActiveId(m.id);
+                        setActiveTopicIdx(0);
+                      }}
+                      className={`w-full text-left p-2.5 rounded-md border transition-all group ${
+                        isActive
+                          ? "border-primary/60 bg-primary/10"
+                          : "border-transparent hover:border-border hover:bg-muted/40"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <span
+                          className={`mt-0.5 inline-flex items-center justify-center w-6 h-6 rounded text-[10px] font-mono font-bold shrink-0 ${
+                            isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {m.id}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-medium text-foreground line-clamp-2 leading-snug">
+                            {m.title}
+                          </div>
+                          <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mt-1">
+                            {stage.name}
+                          </div>
                         </div>
-                        <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mt-1">
-                          {stage.name}
-                        </div>
+                        <ChevronRight
+                          className={`w-3.5 h-3.5 shrink-0 mt-1 ${
+                            isActive ? "text-primary" : "text-muted-foreground/40 group-hover:text-muted-foreground"
+                          }`}
+                        />
                       </div>
-                      <ChevronRight
-                        className={`w-3.5 h-3.5 shrink-0 mt-1 ${
-                          isActive ? "text-primary" : "text-muted-foreground/40 group-hover:text-muted-foreground"
-                        }`}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </ScrollArea>
-        </aside>
-
-        {/* Topic rail */}
-        <aside className="flex flex-col border-r border-border bg-card/60 min-h-0 max-h-[30vh] lg:max-h-none">
-          <div className="flex-shrink-0 px-3 py-2.5 border-b border-border">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-primary">
-              Module {active.id} Topics
-            </p>
-            <p className="text-[10px] text-muted-foreground mt-0.5">
-              {topics.length} operational areas
-            </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </ScrollArea>
           </div>
-          <ScrollArea className="flex-1 min-h-0">
-            <div className="p-2 space-y-1">
-              {topics.map((t, idx) => {
-                const isActive = idx === activeTopicIdx;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveTopicIdx(idx)}
-                    className={`w-full text-left px-2.5 py-2 rounded-md border text-xs transition-all ${
-                      isActive
-                        ? "border-primary/60 bg-primary/10 text-foreground"
-                        : "border-transparent hover:border-border hover:bg-muted/40 text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <span className="font-mono text-[9px] text-muted-foreground mr-1.5">{String(idx + 1).padStart(2, "0")}</span>
-                    <span className="leading-snug">{t.topic}</span>
-                  </button>
-                );
-              })}
-              {topics.length === 0 && (
-                <p className="text-xs text-muted-foreground px-2 py-4">No L1 content for this module.</p>
-              )}
+
+          {/* Topic rail */}
+          <div className="w-[240px] flex flex-col min-h-0 bg-card/60 opacity-0 group-hover/rail:opacity-100 focus-within:opacity-100 transition-opacity duration-200 delay-100">
+            <div className="flex-shrink-0 px-3 py-2.5 border-b border-border">
+              <p className="text-[10px] font-mono uppercase tracking-wider text-primary">
+                Module {active.id} Topics
+              </p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">
+                {topics.length} operational areas
+              </p>
             </div>
-          </ScrollArea>
+            <ScrollArea className="flex-1 min-h-0">
+              <div className="p-2 space-y-1">
+                {topics.map((t, idx) => {
+                  const isActive = idx === activeTopicIdx;
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveTopicIdx(idx)}
+                      className={`w-full text-left px-2.5 py-2 rounded-md border text-xs transition-all ${
+                        isActive
+                          ? "border-primary/60 bg-primary/10 text-foreground"
+                          : "border-transparent hover:border-border hover:bg-muted/40 text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span className="font-mono text-[9px] text-muted-foreground mr-1.5">{String(idx + 1).padStart(2, "0")}</span>
+                      <span className="leading-snug">{t.topic}</span>
+                    </button>
+                  );
+                })}
+                {topics.length === 0 && (
+                  <p className="text-xs text-muted-foreground px-2 py-4">No L1 content for this module.</p>
+                )}
+              </div>
+            </ScrollArea>
+          </div>
         </aside>
 
         {/* Content workspace */}
-        <div className="flex flex-col min-h-0 bg-background">
+        <div className="flex-1 flex flex-col min-h-0 bg-background pl-[16px]">
+
           {/* Module context strip */}
           <div className="flex-shrink-0 px-4 md:px-6 py-2.5 border-b border-border bg-card/40">
             <div className="flex items-start justify-between gap-3 flex-wrap">
