@@ -287,6 +287,84 @@ const SIEM = () => {
                   </dl>
                 </div>
 
+                {/* Simulated SIEM Alert Lifecycle */}
+                <div className="rounded-md border border-border bg-card p-3.5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Activity className="w-3.5 h-3.5 text-primary" />
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-foreground">
+                      Simulated SIEM Alert Lifecycle · L1 Lane
+                    </p>
+                  </div>
+                  <ol className="space-y-2">
+                    {SIEM_ALERT_STAGES.map((s) => (
+                      <li
+                        key={s.id}
+                        className="grid grid-cols-[28px_1fr] gap-2.5 items-start"
+                      >
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-primary/10 text-primary text-[10px] font-mono font-bold">
+                          {String(s.id).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <span className="text-xs font-semibold text-foreground">{s.name}</span>
+                            <Badge variant="outline" className="text-[9px] font-mono">{s.durationTarget}</Badge>
+                          </div>
+                          <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+                            {s.l1Action}
+                          </p>
+                          <p className="text-[10px] font-mono text-primary/80 mt-1">
+                            → {s.outputArtifact}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* Real-world attack references */}
+                <div className="rounded-md border border-border bg-card/40 p-3.5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <BookOpen className="w-3.5 h-3.5 text-primary" />
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-foreground">
+                      Real-World Incident References
+                    </p>
+                  </div>
+                  {(MODULE_ATTACK_REFERENCES[active.id] ?? []).length > 0 ? (
+                    <ul className="space-y-2.5">
+                      {(MODULE_ATTACK_REFERENCES[active.id] ?? []).map((ref) => (
+                        <li
+                          key={ref.name}
+                          className="rounded border border-border bg-background/60 p-2.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-baseline gap-2 flex-wrap">
+                                <span className="text-xs font-semibold text-foreground">{ref.name}</span>
+                                <span className="text-[10px] font-mono text-muted-foreground">{ref.year}</span>
+                              </div>
+                              <p className="text-[11px] text-muted-foreground mt-0.5">
+                                <span className="text-primary/80 font-mono">vector:</span> {ref.vector}
+                              </p>
+                              <p className="text-[11px] text-foreground/90 leading-relaxed mt-1">{ref.lesson}</p>
+                            </div>
+                            <a
+                              href={ref.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="shrink-0 inline-flex items-center gap-1 text-[10px] font-mono text-primary hover:underline"
+                            >
+                              <Link2 className="w-3 h-3" />
+                              {ref.source}
+                            </a>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground">No public incident reference catalogued for this module yet.</p>
+                  )}
+                </div>
+
                 {/* Topic nav */}
                 <div className="flex items-center justify-between pt-3 border-t border-border">
                   <Button
