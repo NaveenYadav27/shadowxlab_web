@@ -366,6 +366,99 @@ const SIEM = () => {
                   )}
                 </div>
 
+                {/* Simulator Lab */}
+                {(() => {
+                  const lab = MODULE_LABS[active.id];
+                  if (!lab) return null;
+                  const sevColor =
+                    lab.sampleAlert.severity === 'Critical' ? 'text-destructive border-destructive/40 bg-destructive/10'
+                    : lab.sampleAlert.severity === 'High' ? 'text-amber-500 border-amber-500/40 bg-amber-500/10'
+                    : lab.sampleAlert.severity === 'Medium' ? 'text-primary border-primary/40 bg-primary/10'
+                    : 'text-muted-foreground border-border bg-muted/40';
+                  return (
+                    <div className="rounded-md border border-primary/30 bg-card p-3.5 space-y-3">
+                      <div className="flex items-start justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FlaskConical className="w-4 h-4 text-primary shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-mono uppercase tracking-wider text-primary">Simulator Lab · Module {active.id}</p>
+                            <h4 className="text-sm font-semibold text-foreground leading-tight">{lab.title}</h4>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <Badge variant="outline" className="text-[10px] font-mono"><Clock className="w-3 h-3 mr-1" />{lab.estMinutes} min</Badge>
+                          <Badge variant="outline" className="text-[10px] font-mono">{lab.mitre.id}</Badge>
+                        </div>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-3">
+                        <div className="rounded border border-border bg-background/60 p-2.5">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1">Objective</p>
+                          <p className="text-xs text-foreground leading-relaxed">{lab.objective}</p>
+                        </div>
+                        <div className="rounded border border-border bg-background/60 p-2.5">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1">Scenario</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{lab.scenario}</p>
+                        </div>
+                      </div>
+
+                      {/* Simulated SIEM alert card */}
+                      <div className={`rounded border p-2.5 ${sevColor}`}>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="text-[10px] font-mono uppercase tracking-wider">Incoming Alert</span>
+                          <span className="text-[10px] font-mono font-bold">{lab.sampleAlert.severity}</span>
+                        </div>
+                        <div className="text-xs font-mono text-foreground leading-snug">{lab.sampleAlert.rule}</div>
+                        <div className="text-[10px] font-mono text-muted-foreground mt-0.5">
+                          {lab.sampleAlert.source} · asset: {lab.sampleAlert.asset}
+                        </div>
+                        <pre className="mt-2 text-[10px] font-mono text-foreground/90 bg-background/60 border border-border rounded p-2 whitespace-pre-wrap break-all">
+{lab.sampleAlert.raw}
+                        </pre>
+                      </div>
+
+                      {/* Tasks */}
+                      <div className="rounded border border-border bg-background/40 p-2.5">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Target className="w-3.5 h-3.5 text-primary" />
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-foreground">Lab Tasks</p>
+                        </div>
+                        <ol className="space-y-2">
+                          {lab.tasks.map((t, i) => (
+                            <li key={i} className="grid grid-cols-[24px_1fr] gap-2 items-start">
+                              <span className="inline-flex items-center justify-center w-6 h-6 rounded bg-primary/10 text-primary text-[10px] font-mono font-bold">
+                                {String(i + 1).padStart(2, '0')}
+                              </span>
+                              <div>
+                                <p className="text-xs text-foreground leading-relaxed">{t.action}</p>
+                                <p className="text-[10px] font-mono text-primary/80 mt-0.5">→ expected: {t.expected}</p>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-3">
+                        <div className="rounded border border-amber-500/30 bg-amber-500/5 p-2.5">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-amber-500 mb-1">Decision Point</p>
+                          <p className="text-xs text-muted-foreground italic leading-relaxed">{lab.decisionPoint}</p>
+                        </div>
+                        <div className="rounded border border-border bg-background/60 p-2.5">
+                          <p className="text-[10px] font-mono uppercase tracking-wider text-primary mb-1">Success Criteria</p>
+                          <ul className="space-y-1">
+                            {lab.successCriteria.map((c) => (
+                              <li key={c} className="text-[11px] text-muted-foreground flex gap-1.5">
+                                <CheckCircle2 className="w-3 h-3 text-primary mt-0.5 shrink-0" />
+                                <span>{c}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* Topic nav */}
                 <div className="flex items-center justify-between pt-3 border-t border-border">
                   <Button
