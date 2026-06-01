@@ -68,9 +68,14 @@ const SIEM = () => {
       </div>
 
       {/* Workspace */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[280px_240px_1fr]">
-        {/* Module rail */}
-        <aside className="flex flex-col border-r border-border bg-card min-h-0 max-h-[35vh] lg:max-h-none">
+      <div className="flex-1 min-h-0 relative lg:flex">
+        {/* Module rail - auto-hide */}
+        <aside className="group/rail hidden lg:flex flex-col border-r border-border bg-card min-h-0 absolute z-30 inset-y-0 left-0 w-[14px] hover:w-[280px] focus-within:w-[280px] transition-all duration-300 ease-out overflow-hidden shadow-xl">
+          <div className="absolute inset-y-0 right-0 w-[3px] bg-primary/40 group-hover/rail:opacity-0 transition-opacity" />
+          <div className="absolute top-1/2 -translate-y-1/2 right-1 text-[9px] font-mono text-muted-foreground tracking-widest [writing-mode:vertical-rl] rotate-180 group-hover/rail:opacity-0 transition-opacity pointer-events-none">
+            MODULES
+          </div>
+          <div className="w-[280px] flex flex-col min-h-0 flex-1 opacity-0 group-hover/rail:opacity-100 focus-within:opacity-100 transition-opacity">
           <div className="flex-shrink-0 p-3 border-b border-border">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
