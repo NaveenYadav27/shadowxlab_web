@@ -3,9 +3,10 @@ import { Header } from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ExternalLink, Shield, Search, ChevronRight, AlertTriangle, Wrench, ArrowUpRight, CheckCircle2, XCircle } from "lucide-react";
+import { ExternalLink, Shield, Search, ChevronRight, AlertTriangle, Wrench, ArrowUpRight, CheckCircle2, XCircle, Activity, BookOpen, Link2 } from "lucide-react";
 import { modules, stageInfo } from "@/data/modules";
 import { L1_CONTENT } from "@/portal/content/l1Content";
+import { SIEM_ALERT_STAGES, MODULE_ATTACK_REFERENCES } from "@/data/siemAlertStages";
 
 const SIEM_BASE_URL = "https://siem.shadowxlab.com";
 
