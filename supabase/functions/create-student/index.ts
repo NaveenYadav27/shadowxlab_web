@@ -103,8 +103,15 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    // Get the origin for redirect URL
-    const origin = req.headers.get("origin") || supabaseUrl.replace(".supabase.co", ".lovable.app");
+    // Validate origin against an explicit allow-list — never derive it from SUPABASE_URL
+    const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_REDIRECT_ORIGINS") ?? "https://shadowxlab.com,https://www.shadowxlab.com,https://shadowxlabcom.lovable.app")
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean);
+    const requestOrigin = req.headers.get("origin");
+    const origin = requestOrigin && ALLOWED_ORIGINS.includes(requestOrigin)
+      ? requestOrigin
+      : ALLOWED_ORIGINS[0];
     
     // Invite user by email - they'll receive a magic link to set their password
     const { data: inviteData, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(email, {
