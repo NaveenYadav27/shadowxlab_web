@@ -2,14 +2,15 @@
 import { Button } from "@/components/ui/button";
 import { CyberGrid, GlowOrb } from "@/components/ui/CyberGrid";
 import { AlertTriangle, RefreshCw, Mail } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import shadowxLabLogo from "@/assets/shadowxlab-logo.png";
 
 const AuthError = () => {
+  const navigate = useNavigate();
+
   const handleRetry = () => {
-    // Clear any stale auth state and reload
     localStorage.removeItem("sb-elwrmeangdmcorynhguo-auth-token");
-    window.location.replace("/signin");
+    navigate("/signin", { replace: true });
   };
 
   return (

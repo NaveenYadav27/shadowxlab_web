@@ -2,6 +2,7 @@
 // Provides interactive simulations where possible, Cisco NetAcad VM instructions as fallback
 
 import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -344,9 +345,9 @@ export function ConceptSimulator({ concept, zoneLabel, simRoute }: Props) {
                   <p className="text-xs text-muted-foreground">Open the complete enterprise simulation with network topology, SIEM, and EDR</p>
                 </div>
                 <Button asChild size="sm" variant="outline" className="gap-1.5">
-                  <a href={simRoute}>
+                  <Link to={simRoute}>
                     <ExternalLink className="w-3.5 h-3.5" /> Full Simulation
-                  </a>
+                  </Link>
                 </Button>
               </CardContent>
             </Card>

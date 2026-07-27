@@ -161,7 +161,7 @@ export const AstraNovaVisitorGate = ({ onAccessGranted }: AstraNovaVisitorGatePr
       if (!stored || (stored.expiresAt && Date.now() >= stored.expiresAt)) {
         setTimeRemaining(0);
         localStorage.removeItem(STORAGE_KEY);
-        window.location.reload();
+        setStep("form");
         return;
       }
       setTimeRemaining(Math.floor((stored.expiresAt! - Date.now()) / 1000));
@@ -497,7 +497,7 @@ export const AstraNovaAccessTimer = () => {
       setTimeRemaining(prev => {
         if (prev === null || prev <= 1) {
           localStorage.removeItem(STORAGE_KEY);
-          window.location.reload();
+          setVisible(false);
           return 0;
         }
         return prev - 1;

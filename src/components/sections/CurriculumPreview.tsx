@@ -2,6 +2,7 @@ import { modules, stageInfo, Stage } from "@/data/modules";
 import { ModuleCard } from "@/components/cards/ModuleCard";
 import { StageIndicator } from "@/components/ui/StageIndicator";
 import { CyberGrid } from "@/components/ui/CyberGrid";
+import { Link } from "react-router-dom";
 
 export const CurriculumPreview = () => {
   const stages: Stage[] = ['foundation', 'controlled', 'operational', 'readiness'];
@@ -50,13 +51,13 @@ export const CurriculumPreview = () => {
 
         {/* View All Link */}
         <div className="text-center">
-          <a 
-            href="/curriculum" 
+          <Link 
+            to="/curriculum" 
             className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
           >
             View all 19 modules
             <span className="text-lg">→</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>
