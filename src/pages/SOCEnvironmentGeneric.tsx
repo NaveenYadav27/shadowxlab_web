@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
+import React, { useMemo } from 'react';
+import { useParams, Navigate, Link } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { KnowledgeBase5W1H } from '@/simulation/soc-training/components/KnowledgeBase5W1H';
@@ -20,14 +20,11 @@ import {
 import {
   BookOpen, Monitor, Network, Database, Shield, Users,
   AlertTriangle, Search, Activity, FileText, Target, Crosshair,
-  Scale, Flame, Clock, Award, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Home,
-  FlaskConical, CheckCircle2,
+  Scale, Flame, Clock, Award, ChevronLeft, ChevronRight, Home,
   type LucideIcon
 } from 'lucide-react';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { getLabsByModule } from '@/simulation/labs/labDefinitions';
-import { LabEngine } from '@/simulation/labs/LabEngine';
-import type { LabDefinition } from '@/simulation/labs/LabEngine';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
 import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 import { usePersistentModuleWorkspace } from '@/hooks/usePersistentModuleWorkspace';
@@ -78,13 +75,11 @@ const renderSimulator = (tabId: string, moduleId: number): React.ReactNode => {
 
 const SOCEnvironmentGeneric: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const moduleId = parseInt(id || '0', 10);
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
 
   const { started, setStarted, activeTab, setActiveTab } = usePersistentModuleWorkspace(moduleId);
-  const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
 
   if (!mod || moduleId < 7 || moduleId > 19) {
     return <Navigate to="/curriculum" replace />;
