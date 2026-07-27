@@ -30,6 +30,7 @@ import { LabEngine } from '@/simulation/labs/LabEngine';
 import type { LabDefinition } from '@/simulation/labs/LabEngine';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
 import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
+import { usePersistentModuleWorkspace } from '@/hooks/usePersistentModuleWorkspace';
 
 // Lazy-load existing simulators
 import { SIEMSimulator } from '@/simulation/cyberops/components/SIEMSimulator';
@@ -82,8 +83,7 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
   const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
 
-  const [started, setStarted] = useState(false);
-  const [activeTab, setActiveTab] = useState('knowledge');
+  const { started, setStarted, activeTab, setActiveTab } = usePersistentModuleWorkspace(moduleId);
   const [activeLab, setActiveLab] = useState<LabDefinition | null>(null);
 
   if (!mod || moduleId < 7 || moduleId > 19) {

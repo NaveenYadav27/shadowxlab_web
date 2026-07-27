@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { EndpointExplorer } from '@/simulation/soc-training/components/EndpointExplorer';
@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
 import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
+import { usePersistentModuleWorkspace } from '@/hooks/usePersistentModuleWorkspace';
 
 const mod = modules[1];
 
@@ -33,8 +34,7 @@ const tabs = [
 ];
 
 const SOCEnvironmentModule2: React.FC = () => {
-  const [started, setStarted] = useState(false);
-  const [activeTab, setActiveTab] = useState('knowledge');
+  const { started, setStarted, activeTab, setActiveTab } = usePersistentModuleWorkspace(2);
 
   const renderContent = () => {
     switch (activeTab) {
