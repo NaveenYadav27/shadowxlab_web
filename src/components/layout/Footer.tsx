@@ -79,7 +79,7 @@ export const Footer = () => {
             </p>
             <div className="flex items-center gap-6 text-xs text-muted-foreground">
               <a href="mailto:join@shadowxlab.com?subject=Privacy%20Policy%20Request" className="hover:text-primary transition-colors">Privacy Policy</a>
-              <a href="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</a>
+              <Link to="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
               <a href="mailto:join@shadowxlab.com" className="hover:text-primary transition-colors">Contact</a>
             </div>
           </div>

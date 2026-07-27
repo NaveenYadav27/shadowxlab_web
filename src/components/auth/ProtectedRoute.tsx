@@ -23,6 +23,7 @@ export const ProtectedRoute = ({
 }: ProtectedRouteProps) => {
   const { user, loading, profile, profileLoading, isAdmin, isRoot, isApproved } = useAccess();
   const location = useLocation();
+  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
 
   // Phase 1: Auth bootstrap
   if (loading) {
@@ -35,9 +36,6 @@ export const ProtectedRoute = ({
       </div>
     );
   }
-
-  // Demo mode bypass — unauthenticated users get through during active demo
-  const { isDemoMode, demoExpired, startDemo } = useDemoAccess();
 
   // Not authenticated → demo mode or sign in
   if (!user) {

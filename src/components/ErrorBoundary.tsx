@@ -40,7 +40,9 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleGoHome = (): void => {
-    window.location.href = '/';
+    window.history.pushState(null, '', '/');
+    this.setState({ hasError: false, error: null, errorInfo: null });
+    window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   render(): ReactNode {

@@ -112,9 +112,9 @@ export const AlertInvestigator = ({ alert, onTriage }: AlertInvestigatorProps) =
             MITRE ATT&CK
           </div>
           <span className="text-sm font-mono">{alert.mitreTechnique}</span>
-          <a href="#" className="text-primary hover:text-primary/80 text-sm flex items-center gap-1">
+          <button type="button" className="text-primary hover:text-primary/80 text-sm flex items-center gap-1">
             View in Navigator <ArrowUpRight className="w-3 h-3" />
-          </a>
+          </button>
         </div>
       )}
 
