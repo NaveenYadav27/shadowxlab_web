@@ -24,7 +24,6 @@ import {
   type LucideIcon
 } from 'lucide-react';
 import { SOCModuleInterviewTab } from '@/simulation/soc-training/components/SOCModuleInterviewTab';
-import { getLabsByModule } from '@/simulation/labs/labDefinitions';
 import { ConnectedLabFlow } from '@/simulation/labs/components/ConnectedLabFlow';
 import { ModuleNavButtons } from '@/components/modules/ModuleNavButtons';
 import { usePersistentModuleWorkspace } from '@/hooks/usePersistentModuleWorkspace';
@@ -77,7 +76,6 @@ const SOCEnvironmentGeneric: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const moduleId = parseInt(id || '0', 10);
   const mod = useMemo(() => modules.find(m => m.id === moduleId), [moduleId]);
-  const moduleLabs = useMemo(() => getLabsByModule(moduleId), [moduleId]);
 
   const { started, setStarted, activeTab, setActiveTab } = usePersistentModuleWorkspace(moduleId);
 
