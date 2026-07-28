@@ -1,24 +1,41 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { investigationScenarioMeta, authenticationLogs, investigationSteps, investigationQuestions } from '../data/investigationScenario';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { AlertTriangle, CheckCircle, XCircle, Clock, FileText, Search, ChevronDown, ChevronUp, Shield } from 'lucide-react';
+import { usePersistentCourseState } from '@/hooks/usePersistentCourseState';
 
 const riskColor = (indicators: string[]) => indicators.length > 2 ? 'border-l-red-500' : indicators.length > 0 ? 'border-l-yellow-500' : 'border-l-border/30';
 
+interface SOCInvestigationState {
+  activeStep: number;
+  showLogs: boolean;
+  quizAnswers: Record<string, string | null>;
+  quizRevealed: Record<string, boolean>;
+  summary: string;
+  summarySubmitted: boolean;
+}
+
 export const SOCInvestigationLab: React.FC = () => {
-  const [activeStep, setActiveStep] = useState(0);
-  const [showLogs, setShowLogs] = useState(true);
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, string | null>>({});
-  const [quizRevealed, setQuizRevealed] = useState<Record<string, boolean>>({});
-  const [summary, setSummary] = useState('');
-  const [summarySubmitted, setSummarySubmitted] = useState(false);
+  const initialState = useMemo<SOCInvestigationState>(() => ({
+    activeStep: 0,
+    showLogs: true,
+    quizAnswers: {},
+    quizRevealed: {},
+    summary: '',
+    summarySubmitted: false,
+  }), []);
+  const [labState, setLabState] = usePersistentCourseState<SOCInvestigationState>('soc-core-investigation-lab', initialState);
+  const { activeStep, showLogs, quizAnswers, quizRevealed, summary, summarySubmitted } = labState;
 
   const handleQuiz = (qId: string, answer: string) => {
     if (quizRevealed[qId]) return;
-    setQuizAnswers(prev => ({ ...prev, [qId]: answer }));
-    setQuizRevealed(prev => ({ ...prev, [qId]: true }));
+    setLabState((current) => ({
+      ...current,
+      quizAnswers: { ...current.quizAnswers, [qId]: answer },
+      quizRevealed: { ...current.quizRevealed, [qId]: true },
+    }));
   };
 
   return (
@@ -41,7 +58,7 @@ export const SOCInvestigationLab: React.FC = () => {
 
       {/* Log Viewer */}
       <div className="border border-border/50 rounded-lg overflow-hidden">
-        <button onClick={() => setShowLogs(!showLogs)} className="w-full flex items-center justify-between p-3 bg-secondary/10 hover:bg-secondary/20">
+        <button onClick={() => setLabState((current) => ({ ...current, showLogs: !current.showLogs }))} className="w-full flex items-center justify-between p-3 bg-secondary/10 hover:bg-secondary/20">
           <span className="text-sm font-semibold flex items-center gap-2"><FileText className="w-4 h-4 text-primary" />Authentication Logs ({authenticationLogs.length} entries)</span>
           {showLogs ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </button>
@@ -72,7 +89,7 @@ export const SOCInvestigationLab: React.FC = () => {
       {/* Investigation Steps */}
       <div className="flex items-center gap-1 flex-wrap">
         {investigationSteps.map((step, i) => (
-          <button key={step.id} onClick={() => setActiveStep(i)}
+          <button key={step.id} onClick={() => setLabState((current) => ({ ...current, activeStep: i }))}
             className={cn('px-3 py-1.5 rounded-md text-xs font-medium transition-all', activeStep === i ? 'bg-primary text-primary-foreground' : 'bg-secondary/30 text-muted-foreground hover:bg-secondary/50')}>
             Step {step.step}
           </button>
@@ -127,9 +144,9 @@ export const SOCInvestigationLab: React.FC = () => {
       <div className="border border-border/50 rounded-lg bg-card/30 p-4 space-y-3">
         <h4 className="text-sm font-semibold">Submit Investigation Summary</h4>
         <p className="text-xs text-muted-foreground">Document your findings as if writing a real SOC incident ticket. Include: attack type, IOCs, affected systems, business impact, and recommended actions.</p>
-        <Textarea value={summary} onChange={e => setSummary(e.target.value)} placeholder="SOC Incident Investigation Summary..." className="min-h-[120px] bg-background/50 font-mono text-xs" disabled={summarySubmitted} />
+        <Textarea value={summary} onChange={e => setLabState((current) => ({ ...current, summary: e.target.value }))} placeholder="SOC Incident Investigation Summary..." className="min-h-[120px] bg-background/50 font-mono text-xs" disabled={summarySubmitted} />
         {!summarySubmitted ? (
-          <button onClick={() => { if (summary.trim().length > 50) setSummarySubmitted(true); }} disabled={summary.trim().length < 50}
+          <button onClick={() => { if (summary.trim().length > 50) setLabState((current) => ({ ...current, summarySubmitted: true })); }} disabled={summary.trim().length < 50}
             className={cn('px-4 py-2 rounded-md text-xs font-medium transition-all', summary.trim().length >= 50 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'bg-secondary/30 text-muted-foreground cursor-not-allowed')}>
             Submit Investigation Report
           </button>

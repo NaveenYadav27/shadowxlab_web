@@ -1,9 +1,10 @@
-import React, { useState, useCallback, lazy, Suspense } from 'react';
+import React, { useCallback, lazy, Suspense, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { FlaskConical, ChevronDown, ChevronUp, ArrowLeft, ArrowRight, Lock, CheckCircle2, PlayCircle, HelpCircle, X, Target, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { moduleLabFlowConfigs, type ConnectedLabFlowStep, type SimulatorComponentKey, type ModuleLabFlowConfig } from '@/simulation/labs/connectedLabFlowConfig';
 import jsPDF from 'jspdf';
+import { usePersistentCourseState } from '@/hooks/usePersistentCourseState';
 
 // Lazy-load simulator components
 const EnterpriseAssetInventory = lazy(() => import('@/simulation/soc-training/components/EnterpriseAssetInventory').then(m => ({ default: m.EnterpriseAssetInventory })));
@@ -29,6 +30,12 @@ const VulnScannerSimulator = lazy(() => import('@/simulation/cyberops/components
 
 interface Props {
   moduleId: number;
+}
+
+interface ConnectedLabFlowState {
+  expandedStep: number | null;
+  activeSimulatorStep: number | null;
+  completedSteps: number[];
 }
 
 const W1H_LABELS: { key: keyof ConnectedLabFlowStep['context5W1H']; label: string; color: string }[] = [
@@ -536,11 +543,28 @@ function generateAllLabsPDF() {
 }
 
 export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
-  const [expandedStep, setExpandedStep] = useState<number | null>(null);
-  const [activeSimulator, setActiveSimulator] = useState<{ step: ConnectedLabFlowStep } | null>(null);
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+  const initialLabState = useMemo<ConnectedLabFlowState>(() => ({
+    expandedStep: null,
+    activeSimulatorStep: null,
+    completedSteps: [],
+  }), []);
+  const [labState, setLabState] = usePersistentCourseState<ConnectedLabFlowState>(`soc-module:${moduleId}:connected-lab-flow`, initialLabState);
 
   const config = moduleLabFlowConfigs[moduleId];
+  const completedSteps = useMemo(() => new Set(labState.completedSteps), [labState.completedSteps]);
+  const expandedStep = labState.expandedStep;
+  const activeSimulator = config?.steps.find((step) => step.stepNumber === labState.activeSimulatorStep) ?? null;
+
+  const completeStep = useCallback((stepNumber: number) => {
+    setLabState((current) => ({
+      ...current,
+      activeSimulatorStep: null,
+      expandedStep: stepNumber,
+      completedSteps: current.completedSteps.includes(stepNumber)
+        ? current.completedSteps
+        : [...current.completedSteps, stepNumber],
+    }));
+  }, [setLabState]);
 
   const handleDownloadModule = useCallback(() => {
     if (config) generateLabPDF(config);
@@ -561,7 +585,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
 
   // Active simulator view — full-width embedded simulator with challenge context
   if (activeSimulator) {
-    const { step } = activeSimulator;
+    const step = activeSimulator;
     return (
       <div className="space-y-4">
         {/* Simulator header bar */}
@@ -580,7 +604,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setActiveSimulator(null)}
+                onClick={() => setLabState((current) => ({ ...current, activeSimulatorStep: null }))}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-secondary/40 text-foreground border border-border/50 hover:bg-secondary/60 transition-colors"
               >
                 <ArrowRight className="w-3.5 h-3.5 rotate-180" />
@@ -588,8 +612,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
               </button>
               <button
                 onClick={() => {
-                  setCompletedSteps(prev => new Set([...prev, step.stepNumber]));
-                  setActiveSimulator(null);
+                  completeStep(step.stepNumber);
                 }}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition-colors"
               >
@@ -634,7 +657,10 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
   }
 
   const toggleStep = (stepNumber: number) => {
-    setExpandedStep(expandedStep === stepNumber ? null : stepNumber);
+    setLabState((current) => ({
+      ...current,
+      expandedStep: current.expandedStep === stepNumber ? null : stepNumber,
+    }));
   };
 
   return (
@@ -786,7 +812,7 @@ export const ConnectedLabFlow: React.FC<Props> = ({ moduleId }) => {
                     <div className="mt-4 flex items-center gap-3">
                       {hasSimulator ? (
                         <button
-                          onClick={() => !isLocked && setActiveSimulator({ step })}
+                          onClick={() => !isLocked && setLabState((current) => ({ ...current, activeSimulatorStep: step.stepNumber }))}
                           disabled={isLocked}
                           className={cn(
                             'flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold transition-all',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { enrichTextWithGlossary } from '@/lib/glossaryEnricher';
 import {
@@ -8,6 +8,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { usePersistentCourseState } from '@/hooks/usePersistentCourseState';
 
 interface InvestigationStep {
   title: string;
@@ -267,13 +268,26 @@ interface ModuleInvestigationLabProps {
   moduleId: number;
 }
 
+interface ModuleInvestigationState {
+  currentStep: number;
+  completedSteps: number[];
+  notes: Record<number, string>;
+  showHint: Record<number, boolean>;
+  showExpected: Record<number, boolean>;
+}
+
 export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ moduleId }) => {
   const scenario = MODULE_INVESTIGATIONS[moduleId];
-  const [currentStep, setCurrentStep] = useState(0);
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
-  const [notes, setNotes] = useState<Record<number, string>>({});
-  const [showHint, setShowHint] = useState<Record<number, boolean>>({});
-  const [showExpected, setShowExpected] = useState<Record<number, boolean>>({});
+  const initialState = useMemo<ModuleInvestigationState>(() => ({
+    currentStep: 0,
+    completedSteps: [],
+    notes: {},
+    showHint: {},
+    showExpected: {},
+  }), []);
+  const [labState, setLabState] = usePersistentCourseState<ModuleInvestigationState>(`soc-module:${moduleId}:investigation-lab`, initialState);
+  const completedSteps = useMemo(() => new Set(labState.completedSteps), [labState.completedSteps]);
+  const { currentStep, notes, showHint, showExpected } = labState;
 
   if (!scenario) {
     return (
@@ -292,8 +306,11 @@ export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ 
   };
 
   const handleComplete = (step: number) => {
-    setCompletedSteps(prev => new Set([...prev, step]));
-    if (step < scenario.steps.length - 1) setCurrentStep(step + 1);
+    setLabState((current) => ({
+      ...current,
+      completedSteps: current.completedSteps.includes(step) ? current.completedSteps : [...current.completedSteps, step],
+      currentStep: step < scenario.steps.length - 1 ? step + 1 : step,
+    }));
   };
 
   return (
@@ -354,7 +371,7 @@ export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ 
             )}>
               <div 
                 className="flex items-center gap-3 p-4 cursor-pointer"
-                onClick={() => !isLocked && setCurrentStep(i)}
+                onClick={() => !isLocked && setLabState((current) => ({ ...current, currentStep: i }))}
               >
                 <div className={cn(
                   'w-8 h-8 rounded-full flex items-center justify-center shrink-0 border',
@@ -385,7 +402,7 @@ export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ 
                     <Textarea
                       placeholder="Document your findings, observations, and reasoning..."
                       value={notes[i] || ''}
-                      onChange={(e) => setNotes(prev => ({ ...prev, [i]: e.target.value }))}
+                      onChange={(e) => setLabState((current) => ({ ...current, notes: { ...current.notes, [i]: e.target.value } }))}
                       className="text-xs min-h-[80px] bg-background/50"
                     />
                   </div>
@@ -395,7 +412,7 @@ export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ 
                     <Button
                       variant="outline" size="sm"
                       className="text-xs gap-1.5"
-                      onClick={() => setShowHint(prev => ({ ...prev, [i]: !prev[i] }))}
+                      onClick={() => setLabState((current) => ({ ...current, showHint: { ...current.showHint, [i]: !current.showHint[i] } }))}
                     >
                       <Eye className="w-3 h-3" />
                       {showHint[i] ? 'Hide Hint' : 'Show Hint'}
@@ -405,7 +422,7 @@ export const ModuleInvestigationLab: React.FC<ModuleInvestigationLabProps> = ({ 
                     <Button
                       variant="outline" size="sm"
                       className="text-xs gap-1.5"
-                      onClick={() => setShowExpected(prev => ({ ...prev, [i]: !prev[i] }))}
+                      onClick={() => setLabState((current) => ({ ...current, showExpected: { ...current.showExpected, [i]: !current.showExpected[i] } }))}
                     >
                       <Shield className="w-3 h-3" />
                       {showExpected[i] ? 'Hide Expected' : 'Senior Analyst View'}
