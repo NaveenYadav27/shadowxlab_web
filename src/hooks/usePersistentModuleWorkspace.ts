@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
+import { usePersistentCourseState } from "@/hooks/usePersistentCourseState";
 
 interface ModuleWorkspaceState {
   started: boolean;
@@ -27,20 +28,11 @@ const readWorkspaceState = (moduleId: number, defaultTab: string): ModuleWorkspa
 };
 
 export const usePersistentModuleWorkspace = (moduleId: number, defaultTab = "knowledge") => {
-  const storageKey = useMemo(() => getStorageKey(moduleId), [moduleId]);
-  const [state, setState] = useState<ModuleWorkspaceState>(() => readWorkspaceState(moduleId, defaultTab));
-
-  useEffect(() => {
-    setState(readWorkspaceState(moduleId, defaultTab));
-  }, [moduleId, defaultTab]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(state));
-    } catch {
-      // Keep the workspace usable even if localStorage is unavailable.
-    }
-  }, [state, storageKey]);
+  const initialState = useMemo(() => readWorkspaceState(moduleId, defaultTab), [moduleId, defaultTab]);
+  const [state, setState, clearState] = usePersistentCourseState<ModuleWorkspaceState>(
+    `soc-module:${moduleId}:workspace`,
+    initialState,
+  );
 
   const setStarted = useCallback((started: boolean) => {
     setState((current) => ({ ...current, started }));
@@ -51,8 +43,8 @@ export const usePersistentModuleWorkspace = (moduleId: number, defaultTab = "kno
   }, []);
 
   const resetWorkspace = useCallback(() => {
-    setState({ started: false, activeTab: defaultTab });
-  }, [defaultTab]);
+    clearState();
+  }, [clearState]);
 
   return {
     started: state.started,

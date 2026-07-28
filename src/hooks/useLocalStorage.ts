@@ -1,5 +1,6 @@
 // useLocalStorage - Persistent state hook with auto-save
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { usePersistentCourseState } from '@/hooks/usePersistentCourseState';
 
 export function useLocalStorage<T>(
   key: string,
@@ -54,8 +55,7 @@ export interface LabSessionState {
 }
 
 export function useLabSession(labId: string) {
-  const [session, setSession, clearSession] = useLocalStorage<LabSessionState>(
-    `lab-session-${labId}`,
+  const initialSession = useMemo<LabSessionState>(() => (
     {
       activeLab: null,
       currentStepIndex: 0,
@@ -64,6 +64,10 @@ export function useLabSession(labId: string) {
       startTime: null,
       isPaused: false
     }
+  ), []);
+  const [session, setSession, clearSession] = usePersistentCourseState<LabSessionState>(
+    `lab-session:${labId}`,
+    initialSession,
   );
 
   const saveProgress = useCallback((updates: Partial<LabSessionState>) => {
@@ -92,13 +96,16 @@ export interface LabCompletionState {
 }
 
 export function useLabCompletions() {
-  const [state, setState, clearState] = useLocalStorage<LabCompletionState>(
-    'shadowxlab-lab-completions',
+  const initialCompletionState = useMemo<LabCompletionState>(() => (
     {
       completedLabs: [],
       labScores: {},
       lastActivityTime: new Date().toISOString()
     }
+  ), []);
+  const [state, setState, clearState] = usePersistentCourseState<LabCompletionState>(
+    'lab-completions',
+    initialCompletionState,
   );
 
   const markLabComplete = useCallback((labId: string, score: number) => {

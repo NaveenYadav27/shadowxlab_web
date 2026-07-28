@@ -40,6 +40,32 @@ function getAllModuleRefs(): ModuleRef[] {
   return refs;
 }
 
+const getProgressCacheKey = (userId: string) => `shadowxlab:progress-cache:${userId}`;
+
+const readProgressCache = (userId: string): ModuleProgress[] => {
+  if (typeof window === "undefined") return [];
+
+  try {
+    const raw = window.localStorage.getItem(getProgressCacheKey(userId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { value?: ModuleProgress[] } | ModuleProgress[];
+    if (Array.isArray(parsed)) return parsed;
+    return Array.isArray(parsed.value) ? parsed.value : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeProgressCache = (userId: string, value: ModuleProgress[]) => {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(getProgressCacheKey(userId), JSON.stringify({ value, updatedAt: new Date().toISOString() }));
+  } catch {
+    // Keep course progress readable even when storage is unavailable.
+  }
+};
+
 export const useUserProgress = (): UseUserProgressReturn => {
   const { user } = useAuth();
   const [progress, setProgress] = useState<ModuleProgress[]>([]);
@@ -63,6 +89,12 @@ export const useUserProgress = (): UseUserProgressReturn => {
       setProgress(defaultProgress);
       setLoading(false);
       return;
+    }
+
+    const cachedProgress = readProgressCache(userId);
+    if (cachedProgress.length > 0) {
+      setProgress(cachedProgress);
+      setLoading(false);
     }
 
     try {
@@ -108,6 +140,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
       });
 
       setProgress(fullProgress);
+      writeProgressCache(userId, fullProgress);
     } catch (err) {
       console.error("[useUserProgress] Unexpected error:", err);
       setError(err instanceof Error ? err.message : "Failed to load progress");
@@ -122,10 +155,24 @@ export const useUserProgress = (): UseUserProgressReturn => {
   ) => {
     if (!userId) return;
 
-    try {
-      const moduleRef = allModuleRefs.find(m => m.id === moduleId);
-      if (!moduleRef) return;
+    const moduleRef = allModuleRefs.find(m => m.id === moduleId);
+    if (!moduleRef) return;
 
+    const baseProgress = progress.length > 0
+      ? progress
+      : allModuleRefs.map((m) => ({
+          moduleId: m.id,
+          status: "available" as const,
+          completedLabs: 0,
+          totalLabs: m.labs,
+          score: undefined,
+          completedAt: undefined,
+        }));
+    const optimisticProgress = baseProgress.map(item => item.moduleId === moduleId ? { ...item, ...updates } : item);
+    setProgress(optimisticProgress);
+    writeProgressCache(userId, optimisticProgress);
+
+    try {
       const { data: existing } = await supabase
         .from("user_progress")
         .select("id")
@@ -159,7 +206,7 @@ export const useUserProgress = (): UseUserProgressReturn => {
     } catch (err) {
       console.error("[useUserProgress] Update error:", err);
     }
-  }, [userId, fetchProgress, allModuleRefs]);
+  }, [userId, fetchProgress, allModuleRefs, progress]);
 
   useEffect(() => {
     fetchProgress();

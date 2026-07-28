@@ -62,6 +62,38 @@ let accessState: AccessStoreState = {
   enrolledCourses: [],
 };
 
+const getAccessCacheKey = (userId: string) => `shadowxlab:access-cache:${userId}`;
+
+const readCachedAccess = (userId: string): Pick<AccessStoreState, "profile" | "role" | "enrolledCourses"> | null => {
+  if (typeof window === "undefined") return null;
+
+  try {
+    const raw = window.localStorage.getItem(getAccessCacheKey(userId));
+    if (!raw) return null;
+
+    const parsed = JSON.parse(raw) as Partial<Pick<AccessStoreState, "profile" | "role" | "enrolledCourses">>;
+    if (!parsed.profile) return null;
+
+    return {
+      profile: parsed.profile,
+      role: (parsed.role as AppRole) ?? null,
+      enrolledCourses: Array.isArray(parsed.enrolledCourses) ? parsed.enrolledCourses as CourseCode[] : [],
+    };
+  } catch {
+    return null;
+  }
+};
+
+const writeCachedAccess = (userId: string, state: Pick<AccessStoreState, "profile" | "role" | "enrolledCourses">) => {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.localStorage.setItem(getAccessCacheKey(userId), JSON.stringify({ ...state, cachedAt: new Date().toISOString() }));
+  } catch {
+    // Authentication remains usable even when localStorage is unavailable.
+  }
+};
+
 const emitAccessChange = () => {
   listeners.forEach((listener) => listener());
 };
@@ -78,7 +110,11 @@ const fetchProfileAndEnrollments = async (userId: string, email?: string | null,
 
   const requestId = ++profileRequestId;
   lastProfileUserId = userId;
-  setAccessState({ profileLoading: true });
+  const cached = readCachedAccess(userId);
+  setAccessState({
+    profileLoading: true,
+    ...(cached ?? {}),
+  });
 
   try {
     const [profileRes, roleRes, enrollRes] = await Promise.all([
@@ -101,7 +137,10 @@ const fetchProfileAndEnrollments = async (userId: string, email?: string | null,
 
     if (requestId !== profileRequestId) return;
 
-    setAccessState({
+    const fetchError = profileRes.error || roleRes.error || enrollRes.error;
+    if (fetchError) throw fetchError;
+
+    const nextAccess = {
       profile: profileRes.data ? {
         displayName: profileRes.data.display_name,
         email: email ?? null,
@@ -111,11 +150,16 @@ const fetchProfileAndEnrollments = async (userId: string, email?: string | null,
       } : null,
       role: (roleRes.data?.role as AppRole) ?? null,
       enrolledCourses: (enrollRes.data || []).map((enrollment) => enrollment.course_code as CourseCode),
-    });
+    };
+
+    setAccessState(nextAccess);
+    writeCachedAccess(userId, nextAccess);
   } catch (err) {
     if (requestId !== profileRequestId) return;
     console.error("[useAccess] fetch error:", err);
-    setAccessState({ profile: null, role: null, enrolledCourses: [] });
+    if (!cached) {
+      setAccessState({ profile: null, role: null, enrolledCourses: [] });
+    }
   } finally {
     if (requestId === profileRequestId) {
       setAccessState({ profileLoading: false });

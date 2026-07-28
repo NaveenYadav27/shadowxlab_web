@@ -1,7 +1,7 @@
 // Standalone Interview Simulator for SOC L1 module pages (no Enterprise context dependency)
 // Generates module-specific interview questions with 5-stage progression
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { EXPANDED_MODULE_QUESTIONS } from '@/simulation/soc-training/data/interviewQuestionsExpanded';
 import { shuffleOptions, ShuffledOption } from '@/simulation/soc-training/utils/questionShuffle';
 import { motion } from 'framer-motion';
@@ -16,6 +16,7 @@ import {
   GraduationCap, Target, Zap, ArrowRight, RotateCcw,
   BookOpen, AlertTriangle, Trophy, Lock,
 } from 'lucide-react';
+import { usePersistentCourseState } from '@/hooks/usePersistentCourseState';
 
 // ── Types ──
 type ExperienceLevel = 'junior' | 'mid' | 'senior';
@@ -38,6 +39,17 @@ interface InterviewQuestion {
 type StageResult = {
   score: number; total: number; pct: number; passed: boolean;
 };
+
+interface InterviewState {
+  level: ExperienceLevel;
+  view: 'select' | 'stage' | 'results';
+  activeStage: InterviewStage | null;
+  currentQIndex: number;
+  answers: Record<string, { selected: string; correct: boolean }>;
+  showExplanation: boolean;
+  selectedOption: string | null;
+  stageResults: Record<string, StageResult>;
+}
 
 // ── Constants ──
 const STAGE_ORDER: InterviewStage[] = ['panel', 'team_lead', 'manager', 'ciso', 'hr'];
@@ -65,25 +77,32 @@ interface SOCModuleInterviewTabProps {
 }
 
 export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleInterviewTabProps) {
-  const [level, setLevel] = useState<ExperienceLevel>('junior');
-  const [view, setView] = useState<'select' | 'stage' | 'results'>('select');
-  const [activeStage, setActiveStage] = useState<InterviewStage | null>(null);
-  const [currentQIndex, setCurrentQIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, { selected: string; correct: boolean }>>({});
-  const [showExplanation, setShowExplanation] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [stageResults, setStageResults] = useState<Record<string, StageResult>>({});
+  const initialState = useMemo<InterviewState>(() => ({
+    level: 'junior',
+    view: 'select',
+    activeStage: null,
+    currentQIndex: 0,
+    answers: {},
+    showExplanation: false,
+    selectedOption: null,
+    stageResults: {},
+  }), []);
+  const [interviewState, setInterviewState] = usePersistentCourseState<InterviewState>(`soc-module:${moduleNumber}:interview`, initialState);
+  const { level, view, activeStage, currentQIndex, answers, showExplanation, selectedOption, stageResults } = interviewState;
 
   const questionBank = useMemo(() => getQuestionsForModule(moduleNumber), [moduleNumber]);
 
   const startStage = useCallback((stage: InterviewStage) => {
-    setActiveStage(stage);
-    setCurrentQIndex(0);
-    setAnswers({});
-    setSelectedOption(null);
-    setShowExplanation(false);
-    setView('stage');
-  }, []);
+    setInterviewState((current) => ({
+      ...current,
+      activeStage: stage,
+      currentQIndex: 0,
+      answers: {},
+      selectedOption: null,
+      showExplanation: false,
+      view: 'stage',
+    }));
+  }, [setInterviewState]);
 
   const stageQuestions = activeStage ? (questionBank[activeStage] || []) : [];
   const currentQ = stageQuestions[currentQIndex];
@@ -97,24 +116,35 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
   const submitAnswer = () => {
     if (!selectedOption || !currentQ) return;
     const isCorrect = shuffledOptions.find(o => o.id === selectedOption)?.isCorrect ?? false;
-    setAnswers(prev => ({ ...prev, [currentQ.id]: { selected: selectedOption, correct: isCorrect } }));
-    setShowExplanation(true);
+    setInterviewState((current) => ({
+      ...current,
+      answers: { ...current.answers, [currentQ.id]: { selected: selectedOption, correct: isCorrect } },
+      showExplanation: true,
+    }));
   };
 
   const nextQuestion = () => {
-    setShowExplanation(false);
-    setSelectedOption(null);
     if (currentQIndex + 1 < stageQuestions.length) {
-      setCurrentQIndex(currentQIndex + 1);
+      setInterviewState((current) => ({
+        ...current,
+        showExplanation: false,
+        selectedOption: null,
+        currentQIndex: current.currentQIndex + 1,
+      }));
     } else {
       const correctCount = Object.values(answers).filter(a => a.correct).length;
       const totalCount = Object.keys(answers).length;
       const pct = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-      setStageResults(prev => ({
-        ...prev,
-        [activeStage!]: { score: correctCount, total: totalCount, pct, passed: pct >= PASS_THRESHOLD },
+      setInterviewState((current) => ({
+        ...current,
+        showExplanation: false,
+        selectedOption: null,
+        stageResults: {
+          ...current.stageResults,
+          [activeStage!]: { score: correctCount, total: totalCount, pct, passed: pct >= PASS_THRESHOLD },
+        },
+        view: 'results',
       }));
-      setView('results');
     }
   };
 
@@ -138,7 +168,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
           <GraduationCap className="w-3.5 h-3.5 text-muted-foreground" />
           <span className="text-[10px] text-muted-foreground font-medium">Level:</span>
           {LEVEL_CONFIG.map(l => (
-            <button key={l.id} onClick={() => { setLevel(l.id); setStageResults({}); }}
+            <button key={l.id} onClick={() => setInterviewState((current) => ({ ...current, level: l.id, stageResults: {} }))}
               className={cn("text-[10px] px-2 py-1 rounded-full border transition-all",
                 level === l.id ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border/40 text-muted-foreground hover:border-primary/40"
               )}>
@@ -151,7 +181,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
           <div className="flex items-center gap-3">
             <Progress value={(completedStages / 5) * 100} className="flex-1 h-1.5" />
             <span className="text-[10px] text-muted-foreground">{passedStages}/{completedStages} passed</span>
-            <Button variant="ghost" size="sm" className="h-6 text-[10px]" onClick={() => setStageResults({})}>
+            <Button variant="ghost" size="sm" className="h-6 text-[10px]" onClick={() => setInterviewState((current) => ({ ...current, stageResults: {} }))}>
               <RotateCcw className="w-3 h-3 mr-1" /> Reset
             </Button>
           </div>
@@ -202,7 +232,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" className="h-7 text-[10px]" onClick={() => setView('select')}>← Back</Button>
+            <Button variant="ghost" size="sm" className="h-7 text-[10px]" onClick={() => setInterviewState((current) => ({ ...current, view: 'select' }))}>← Back</Button>
             <Badge variant="outline" className="text-[10px]">{STAGE_LABELS[activeStage!]} · Q{currentQIndex + 1}/{stageQuestions.length}</Badge>
             <Badge variant="outline" className="text-[8px]">Module {moduleNumber}</Badge>
           </div>
@@ -218,7 +248,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
                 const showCorrect = showExplanation && opt.isCorrect;
                 const showWrong = showExplanation && isSelected && !opt.isCorrect;
                 return (
-                  <button key={opt.id} onClick={() => !showExplanation && setSelectedOption(opt.id)} disabled={showExplanation}
+                  <button key={opt.id} onClick={() => !showExplanation && setInterviewState((current) => ({ ...current, selectedOption: opt.id }))} disabled={showExplanation}
                     className={cn("w-full text-left p-3 rounded-lg border text-xs transition-all",
                       showCorrect && "border-success bg-success/10",
                       showWrong && "border-destructive bg-destructive/10",
@@ -272,7 +302,7 @@ export function SOCModuleInterviewTab({ moduleNumber, moduleTitle }: SOCModuleIn
               {result.passed ? 'Great work! You can advance to the next interview stage.' : `Score ${PASS_THRESHOLD}% or higher to unlock the next stage.`}
             </p>
             <div className="flex justify-center gap-2 pt-2">
-              <Button variant="outline" size="sm" onClick={() => setView('select')}><BookOpen className="w-3 h-3 mr-1" /> All Stages</Button>
+              <Button variant="outline" size="sm" onClick={() => setInterviewState((current) => ({ ...current, view: 'select' }))}><BookOpen className="w-3 h-3 mr-1" /> All Stages</Button>
               <Button variant="outline" size="sm" onClick={() => startStage(activeStage)}><RotateCcw className="w-3 h-3 mr-1" /> Retry</Button>
               {result.passed && (() => {
                 const idx = STAGE_ORDER.indexOf(activeStage);
