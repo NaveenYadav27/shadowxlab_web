@@ -59,23 +59,31 @@ export const usePersistentCourseState = <T,>(scopeKey: string, initialValue: T) 
 
   const storageKey = useMemo(() => getStateKeys(scopeKey, userId).scopedKey, [scopeKey, userId]);
   const [state, setState] = useState<T>(() => readBestState(scopeKey, initialValue, userId));
+  const [hydratedKey, setHydratedKey] = useState(storageKey);
 
   useEffect(() => {
     const restored = readStoredState<T>(storageKey);
     if (restored.found) {
       setState(restored.value ?? initialValue);
+      setHydratedKey(storageKey);
       return;
     }
 
     const legacy = readStoredState<T>(getStateKeys(scopeKey, null).legacyKey);
     if (legacy.found) {
       setState(legacy.value ?? initialValue);
+      setHydratedKey(storageKey);
+      return;
     }
+
+    setState(initialValue);
+    setHydratedKey(storageKey);
   }, [initialValue, scopeKey, storageKey]);
 
   useEffect(() => {
+    if (hydratedKey !== storageKey) return;
     writeStoredState(storageKey, state);
-  }, [state, storageKey]);
+  }, [hydratedKey, state, storageKey]);
 
   const clearState = useCallback(() => {
     setState(initialValue);
