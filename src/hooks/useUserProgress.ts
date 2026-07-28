@@ -158,7 +158,17 @@ export const useUserProgress = (): UseUserProgressReturn => {
     const moduleRef = allModuleRefs.find(m => m.id === moduleId);
     if (!moduleRef) return;
 
-    const optimisticProgress = progress.map(item => item.moduleId === moduleId ? { ...item, ...updates } : item);
+    const baseProgress = progress.length > 0
+      ? progress
+      : allModuleRefs.map((m) => ({
+          moduleId: m.id,
+          status: "available" as const,
+          completedLabs: 0,
+          totalLabs: m.labs,
+          score: undefined,
+          completedAt: undefined,
+        }));
+    const optimisticProgress = baseProgress.map(item => item.moduleId === moduleId ? { ...item, ...updates } : item);
     setProgress(optimisticProgress);
     writeProgressCache(userId, optimisticProgress);
 

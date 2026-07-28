@@ -137,6 +137,9 @@ const fetchProfileAndEnrollments = async (userId: string, email?: string | null,
 
     if (requestId !== profileRequestId) return;
 
+    const fetchError = profileRes.error || roleRes.error || enrollRes.error;
+    if (fetchError) throw fetchError;
+
     const nextAccess = {
       profile: profileRes.data ? {
         displayName: profileRes.data.display_name,
