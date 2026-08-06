@@ -18,19 +18,21 @@ interface MobileNavDrawerProps {
 const publicNavItems = [
   { label: "Home", path: "/", icon: Home },
   { label: "About", path: "/about", icon: Info },
+  { label: "Roadmap", path: "/roadmap", icon: Map },
   { label: "University", path: "/university", icon: GraduationCap },
-  
   { label: "Demo", path: "/demo", icon: Play },
 ];
 
 const pendingNavItems = [
   { label: "Dashboard", path: "/dashboard", icon: Home },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
+  { label: "Roadmap", path: "/roadmap", icon: Map },
 ];
 
 const approvedNavItems = [
   { label: "Dashboard", path: "/dashboard", icon: Home },
   { label: "Curriculum", path: "/curriculum", icon: BookOpen },
+  { label: "Roadmap", path: "/roadmap", icon: Map },
   { label: "Enterprise OPS", path: "/enterprise-ops", icon: Building2 },
   { label: "Interview Ecology", path: "/interview-ecology", icon: User },
   { label: "University", path: "/university", icon: GraduationCap },

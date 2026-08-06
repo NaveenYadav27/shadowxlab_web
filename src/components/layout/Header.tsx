@@ -12,6 +12,7 @@ import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
 const publicNavItems = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
+  { label: "Roadmap", path: "/roadmap" },
   { label: "University", path: "/university" },
   { label: "SIEM", path: "/siem" },
   { label: "Demo", path: "/demo" },
@@ -21,12 +22,14 @@ const publicNavItems = [
 const pendingNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
+  { label: "Roadmap", path: "/roadmap" },
 ];
 
 // Authenticated approved: Dashboard | Curriculum | CyberOPS | Profile | Logout
 const approvedNavItems = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Curriculum", path: "/curriculum" },
+  { label: "Roadmap", path: "/roadmap" },
   { label: "University", path: "/university" },
   { label: "Enterprise OPS", path: "/enterprise-ops" },
   { label: "SIEM", path: "/siem" },
