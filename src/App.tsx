@@ -31,6 +31,7 @@ import CybersecurityLabs from "./pages/CybersecurityLabs";
 import IncidentResponseTraining from "./pages/IncidentResponseTraining";
 import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
+import CybersecurityRoadmap from "./pages/CybersecurityRoadmap";
 import WhyShadowXLab from "./pages/WhyShadowXLab";
 import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
 import InterviewEcology from "./pages/InterviewEcology";
@@ -130,6 +131,8 @@ const App = () => (
                 <Route path="/cybersecurity-labs" element={<CybersecurityLabs />} />
                 <Route path="/incident-response-training" element={<IncidentResponseTraining />} />
                 <Route path="/grc-compliance-training" element={<GRCComplianceTraining />} />
+                <Route path="/roadmap" element={<CybersecurityRoadmap />} />
+                <Route path="/cybersecurity-roadmap" element={<CybersecurityRoadmap />} />
                 <Route path="/cybersecurity-career-roadmap" element={<CybersecurityCareerRoadmap />} />
                 <Route path="/why-shadowxlab" element={<WhyShadowXLab />} />
                 <Route path="/soc-curriculum" element={<SOCCurriculumViewer />} />
