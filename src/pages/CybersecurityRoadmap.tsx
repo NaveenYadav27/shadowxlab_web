@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { roadmapMonths, roadmapStats, roadmapLadder, RoadmapMonthKey } from "@/data/roadmapCurriculum";
+import { LESSON_HTML } from "@/data/lessonRegistry";
 import { FlaskConical, Wrench, UserCheck, ArrowRight } from "lucide-react";
 
 const accentMap: Record<RoadmapMonthKey, { text: string; bg: string; border: string; dot: string; ring: string }> = {
@@ -138,7 +139,16 @@ const CybersecurityRoadmap = () => {
                                   <UserCheck className="w-3 h-3" />
                                   {c.role}
                                 </span>
-                                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                {LESSON_HTML[c.code] ? (
+                                  <Link
+                                    to={`/lesson/${c.code}`}
+                                    className={cn("font-mono text-[11px] flex items-center gap-1 hover:underline", a.text)}
+                                  >
+                                    Open lesson <ArrowRight className="w-3.5 h-3.5" />
+                                  </Link>
+                                ) : (
+                                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                )}
                               </div>
                             </div>
                           ))}
