@@ -138,7 +138,16 @@ const CybersecurityRoadmap = () => {
                                   <UserCheck className="w-3 h-3" />
                                   {c.role}
                                 </span>
-                                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                {LESSON_HTML[c.code] ? (
+                                  <Link
+                                    to={`/lesson/${c.code}`}
+                                    className={cn("font-mono text-[11px] flex items-center gap-1 hover:underline", a.text)}
+                                  >
+                                    Open lesson <ArrowRight className="w-3.5 h-3.5" />
+                                  </Link>
+                                ) : (
+                                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                )}
                               </div>
                             </div>
                           ))}
