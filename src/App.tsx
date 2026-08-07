@@ -134,6 +134,7 @@ const App = () => (
                 <Route path="/roadmap" element={<CybersecurityRoadmap />} />
                 <Route path="/cybersecurity-roadmap" element={<CybersecurityRoadmap />} />
                 <Route path="/cybersecurity-career-roadmap" element={<CybersecurityCareerRoadmap />} />
+                <Route path="/lesson/:code" element={<LessonViewer />} />
                 <Route path="/why-shadowxlab" element={<WhyShadowXLab />} />
                 <Route path="/soc-curriculum" element={<SOCCurriculumViewer />} />
                 <Route path="/interview-ecology" element={<InterviewEcology />} />
