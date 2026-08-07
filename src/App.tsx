@@ -32,6 +32,7 @@ import IncidentResponseTraining from "./pages/IncidentResponseTraining";
 import GRCComplianceTraining from "./pages/GRCComplianceTraining";
 import CybersecurityCareerRoadmap from "./pages/CybersecurityCareerRoadmap";
 import CybersecurityRoadmap from "./pages/CybersecurityRoadmap";
+import LessonViewer from "./pages/LessonViewer";
 import WhyShadowXLab from "./pages/WhyShadowXLab";
 import SOCCurriculumViewer from "./pages/SOCCurriculumViewer";
 import InterviewEcology from "./pages/InterviewEcology";
