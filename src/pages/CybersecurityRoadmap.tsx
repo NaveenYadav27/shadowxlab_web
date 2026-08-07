@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { roadmapMonths, roadmapStats, roadmapLadder, RoadmapMonthKey } from "@/data/roadmapCurriculum";
+import { LESSON_HTML } from "@/data/lessonRegistry";
 import { FlaskConical, Wrench, UserCheck, ArrowRight } from "lucide-react";
 
 const accentMap: Record<RoadmapMonthKey, { text: string; bg: string; border: string; dot: string; ring: string }> = {
