@@ -145,7 +145,7 @@ export default function LessonViewer() {
     );
   }
 
-  const sections = Object.keys(LESSON_SECTION_LABELS);
+  const sections = getLessonSections(lesson.code);
   const remainingMin = Math.max(
     0,
     Math.round(((100 - state.percent) / 100) * (lesson.estimatedMinutes ?? 60)),
