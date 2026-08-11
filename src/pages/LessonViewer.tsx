@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePersistentCourseState } from "@/hooks/usePersistentCourseState";
-import { getLesson, getLessonNeighbours, LESSON_SECTION_LABELS } from "@/data/lessonRegistry";
+import { getLesson, getLessonNeighbours, getLessonSections, LESSON_SECTION_LABELS } from "@/data/lessonRegistry";
 
 interface LessonProgressState {
   percent: number;
