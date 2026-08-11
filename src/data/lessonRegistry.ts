@@ -21,6 +21,7 @@ export interface LessonEntry {
 /** Codes that have a fully authored standalone HTML lesson. */
 export const LESSON_HTML: Record<string, { path: string; minutes: number }> = {
   C01: { path: "/lessons/c01-cybersecurity-fundamentals.html", minutes: 90 },
+  C02: { path: "/lessons/c02-networking-fundamentals.html", minutes: 90 },
 };
 
 export const lessonOrder: LessonEntry[] = roadmapMonths.flatMap((m) =>
@@ -53,10 +54,22 @@ export const getLessonNeighbours = (code?: string) => {
 export const LESSON_SECTION_LABELS: Record<string, string> = {
   timeline: "Class Timeline",
   cia: "CIA Triad",
+  osi: "OSI & TCP/IP",
   threats: "Threat Landscape",
   casestudy: "Breach Case Study",
   mitre: "MITRE ATT&CK",
   cve: "CVE / CVSS",
+  ports: "Ports & Protocols",
+  subnet: "Subnetting",
   labs: "Hands-On Labs",
   quiz: "Knowledge Check",
 };
+
+/** Ordered section ids per lesson (matches the standalone HTML bridge). */
+export const LESSON_SECTIONS: Record<string, string[]> = {
+  C01: ["timeline", "cia", "threats", "casestudy", "mitre", "cve", "labs", "quiz"],
+  C02: ["timeline", "osi", "threats", "casestudy", "ports", "subnet", "labs", "quiz"],
+};
+
+export const getLessonSections = (code?: string) =>
+  LESSON_SECTIONS[(code || "").toUpperCase()] ?? Object.keys(LESSON_SECTION_LABELS);

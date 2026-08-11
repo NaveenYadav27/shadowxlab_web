@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePersistentCourseState } from "@/hooks/usePersistentCourseState";
-import { getLesson, getLessonNeighbours, LESSON_SECTION_LABELS } from "@/data/lessonRegistry";
+import { getLesson, getLessonNeighbours, getLessonSections, LESSON_SECTION_LABELS } from "@/data/lessonRegistry";
 
 interface LessonProgressState {
   percent: number;
@@ -145,7 +145,7 @@ export default function LessonViewer() {
     );
   }
 
-  const sections = Object.keys(LESSON_SECTION_LABELS);
+  const sections = getLessonSections(lesson.code);
   const remainingMin = Math.max(
     0,
     Math.round(((100 - state.percent) / 100) * (lesson.estimatedMinutes ?? 60)),

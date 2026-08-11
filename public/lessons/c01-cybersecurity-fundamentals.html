@@ -1,38 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>(function(){try{var t=localStorage.getItem('gc-theme');var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',t||(d?'dark':'light'))}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Module 1 — Cybersecurity Fundamentals & Threat Landscape</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg-deep:#060a13;--bg:#0a0e17;--bg-card:#0f1520;--bg-card-hover:#141c2a;
-  --bg-deep-alt:#0c1019;--border:#1a2435;--border-glow:#00e5c733;
-  --accent:#00e5c7;--accent-dim:#00e5c718;--accent-mid:#00e5c744;
-  --danger:#ff4d6a;--danger-dim:#ff4d6a14;--danger-mid:#ff4d6a33;
-  --warning:#ffb347;--warning-dim:#ffb34714;--warning-mid:#ffb34733;
-  --info:#5b8def;--info-dim:#5b8def14;--info-mid:#5b8def33;
-  --purple:#a78bfa;--purple-dim:#a78bfa14;--purple-mid:#a78bfa33;
-  --green:#34d399;--green-dim:#34d39914;
-  --text:#e8ecf4;--text-muted:#6b7a90;--text-dim:#3d4d63;
-  --mono:'JetBrains Mono',monospace;--sans:'Outfit',sans-serif;
+  --bg-deep:#f6f7f9;--bg:#ffffff;--bg-card:#ffffff;--bg-card-hover:#fdf4f3;
+  --bg-deep-alt:#f1f2f5;--border:#e3e6ea;--border-glow:#e31e2433;
+  --accent:#e31e24;--accent-dim:#e31e2412;--accent-mid:#e31e2440;
+  --danger:#dc2626;--danger-dim:#dc262614;--danger-mid:#dc262633;
+  --warning:#d97706;--warning-dim:#d9770614;--warning-mid:#d9770633;
+  --info:#2f6fed;--info-dim:#2f6fed14;--info-mid:#2f6fed33;
+  --purple:#7c3aed;--purple-dim:#7c3aed14;--purple-mid:#7c3aed33;
+  --green:#059669;--green-dim:#05966914;
+  --text:#1c2b3a;--text-muted:#5b6b7a;--text-dim:#93a1ae;
+  --mono:'JetBrains Mono',monospace;--sans:'Poppins',sans-serif;
   --radius:12px;--radius-sm:8px;
   --max-w:1260px;--gutter:32px;--nav-h:54px;
 }
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h)+20px);scrollbar-width:thin;scrollbar-color:var(--accent-mid) var(--bg-deep)}
+html[data-theme="dark"]{
+  --bg-deep:#0b0d12;--bg:#0b0d12;--bg-card:#12151c;--bg-card-hover:#1a1214;
+  --bg-deep-alt:#0e1117;--border:#242832;--border-glow:#ff3b3033;
+  --accent:#ff3b30;--accent-dim:#ff3b3018;--accent-mid:#ff3b3044;
+  --danger:#ff5c5c;--danger-dim:#ff5c5c14;--danger-mid:#ff5c5c33;
+  --warning:#ffb347;--warning-dim:#ffb34714;--warning-mid:#ffb34733;
+  --info:#5b9bff;--info-dim:#5b9bff14;--info-mid:#5b9bff33;
+  --purple:#a78bfa;--purple-dim:#a78bfa14;--purple-mid:#a78bfa33;
+  --green:#34d399;--green-dim:#34d39914;
+  --text:#e8ecf4;--text-muted:#8b96a8;--text-dim:#3d4d63;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h)+20px);scrollbar-width:thin;scrollbar-color:var(--accent-mid) var(--bg-deep);transition:background .2s}
+body{transition:background .2s,color .2s}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg-deep)}::-webkit-scrollbar-thumb{background:var(--accent-mid);border-radius:3px}
 body{font-family:var(--sans);background:var(--bg-deep);color:var(--text);line-height:1.65}
-body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 800px 600px at 10% 20%,#00e5c706 0%,transparent 70%),radial-gradient(ellipse 600px 800px at 90% 80%,#5b8def05 0%,transparent 70%)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 900px 700px at -5% -10%,#ff6f6133 0%,#ff6f6118 30%,transparent 65%),radial-gradient(ellipse 500px 500px at 100% 100%,#e31e2408 0%,transparent 70%)}
+html[data-theme="dark"] body::before{background:radial-gradient(ellipse 900px 700px at -5% -10%,#ff3b3022 0%,transparent 65%),radial-gradient(ellipse 500px 500px at 100% 100%,#ff3b300c 0%,transparent 70%)}
 .noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .container{width:100%;max-width:var(--max-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);position:relative;z-index:2}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
 /* ═══ NAV ═══ */
-.nav{position:sticky;top:0;z-index:100;background:rgba(6,10,19,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .nav{background:rgba(11,13,18,.88)}
 .nav-inner{width:100%;max-width:var(--max-w);margin:0 auto;padding:0 var(--gutter);display:flex;align-items:center;height:var(--nav-h);gap:20px}
 .nav-logo{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);white-space:nowrap;flex-shrink:0;letter-spacing:.03em}
 .nav-links{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}.nav-links::-webkit-scrollbar{display:none}
@@ -67,7 +82,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 
 /* ═══ CARD ═══ */
 .card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .3s,box-shadow .3s}
-.card:hover{border-color:var(--border-glow);box-shadow:0 0 40px #00e5c706}
+.card:hover{border-color:var(--border-glow);box-shadow:0 0 40px #e31e2410}
 .card-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card-h .icon{width:32px;height:32px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .card-h .icon svg{width:16px;height:16px}
@@ -189,7 +204,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 /* ═══ MITRE ═══ */
 .mitre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mitre-tac{background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:center;transition:all .3s;position:relative;overflow:hidden}
-.mitre-tac:hover{border-color:var(--danger);transform:translateY(-2px);box-shadow:0 4px 14px #ff4d6a12}
+.mitre-tac:hover{border-color:var(--danger);transform:translateY(-2px);box-shadow:0 4px 14px #dc262620}
 .mitre-tac::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--danger);opacity:0;transition:opacity .3s}
 .mitre-tac:hover::after{opacity:1}
 .mitre-tac .mt-n{font-family:var(--mono);font-size:8px;color:var(--text-dim);margin-bottom:1px}
@@ -201,11 +216,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .mr{display:flex;gap:6px;align-items:center;margin-bottom:4px}
 .mr .mr-l{font-family:var(--mono);font-size:8px;color:var(--text-muted);width:72px;flex-shrink:0;text-align:right}
 .mr .mr-b{height:4px;border-radius:2px}
-.mr-b.rb1{background:linear-gradient(90deg,var(--danger),#ff4d6a66)}
-.mr-b.rb2{background:linear-gradient(90deg,var(--warning),#ffb34766)}
-.mr-b.rb3{background:linear-gradient(90deg,var(--info),#5b8def66)}
-.mr-b.rb4{background:linear-gradient(90deg,var(--purple),#a78bfa66)}
-.mr-b.rb5{background:linear-gradient(90deg,var(--accent),#00e5c766)}
+.mr-b.rb1{background:linear-gradient(90deg,var(--danger),#dc262666)}
+.mr-b.rb2{background:linear-gradient(90deg,var(--warning),#d9770666)}
+.mr-b.rb3{background:linear-gradient(90deg,var(--info),#2f6fed66)}
+.mr-b.rb4{background:linear-gradient(90deg,var(--purple),#7c3aed66)}
+.mr-b.rb5{background:linear-gradient(90deg,var(--accent),#e31e2466)}
 
 /* ═══ CVE ═══ */
 .cve-demo{background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
@@ -254,10 +269,10 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .quiz-opt.correct .qo-l{border-color:var(--green);background:var(--green);color:var(--bg-deep)}
 .quiz-opt.wrong .qo-l{border-color:var(--danger);background:var(--danger);color:#fff}
 .quiz-submit{margin-top:12px;padding:9px 22px;background:var(--accent);color:var(--bg-deep);border:none;border-radius:var(--radius-sm);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
-.quiz-submit:hover{background:#00ffdb;box-shadow:0 0 16px var(--accent-dim)}
+.quiz-submit:hover{background:#ff3b30;box-shadow:0 0 16px var(--accent-dim)}
 .quiz-submit:disabled{opacity:.4;cursor:not-allowed}
 .quiz-fb{margin-top:8px;padding:9px 12px;border-radius:var(--radius-sm);font-size:11px;display:none}
-.quiz-fb.show{display:block}.quiz-fb.fb-ok{background:var(--accent-dim);border:1px solid var(--accent-mid);color:var(--accent)}.quiz-fb.fb-no{background:var(--danger-dim);border:1px solid var(--danger-mid);color:var(--danger)}
+.quiz-fb.show{display:block}.quiz-fb.fb-ok{background:var(--green-dim);border:1px solid var(--green);color:var(--green)}.quiz-fb.fb-no{background:var(--danger-dim);border:1px solid var(--danger-mid);color:var(--danger)}
 
 /* ═══ SIDEBAR ═══ */
 .sidebar{display:flex;flex-direction:column;gap:16px;position:sticky;top:calc(var(--nav-h)+12px)}
@@ -268,8 +283,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .rm-text h4{font-size:11px;font-weight:600;margin-bottom:1px}.rm-text p{font-size:10px;color:var(--text-muted)}
 .td-bar{display:flex;height:32px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-bottom:10px}
 .td-seg{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;font-weight:600}
-.td-seg.s-th{background:#5b8def20;color:var(--info);flex:55}.td-seg.s-cs{background:#ffb34720;color:var(--warning);flex:15}
-.td-seg.s-td{background:#00e5c720;color:var(--accent);flex:15}.td-seg.s-qz{background:#a78bfa20;color:var(--purple);flex:5}
+.td-seg.s-th{background:#2f6fed20;color:var(--info);flex:55}.td-seg.s-cs{background:#d9770620;color:var(--warning);flex:15}
+.td-seg.s-td{background:#e31e2420;color:var(--accent);flex:15}.td-seg.s-qz{background:#7c3aed20;color:var(--purple);flex:5}
 .td-legend{display:flex;flex-wrap:wrap;gap:8px}.td-leg{display:flex;align-items:center;gap:5px;font-size:10px}
 .td-leg .dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}.td-leg .tdur{font-family:var(--mono);font-size:9px;color:var(--text-muted)}
 .out-item{display:flex;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}.out-item:last-child{border:none}
@@ -287,37 +302,97 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 @media(max-width:1024px){.main-grid{grid-template-columns:1fr;gap:20px}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;order:-1}.sidebar .card:first-child{grid-column:1/-1}}
 @media(max-width:768px){:root{--gutter:16px}.sidebar{grid-template-columns:1fr}.mitre-grid{grid-template-columns:repeat(2,1fr)}.concept-grid{grid-template-columns:1fr 1fr}.case-dets{grid-template-columns:1fr}.def-grid{grid-template-columns:1fr}.cvss-score{flex-direction:column;align-items:flex-start}}
 @media(max-width:520px){.mitre-grid{grid-template-columns:1fr 1fr}.concept-grid{grid-template-columns:1fr}.prac-grid{grid-template-columns:1fr}.threat-grid{grid-template-columns:1fr 1fr}.hero h1{font-size:1.4rem}.tl-head{grid-template-columns:72px 1fr}.nav-link{font-size:10px;padding:5px 8px}}
+
+/* ═══ SHADOWXLAB BRAND CHROME ═══ */
+.gc-logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.gc-logo-img{height:28px;width:auto;display:block}
+.gc-logo-mark{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;font-family:var(--sans);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gc-logo-word{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--text);letter-spacing:-.01em;white-space:nowrap}
+.gc-logo-word span{color:var(--accent)}
+.gc-logo-tag{display:none;font-family:var(--sans);font-size:9px;color:var(--text-muted);letter-spacing:.02em;white-space:nowrap;margin-left:2px}
+@media (min-width:860px){.gc-logo-tag{display:inline}}
+
+.hero{overflow:hidden}
+.hero-watermark{position:absolute;top:10%;right:-4%;width:520px;max-width:60%;pointer-events:none;opacity:.05;transform:rotate(-8deg);z-index:0;user-select:none}
+.hero-watermark .wm-word{font-family:var(--sans);font-weight:800;font-size:64px;color:var(--text);white-space:nowrap}
+.hero-watermark .wm-word span{color:var(--accent)}
+.hero-watermark .wm-tag{font-family:var(--sans);font-size:16px;color:var(--text);margin-top:2px}
+.hero .container{position:relative;z-index:1}
+
+.gc-footer a{display:inline-block;margin-top:10px;font-family:var(--sans);font-weight:600;font-size:14px;color:var(--accent)}
+.gc-footer a:hover{color:#c8261d}
+
+.theme-toggle{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);cursor:pointer;flex-shrink:0;transition:border-color .2s,color .2s,transform .2s}
+.theme-toggle:hover{border-color:var(--accent-mid);color:var(--accent);transform:rotate(15deg)}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-toggle svg{width:16px;height:16px}
+.theme-toggle .icon-moon{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+
+/* ═══ ENRICHMENT INTERACTIONS ═══ */
+.cia-node,.concept-card,.threat-item,.mitre-tac,.prac-card{cursor:pointer}
+.cia-node.active{transform:scale(1.12);box-shadow:0 0 0 3px var(--accent-mid)}
+.concept-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-mid)}
+.concept-card.dim{opacity:.4}
+.threat-item.active{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger-mid)}
+.mitre-tac.active{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger-mid)}
+.cia-detail,.threat-detail,.mitre-detail{margin-top:14px;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;font-size:12px;color:var(--text-muted);line-height:1.65}
+.cia-detail strong,.threat-detail strong,.mitre-detail strong{color:var(--text)}
+.cia-detail .hint,.threat-detail .hint,.mitre-detail .hint{color:var(--text-dim);font-style:italic}
+.mr{transition:background .25s,border-radius .25s}
+.mr.match{background:var(--danger-dim);border-radius:4px}
+.mr.match .mr-l{color:var(--danger);font-weight:700}
+.cia-node:focus-visible,.concept-card:focus-visible,.threat-item:focus-visible,.mitre-tac:focus-visible,.prac-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Quiz — category tabs + summary */
+.quiz-cat-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.quiz-cat-tab{display:flex;align-items:center;gap:8px;background:var(--bg-deep);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 14px;font-family:inherit;font-size:12.5px;color:var(--text-muted);cursor:pointer}
+.quiz-cat-tab .qct-icon{font-size:14px}
+.quiz-cat-tab .qct-label{color:var(--text);font-weight:600}
+.quiz-cat-tab .qct-badge{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text-dim);background:var(--bg-deep-alt);border:1px solid var(--border);border-radius:999px;padding:2px 7px}
+.quiz-cat-tab.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-mid)}
+.quiz-cat-tab.done .qct-badge{color:var(--green);border-color:var(--green-dim)}
+.quiz-cat-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.quiz-summary{margin-top:20px;padding-top:18px;border-top:1px solid var(--border)}
+.qs-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.qs-title{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em}
+.qs-score{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--text)}
+.qs-bar-track{height:6px;background:var(--bg-deep);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.qs-bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .35s}
+.qs-breakdown{display:flex;flex-wrap:wrap;gap:8px}
+.qs-chip{font-size:11.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted);background:var(--bg-deep)}
+.qs-chip.good{color:var(--green);border-color:var(--green-dim)}
+.qs-chip.mid{color:var(--warning);border-color:var(--warning-dim)}
+.qs-chip.low{color:var(--danger);border-color:var(--danger-mid)}
+.qs-chip.pending{opacity:.55}
 </style>
 </head>
-<body>
+<body data-lesson-code="C01">
 <div class="noise"></div>
 
 <!-- NAV -->
 <nav class="nav"><div class="nav-inner">
-  <span class="nav-logo">SEC://MOD-01</span>
-  <div class="nav-links" id="navLinks">
-    <a href="#roadmap" class="nav-link active" data-s="roadmap">Roadmap</a>
-    <a href="#timeline" class="nav-link" data-s="timeline">Timeline</a>
-    <a href="#cia" class="nav-link" data-s="cia">CIA Triad</a>
-    <a href="#threats" class="nav-link" data-s="threats">Threats</a>
-    <a href="#casestudy" class="nav-link" data-s="casestudy">Case Study</a>
-    <a href="#mitre" class="nav-link" data-s="mitre">MITRE</a>
-    <a href="#cve" class="nav-link" data-s="cve">CVE/CVSS</a>
-    <a href="#labs" class="nav-link" data-s="labs">Labs</a>
-    <a href="#quiz" class="nav-link" data-s="quiz">Quiz</a>
-  </div>
+  <span class="gc-logo"><img class="gc-logo-img" src="/lessons/shadowxlab-logo.png" alt="ShadowXLab" style="height:34px;width:auto;display:block"/></span>
+  <div style="flex:1"></div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
   <div class="nav-progress"><span class="np-label" id="npLabel">0%</span><div class="np-bar"><div class="np-fill" id="npFill"></div></div></div>
 </div></nav>
 
 <!-- HERO -->
-<section class="hero"><div class="container">
+<section class="hero">
+  <div class="hero-watermark" aria-hidden="true"><div class="wm-word">Shadow<span>XLab</span></div><div class="wm-tag">Empower · Illuminate · Uphold</div></div>
+  <div class="container">
   <div class="hero-badge"><span class="dot"></span>MODULE 01 — CLASS 01</div>
   <h1>Cybersecurity Fundamentals<br><span class="dim">&</span> <span class="accent">Threat Landscape</span></h1>
   <p class="hero-sub">Introduction to Cybersecurity &amp; Security Fundamentals — your first step into defending the digital world.</p>
   <div class="hero-meta">
     <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Duration: <strong>90 min</strong></span></div>
     <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>9 Topics + 4 Practicals</span></div>
-    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg><span>4 Integrated Labs</span></div>
+    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg><span>6 Integrated Labs</span></div>
   </div>
 </div></section>
 
@@ -849,19 +924,21 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <h2>The CIA Triad</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">FOUNDATIONAL</span>
 </div>
 <div class="card-b">
+  <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Click a pillar — or its card below — to see it applied to a real GFS scenario.</p>
   <div class="cia-visual">
     <div class="cia-tri">
       <div class="cia-lines"><svg viewBox="0 0 180 160"><line x1="90" y1="28" x2="28" y2="132"/><line x1="90" y1="28" x2="152" y2="132"/><line x1="28" y1="132" x2="152" y2="132"/></svg></div>
-      <div class="cia-node cia-c"><span>C</span><small>Confidentiality</small></div>
-      <div class="cia-node cia-i"><span>I</span><small>Integrity</small></div>
-      <div class="cia-node cia-a"><span>A</span><small>Availability</small></div>
+      <div class="cia-node cia-c" data-key="c" onclick="ciaSelect(this)" tabindex="0" role="button" aria-pressed="false"><span>C</span><small>Confidentiality</small></div>
+      <div class="cia-node cia-i" data-key="i" onclick="ciaSelect(this)" tabindex="0" role="button" aria-pressed="false"><span>I</span><small>Integrity</small></div>
+      <div class="cia-node cia-a" data-key="a" onclick="ciaSelect(this)" tabindex="0" role="button" aria-pressed="false"><span>A</span><small>Availability</small></div>
     </div>
   </div>
   <div class="concept-grid">
-    <div class="concept-card"><div class="cc-icon" style="background:var(--info-dim);color:var(--info)">🛡️</div><h5>Confidentiality</h5><p>Data accessible only to authorized parties. Enforced via encryption, access controls, classification.</p></div>
-    <div class="concept-card"><div class="cc-icon" style="background:var(--warning-dim);color:var(--warning)">✅</div><h5>Integrity</h5><p>Accuracy and consistency of data throughout its lifecycle. Enforced via hashing, signatures, version control.</p></div>
-    <div class="concept-card"><div class="cc-icon" style="background:var(--danger-dim);color:var(--danger)">⚡</div><h5>Availability</h5><p>Systems and data accessible when needed. Enforced via redundancy, load balancing, DR plans.</p></div>
+    <div class="concept-card" data-key="c" onclick="ciaSelect(this)" tabindex="0" role="button"><div class="cc-icon" style="background:var(--info-dim);color:var(--info)">🛡️</div><h5>Confidentiality</h5><p>Data accessible only to authorized parties. Enforced via encryption, access controls, classification.</p></div>
+    <div class="concept-card" data-key="i" onclick="ciaSelect(this)" tabindex="0" role="button"><div class="cc-icon" style="background:var(--warning-dim);color:var(--warning)">✅</div><h5>Integrity</h5><p>Accuracy and consistency of data throughout its lifecycle. Enforced via hashing, signatures, version control.</p></div>
+    <div class="concept-card" data-key="a" onclick="ciaSelect(this)" tabindex="0" role="button"><div class="cc-icon" style="background:var(--danger-dim);color:var(--danger)">⚡</div><h5>Availability</h5><p>Systems and data accessible when needed. Enforced via redundancy, load balancing, DR plans.</p></div>
   </div>
+  <div class="cia-detail" id="ciaDetail"><p class="hint">Select Confidentiality, Integrity, or Availability above to see it applied to a GFS online-banking scenario.</p></div>
 </div></div>
 
 <!-- ══════ THREATS ══════ -->
@@ -872,15 +949,17 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <h2>Threat Categories</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">7 TYPES</span>
 </div>
 <div class="card-b">
+  <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Click any threat category for a real example and its primary defense.</p>
   <div class="threat-grid">
-    <div class="threat-item"><div class="ti-e">🦠</div><h5>Malware</h5><p>Viruses, worms, trojans, rootkits, spyware.</p><span class="ti-s s-crit">CRITICAL</span></div>
-    <div class="threat-item"><div class="ti-e">🎣</div><h5>Phishing</h5><p>Social engineering via deceptive emails & sites.</p><span class="ti-s s-high">HIGH</span></div>
-    <div class="threat-item"><div class="ti-e">🔒</div><h5>Ransomware</h5><p>Encrypts data, demands payment. RaaS lowers barrier.</p><span class="ti-s s-crit">CRITICAL</span></div>
-    <div class="threat-item"><div class="ti-e">👤</div><h5>Insider Threats</h5><p>Malicious/negligent employees with access.</p><span class="ti-s s-high">HIGH</span></div>
-    <div class="threat-item"><div class="ti-e">🎯</div><h5>APTs</h5><p>Long-term targeted campaigns by well-funded actors.</p><span class="ti-s s-crit">CRITICAL</span></div>
-    <div class="threat-item"><div class="ti-e">☁️</div><h5>Cloud Attacks</h5><p>Misconfigs, API exploits, identity attacks.</p><span class="ti-s s-high">HIGH</span></div>
-    <div class="threat-item"><div class="ti-e">🔗</div><h5>Supply Chain</h5><p>Compromising vendors to infiltrate targets.</p><span class="ti-s s-crit">CRITICAL</span></div>
+    <div class="threat-item" data-key="malware" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">🦠</div><h5>Malware</h5><p>Viruses, worms, trojans, rootkits, spyware.</p><span class="ti-s s-crit">CRITICAL</span></div>
+    <div class="threat-item" data-key="phishing" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">🎣</div><h5>Phishing</h5><p>Social engineering via deceptive emails & sites.</p><span class="ti-s s-high">HIGH</span></div>
+    <div class="threat-item" data-key="ransomware" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">🔒</div><h5>Ransomware</h5><p>Encrypts data, demands payment. RaaS lowers barrier.</p><span class="ti-s s-crit">CRITICAL</span></div>
+    <div class="threat-item" data-key="insider" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">👤</div><h5>Insider Threats</h5><p>Malicious/negligent employees with access.</p><span class="ti-s s-high">HIGH</span></div>
+    <div class="threat-item" data-key="apt" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">🎯</div><h5>APTs</h5><p>Long-term targeted campaigns by well-funded actors.</p><span class="ti-s s-crit">CRITICAL</span></div>
+    <div class="threat-item" data-key="cloud" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">☁️</div><h5>Cloud Attacks</h5><p>Misconfigs, API exploits, identity attacks.</p><span class="ti-s s-high">HIGH</span></div>
+    <div class="threat-item" data-key="supplychain" onclick="threatSelect(this)" tabindex="0" role="button"><div class="ti-e">🔗</div><h5>Supply Chain</h5><p>Compromising vendors to infiltrate targets.</p><span class="ti-s s-crit">CRITICAL</span></div>
   </div>
+  <div class="threat-detail" id="threatDetail"><p class="hint">Click a category above to see a real breach example and how to defend against it.</p></div>
 </div></div>
 
 <!-- ══════ CASE STUDY ══════ -->
@@ -938,28 +1017,29 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <div class="card-b">
   <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">The ATT&CK framework catalogs <strong style="color:var(--text)">Tactics</strong> (goals), <strong style="color:var(--text)">Techniques</strong> (how), and <strong style="color:var(--text)">Procedures</strong> (specific implementations).</p>
   <div class="mitre-grid">
-    <div class="mitre-tac"><div class="mt-n">TA0043</div><div class="mt-name">Reconnaissance</div><div class="mt-d">Gather target info</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0042</div><div class="mt-name">Resource Dev</div><div class="mt-d">Establish infra</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0001</div><div class="mt-name">Initial Access</div><div class="mt-d">Gain foothold</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0002</div><div class="mt-name">Execution</div><div class="mt-d">Run malicious code</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0003</div><div class="mt-name">Persistence</div><div class="mt-d">Maintain access</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0004</div><div class="mt-name">Priv Escalation</div><div class="mt-d">Higher privileges</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0005</div><div class="mt-name">Defense Evasion</div><div class="mt-d">Avoid detection</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0006</div><div class="mt-name">Cred Access</div><div class="mt-d">Steal creds</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0007</div><div class="mt-name">Discovery</div><div class="mt-d">Explore env</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0008</div><div class="mt-name">Lateral Move</div><div class="mt-d">Move through net</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0009</div><div class="mt-name">Collection</div><div class="mt-d">Gather data</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0011</div><div class="mt-name">C2</div><div class="mt-d">Command & Control</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0010</div><div class="mt-name">Exfiltration</div><div class="mt-d">Steal data out</div></div>
-    <div class="mitre-tac"><div class="mt-n">TA0040</div><div class="mt-name">Impact</div><div class="mt-d">Disrupt ops</div></div>
+    <div class="mitre-tac" data-key="TA0043" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0043</div><div class="mt-name">Reconnaissance</div><div class="mt-d">Gather target info</div></div>
+    <div class="mitre-tac" data-key="TA0042" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0042</div><div class="mt-name">Resource Dev</div><div class="mt-d">Establish infra</div></div>
+    <div class="mitre-tac" data-key="TA0001" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0001</div><div class="mt-name">Initial Access</div><div class="mt-d">Gain foothold</div></div>
+    <div class="mitre-tac" data-key="TA0002" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0002</div><div class="mt-name">Execution</div><div class="mt-d">Run malicious code</div></div>
+    <div class="mitre-tac" data-key="TA0003" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0003</div><div class="mt-name">Persistence</div><div class="mt-d">Maintain access</div></div>
+    <div class="mitre-tac" data-key="TA0004" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0004</div><div class="mt-name">Priv Escalation</div><div class="mt-d">Higher privileges</div></div>
+    <div class="mitre-tac" data-key="TA0005" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0005</div><div class="mt-name">Defense Evasion</div><div class="mt-d">Avoid detection</div></div>
+    <div class="mitre-tac" data-key="TA0006" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0006</div><div class="mt-name">Cred Access</div><div class="mt-d">Steal creds</div></div>
+    <div class="mitre-tac" data-key="TA0007" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0007</div><div class="mt-name">Discovery</div><div class="mt-d">Explore env</div></div>
+    <div class="mitre-tac" data-key="TA0008" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0008</div><div class="mt-name">Lateral Move</div><div class="mt-d">Move through net</div></div>
+    <div class="mitre-tac" data-key="TA0009" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0009</div><div class="mt-name">Collection</div><div class="mt-d">Gather data</div></div>
+    <div class="mitre-tac" data-key="TA0011" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0011</div><div class="mt-name">C2</div><div class="mt-d">Command & Control</div></div>
+    <div class="mitre-tac" data-key="TA0010" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0010</div><div class="mt-name">Exfiltration</div><div class="mt-d">Steal data out</div></div>
+    <div class="mitre-tac" data-key="TA0040" onclick="mitreSelect(this)" tabindex="0" role="button"><div class="mt-n">TA0040</div><div class="mt-name">Impact</div><div class="mt-d">Disrupt ops</div></div>
   </div>
+  <div class="mitre-detail" id="mitreDetail"><p class="hint">Click any tactic above for its definition, an example technique, and whether it appeared in the Equifax breach.</p></div>
   <div class="mitre-map">
     <h5><span class="live-dot"></span> Equifax Breach — ATT&CK Mapping</h5>
-    <div class="mr"><span class="mr-l">Initial Access</span><div class="mr-b rb1" style="width:85%"></div></div>
-    <div class="mr"><span class="mr-l">Execution</span><div class="mr-b rb2" style="width:70%"></div></div>
-    <div class="mr"><span class="mr-l">Persistence</span><div class="mr-b rb3" style="width:60%"></div></div>
-    <div class="mr"><span class="mr-l">Lateral Move</span><div class="mr-b rb4" style="width:75%"></div></div>
-    <div class="mr"><span class="mr-l">Collection</span><div class="mr-b rb5" style="width:90%"></div></div>
+    <div class="mr" data-tac="TA0001"><span class="mr-l">Initial Access</span><div class="mr-b rb1" style="width:85%"></div></div>
+    <div class="mr" data-tac="TA0002"><span class="mr-l">Execution</span><div class="mr-b rb2" style="width:70%"></div></div>
+    <div class="mr" data-tac="TA0003"><span class="mr-l">Persistence</span><div class="mr-b rb3" style="width:60%"></div></div>
+    <div class="mr" data-tac="TA0008"><span class="mr-l">Lateral Move</span><div class="mr-b rb4" style="width:75%"></div></div>
+    <div class="mr" data-tac="TA0009"><span class="mr-l">Collection</span><div class="mr-b rb5" style="width:90%"></div></div>
   </div>
 </div></div>
 
@@ -1000,11 +1080,12 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <h2>Hands-On Labs</h2>
 </div>
 <div class="card-b">
+  <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Click any activity to jump straight to it.</p>
   <div class="prac-grid">
-    <div class="prac-card"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><h4>CIA Triad Exercise</h4><p>Identify which CIA principle is compromised in real-world scenarios.</p><div class="p-time">5 min</div></div>
-    <div class="prac-card"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h4>Breach Analysis</h4><p>Map a real cyberattack to the CIA Triad and classify impacts.</p><div class="p-time">10 min</div></div>
-    <div class="prac-card"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><h4>MITRE ATT&CK Demo</h4><p>Identify attacker tactics used in the case study breach.</p><div class="p-time">5 min</div></div>
-    <div class="prac-card"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h4>NVD / CVE Demo</h4><p>Search a CVE and interpret its CVSS score.</p><div class="p-time">5 min</div></div>
+    <div class="prac-card" onclick="jumpTo('lab:cia-match')" tabindex="0" role="button"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><h4>CIA Triad Exercise</h4><p>Identify which CIA principle is compromised in real-world scenarios.</p><div class="p-time">5 min</div></div>
+    <div class="prac-card" onclick="jumpTo('casestudy')" tabindex="0" role="button"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><h4>Breach Analysis</h4><p>Map a real cyberattack to the CIA Triad and classify impacts.</p><div class="p-time">10 min</div></div>
+    <div class="prac-card" onclick="jumpTo('mitre')" tabindex="0" role="button"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><h4>MITRE ATT&CK Demo</h4><p>Identify attacker tactics used in the case study breach.</p><div class="p-time">5 min</div></div>
+    <div class="prac-card" onclick="jumpTo('cve')" tabindex="0" role="button"><div class="p-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h4>NVD / CVE Demo</h4><p>Search a CVE and interpret its CVSS score.</p><div class="p-time">5 min</div></div>
   </div>
 </div></div>
 
@@ -1068,13 +1149,13 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="lab-b">
       <p class="lab-task">Review the email below and select every indicator that marks it as a phishing attempt.</p>
       <div class="mail">
-        <div class="mail-row">From: <b>IT-Helpdesk &lt;it-helpdesk@astranova-support.co&gt;</b></div>
-        <div class="mail-row">To: <b>j.mercer@astranova.com</b></div>
+        <div class="mail-row">From: <b>IT-Helpdesk &lt;it-helpdesk@gfs-support.co&gt;</b></div>
+        <div class="mail-row">To: <b>j.mercer@gfs.com</b></div>
         <div class="mail-row">Subject: <b>URGENT: Your mailbox will be deactivated in 2 hours</b></div>
-        <div class="mail-body">Dear User,<br>Our records show your password expires today. Failure to re-validate within 2 hours will permanently disable your account. <br><br>Re-validate here: <code>http://astranova-secure-login.verify-portal.ru/auth</code><br><br>Regards,<br>IT Helpdesk</div>
+        <div class="mail-body">Dear User,<br>Our records show your password expires today. Failure to re-validate within 2 hours will permanently disable your account. <br><br>Re-validate here: <code>http://gfs-secure-login.verify-portal.ru/auth</code><br><br>Regards,<br>IT Helpdesk</div>
       </div>
       <div class="opt-row" data-multi="1">
-        <div class="opt" data-ok="1" onclick="labToggle(this)">Sender domain <code>astranova-support.co</code> does not match the corporate domain</div>
+        <div class="opt" data-ok="1" onclick="labToggle(this)">Sender domain <code>gfs-support.co</code> does not match the corporate domain</div>
         <div class="opt" data-ok="1" onclick="labToggle(this)">Artificial urgency — "2 hours" deadline</div>
         <div class="opt" data-ok="0" onclick="labToggle(this)">The email contains a subject line</div>
         <div class="opt" data-ok="1" onclick="labToggle(this)">Link points to an unrelated foreign TLD <code>.ru</code></div>
@@ -1177,9 +1258,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <div class="lab" data-lab="surface">
     <div class="lab-h"><span class="lab-n">LAB 06</span><h3>Attack Surface Identification</h3><span class="lab-state">Not started</span></div>
     <div class="lab-b">
-      <p class="lab-task">Select every AstraNova asset that forms part of the <b>external</b> attack surface.</p>
+      <p class="lab-task">Select every GFS asset that forms part of the <b>external</b> attack surface.</p>
       <div class="opt-row" data-multi="1">
-        <div class="opt" data-ok="1" onclick="labToggle(this)">Public web application <code>www.astranova.com</code></div>
+        <div class="opt" data-ok="1" onclick="labToggle(this)">Public web application <code>www.gfs.com</code></div>
         <div class="opt" data-ok="1" onclick="labToggle(this)">VPN concentrator exposed on TCP/443</div>
         <div class="opt" data-ok="0" onclick="labToggle(this)">Air-gapped OT historian in Plant 2</div>
         <div class="opt" data-ok="1" onclick="labToggle(this)">SaaS tenant with federated SSO</div>
@@ -1201,15 +1282,17 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <div class="card">
 <div class="card-h">
   <div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-  <h2>Recap Quiz</h2><span class="badge" style="background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-mid)">5 QUESTIONS</span>
+  <h2>Recap Quiz</h2><span class="badge" style="background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-mid)">10 QUESTIONS · 5 LEVELS</span>
 </div>
 <div class="card-b">
-  <div class="quiz-q" data-correct="c"><h4><span class="qn">Q1</span>Which CIA principle is violated when sensitive data is exposed to unauthorized parties?</h4><div class="quiz-opts"><div class="quiz-opt" data-val="a" onclick="selOpt(this)"><span class="qo-l">A</span>Availability</div><div class="quiz-opt" data-val="b" onclick="selOpt(this)"><span class="qo-l">B</span>Integrity</div><div class="quiz-opt" data-val="c" onclick="selOpt(this)"><span class="qo-l">C</span>Confidentiality</div><div class="quiz-opt" data-val="d" onclick="selOpt(this)"><span class="qo-l">D</span>Authentication</div></div><div class="quiz-fb" id="fb1"></div></div>
-  <div class="quiz-q" data-correct="b"><h4><span class="qn">Q2</span>What is the correct relationship between Risk, Threat, and Vulnerability?</h4><div class="quiz-opts"><div class="quiz-opt" data-val="a" onclick="selOpt(this)"><span class="qo-l">A</span>Risk = Threat + Vulnerability</div><div class="quiz-opt" data-val="b" onclick="selOpt(this)"><span class="qo-l">B</span>Risk = Threat × Vulnerability</div><div class="quiz-opt" data-val="c" onclick="selOpt(this)"><span class="qo-l">C</span>Vulnerability = Risk × Threat</div><div class="quiz-opt" data-val="d" onclick="selOpt(this)"><span class="qo-l">D</span>Threat = Risk × Vulnerability</div></div><div class="quiz-fb" id="fb2"></div></div>
-  <div class="quiz-q" data-correct="a"><h4><span class="qn">Q3</span>The SolarWinds breach (2020) is classified as which type of attack?</h4><div class="quiz-opts"><div class="quiz-opt" data-val="a" onclick="selOpt(this)"><span class="qo-l">A</span>Supply chain attack</div><div class="quiz-opt" data-val="b" onclick="selOpt(this)"><span class="qo-l">B</span>Phishing attack</div><div class="quiz-opt" data-val="c" onclick="selOpt(this)"><span class="qo-l">C</span>DDoS attack</div><div class="quiz-opt" data-val="d" onclick="selOpt(this)"><span class="qo-l">D</span>Insider threat</div></div><div class="quiz-fb" id="fb3"></div></div>
-  <div class="quiz-q" data-correct="d"><h4><span class="qn">Q4</span>In MITRE ATT&CK, what does a "Tactic" represent?</h4><div class="quiz-opts"><div class="quiz-opt" data-val="a" onclick="selOpt(this)"><span class="qo-l">A</span>A specific malware sample</div><div class="quiz-opt" data-val="b" onclick="selOpt(this)"><span class="qo-l">B</span>A defensive countermeasure</div><div class="quiz-opt" data-val="c" onclick="selOpt(this)"><span class="qo-l">C</span>A software vulnerability</div><div class="quiz-opt" data-val="d" onclick="selOpt(this)"><span class="qo-l">D</span>The attacker's short-term goal or objective</div></div><div class="quiz-fb" id="fb4"></div></div>
-  <div class="quiz-q" data-correct="c"><h4><span class="qn">Q5</span>A CVSS Base Score of 9.8 indicates what severity level?</h4><div class="quiz-opts"><div class="quiz-opt" data-val="a" onclick="selOpt(this)"><span class="qo-l">A</span>Medium</div><div class="quiz-opt" data-val="b" onclick="selOpt(this)"><span class="qo-l">B</span>High</div><div class="quiz-opt" data-val="c" onclick="selOpt(this)"><span class="qo-l">C</span>Critical</div><div class="quiz-opt" data-val="d" onclick="selOpt(this)"><span class="qo-l">D</span>Low</div></div><div class="quiz-fb" id="fb5"></div></div>
-  <button class="quiz-submit" id="quizSubmit" onclick="submitQuiz()">Check Answers</button>
+  <p class="hint" style="margin-bottom:14px">Each level reflects a stage of the SOC career path, from fresher to business-impact judgment. Answer both questions in a level, then check it.</p>
+  <div class="quiz-cat-tabs" id="quizCatTabs"></div>
+  <div class="quiz-cat-panel" id="quizCatPanel"></div>
+  <div class="quiz-summary" id="quizSummary">
+    <div class="qs-top"><span class="qs-title">Overall score</span><span class="qs-score" id="qsScore">0 / 10</span></div>
+    <div class="qs-bar-track"><div class="qs-bar-fill" id="qsBarFill" style="width:0%"></div></div>
+    <div class="qs-breakdown" id="qsBreakdown"></div>
+  </div>
 </div></div>
 
 </div><!-- /left-col -->
@@ -1244,13 +1327,15 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="term-bl"><div class="term-n" style="color:var(--danger)">EXPLOIT</div><div class="term-d">Code or technique that leverages a vulnerability.</div></div>
     <div class="term-bl"><div class="term-n" style="color:var(--purple)">RISK</div><div class="term-d">Potential for loss when a threat exploits a vulnerability. Risk = Threat × Impact.</div></div>
     <div class="term-bl"><div class="term-n" style="color:var(--info)">INCIDENT</div><div class="term-d">An event that compromises CIA of an asset.</div></div>
-    <div class="term-bl"><div class="term-n" style="color:#ff6b35">BREACH</div><div class="term-d">Confirmed unauthorized data disclosure.</div></div>
+    <div class="term-bl"><div class="term-n" style="color:#e31e24">BREACH</div><div class="term-d">Confirmed unauthorized data disclosure.</div></div>
   </div></div>
 </aside>
 
 </div></div>
 
-<footer class="footer"><div class="container"><p>Module 1 — <span class="f-accent">Cybersecurity Fundamentals & Threat Landscape</span> · Class 1 of 6</p></div></footer>
+<footer class="footer gc-footer"><div class="container"><p>Module 1 — <span class="f-accent">Cybersecurity Fundamentals &amp; Threat Landscape</span> · Class 1 of 6</p>
+  <a href="https://www.shadowxlab.com" target="_blank" rel="noopener">www.shadowxlab.com</a>
+</div></footer>
 
 <script>
 // Toggle expandable topics
@@ -1278,6 +1363,88 @@ function switchCase(id,btn){
   document.querySelectorAll('.case-panel').forEach(p=>p.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('p-'+id).classList.add('active');
+}
+
+// Theme toggle (sun/moon)
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('gc-theme',t)}catch(e){}
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  applyTheme(cur==='dark'?'light':'dark');
+}
+
+// Keyboard activation for the new role="button" enrichment elements
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('role')==='button'){
+    e.preventDefault();e.target.click();
+  }
+});
+
+// Jump-to helper used by the practical-activities cards
+function jumpTo(target){
+  const nav=document.querySelector('.nav');const nH=nav?nav.offsetHeight:54;
+  let el=target.indexOf('lab:')===0?document.querySelector('[data-lab="'+target.slice(4)+'"]'):document.getElementById(target);
+  if(!el)return;
+  window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-nH-16,behavior:'smooth'});
+  el.style.transition='box-shadow .3s';el.style.boxShadow='0 0 0 2px var(--accent-mid)';
+  setTimeout(()=>{el.style.boxShadow='none'},1600);
+}
+
+// CIA Triad — click a pillar for a GFS example
+const CIA_DETAIL={
+  c:'<strong>Confidentiality at GFS:</strong> a customer\'s account balance is encrypted in transit (TLS) and at rest. Enforced with AES-256 encryption, role-based access control, and MFA — only the customer and authorized staff can view it.',
+  i:'<strong>Integrity at GFS:</strong> when a customer transfers $500, the ledger must show exactly $500 moved, not $5 or $5,000. Enforced with cryptographic hashing, digital signatures, and tamper-evident audit logs.',
+  a:'<strong>Availability at GFS:</strong> the banking app has to stay reachable 24/7. Enforced with redundant servers, load balancing, and a tested disaster-recovery plan so no single failure takes the service down.'
+};
+function ciaSelect(el){
+  const key=el.dataset.key;
+  document.querySelectorAll('.cia-node').forEach(n=>{n.classList.toggle('active',n.dataset.key===key);n.setAttribute('aria-pressed',n.dataset.key===key?'true':'false')});
+  document.querySelectorAll('.concept-card').forEach(cd=>{cd.classList.toggle('active',cd.dataset.key===key);cd.classList.toggle('dim',cd.dataset.key!==key)});
+  document.getElementById('ciaDetail').innerHTML='<p>'+CIA_DETAIL[key]+'</p>';
+}
+
+// Threat categories — click for a real example + primary defense
+const THREAT_DETAIL={
+  malware:{ex:'WannaCry (2017) infected 200,000+ machines across 150 countries in days by exploiting an unpatched Windows SMB flaw.',fix:'Patch promptly, run EDR/antivirus, and restrict local admin rights.'},
+  phishing:{ex:'The RSA SecurID breach (2011) started with a single phishing email carrying a malicious spreadsheet attachment.',fix:'Train staff to verify sender domains, filter email at the gateway, and enforce MFA so a stolen password alone isn\'t enough.'},
+  ransomware:{ex:'Colonial Pipeline (2021) paid $4.4M after one compromised VPN password led to a ransomware-driven shutdown of fuel delivery.',fix:'Offline backups, network segmentation, and a tested incident-response plan limit the blast radius.'},
+  insider:{ex:'A Tesla employee was offered $1M in 2020 to plant malware on the company network from the inside.',fix:'Least-privilege access, activity monitoring, and strict offboarding checklists reduce insider risk.'},
+  apt:{ex:'APT29 (Cozy Bear) spent roughly 14 months inside SolarWinds\' build pipeline before the intrusion was detected.',fix:'Threat hunting, network segmentation, and anomaly-based detection shorten attacker dwell time.'},
+  cloud:{ex:'Capital One (2019) lost 100M+ customer records to a misconfigured web application firewall on AWS.',fix:'Least-privilege IAM roles, continuous config scanning, and encryption at rest close the most common gaps.'},
+  supplychain:{ex:'The 3CX breach (2023) compromised a trusted desktop application, reaching every downstream customer who installed the update.',fix:'Vet vendor security practices and monitor for anomalous behavior from otherwise-trusted software.'}
+};
+function threatSelect(el){
+  document.querySelectorAll('.threat-item').forEach(t=>t.classList.toggle('active',t===el));
+  const d=THREAT_DETAIL[el.dataset.key];
+  document.getElementById('threatDetail').innerHTML=d?('<p><strong>Real example:</strong> '+d.ex+'</p><p style="margin-top:6px"><strong>Primary defense:</strong> '+d.fix+'</p>'):'';
+}
+
+// MITRE tactics — click a tile for its definition, an example technique, and whether it's part of the Equifax chain
+const MITRE_DETAIL={
+  TA0043:{name:'Reconnaissance',def:'Gathering information to plan a future attack — scanning for exposed services, employee names, or technology stack.',ex:'T1595 — Active Scanning',inChain:false},
+  TA0042:{name:'Resource Development',def:'Establishing infrastructure the attacker will use, such as buying domains or standing up C2 servers.',ex:'T1583 — Acquire Infrastructure',inChain:false},
+  TA0001:{name:'Initial Access',def:'The attacker\'s first foothold into the environment.',ex:'T1190 — Exploit Public-Facing Application',inChain:true},
+  TA0002:{name:'Execution',def:'Running attacker-controlled code on a compromised system.',ex:'T1059 — Command and Scripting Interpreter',inChain:true},
+  TA0003:{name:'Persistence',def:'Maintaining access across restarts, credential changes, or other interruptions.',ex:'T1053 — Scheduled Task/Job',inChain:true},
+  TA0004:{name:'Privilege Escalation',def:'Gaining higher-level permissions on a system or network.',ex:'T1068 — Exploitation for Privilege Escalation',inChain:false},
+  TA0005:{name:'Defense Evasion',def:'Avoiding detection throughout the intrusion.',ex:'T1070 — Indicator Removal',inChain:false},
+  TA0006:{name:'Credential Access',def:'Stealing account names and passwords.',ex:'T1003 — OS Credential Dumping',inChain:false},
+  TA0007:{name:'Discovery',def:'Learning about the internal environment after compromise.',ex:'T1082 — System Information Discovery',inChain:false},
+  TA0008:{name:'Lateral Movement',def:'Moving through the environment from system to system.',ex:'T1021 — Remote Services',inChain:true},
+  TA0009:{name:'Collection',def:'Gathering data of interest before exfiltration.',ex:'T1005 — Data from Local System',inChain:true},
+  TA0011:{name:'Command and Control',def:'Communicating with compromised systems to direct further action.',ex:'T1071 — Application Layer Protocol',inChain:false},
+  TA0010:{name:'Exfiltration',def:'Stealing data out of the network.',ex:'T1041 — Exfiltration Over C2 Channel',inChain:false},
+  TA0040:{name:'Impact',def:'Manipulating, interrupting, or destroying systems and data.',ex:'T1485 — Data Destruction',inChain:false}
+};
+function mitreSelect(el){
+  const key=el.dataset.key;
+  document.querySelectorAll('.mitre-tac').forEach(t=>t.classList.toggle('active',t===el));
+  const d=MITRE_DETAIL[key];if(!d)return;
+  const chainNote=d.inChain?'This tactic was part of the Equifax attack chain — see it highlighted in the mapping below.':'This tactic was <em>not</em> part of the Equifax attack chain, but it shows up in most real intrusions.';
+  document.getElementById('mitreDetail').innerHTML='<p><strong>'+d.name+':</strong> '+d.def+'</p><p style="margin-top:6px"><strong>Example technique:</strong> '+d.ex+'</p><p style="margin-top:6px" class="hint">'+chainNote+'</p>';
+  document.querySelectorAll('.mr').forEach(r=>r.classList.toggle('match',r.dataset.tac===key));
 }
 
 // CVE
@@ -1308,22 +1475,110 @@ function searchCVE(){
 }
 searchCVE();
 
-// Quiz
-let qDone=false;
-function selOpt(el){if(qDone)return;el.closest('.quiz-q').querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected'));el.classList.add('selected')}
-function submitQuiz(){
-  qDone=true;const qs=document.querySelectorAll('.quiz-q');let sc=0;
-  const ex=['Confidentiality ensures data is accessible only to authorized parties.','Risk = Threat likelihood × Vulnerability severity × Impact.','SolarWinds was a supply chain attack via compromised build pipeline.','Tactics represent the attacker\'s goals (e.g., Initial Access, Persistence).','CVSS 9.0–10.0 = Critical severity. Immediate patching required.'];
-  qs.forEach((q,i)=>{
-    const c=q.dataset.correct,s=q.querySelector('.quiz-opt.selected'),fb=q.querySelector('.quiz-fb');
-    if(s){
-      if(s.dataset.val===c){s.classList.add('correct');fb.className='quiz-fb show fb-ok';fb.textContent='Correct! '+ex[i];sc++}
-      else{s.classList.add('wrong');q.querySelector(`.quiz-opt[data-val="${c}"]`).classList.add('correct');fb.className='quiz-fb show fb-no';fb.textContent='Incorrect. '+ex[i]}
-    }else{q.querySelector(`.quiz-opt[data-val="${c}"]`).classList.add('correct');fb.className='quiz-fb show fb-no';fb.textContent='No answer. '+ex[i]}
-  });
-  document.getElementById('quizSubmit').textContent=`Score: ${sc}/${qs.length}`;
-  document.getElementById('quizSubmit').disabled=true;
+// Quiz — 5 role-level categories, 2 questions each
+const QUIZ_DATA=[
+  {cat:'fresher',label:'Fresher',icon:'🌱',questions:[
+    {q:'Which CIA principle is violated when sensitive data is exposed to unauthorized parties?',opts:['Availability','Integrity','Confidentiality','Authentication'],correct:2,exp:'Confidentiality ensures data is accessible only to authorized parties.'},
+    {q:'What does the acronym "APT" stand for in cybersecurity?',opts:['Automated Penetration Test','Advanced Persistent Threat','Application Protocol Toolkit','Active Protection Technology'],correct:1,exp:'APT = Advanced Persistent Threat — a long-term, targeted campaign by a well-resourced actor.'}
+  ]},
+  {cat:'associate',label:'Associate',icon:'🧩',questions:[
+    {q:'What is the correct relationship between Risk, Threat, and Vulnerability?',opts:['Risk = Threat + Vulnerability','Risk = Threat × Vulnerability','Vulnerability = Risk × Threat','Threat = Risk × Vulnerability'],correct:1,exp:'Risk scales with both the likelihood of a threat and the severity of the vulnerability it exploits.'},
+    {q:'A CVSS Base Score of 9.8 indicates what severity level?',opts:['Medium','High','Critical','Low'],correct:2,exp:'CVSS 9.0–10.0 = Critical severity. Immediate patching is required.'}
+  ]},
+  {cat:'mid',label:'Mid-Level',icon:'⚙️',questions:[
+    {q:'An L1 analyst sees a successful logon to a Domain Controller from an unrecognized country, followed by lsass.exe memory access. What should happen first?',opts:['Log it and move to the next alert','Close it as a false positive','Escalate immediately — this pattern suggests credential dumping on a critical asset','Wait for a second alert to confirm'],correct:2,exp:'lsass.exe access on a Domain Controller is a strong OS Credential Dumping (T1003) indicator on a critical asset — escalate immediately.'},
+    {q:'In MITRE ATT&CK, what does a "Tactic" represent?',opts:['A specific malware sample','A defensive countermeasure','A software vulnerability','The attacker\'s short-term goal or objective'],correct:3,exp:'Tactics are the "why" — the attacker\'s objective at each stage of an intrusion, such as Initial Access or Persistence.'}
+  ]},
+  {cat:'senior',label:'Senior-Level',icon:'🛡️',questions:[
+    {q:'A patch for a critical RCE was available two months before it was exploited in a major breach. What is the single highest-leverage control that would have prevented this?',opts:['Better firewall logging','An enforced patch management SLA','A stronger password policy','More frequent security awareness training'],correct:1,exp:'The Equifax breach happened because a known, already-patched vulnerability sat unpatched for months — an enforced SLA closes that exact gap.'},
+    {q:'Why does network segmentation matter even after an attacker gains initial access?',opts:['It prevents the initial compromise entirely','It limits lateral movement, containing the blast radius of a breach','It replaces the need for endpoint detection','It automatically patches vulnerable systems'],correct:1,exp:'Segmentation doesn\'t stop the first foothold — it stops that foothold from becoming an enterprise-wide breach.'}
+  ]},
+  {cat:'impact',label:'Business Impact',icon:'💼',questions:[
+    {q:'An internet-facing server runs an unpatched CVSS 10.0 RCE with public exploit code and holds regulated customer data. How should this be classified for the business?',opts:['Low priority — patch during the next maintenance window','Medium — track it on the backlog','Critical — emergency patch or isolate immediately','Not a business issue, only a technical one'],correct:2,exp:'Public exploit code + internet exposure + regulated data is the textbook definition of Critical business risk, not just a technical finding.'},
+    {q:'A breach with a 76-day detection dwell time costs an organization $1.4B+ in fines, remediation, and lost trust. What does this best illustrate to business leadership?',opts:['Cybersecurity is purely an IT cost center','Detection speed has a direct, measurable impact on financial and reputational loss','Compliance fines are the only real cost of a breach','Breaches are unavoidable regardless of investment'],correct:1,exp:'Every day a breach goes undetected compounds cost — this is the core argument for SOC investment at the board level.'}
+  ]}
+];
+const catScores={};       // e.g. {fresher:2, associate:1}
+let activeCat='fresher';
+
+function renderQuizTabs(){
+  document.getElementById('quizCatTabs').innerHTML=QUIZ_DATA.map(c=>{
+    const done=catScores[c.cat]!==undefined;
+    const badge=done?`${catScores[c.cat]}/2`:'—';
+    return `<button class="quiz-cat-tab${c.cat===activeCat?' active':''}${done?' done':''}" onclick="setQuizCat('${c.cat}')">
+      <span class="qct-icon">${c.icon}</span><span class="qct-label">${c.label}</span><span class="qct-badge">${badge}</span>
+    </button>`;
+  }).join('');
 }
+
+function renderQuizPanel(){
+  const cat=QUIZ_DATA.find(c=>c.cat===activeCat);
+  const locked=catScores[cat.cat]!==undefined;
+  document.getElementById('quizCatPanel').innerHTML=`
+    <div class="quiz-level-block" data-cat="${cat.cat}">
+      ${cat.questions.map((q,i)=>`
+        <div class="quiz-q" data-qi="${i}" data-correct="${q.correct}">
+          <h4><span class="qn">Q${i+1}</span>${q.q}</h4>
+          <div class="quiz-opts">${q.opts.map((o,oi)=>`<div class="quiz-opt${locked&&oi===q.correct?' correct':''}" data-val="${oi}" onclick="selQuizOpt(this)" tabindex="${locked?-1:0}" role="button"><span class="qo-l">${String.fromCharCode(65+oi)}</span>${o}</div>`).join('')}</div>
+          <div class="quiz-fb${locked?' show '+(catScores[cat.cat]!==undefined?'fb-ok':''):''}" id="qfb-${cat.cat}-${i}"></div>
+        </div>
+      `).join('')}
+      <button class="quiz-submit" id="quizLevelSubmit" onclick="checkQuizLevel()" ${locked?'disabled':''}>${locked?`Level score: ${catScores[cat.cat]}/2`:'Check This Level'}</button>
+    </div>`;
+  if(locked)renderQuizExplanations(cat);
+}
+
+function renderQuizExplanations(cat){
+  cat.questions.forEach((q,i)=>{
+    const fb=document.getElementById(`qfb-${cat.cat}-${i}`);
+    if(fb)fb.textContent=q.exp;
+  });
+}
+
+function selQuizOpt(el){
+  if(el.closest('.quiz-level-block').querySelector('.quiz-submit').disabled)return;
+  el.closest('.quiz-q').querySelectorAll('.quiz-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function setQuizCat(cat){activeCat=cat;renderQuizTabs();renderQuizPanel()}
+
+function checkQuizLevel(){
+  const cat=QUIZ_DATA.find(c=>c.cat===activeCat);
+  const qs=document.querySelectorAll('#quizCatPanel .quiz-q');
+  let sc=0;
+  qs.forEach((qEl,i)=>{
+    const correct=cat.questions[i].correct,sel=qEl.querySelector('.quiz-opt.selected'),fb=document.getElementById(`qfb-${cat.cat}-${i}`);
+    if(sel){
+      if(parseInt(sel.dataset.val,10)===correct){sel.classList.add('correct');fb.className='quiz-fb show fb-ok';sc++}
+      else{sel.classList.add('wrong');qEl.querySelector(`.quiz-opt[data-val="${correct}"]`).classList.add('correct');fb.className='quiz-fb show fb-no'}
+    }else{qEl.querySelector(`.quiz-opt[data-val="${correct}"]`).classList.add('correct');fb.className='quiz-fb show fb-no'}
+    fb.textContent=cat.questions[i].exp;
+  });
+  catScores[cat.cat]=sc;
+  document.getElementById('quizLevelSubmit').disabled=true;
+  document.getElementById('quizLevelSubmit').textContent=`Level score: ${sc}/2`;
+  document.querySelectorAll('#quizCatPanel .quiz-opt').forEach(o=>{o.onclick=null;o.setAttribute('tabindex','-1')});
+  renderQuizTabs();
+  updateQuizSummary();
+}
+
+function updateQuizSummary(){
+  const total=Object.values(catScores).reduce((a,b)=>a+b,0);
+  const levelsDone=Object.keys(catScores).length;
+  document.getElementById('qsScore').textContent=`${total} / 10`;
+  document.getElementById('qsBarFill').style.width=(total/10*100)+'%';
+  document.getElementById('qsBreakdown').innerHTML=QUIZ_DATA.map(c=>{
+    const done=catScores[c.cat]!==undefined;
+    const s=done?catScores[c.cat]:null;
+    const cls=!done?'pending':(s===2?'good':(s===1?'mid':'low'));
+    return `<span class="qs-chip ${cls}">${c.icon} ${c.label}${done?': '+s+'/2':''}</span>`;
+  }).join('');
+  if(levelsDone>0)LMS.setQuiz(total,10);
+}
+
+renderQuizTabs();
+renderQuizPanel();
 
 // Scroll progress
 window.addEventListener('scroll',()=>{
@@ -1430,7 +1685,8 @@ const LMS=(function(){
   const viewed=new Set();
   let quiz={score:null,total:5};
   const embedded=window.parent!==window;
-  function post(type,payload){if(embedded){try{window.parent.postMessage(Object.assign({source:'shadowxlab-lesson',lesson:'C01',type},payload),'*')}catch(e){}}}
+  const LESSON_CODE=document.body.dataset.lessonCode||'C01';
+  function post(type,payload){if(embedded){try{window.parent.postMessage(Object.assign({source:'shadowxlab-lesson',lesson:LESSON_CODE,type},payload),'*')}catch(e){}}}
   function percent(){
     const sec=(viewed.size/SECTIONS.length)*55;
     const lab=(labsDone.size/LAB_TOTAL)*30;
@@ -1469,15 +1725,6 @@ const LMS=(function(){
   };
 })();
 
-/* hook the existing quiz submit without altering its behaviour */
-(function(){
-  const orig=window.submitQuiz;
-  window.submitQuiz=function(){
-    orig.apply(this,arguments);
-    const txt=document.getElementById('quizSubmit').textContent.match(/(\d+)\s*\/\s*(\d+)/);
-    if(txt)LMS.setQuiz(parseInt(txt[1],10),parseInt(txt[2],10));
-  };
-})();
 </script>
 
 </body>
