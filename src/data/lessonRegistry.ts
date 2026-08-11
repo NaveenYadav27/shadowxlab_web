@@ -21,6 +21,7 @@ export interface LessonEntry {
 /** Codes that have a fully authored standalone HTML lesson. */
 export const LESSON_HTML: Record<string, { path: string; minutes: number }> = {
   C01: { path: "/lessons/c01-cybersecurity-fundamentals.html", minutes: 90 },
+  C02: { path: "/lessons/c02-networking-fundamentals.html", minutes: 90 },
 };
 
 export const lessonOrder: LessonEntry[] = roadmapMonths.flatMap((m) =>
