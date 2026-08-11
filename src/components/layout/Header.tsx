@@ -217,6 +217,7 @@ export const Header = () => {
 
             {/* Mobile Actions */}
             <div className="flex lg:hidden items-center gap-2">
+              <ThemeToggle />
               {!user && (
                 <>
                   <Link to="/signin">
