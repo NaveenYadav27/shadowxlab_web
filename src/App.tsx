@@ -106,6 +106,7 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <ErrorBoundary>
+    <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <SimulationProvider>
         <SOCEnvironmentProvider>
