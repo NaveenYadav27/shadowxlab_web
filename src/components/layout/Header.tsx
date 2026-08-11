@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 // Public nav: Home | About | University | Demo | Login
 const publicNavItems = [
@@ -178,6 +179,7 @@ export const Header = () => {
                   Admin
                 </Link>
               )}
+              <ThemeToggle className="mr-1" />
               {user ? (
                 <div className="flex items-center gap-2">
                   <Link to="/profile">
@@ -215,6 +217,7 @@ export const Header = () => {
 
             {/* Mobile Actions */}
             <div className="flex lg:hidden items-center gap-2">
+              <ThemeToggle />
               {!user && (
                 <>
                   <Link to="/signin">

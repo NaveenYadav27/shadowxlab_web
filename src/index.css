@@ -79,6 +79,57 @@
     --background: 220 20% 9%;
     --foreground: 214 32% 93%;
   }
+
+  /* Light theme — same brand system, inverted surfaces */
+  .light {
+    --background: 210 33% 98%;
+    --foreground: 220 30% 14%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 30% 14%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 30% 14%;
+
+    --primary: 192 90% 34%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 30% 92%;
+    --secondary-foreground: 220 30% 18%;
+
+    --muted: 210 25% 94%;
+    --muted-foreground: 218 12% 42%;
+
+    --accent: 192 90% 38%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 38 92% 42%;
+    --success: 142 62% 32%;
+    --info: 199 85% 40%;
+
+    --border: 214 20% 86%;
+    --input: 214 20% 90%;
+    --ring: 192 90% 34%;
+
+    --grid-color: 192 60% 40%;
+    --glow-primary: 192 80% 45%;
+    --glow-secondary: 199 80% 45%;
+
+    --portal-blue: 205 85% 42%;
+    --portal-red: 5 75% 48%;
+    --portal-gold: 38 75% 42%;
+
+    --sidebar-background: 210 30% 96%;
+    --sidebar-foreground: 220 25% 22%;
+    --sidebar-primary: 192 90% 34%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 28% 92%;
+    --sidebar-accent-foreground: 220 30% 16%;
+    --sidebar-border: 214 20% 86%;
+    --sidebar-ring: 192 90% 34%;
+  }
 }
 
 @layer base {
