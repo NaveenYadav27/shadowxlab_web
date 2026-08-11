@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePersistentCourseState } from "@/hooks/usePersistentCourseState";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getLesson, getLessonNeighbours, getLessonSections, LESSON_SECTION_LABELS } from "@/data/lessonRegistry";
 
 interface LessonProgressState {
