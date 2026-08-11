@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { MobileNavDrawer } from "@/components/mobile/MobileNavDrawer";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 // Public nav: Home | About | University | Demo | Login
 const publicNavItems = [
