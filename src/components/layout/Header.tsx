@@ -179,6 +179,7 @@ export const Header = () => {
                   Admin
                 </Link>
               )}
+              <ThemeToggle className="mr-1" />
               {user ? (
                 <div className="flex items-center gap-2">
                   <Link to="/profile">
