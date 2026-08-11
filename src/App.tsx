@@ -295,6 +295,7 @@ const App = () => (
         </SOCEnvironmentProvider>
       </SimulationProvider>
     </QueryClientProvider>
+    </ThemeProvider>
   </ErrorBoundary>
 );
 
