@@ -54,10 +54,22 @@ export const getLessonNeighbours = (code?: string) => {
 export const LESSON_SECTION_LABELS: Record<string, string> = {
   timeline: "Class Timeline",
   cia: "CIA Triad",
+  osi: "OSI & TCP/IP",
   threats: "Threat Landscape",
   casestudy: "Breach Case Study",
   mitre: "MITRE ATT&CK",
   cve: "CVE / CVSS",
+  ports: "Ports & Protocols",
+  subnet: "Subnetting",
   labs: "Hands-On Labs",
   quiz: "Knowledge Check",
 };
+
+/** Ordered section ids per lesson (matches the standalone HTML bridge). */
+export const LESSON_SECTIONS: Record<string, string[]> = {
+  C01: ["timeline", "cia", "threats", "casestudy", "mitre", "cve", "labs", "quiz"],
+  C02: ["timeline", "osi", "threats", "casestudy", "ports", "subnet", "labs", "quiz"],
+};
+
+export const getLessonSections = (code?: string) =>
+  LESSON_SECTIONS[(code || "").toUpperCase()] ?? Object.keys(LESSON_SECTION_LABELS);
