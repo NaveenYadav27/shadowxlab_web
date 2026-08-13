@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var t=localStorage.getItem('gc-theme');var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',t||(d?'dark':'light'))}catch(e){document.documentElement.setAttribute('data-theme','light')}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowXLab — Class 02 | Networking Fundamentals for Security</title>
+<link rel="icon" href="/favicon.png"/>
+<meta name="description" content="ShadowXLab Class 02 network simulation lab — interactive topology, packet flow, protocol labs and NOC/SOC investigation."/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg-deep:#f6f7f9;--bg:#ffffff;--bg-card:#ffffff;--bg-card-hover:#fdf4f3;
+  --bg-deep-alt:#f1f2f5;--border:#e3e6ea;--border-glow:#e31e2433;
+  --accent:#e31e24;--accent-dim:#e31e2412;--accent-mid:#e31e2440;
+  --danger:#dc2626;--danger-dim:#dc262614;--danger-mid:#dc262633;
+  --warning:#d97706;--warning-dim:#d9770614;--warning-mid:#d9770633;
+  --info:#2f6fed;--info-dim:#2f6fed14;--info-mid:#2f6fed33;
+  --purple:#7c3aed;--purple-dim:#7c3aed14;--purple-mid:#7c3aed33;
+  --green:#059669;--green-dim:#05966914;--green-mid:#05966933;
+  --text:#1c2b3a;--text-muted:#5b6b7a;--text-dim:#93a1ae;
+  --mono:'JetBrains Mono',monospace;--sans:'Poppins',sans-serif;
+  --radius:12px;--radius-sm:8px;
+  --max-w:1260px;--gutter:32px;--nav-h:54px;
+}
+html[data-theme="dark"]{
+  --bg-deep:#0b0d12;--bg:#0b0d12;--bg-card:#12151c;--bg-card-hover:#1a1214;
+  --bg-deep-alt:#0e1117;--border:#242832;--border-glow:#ff3b3033;
+  --accent:#ff3b30;--accent-dim:#ff3b3018;--accent-mid:#ff3b3044;
+  --danger:#ff5c5c;--danger-dim:#ff5c5c14;--danger-mid:#ff5c5c33;
+  --warning:#ffb347;--warning-dim:#ffb34714;--warning-mid:#ffb34733;
+  --info:#5b9bff;--info-dim:#5b9bff14;--info-mid:#5b9bff33;
+  --purple:#a78bfa;--purple-dim:#a78bfa14;--purple-mid:#a78bfa33;
+  --green:#34d399;--green-dim:#34d39914;--green-mid:#34d39933;
+  --text:#e8ecf4;--text-muted:#8b96a8;--text-dim:#3d4d63;
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h)+20px);scrollbar-width:thin;scrollbar-color:var(--accent-mid) var(--bg-deep)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg-deep)}::-webkit-scrollbar-thumb{background:var(--accent-mid);border-radius:3px}
+body{font-family:var(--sans);background:var(--bg-deep);color:var(--text);line-height:1.65;transition:background .2s,color .2s}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 900px 700px at -5% -10%,#ff6f6133 0%,#ff6f6118 30%,transparent 65%),radial-gradient(ellipse 500px 500px at 100% 100%,#e6332908 0%,transparent 70%)}
+html[data-theme="dark"] body::before{background:radial-gradient(ellipse 900px 700px at -5% -10%,#ff4a3d22 0%,transparent 65%),radial-gradient(ellipse 500px 500px at 100% 100%,#ff4a3d0c 0%,transparent 70%)}
+.container{width:100%;max-width:var(--max-w);margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter);position:relative;z-index:2}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes dash{to{stroke-dashoffset:-24}}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .nav{background:rgba(11,13,18,.88)}
+.nav-inner{width:100%;max-width:var(--max-w);margin:0 auto;padding:0 var(--gutter);display:flex;align-items:center;height:var(--nav-h);gap:16px}
+.gc-logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.gc-logo-mark{width:24px;height:24px;border-radius:6px;background:var(--accent);color:#fff;font-family:var(--sans);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gc-logo-word{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--text);letter-spacing:-.01em;white-space:nowrap}
+.gc-logo-word span{color:var(--accent)}
+.nav-tag{font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase;border-left:1px solid var(--border);padding-left:12px;margin-left:2px;white-space:nowrap}
+.nav-links{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none;margin-left:12px}.nav-links::-webkit-scrollbar{display:none}
+.nav-link{padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;color:var(--text-muted);text-decoration:none;white-space:nowrap;transition:all .2s ease;flex-shrink:0}
+.nav-link:hover{color:var(--accent);background:var(--accent-dim)}
+.theme-toggle{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--bg-card);color:var(--text-muted);cursor:pointer;flex-shrink:0;transition:border-color .2s,color .2s,transform .2s}
+.theme-toggle:hover{border-color:var(--accent-mid);color:var(--accent);transform:rotate(15deg)}
+.theme-toggle svg{width:16px;height:16px}
+.theme-toggle .icon-moon{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+
+/* HERO */
+.hero{padding:44px 0 30px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-mid),transparent)}
+.hero-watermark{position:absolute;top:8%;right:-4%;width:480px;max-width:55%;pointer-events:none;opacity:.05;transform:rotate(-8deg);z-index:0;user-select:none}
+.hero-watermark .wm-word{font-family:var(--sans);font-weight:800;font-size:58px;color:var(--text);white-space:nowrap}
+.hero-watermark .wm-word span{color:var(--accent)}
+.hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--accent-dim);border:1px solid var(--accent-mid);border-radius:100px;padding:4px 14px;margin-bottom:16px;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.05em;animation:fadeUp .6s ease forwards;opacity:0}
+.hero-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:pulse 2s ease infinite}
+.hero h1{font-size:clamp(1.6rem,4vw,2.8rem);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:8px;animation:fadeUp .6s ease .1s forwards;opacity:0;position:relative;z-index:1}
+.hero h1 .accent{color:var(--accent)}
+.hero-sub{font-size:15px;color:var(--text-muted);max-width:600px;animation:fadeUp .6s ease .2s forwards;opacity:0;position:relative;z-index:1}
+.hero-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;animation:fadeUp .6s ease .3s forwards;opacity:0;position:relative;z-index:1}
+.hero-meta-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted)}
+.hero-meta-item svg{width:14px;height:14px;color:var(--accent);flex-shrink:0}
+.hero-meta-item strong{color:var(--text);font-weight:500}
+
+/* LAYOUT */
+.main{padding:30px 0 70px}
+.sdiv{display:flex;align-items:center;gap:14px;padding:26px 0 14px}
+.sdiv .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.sdiv .line:last-child{background:linear-gradient(270deg,var(--border),transparent)}
+.sdiv .label{font-family:var(--mono);font-size:10px;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .3s,box-shadow .3s;margin-bottom:24px}
+.card:hover{border-color:var(--border-glow)}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-h .icon{width:32px;height:32px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.card-h .icon svg{width:16px;height:16px}
+.card-h h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.card-h .badge{margin-left:auto;font-family:var(--mono);font-size:9px;padding:3px 9px;border-radius:100px;font-weight:500;white-space:nowrap}
+.card-b{padding:20px}
+.card-sub{font-size:11px;color:var(--text-muted);margin-bottom:14px;line-height:1.6}
+
+/* TOPOLOGY */
+.topo-wrap{position:relative;padding:36px 10px 10px;overflow-x:auto}
+.topo-row{display:flex;align-items:center;justify-content:space-between;min-width:560px;position:relative;height:110px}
+.topo-node{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;width:104px;position:relative;z-index:2;transition:transform .2s}
+.topo-node:hover{transform:translateY(-2px)}
+.topo-node.selected .node-icon{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-dim)}
+.topo-node.active .node-icon{border-color:var(--accent);background:var(--accent-dim);animation:pulse 1s ease infinite}
+.node-icon{width:56px;height:56px;border-radius:14px;background:var(--bg-card-hover);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;transition:all .25s}
+.node-label{font-size:12px;font-weight:600;color:var(--text)}
+.node-sub{font-family:var(--mono);font-size:9px;color:var(--text-muted)}
+.topo-line{flex:1;height:2px;background:var(--border);position:relative;top:-30px;margin:0 -6px;z-index:1;min-width:40px}
+.topo-line.flowed{background:linear-gradient(90deg,var(--accent) 50%,var(--border) 50%);background-size:16px 2px;animation:dash .5s linear infinite}
+.pkt-marker{position:absolute;top:0;width:34px;height:34px;margin-left:-17px;background:var(--bg);border:2px solid var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:3;opacity:0;transition:left .85s cubic-bezier(.4,0,.2,1),opacity .3s;box-shadow:0 0 0 5px var(--accent-dim);cursor:pointer}
+.pkt-marker.show{opacity:1}
+
+/* STATUS BAR */
+.status-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin-top:8px}
+.status-cell{background:var(--bg-card);padding:10px 14px}
+.status-k{font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.status-v{font-size:13px;font-weight:600;color:var(--text)}
+.status-v.accent{color:var(--accent)}
+
+/* CONTROLS */
+.lab-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.ctl-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.ctl-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
+.ctl-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ctl-btn.primary:hover{opacity:.9;color:#fff}
+.ctl-btn svg{width:13px;height:13px}
+.ctl-btn:disabled{opacity:.4;cursor:not-allowed}
+.speed-sel{padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-family:var(--mono);font-size:11px;cursor:pointer}
+
+/* DEVICE INSPECTOR */
+.dev-empty{font-size:12px;color:var(--text-dim);text-align:center;padding:30px 10px}
+.dev-hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dev-ic{width:44px;height:44px;border-radius:10px;background:var(--accent-dim);border:1px solid var(--accent-mid);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.dev-name{font-size:14px;font-weight:700}
+.dev-type{font-family:var(--mono);font-size:10px;color:var(--text-muted)}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.dev-field{background:var(--bg-deep-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px}
+.dev-k{font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;margin-bottom:2px}
+.dev-v{font-family:var(--mono);font-size:11.5px;color:var(--text);word-break:break-all}
+.dev-role{font-size:12px;color:var(--text-muted);line-height:1.6;margin-bottom:12px}
+.dev-table{width:100%;border-collapse:collapse;font-size:11px}
+.dev-table th{text-align:left;font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--border)}
+.dev-table td{padding:6px 8px;border-bottom:1px solid var(--border);font-family:var(--mono);color:var(--text-muted)}
+.dev-table tr:last-child td{border-bottom:none}
+
+/* OSI / TCPIP */
+.model-toggle{display:flex;gap:4px;background:var(--bg-deep-alt);border:1px solid var(--border);border-radius:100px;padding:3px;margin-bottom:14px;width:fit-content}
+.model-tbtn{padding:6px 16px;border-radius:100px;border:none;background:transparent;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s}
+.model-tbtn.active{background:var(--accent);color:#fff}
+.layer-stack{display:flex;flex-direction:column;gap:6px}
+.layer-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-deep-alt);transition:all .3s}
+.layer-row.active{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 1px var(--accent-mid)}
+.layer-n{font-family:var(--mono);font-size:10px;color:var(--text-dim);width:20px;flex-shrink:0}
+.layer-row.active .layer-n{color:var(--accent)}
+.layer-name{font-size:12.5px;font-weight:600;flex:1}
+.layer-ex{font-family:var(--mono);font-size:10px;color:var(--text-muted)}
+.layer-row.active .layer-ex{color:var(--accent)}
+.model-note{margin-top:12px;font-size:11px;color:var(--text-dim);line-height:1.6;border-top:1px solid var(--border);padding-top:10px}
+
+/* PACKET INSPECTOR */
+.pkt-stack{display:flex;flex-direction:column;gap:8px}
+.pkt-layer{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;transition:all .3s}
+.pkt-layer.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent-mid)}
+.pkt-layer-h{padding:9px 12px;background:var(--bg-deep-alt);display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700}
+.pkt-layer.active .pkt-layer-h{background:var(--accent-dim);color:var(--accent)}
+.pkt-layer-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim)}
+.pkt-layer.active .pkt-layer-dot{background:var(--accent)}
+.pkt-layer-b{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkt-f{font-size:11px}
+.pkt-f-k{font-family:var(--mono);color:var(--text-dim);font-size:9px;text-transform:uppercase}
+.pkt-f-v{font-family:var(--mono);color:var(--text);margin-top:1px}
+
+/* TIMELINE LOG */
+.log-list{display:flex;flex-direction:column;gap:0;max-height:260px;overflow-y:auto}
+.log-item{display:flex;gap:12px;padding:9px 4px;border-bottom:1px solid var(--border);font-size:12px;animation:fadeUp .3s ease forwards}
+.log-item:last-child{border-bottom:none}
+.log-t{font-family:var(--mono);font-size:10px;color:var(--accent);flex-shrink:0;width:66px}
+.log-d{color:var(--text-muted)}
+.log-d strong{color:var(--text)}
+.log-empty{font-size:12px;color:var(--text-dim);text-align:center;padding:20px}
+
+/* EXPLAIN CALLOUT */
+.callout{border-radius:var(--radius-sm);padding:14px 16px;margin-top:14px;border:1px solid;font-size:12px;line-height:1.65}
+.callout-info{background:var(--info-dim);border-color:var(--info-mid);color:var(--info)}
+.callout strong{display:block;margin-bottom:4px;color:inherit}
+.callout p{color:var(--text-muted)}
+
+/* CHALLENGE / QUIZ */
+.opt-row{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.opt{padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12.5px;cursor:pointer;transition:all .2s;background:var(--bg-card)}
+.opt:hover{border-color:var(--accent-mid);background:var(--accent-dim)}
+.opt.picked{border-color:var(--accent);background:var(--accent-dim)}
+.opt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-dim);color:var(--danger)}
+.opt.disabled{pointer-events:none}
+.chal-fb{margin-top:10px;font-size:12px;padding:12px 14px;border-radius:var(--radius-sm);display:none}
+.chal-fb.show{display:block}
+.chal-fb.good{background:var(--green-dim);color:var(--green);border:1px solid var(--green-mid)}
+.chal-fb.bad{background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)}
+.xp-pop{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:3px 10px;border-radius:100px;margin-left:8px}
+
+/* ROADMAP */
+.phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.phase-card{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;background:var(--bg-deep-alt)}
+.phase-card.done{border-color:var(--green-mid);background:var(--green-dim)}
+.phase-n{font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px}
+.phase-card.done .phase-n{color:var(--green)}
+.phase-t{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.phase-d{font-size:11px;color:var(--text-muted);line-height:1.5}
+
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.dev-grid{grid-template-columns:1fr}.pkt-layer-b{grid-template-columns:1fr}}
+
+.footer{padding:26px 0;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--text-dim)}
+
+/* PHASE 2 LABS */
+.p2-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.p2-tab{padding:8px 14px;border-radius:100px;border:1px solid var(--border);background:var(--bg-card);font-family:var(--mono);font-size:11px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.p2-tab:hover{border-color:var(--accent-mid);color:var(--accent)}
+.p2-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.p2-scenario{font-size:12.5px;color:var(--text-muted);line-height:1.7;margin-bottom:16px}
+.dev-table tr.match td{background:var(--accent-dim);color:var(--accent);font-weight:600}
+.p2-pair{margin-bottom:10px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-deep-alt)}
+.p2-pair-label{font-size:12.5px;font-weight:600;margin-bottom:9px}
+.p2-pair-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pair-fb{margin-top:8px;font-size:11.5px;font-weight:500;display:none}
+.pkt-marker.blocked{border-color:var(--danger);box-shadow:0 0 0 5px var(--danger-dim)}
+.pkt-marker.allowed{border-color:var(--green);box-shadow:0 0 0 5px var(--green-dim)}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+
+<nav class="nav"><div class="nav-inner">
+  <span class="gc-logo"><img class="gc-logo-img" src="/lessons/shadowxlab-logo.png" alt="ShadowXLab" style="height:30px;width:auto;display:block"/></span>
+  <span class="nav-tag">Class 02 · Network Simulation</span>
+  <div class="nav-links">
+    <a class="nav-link" href="#topology">Topology</a>
+    <a class="nav-link" href="#models">OSI / TCP-IP</a>
+    <a class="nav-link" href="#inspector">Packet Inspector</a>
+    <a class="nav-link" href="#lab01">Lab 01</a>
+    <a class="nav-link" href="#phase2">Protocol Labs</a>
+    <a class="nav-link" href="#security">Security Arena</a>
+    <a class="nav-link" href="#monitoring">Mini SOC</a>
+    <a class="nav-link" href="#nocsoc">NOC vs SOC</a>
+    <a class="nav-link" href="#breakfix">Break / Fix</a>
+    <a class="nav-link" href="#roadmap">Roadmap</a>
+  </div>
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" title="Toggle dark mode">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</div></nav>
+
+<section class="hero">
+  <div class="hero-watermark" aria-hidden="true"><div class="wm-word">Shadow<span>XLab</span></div></div>
+  <div class="container">
+  <div class="hero-badge"><span class="dot"></span>SHADOWXLAB · CLASS 02 — NETWORK SIMULATION</div>
+  <h1>See the Network.<br><span class="accent">Follow the Packet.</span> Defend the System.</h1>
+  <p class="hero-sub">An interactive topology where packets actually move, devices actually decide, and every hop is tied to a real OSI layer — now with a Security Arena for investigating port scans, ARP spoofing, SYN floods, and DNS/HTTP anomalies, all fully simulated.</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/></svg><span>4-Device Topology</span></div>
+    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Live Packet Animation</span></div>
+    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg><span>OSI + TCP/IP Panels</span></div>
+    <div class="hero-meta-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg><span>18 Labs Total</span></div>
+  </div>
+  </div>
+</section>
+
+<main class="main"><div class="container">
+
+  <!-- TOPOLOGY + STATUS + CONTROLS -->
+  <div class="sdiv" id="topology"><div class="line"></div><span class="label">Network Canvas</span><div class="line"></div></div>
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">
+        <div class="icon" style="background:var(--accent-dim);border:1px solid var(--accent-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11v2M10 11v2M14 11v2M18 11v2"/></svg></div>
+        <h2>Client → Switch → Router → Server</h2><span class="badge" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-mid)">LIVE TOPOLOGY</span>
+      </div>
+      <div class="card-b">
+        <p class="card-sub">Click any device to inspect it. Press <b>Send Request</b> to watch an HTTP request travel hop by hop, with the OSI layer, protocol, and device updating live below.</p>
+        <div class="topo-wrap">
+          <div class="topo-row" id="topoRow">
+            <div class="topo-node" data-dev="client" onclick="inspectDevice('client')"><div class="node-icon">💻</div><div class="node-label">Client</div><div class="node-sub">PC-01</div></div>
+            <div class="topo-line" id="line1"></div>
+            <div class="topo-node" data-dev="switch" onclick="inspectDevice('switch')"><div class="node-icon">🔀</div><div class="node-label">Switch</div><div class="node-sub">SW-1</div></div>
+            <div class="topo-line" id="line2"></div>
+            <div class="topo-node" data-dev="router" onclick="inspectDevice('router')"><div class="node-icon">📡</div><div class="node-label">Router</div><div class="node-sub">RTR-1</div></div>
+            <div class="topo-line" id="line3"></div>
+            <div class="topo-node" data-dev="server" onclick="inspectDevice('server')"><div class="node-icon">🖥️</div><div class="node-label">Server</div><div class="node-sub">SRV-1</div></div>
+            <div class="pkt-marker" id="pktMarker" onclick="openPacketInspector()" title="Click to inspect this packet">📦</div>
+          </div>
+        </div>
+        <div class="status-bar">
+          <div class="status-cell"><div class="status-k">Current Device</div><div class="status-v" id="stDevice">—</div></div>
+          <div class="status-cell"><div class="status-k">Protocol</div><div class="status-v accent" id="stProto">—</div></div>
+          <div class="status-cell"><div class="status-k">OSI Layer</div><div class="status-v" id="stOsi">—</div></div>
+          <div class="status-cell"><div class="status-k">TCP/IP Layer</div><div class="status-v" id="stTcpip">—</div></div>
+        </div>
+        <div class="lab-controls">
+          <button class="ctl-btn primary" id="btnSend" onclick="runLab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Send Request</button>
+          <button class="ctl-btn" id="btnPause" onclick="togglePause()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>Pause</button>
+          <button class="ctl-btn" id="btnStep" onclick="stepOnce()" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>Step</button>
+          <button class="ctl-btn" onclick="resetLab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button>
+          <button class="ctl-btn" onclick="explainCurrent()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Explain</button>
+          <select class="speed-sel" id="speedSel" onchange="setSpeed(this.value)"><option value="1.6">0.5×</option><option value="0.85" selected>1×</option><option value="0.4">2×</option></select>
+        </div>
+        <div class="callout callout-info" id="explainBox" style="display:none"><strong id="explainTitle">Explain</strong><p id="explainBody"></p></div>
+      </div>
+    </div>
+
+    <!-- DEVICE INSPECTOR -->
+    <div class="card" id="inspector" style="margin-bottom:0">
+      <div class="card-h">
+        <div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h2>Device Inspector</h2>
+      </div>
+      <div class="card-b" id="devPanel">
+        <div class="dev-empty">Click any device on the canvas to inspect its configuration.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OSI / TCP-IP -->
+  <div class="sdiv" id="models"><div class="line"></div><span class="label">Layer Models</span><div class="line"></div></div>
+  <div class="grid2">
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">
+        <div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></div>
+        <h2>Layer Model</h2>
+      </div>
+      <div class="card-b">
+        <div class="model-toggle">
+          <button class="model-tbtn active" id="tbOsi" onclick="setModel('osi')">OSI MODEL</button>
+          <button class="model-tbtn" id="tbTcpip" onclick="setModel('tcpip')">TCP/IP MODEL</button>
+        </div>
+        <div class="layer-stack" id="layerStack"></div>
+        <div class="model-note">Modern protocols don't always map to exactly one layer — treat these as "commonly associated with," not an absolute rule.</div>
+      </div>
+    </div>
+
+    <!-- PACKET TIMELINE -->
+    <div class="card" style="margin-bottom:0">
+      <div class="card-h">
+        <div class="icon" style="background:var(--warning-dim);border:1px solid var(--warning-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h2>Packet Timeline</h2>
+      </div>
+      <div class="card-b">
+        <div class="log-list" id="logList"><div class="log-empty">No packet sent yet. Press "Send Request" on the canvas above.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PACKET INSPECTOR -->
+  <div class="sdiv" id="packet-inspector"><div class="line"></div><span class="label">Packet Structure</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg></div>
+      <h2>Packet Inspector</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">HTTP GET /index.html</span>
+    </div>
+    <div class="card-b" id="inspectorBody">
+      <p class="card-sub">This is the same request traveling across the topology above, fully built. The layer matching the current step is highlighted.</p>
+      <div class="pkt-stack" id="pktStack"></div>
+    </div>
+  </div>
+
+  <!-- LAB 01 -->
+  <div class="sdiv" id="lab01"><div class="line"></div><span class="label">Lab 01</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--green-dim);border:1px solid var(--green-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <h2>Lab 01 — Follow the Packet</h2><span class="badge" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-mid)">BEGINNER</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub" style="font-size:13px;color:var(--text-muted)"><b style="color:var(--text)">Scenario:</b> the Client requests a page from the Server. Follow the packet through <b>Client → Switch → Router → Server</b>, watching which device, protocol, and OSI layer is involved at every stage — then answer the challenge below.</p>
+      <div id="chalWrap">
+        <p class="card-sub" style="margin-top:14px"><b style="color:var(--text)">Challenge:</b> which OSI layer is primarily responsible for getting this frame to the correct device on the local network segment?</p>
+        <div class="opt-row" id="chalOpts">
+          <div class="opt" onclick="pickChallenge(this,0)">Layer 7 — Application</div>
+          <div class="opt" onclick="pickChallenge(this,1)">Layer 4 — Transport</div>
+          <div class="opt" onclick="pickChallenge(this,2)">Layer 3 — Network</div>
+          <div class="opt" onclick="pickChallenge(this,3)">Layer 2 — Data Link</div>
+        </div>
+        <div class="chal-fb" id="chalFb"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 LABS -->
+  <div class="sdiv" id="phase2"><div class="line"></div><span class="label">Phase 2 — Core Protocol Labs</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div>
+      <h2>Twelve Protocol &amp; Perimeter Labs</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">DATA-DRIVEN</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub">Each tab loads a self-contained scenario — its own topology, its own protocol messages, its own challenge — using the same simulation engine as Lab 01.</p>
+      <div class="p2-tabs" id="p2Tabs"></div>
+      <div id="p2Area"></div>
+    </div>
+  </div>
+
+  <!-- SECURITY ARENA -->
+  <div class="sdiv" id="security"><div class="line"></div><span class="label">Phase 4 — Security Arena</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <h2>Security Arena — Five Investigation Labs</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">SIMULATED EVENTS ONLY</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub">Every event, IP address, and packet in this section is <b>synthetic</b> — generated for this lab only. No real scanning, spoofing, or attack traffic is ever produced. For each scenario: check the normal baseline, reveal the anomaly, then answer what changed and why it matters.</p>
+      <div class="p2-tabs" id="secTabs"></div>
+      <div id="secArea"></div>
+    </div>
+  </div>
+
+  <!-- MINI SOC MONITORING PREVIEW -->
+  <div class="sdiv" id="monitoring"><div class="line"></div><span class="label">Network Monitoring</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+      <h2>Mini SOC — Monitoring &amp; Alerts</h2><span class="badge" style="background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-mid)">SIMULATED</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub">Every event and alert below is synthetic, generated from the labs above — nothing here reflects real traffic. Click <b>Investigate</b> to jump straight into the matching lab.</p>
+      <div class="status-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+        <div class="status-cell"><div class="status-k">Total Events</div><div class="status-v">23</div></div>
+        <div class="status-cell"><div class="status-k">Blocked</div><div class="status-v" style="color:var(--danger)">3</div></div>
+        <div class="status-cell"><div class="status-k">Active Alerts</div><div class="status-v" style="color:var(--warning)">5</div></div>
+        <div class="status-cell"><div class="status-k">DNS Queries</div><div class="status-v">6</div></div>
+      </div>
+
+      <div class="card-sub" style="margin-bottom:10px"><b style="color:var(--text)">Active Alerts</b></div>
+      <div class="dev-field" style="border-left:3px solid var(--danger);margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><div style="font-weight:700;font-size:12.5px;color:var(--danger)">CRITICAL — Possible SYN Flood</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">Destination: 10.0.0.10:443 · ~500 SYN/s observed (baseline ~10/s)</div></div>
+          <button class="ctl-btn" onclick="jumpToLab('synflood')">Investigate</button>
+        </div>
+      </div>
+      <div class="dev-field" style="border-left:3px solid var(--danger);margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><div style="font-weight:700;font-size:12.5px;color:var(--danger)">HIGH — Unsolicited ARP Reply</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">192.168.1.20 MAC binding changed without a matching request</div></div>
+          <button class="ctl-btn" onclick="jumpToLab('arpspoof')">Investigate</button>
+        </div>
+      </div>
+      <div class="dev-field" style="border-left:3px solid var(--warning);margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><div style="font-weight:700;font-size:12.5px;color:var(--warning)">MEDIUM — Port Scan Detected</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">203.0.113.77 touched 4 ports on 10.0.0.10 within 90ms</div></div>
+          <button class="ctl-btn" onclick="jumpToLab('portscan')">Investigate</button>
+        </div>
+      </div>
+      <div class="dev-field" style="border-left:3px solid var(--warning);margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><div style="font-weight:700;font-size:12.5px;color:var(--warning)">MEDIUM — DNS Query Anomaly</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">Single host generating 40 queries/min for randomized subdomains</div></div>
+          <button class="ctl-btn" onclick="jumpToLab('dnsanomaly')">Investigate</button>
+        </div>
+      </div>
+      <div class="dev-field" style="border-left:3px solid var(--warning);margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><div style="font-weight:700;font-size:12.5px;color:var(--warning)">MEDIUM — HTTP Enumeration</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">203.0.113.90 probing /admin, /.env, /wp-login.php at ~30 req/s</div></div>
+          <button class="ctl-btn" onclick="jumpToLab('httpanomaly')">Investigate</button>
+        </div>
+      </div>
+
+      <div class="card-sub" style="margin-bottom:10px"><b style="color:var(--text)">Traffic Log</b></div>
+      <table class="dev-table">
+        <tr><th>Time</th><th>Event</th><th>Source</th><th>Detail</th><th>Status</th></tr>
+        <tr><td>14:02:11</td><td>Firewall</td><td>10.0.0.10</td><td>TCP/443 → ALLOW (rule #1)</td><td style="color:var(--green)">Allowed</td></tr>
+        <tr><td>14:02:15</td><td>Firewall</td><td>198.51.100.9</td><td>TCP/23 → DENY (rule #3)</td><td style="color:var(--danger)">Blocked</td></tr>
+        <tr><td>14:02:20</td><td>NAT</td><td>10.0.0.10:51000</td><td>Translated → 203.0.113.10:40001</td><td style="color:var(--text-muted)">Translated</td></tr>
+        <tr><td>14:02:24</td><td>DNS</td><td>10.0.0.10</td><td>Query: www.example.local → 192.168.1.100</td><td style="color:var(--text-muted)">Resolved</td></tr>
+        <tr><td>14:02:44</td><td>Firewall</td><td>203.0.113.5</td><td>TCP/445 → DENY (implicit)</td><td style="color:var(--danger)">Blocked</td></tr>
+      </table>
+      <div class="lab-controls" style="margin-top:14px">
+        <button class="ctl-btn" onclick="jumpToLab('firewall')">🧱 Firewall Lab</button>
+        <button class="ctl-btn" onclick="jumpToLab('nat')">🌐 NAT Lab</button>
+        <button class="ctl-btn" onclick="jumpToLab('https')">🔒 HTTPS Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 — NOC vs SOC (same simulated network, two operational lenses) -->
+  <div class="sdiv" id="nocsoc"><div class="line"></div><span class="label">Phase 5 — NOC vs SOC</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2"><path d="M2 12h4l3 8 4-16 3 8h6"/></svg></div>
+      <h2>Same Network, Two Lenses</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">SIMULATED</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub">One shared topology and one shared event stream. The <b>NOC</b> asks &ldquo;is it up, reachable and performing?&rdquo; The <b>SOC</b> asks &ldquo;is this traffic legitimate?&rdquo; Switch the lens — the underlying network never changes.</p>
+      <div class="p2-tabs" id="opsTabs">
+        <button class="p2-tab active" id="opsTabNoc" onclick="opsSetView('noc')">🛰️ NOC View</button>
+        <button class="p2-tab" id="opsTabSoc" onclick="opsSetView('soc')">🛡️ SOC View</button>
+      </div>
+      <div class="status-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+        <div class="status-cell"><div class="status-k">Devices Up</div><div class="status-v" id="opsUp">—</div></div>
+        <div class="status-cell"><div class="status-k">Reachability</div><div class="status-v" id="opsReach">—</div></div>
+        <div class="status-cell"><div class="status-k">Open Faults</div><div class="status-v" id="opsFaultN">—</div></div>
+        <div class="status-cell"><div class="status-k">Security Events</div><div class="status-v" id="opsEvtN">—</div></div>
+      </div>
+      <div id="opsPanel"></div>
+      <div class="lab-controls" style="margin-top:14px">
+        <button class="ctl-btn primary" onclick="opsTest()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run Connectivity &amp; Traffic Test</button>
+        <button class="ctl-btn" onclick="opsClearLog()">Clear Log</button>
+      </div>
+      <div class="callout callout-info" style="margin-top:14px"><strong>Why a security analyst cares</strong><p>The NOC lens tells you whether an observation is an outage; the SOC lens tells you whether the same observation is an intrusion. Most real incidents are first reported as &ldquo;the network is slow&rdquo;.</p></div>
+      <div class="card-sub" style="margin:14px 0 8px"><b style="color:var(--text)">Investigation Log</b></div>
+      <div class="log-list" id="opsLog"><div class="log-empty">Run the test, or inject a fault below, to generate observations.</div></div>
+    </div>
+  </div>
+
+  <!-- BREAK / FIX -->
+  <div class="sdiv" id="breakfix"><div class="line"></div><span class="label">Break / Fix Lab</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h">
+      <div class="icon" style="background:var(--warning-dim);border:1px solid var(--warning-mid)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0 5 5l-8.4 8.4a2 2 0 0 1-2.8 0l-2.2-2.2a2 2 0 0 1 0-2.8z"/></svg></div>
+      <h2>Break It, Observe It, Fix It</h2><span class="badge" style="background:var(--warning-dim);color:var(--warning);border:1px solid var(--warning-mid)">CAUSE &amp; EFFECT</span>
+    </div>
+    <div class="card-b">
+      <p class="card-sub">Every fault below changes the real simulated state — device status, packet path, NOC metrics and SOC events all update. Inject one, re-run the connectivity test above, then repair it and watch recovery.</p>
+      <div id="opsFaultGrid"></div>
+      <div class="lab-controls" style="margin-top:14px">
+        <button class="ctl-btn" onclick="opsFixAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Repair All &amp; Restore Baseline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="sdiv" id="roadmap"><div class="line"></div><span class="label">Build Roadmap</span><div class="line"></div></div>
+  <div class="card">
+    <div class="card-h"><h2>What's Next</h2></div>
+    <div class="card-b">
+      <div class="phase-grid">
+        <div class="phase-card done"><div class="phase-n">Phase 1 — Live</div><div class="phase-t">Foundation</div><div class="phase-d">Canvas, packet animation, device inspector, OSI/TCP-IP panels, packet inspector, Lab 01.</div></div>
+        <div class="phase-card done"><div class="phase-n">Phase 2 — Live</div><div class="phase-t">Core Protocols</div><div class="phase-d">IP addressing, MAC addressing, switching, routing, ARP, DNS, DHCP, TCP, UDP labs.</div></div>
+        <div class="phase-card done"><div class="phase-n">Phase 3 — Live</div><div class="phase-t">Perimeter</div><div class="phase-d">Firewall, NAT, HTTP/HTTPS + TLS, and a Mini SOC monitoring preview.</div></div>
+        <div class="phase-card done"><div class="phase-n">Phase 4 — Live</div><div class="phase-t">Security Arena</div><div class="phase-d">Port scan, ARP spoofing, SYN flood, DNS anomaly, and HTTP anomaly investigation labs.</div></div>
+        <div class="phase-card"><div class="phase-n">Phase 5</div><div class="phase-t">Investigator</div><div class="phase-d">Network Incident Investigator and the Enterprise Network Incident capstone.</div></div>
+      </div>
+    </div>
+  </div>
+
+</div></main>
+
+<footer class="footer"><div class="container">ShadowXLab | Networking Fundamentals for Security · Cybersecurity • Networking • SOC • Security Engineering · All traffic, devices, and events on this page are simulated.</div></footer>
+
+<script>
+/* ══════════════ THEME ══════════════ */
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('gc-theme',t)}catch(e){}}
+function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme');applyTheme(cur==='dark'?'light':'dark')}
+
+/* ══════════════ DATA MODEL ══════════════ */
+const DEVICES={
+  client:{name:'Client (PC-01)',type:'End Device',icon:'💻',ip:'192.168.1.10',mac:'AA:BB:CC:00:00:01',role:'Originates the HTTP request. Builds the packet from the application layer down to bits before it ever reaches the wire.',fields:[['IP Address','192.168.1.10'],['MAC Address','AA:BB:CC:00:00:01'],['Default Gateway','192.168.1.1'],['DNS Server','192.168.1.53']]},
+  switch:{name:'Switch (SW-1)',type:'Layer 2 Switch',icon:'🔀',role:'Forwards frames within the LAN using MAC addresses only — it never looks at IP addresses.',fields:[['Device Type','Layer 2 Switch'],['Ports','8 (1 used)'],['VLAN','1 (default)'],['Uplink','Router — Gi0/1']],table:{title:'MAC Address Table',cols:['Port','MAC Address'],rows:[['Fa0/1','AA:BB:CC:00:00:01'],['Fa0/2','AA:BB:CC:00:00:03'],['Gi0/1','AA:BB:CC:00:00:0A']]}},
+  router:{name:'Router (RTR-1)',type:'Layer 3 Router',icon:'📡',role:'Forwards packets between networks using IP addresses — the boundary between the client\'s LAN and the server\'s network.',fields:[['IP (LAN)','192.168.1.1'],['IP (WAN)','10.0.0.1'],['MAC Address','AA:BB:CC:00:00:0A'],['Routing Protocol','Static']],table:{title:'Routing Table',cols:['Destination','Next Hop / Interface'],rows:[['192.168.1.0/24','G0/0 (connected)'],['192.168.2.0/24','G0/1 (connected)'],['0.0.0.0/0','10.0.0.254']]}},
+  server:{name:'Web Server (SRV-1)',type:'End Device',icon:'🖥️',ip:'192.168.2.10',mac:'AA:BB:CC:00:00:02',role:'Receives the fully de-encapsulated HTTP request and returns the requested page.',fields:[['IP Address','192.168.2.10'],['MAC Address','AA:BB:CC:00:00:02'],['Hostname','web01.local'],['Status','Listening']],table:{title:'Open Simulated Ports',cols:['Port','Service'],rows:[['22/tcp','SSH — open'],['80/tcp','HTTP — open'],['443/tcp','HTTPS — open']]}}
+};
+
+const OSI_LAYERS=[
+  {n:7,name:'Application',ex:'HTTP'},{n:6,name:'Presentation',ex:'—'},{n:5,name:'Session',ex:'—'},
+  {n:4,name:'Transport',ex:'TCP'},{n:3,name:'Network',ex:'IP'},{n:2,name:'Data Link',ex:'Ethernet'},{n:1,name:'Physical',ex:'Bits'}
+];
+const TCPIP_LAYERS=[
+  {n:4,name:'Application',ex:'HTTP'},{n:3,name:'Transport',ex:'TCP'},{n:2,name:'Internet',ex:'IP'},{n:1,name:'Network Access',ex:'Ethernet'}
+];
+// maps a lab step's osi number -> which tcpip layer should highlight
+const OSI_TO_TCPIP={7:4,6:4,5:4,4:3,3:2,2:1,1:1};
+
+const PACKET={
+  ethernet:{srcMac:'AA:BB:CC:00:00:01',dstMac:'AA:BB:CC:00:00:0A',type:'IPv4'},
+  ip:{srcIp:'192.168.1.10',dstIp:'192.168.2.10',ttl:'64',protocol:'TCP'},
+  tcp:{srcPort:'51322',dstPort:'80',flags:'SYN, ACK, PSH'},
+  http:{method:'GET',uri:'/index.html',host:'web01.local'}
+};
+
+const STEPS=[
+  {dev:'client',pos:0,proto:'HTTP',osi:7,title:'Client builds the HTTP request',log:'Client creates an HTTP GET request for /index.html',explain:'The browser builds the actual request — this is Application-layer data. Nothing has been wrapped in any headers yet.'},
+  {dev:'client',pos:0,proto:'TCP',osi:4,title:'Data is wrapped in a TCP segment',log:'TCP header added — becomes a segment (src port 51322 → dst port 80)',explain:'TCP adds source/destination port numbers and sets up reliable delivery. The application data is now called a segment.'},
+  {dev:'client',pos:0,proto:'IP',osi:3,title:'Segment is wrapped in an IP packet',log:'IP header added — becomes a packet (192.168.1.10 → 192.168.2.10)',explain:'IP adds the source and destination IP addresses. The segment is now called a packet — this is what a router will read.'},
+  {dev:'client',pos:0,proto:'Ethernet',osi:2,title:'Packet is wrapped in an Ethernet frame',log:'Ethernet header added — becomes a frame (dst MAC = router\'s MAC)',explain:'Ethernet adds MAC addresses for the very next hop only — the router\'s MAC, not the server\'s. The packet is now called a frame, ready for the wire.'},
+  {dev:'switch',pos:1,proto:'Ethernet',osi:2,title:'Switch forwards the frame',log:'Switch reads the destination MAC and forwards out the correct port',explain:'The switch never looks at the IP address — it only reads the destination MAC address and checks its MAC table to decide which port to forward out.'},
+  {dev:'router',pos:2,proto:'IP',osi:3,title:'Router forwards the packet',log:'Router reads the destination IP and forwards toward 192.168.2.0/24',explain:'The router strips the Ethernet frame, reads the destination IP address, checks its routing table, and re-encapsulates the packet in a new frame for the next hop.'},
+  {dev:'server',pos:3,proto:'HTTP',osi:7,title:'Server receives and de-encapsulates',log:'Server strips each header in reverse and hands the request to the web service',explain:'The server removes the Ethernet, IP, and TCP headers one layer at a time — the reverse of encapsulation — until only the original HTTP request remains.'}
+];
+
+/* ══════════════ STATE ══════════════ */
+let currentModel='osi';
+let currentStepIdx=-1;
+let running=false,paused=false,timer=null,speed=0.85;
+let selectedDevice=null;
+
+/* ══════════════ TOPOLOGY POSITIONING ══════════════ */
+const NODE_KEYS=['client','switch','router','server'];
+function positionMarker(posIndex){
+  const row=document.getElementById('topoRow');
+  const nodeEl=row.querySelectorAll('.topo-node')[posIndex];
+  const marker=document.getElementById('pktMarker');
+  const left=nodeEl.offsetLeft+nodeEl.offsetWidth/2;
+  marker.style.left=left+'px';
+}
+
+/* ══════════════ DEVICE INSPECTOR ══════════════ */
+function inspectDevice(key){
+  selectedDevice=key;
+  document.querySelectorAll('.topo-node').forEach(n=>n.classList.toggle('selected',n.dataset.dev===key));
+  const d=DEVICES[key];
+  let html=`<div class="dev-hdr"><div class="dev-ic">${d.icon}</div><div><div class="dev-name">${d.name}</div><div class="dev-type">${d.type}</div></div></div>`;
+  html+=`<div class="dev-grid">`+d.fields.map(f=>`<div class="dev-field"><div class="dev-k">${f[0]}</div><div class="dev-v">${f[1]}</div></div>`).join('')+`</div>`;
+  html+=`<div class="dev-role">${d.role}</div>`;
+  if(d.table){
+    html+=`<table class="dev-table"><tr><th>${d.table.cols[0]}</th><th>${d.table.cols[1]}</th></tr>`+d.table.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+`</table>`;
+  }
+  document.getElementById('devPanel').innerHTML=html;
+}
+
+/* ══════════════ OSI / TCPIP PANEL ══════════════ */
+function setModel(m){
+  currentModel=m;
+  document.getElementById('tbOsi').classList.toggle('active',m==='osi');
+  document.getElementById('tbTcpip').classList.toggle('active',m==='tcpip');
+  renderLayers();
+}
+function renderLayers(){
+  const layers=currentModel==='osi'?OSI_LAYERS:TCPIP_LAYERS;
+  const activeN=currentStepIdx>=0?(currentModel==='osi'?STEPS[currentStepIdx].osi:OSI_TO_TCPIP[STEPS[currentStepIdx].osi]):null;
+  document.getElementById('layerStack').innerHTML=layers.map(l=>
+    `<div class="layer-row ${l.n===activeN?'active':''}"><span class="layer-n">L${l.n}</span><span class="layer-name">${l.name}</span><span class="layer-ex">${l.ex}</span></div>`
+  ).join('');
+}
+
+/* ══════════════ PACKET INSPECTOR ══════════════ */
+function renderPacketInspector(){
+  const activeOsi=currentStepIdx>=0?STEPS[currentStepIdx].osi:null;
+  const layers=[
+    {key:'http',osi:7,name:'Application — HTTP',fields:[['Method',PACKET.http.method],['URI',PACKET.http.uri],['Host',PACKET.http.host]]},
+    {key:'tcp',osi:4,name:'Transport — TCP',fields:[['Src Port',PACKET.tcp.srcPort],['Dst Port',PACKET.tcp.dstPort],['Flags',PACKET.tcp.flags]]},
+    {key:'ip',osi:3,name:'Network — IP',fields:[['Src IP',PACKET.ip.srcIp],['Dst IP',PACKET.ip.dstIp],['TTL',PACKET.ip.ttl],['Protocol',PACKET.ip.protocol]]},
+    {key:'ethernet',osi:2,name:'Data Link — Ethernet',fields:[['Src MAC',PACKET.ethernet.srcMac],['Dst MAC',PACKET.ethernet.dstMac],['Type',PACKET.ethernet.type]]}
+  ];
+  document.getElementById('pktStack').innerHTML=layers.map(l=>
+    `<div class="pkt-layer ${l.osi===activeOsi?'active':''}"><div class="pkt-layer-h"><span class="pkt-layer-dot"></span>${l.name}</div><div class="pkt-layer-b">`+
+    l.fields.map(f=>`<div class="pkt-f"><div class="pkt-f-k">${f[0]}</div><div class="pkt-f-v">${f[1]}</div></div>`).join('')+
+    `</div></div>`
+  ).join('');
+}
+function openPacketInspector(){document.getElementById('packet-inspector').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ══════════════ LAB ENGINE ══════════════ */
+function resetLab(){
+  clearTimeout(timer);running=false;paused=false;currentStepIdx=-1;
+  document.getElementById('pktMarker').classList.remove('show');
+  document.getElementById('stDevice').textContent='—';
+  document.getElementById('stProto').textContent='—';
+  document.getElementById('stOsi').textContent='—';
+  document.getElementById('stTcpip').textContent='—';
+  document.querySelectorAll('.topo-node').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.topo-line').forEach(l=>l.classList.remove('flowed'));
+  document.getElementById('logList').innerHTML='<div class="log-empty">No packet sent yet. Press "Send Request" on the canvas above.</div>';
+  document.getElementById('btnSend').disabled=false;
+  document.getElementById('btnPause').disabled=true;
+  document.getElementById('btnStep').disabled=true;
+  document.getElementById('explainBox').style.display='none';
+  renderLayers();renderPacketInspector();
+}
+function setSpeed(v){speed=parseFloat(v)}
+function runLab(){
+  if(running)return;
+  running=true;paused=false;
+  document.getElementById('btnSend').disabled=true;
+  document.getElementById('btnPause').disabled=false;
+  document.getElementById('btnStep').disabled=false;
+  document.getElementById('logList').innerHTML='';
+  currentStepIdx=-1;
+  scheduleNext();
+}
+function scheduleNext(){
+  if(paused)return;
+  timer=setTimeout(()=>{advanceStep();if(currentStepIdx<STEPS.length-1)scheduleNext();else finishLab();},speed*1000);
+}
+function togglePause(){
+  paused=!paused;
+  document.getElementById('btnPause').innerHTML=paused?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Resume':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>Pause';
+  if(!paused && currentStepIdx<STEPS.length-1)scheduleNext();
+}
+function stepOnce(){
+  clearTimeout(timer);
+  if(currentStepIdx<STEPS.length-1){advanceStep();if(currentStepIdx>=STEPS.length-1)finishLab()}
+}
+function advanceStep(){
+  currentStepIdx++;
+  const s=STEPS[currentStepIdx];
+  const marker=document.getElementById('pktMarker');
+  marker.classList.add('show');
+  positionMarker(s.pos);
+  document.querySelectorAll('.topo-node').forEach((n,i)=>n.classList.toggle('active',NODE_KEYS[i]===s.dev));
+  document.querySelectorAll('.topo-line').forEach((l,i)=>l.classList.toggle('flowed',i<s.pos));
+  document.getElementById('stDevice').textContent=DEVICES[s.dev].name;
+  document.getElementById('stProto').textContent=s.proto;
+  document.getElementById('stOsi').textContent='L'+s.osi+' — '+OSI_LAYERS.find(o=>o.n===s.osi).name;
+  document.getElementById('stTcpip').textContent='L'+OSI_TO_TCPIP[s.osi]+' — '+TCPIP_LAYERS.find(t=>t.n===OSI_TO_TCPIP[s.osi]).name;
+  const t=(currentStepIdx*0.35).toFixed(3).padStart(6,'0');
+  const log=document.getElementById('logList');
+  const item=document.createElement('div');
+  item.className='log-item';
+  item.innerHTML=`<span class="log-t">00:0${t}</span><span class="log-d"><strong>${s.title}.</strong> ${s.log}</span>`;
+  log.appendChild(item);log.scrollTop=log.scrollHeight;
+  renderLayers();renderPacketInspector();
+  document.getElementById('explainBox').style.display='none';
+}
+function finishLab(){
+  running=false;
+  document.getElementById('btnPause').disabled=true;
+  document.getElementById('btnStep').disabled=true;
+  document.getElementById('btnSend').disabled=false;
+}
+function explainCurrent(){
+  const box=document.getElementById('explainBox');
+  if(currentStepIdx<0){
+    document.getElementById('explainTitle').textContent='Explain';
+    document.getElementById('explainBody').textContent="Press \"Send Request\" first, then click Explain at any point to get a plain-language description of what's happening at that exact step.";
+  }else{
+    const s=STEPS[currentStepIdx];
+    document.getElementById('explainTitle').textContent=s.title;
+    document.getElementById('explainBody').textContent=s.explain;
+  }
+  box.style.display='block';
+}
+
+/* ══════════════ CHALLENGE ══════════════ */
+function pickChallenge(el,idx){
+  if(el.parentElement.classList.contains('answered'))return;
+  el.parentElement.classList.add('answered');
+  document.querySelectorAll('#chalOpts .opt').forEach(o=>o.classList.add('disabled'));
+  const correct=3;
+  const fb=document.getElementById('chalFb');
+  if(idx===correct){
+    el.classList.add('correct');
+    fb.className='chal-fb show good';
+    fb.innerHTML="Correct! Layer 2 (Data Link) uses MAC addresses to move a frame across the local network segment — that's exactly the decision the switch made. <span class=\"xp-pop\">+25 XP</span>";
+  }else{
+    el.classList.add('wrong');
+    document.querySelectorAll('#chalOpts .opt')[correct].classList.add('correct');
+    fb.className='chal-fb show bad';
+    fb.textContent="Not quite. The switch forwarded this frame using only the destination MAC address — that's a Layer 2 (Data Link) decision, not Layer 3, 4, or 7.";
+  }
+}
+
+/* ══════════════ PHASE 2: DATA-DRIVEN LABS ══════════════ */
+const LAB_DEFS=[
+  {id:'ip',type:'classify',title:'IP Addressing',icon:'🧮',diff:'Beginner',
+   scenario:'Three devices are configured below. For each pair, decide whether they can talk directly on the same network or need a router.',
+   devices:[{name:'PC-01',ip:'192.168.1.10 /24'},{name:'PC-02',ip:'192.168.1.20 /24'},{name:'SERVER',ip:'192.168.2.100 /24'}],
+   pairs:[
+     {label:'PC-01 ↔ PC-02',answer:'same'},
+     {label:'PC-01 ↔ SERVER',answer:'diff'},
+     {label:'PC-02 ↔ SERVER',answer:'diff'}
+   ],
+   challenge:{q:'PC-01 (192.168.1.10/24) wants to reach SERVER (192.168.2.100/24). What must it use to get there?',opts:['Send directly on the local network','Use its default gateway / router','Broadcast an ARP request to the server directly','It cannot reach it under any circumstance'],correct:1,
+     goodMsg:'Correct — different networks means the packet must be handed to the default gateway (router) to be routed there.',
+     badMsg:'Not quite — 192.168.1.0/24 and 192.168.2.0/24 are different networks, so PC-01 must forward through its default gateway.'}},
+
+  {id:'mac',type:'flow',title:'MAC Addressing',icon:'🏷️',diff:'Beginner',
+   scenario:'A PC sends a frame to a Server on the same LAN through a switch. Follow how MAC addresses — not IPs — get it there.',
+   nodes:[{icon:'💻',label:'PC',sub:'192.168.1.10'},{icon:'🔀',label:'Switch',sub:'SW-2'},{icon:'🖥️',label:'Server',sub:'192.168.1.50'}],
+   steps:[
+     {pos:0,title:'PC builds the frame',log:"Source MAC = PC's MAC, Destination MAC = Server's MAC (already known)",explain:"Because both devices are on the same LAN, the PC can put the server's real MAC address directly in the frame — no router needed."},
+     {pos:1,title:'Switch reads the destination MAC',log:'Switch checks its MAC table for the destination MAC address',explain:'The switch never reads IP addresses. It only ever makes decisions using MAC addresses.'},
+     {pos:2,title:'Server receives the frame',log:'Frame delivered — MAC addressing worked entirely at Layer 2',explain:'The whole trip stayed on Layer 2 because source and destination were on the same LAN.'}
+   ],
+   challenge:{q:"Why could the PC use the server's real MAC address directly, instead of a router's MAC address?",opts:['MAC addresses are always the same for every device','Because the PC and Server are on the same local network (LAN)','Because HTTP requires it','Because switches assign MAC addresses'],correct:1,
+     goodMsg:"Correct — a device only needs the destination's actual MAC address when both devices share the same local network segment.",
+     badMsg:'Not quite — the reason is that source and destination are on the same LAN. If they were on different networks, the frame would target the router\'s MAC instead.'}},
+
+  {id:'switching',type:'flow',title:'Switching',icon:'🔀',diff:'Beginner',
+   scenario:'PC-A sends a frame. Watch the switch learn its MAC address and build its MAC table before forwarding.',
+   nodes:[{icon:'💻',label:'PC-A',sub:'Port 1'},{icon:'🔀',label:'Switch',sub:'SW-3'},{icon:'🖥️',label:'PC-B',sub:'Port 3'}],
+   steps:[
+     {pos:0,title:'Frame arrives from PC-A',log:'Switch receives the frame on Port 1',explain:'Every frame the switch receives is inspected before being forwarded anywhere.'},
+     {pos:1,title:'Switch learns the source MAC',log:"MAC table updated: Port 1 → PC-A's MAC address",explain:'The switch always learns from the SOURCE MAC address first — that\'s how it builds its table over time.',tableHighlight:0},
+     {pos:2,title:'Switch forwards to the destination port',log:'Destination MAC found in table → forwarded out Port 3 only',explain:'Because the destination MAC was already known, the switch forwarded the frame out a single specific port instead of flooding it.',tableHighlight:1}
+   ],
+   refTable:{cols:['Port','MAC Address'],rows:[['Port 1',"PC-A's MAC (AA:BB:CC:00:01:0A)"],['Port 3',"PC-B's MAC (AA:BB:CC:00:01:0B)"]]},
+   challenge:{q:'If the switch did NOT already know the destination MAC address, what would it do instead?',opts:['Drop the frame silently','Flood the frame out every port except the one it arrived on','Send it directly to the router','Wait indefinitely for an ARP reply'],correct:1,
+     goodMsg:"Correct — an unknown destination MAC causes the switch to flood the frame out every other port, so whichever device owns that MAC will see it and reply.",
+     badMsg:'Not quite — an unknown destination MAC causes the switch to flood the frame out every other port (except the source), not drop it or send it to the router.'}},
+
+  {id:'routing',type:'flow',title:'Routing',icon:'📡',diff:'Beginner',
+   scenario:'PC-A (LAN-A) sends a packet to Server-B (LAN-B). Watch the router make a forwarding decision using its routing table.',
+   nodes:[{icon:'💻',label:'PC-A',sub:'192.168.1.10'},{icon:'📡',label:'Router',sub:'RTR-2'},{icon:'🖥️',label:'Server-B',sub:'192.168.2.10'}],
+   steps:[
+     {pos:0,title:'PC-A sends the packet to its gateway',log:'Destination 192.168.2.10 is off-network — packet sent to the default gateway',explain:"PC-A doesn't know how to reach 192.168.2.0/24 directly, so it hands the packet to its router."},
+     {pos:1,title:'Router checks its routing table',log:'Match found: 192.168.2.0/24 → interface G0/1',explain:'The router compares the destination IP against every route it knows and picks the matching entry.',tableHighlight:1},
+     {pos:2,title:'Router forwards out the matching interface',log:'Packet forwarded out G0/1 toward LAN-B',explain:'A new frame is built for this hop, but the original IP packet (source/destination IP) stays unchanged.'}
+   ],
+   refTable:{cols:['Destination','Interface'],rows:[['192.168.1.0/24','G0/0 (connected)'],['192.168.2.0/24','G0/1 (connected)'],['0.0.0.0/0','G0/2 (default route)']]},
+   challenge:{q:'What does a router use to decide where to forward a packet?',opts:['The destination MAC address only','Its routing table, matched against the destination IP address','A random selection between interfaces','The source port number'],correct:1,
+     goodMsg:'Correct — routing decisions are made at Layer 3, using the destination IP address against the routing table.',
+     badMsg:"Not quite — a router's forwarding decision is based on the destination IP address compared against its routing table, not the MAC address."}},
+
+  {id:'arp',type:'flow',title:'ARP',icon:'❓',diff:'Beginner',
+   scenario:"The Client knows the Server's IP address but not its MAC address yet. Watch ARP resolve it.",
+   nodes:[{icon:'💻',label:'Client',sub:'192.168.1.10'},{icon:'🔀',label:'Switch',sub:'SW-1'},{icon:'🖥️',label:'Server',sub:'192.168.1.20'}],
+   steps:[
+     {pos:0,title:'ARP Request (broadcast)',log:'"Who has 192.168.1.20? Tell 192.168.1.10" — sent to FF:FF:FF:FF:FF:FF',explain:"Since the Client doesn't know the Server's MAC yet, it broadcasts the request to every device on the LAN."},
+     {pos:1,title:'Switch floods the broadcast',log:'Broadcast frame flooded out every port',explain:'Broadcast frames (destination FF:FF:FF:FF:FF:FF) are always flooded — the switch has no choice, since every device must see it.'},
+     {pos:2,title:'ARP Reply (unicast)',log:'"192.168.1.20 is at AA:BB:CC:DD:EE:FF" — sent directly back to the Client',explain:'Only the Server responds, and it replies directly (unicast) rather than broadcasting.'}
+   ],
+   challenge:{q:'Why is the ARP Reply sent as a unicast instead of a broadcast?',opts:['Because ARP replies are always broadcast too','Because only the Client that asked needs to know the answer','Because switches block unicast replies','Because the Server doesn\'t know the Client\'s MAC'],correct:1,
+     goodMsg:"Correct — the Server already knows exactly who asked (from the request), so there's no reason to broadcast the reply to the whole LAN.",
+     badMsg:"Not quite — the reply only needs to reach the single device that asked, so it's sent as a unicast directly back to the Client."}},
+
+  {id:'dns',type:'flow',title:'DNS',icon:'🧭',diff:'Beginner',
+   scenario:'The Client wants to reach www.example.local. Watch the name get resolved before any connection is made.',
+   nodes:[{icon:'💻',label:'Client',sub:'Browser'},{icon:'🧭',label:'DNS Server',sub:'192.168.1.53'},{icon:'🖥️',label:'Web Server',sub:'192.168.1.100'}],
+   steps:[
+     {pos:0,title:'DNS Query sent',log:'"What is the IP for www.example.local?" sent to 192.168.1.53:53/UDP',explain:'Before any web traffic can be sent, the domain name has to be translated into an IP address.'},
+     {pos:1,title:'DNS Server responds',log:'DNS Response: www.example.local = 192.168.1.100',explain:'The DNS server checks its records and returns the matching IP address.'},
+     {pos:2,title:'Client connects using the IP',log:'TCP connection + HTTP request sent to 192.168.1.100',explain:'Only now — after the name is resolved — can the Client actually open a connection to the real web server.'}
+   ],
+   challenge:{q:'What has to happen before the Client can open a TCP connection to www.example.local?',opts:['Nothing — TCP works with domain names directly','The domain name must first be resolved to an IP address via DNS','The Client must already have an ARP entry for the domain','The web server must initiate the connection first'],correct:1,
+     goodMsg:'Correct — TCP and IP only understand IP addresses, so DNS resolution always has to happen first.',
+     badMsg:"Not quite — TCP/IP can't connect using a domain name directly. DNS has to resolve it to an IP address first."}},
+
+  {id:'dhcp',type:'flow',title:'DHCP',icon:'🆕',diff:'Beginner',
+   scenario:'A brand-new laptop joins the network with no IP address at all. Watch DORA assign it one.',
+   nodes:[{icon:'💻',label:'New Laptop',sub:'No IP yet'},{icon:'📇',label:'DHCP Server',sub:'192.168.1.1'},{icon:'🌐',label:'Network',sub:'Ready'}],
+   steps:[
+     {pos:0,title:'DHCP Discover (broadcast)',log:"\"Is any DHCP server out there?\" — broadcast, since there's no IP configured yet",explain:'The laptop has no IP, no gateway — it has to broadcast onto the local network just to find a DHCP server.'},
+     {pos:1,title:'DHCP Offer & Request',log:'Server offers 192.168.1.55 → Laptop formally requests it',explain:'The server proposes an address; the laptop confirms it actually wants that specific one, in case multiple servers offered.'},
+     {pos:2,title:'DHCP Acknowledge',log:'Laptop is configured: IP 192.168.1.55, gateway 192.168.1.1, DNS 192.168.1.53',explain:'Only after the ACK does the laptop actually have a usable network configuration.'}
+   ],
+   challenge:{q:'Why does the very first DHCP message (Discover) have to be a broadcast?',opts:['DHCP always uses broadcast, no exceptions apply later','The laptop has no IP or gateway configured yet, so it can\'t send a targeted message','Broadcasting is faster than unicast','The DHCP server requires broadcast for security'],correct:1,
+     goodMsg:'Correct — with no IP configuration at all, the laptop has no way to address a message directly to the DHCP server, so it must broadcast.',
+     badMsg:'Not quite — the real reason is that the laptop has no IP or gateway yet, so it literally cannot send a targeted (unicast) message.'}},
+
+  {id:'tcp2',type:'flow',title:'TCP',icon:'🤝',diff:'Beginner',
+   scenario:'The Client opens a TCP connection to the Server. Watch the three-way handshake complete before any data is sent.',
+   nodes:[{icon:'💻',label:'Client',sub:'Port 51322'},{icon:'🖥️',label:'Server',sub:'Port 80'}],
+   steps:[
+     {pos:0,title:'SYN',log:'Client → Server: SYN, Seq=1000',explain:'The client proposes opening a connection and picks a starting sequence number.'},
+     {pos:1,title:'SYN-ACK',log:'Server → Client: SYN, ACK, Seq=5000, Ack=1001',explain:"The server acknowledges the client's SYN and proposes its own sequence number in the same reply."},
+     {pos:0,title:'ACK — connection established',log:'Client → Server: ACK, Ack=5001 — TCP ESTABLISHED',explain:'Only after all three messages complete can either side start sending real application data.'}
+   ],
+   challenge:{q:'What happens if the handshake is interrupted after the SYN but before the SYN-ACK is acknowledged?',opts:['Data starts flowing anyway','No connection is established — the client will retry or time out','The server sends the data without waiting','The switch completes the handshake automatically'],correct:1,
+     goodMsg:"Correct — a connection isn't ESTABLISHED until all three messages complete. An interrupted handshake means no data flows and the client must retry.",
+     badMsg:'Not quite — without completing all three steps, TCP never reaches the ESTABLISHED state, so no application data can be sent yet.'}},
+
+  {id:'udp2',type:'classify',title:'UDP',icon:'⚡',diff:'Beginner',
+   scenario:'Compare TCP and UDP, then decide which transport protocol fits the scenario below.',
+   compareRows:[['Connection type','Connection-oriented (handshake)','Connectionless'],['Reliability','Guaranteed, ordered delivery','Best-effort, no guarantee'],['Speed / overhead','Slower (more overhead)','Faster (minimal overhead)'],['Typical use','Web, SSH, file transfer, email','DNS queries, live video/voice, DHCP']],
+   challenge:{q:'A live video call needs low delay and can tolerate the occasional dropped frame. Which transport protocol fits best?',opts:['TCP — for its reliability','UDP — for its speed and low overhead','Neither — this needs a custom protocol','Both are equally suitable here'],correct:1,
+     goodMsg:"Correct — UDP's best-effort delivery avoids the retransmission delay TCP would introduce, which matters more than perfect reliability for a live call.",
+     badMsg:"Not quite — TCP's reliability comes with retransmission delay, which would hurt a live call more than an occasional dropped frame would."}},
+
+  {id:'firewall',type:'firewall',title:'Firewall',icon:'🧱',diff:'Intermediate',
+   scenario:'A firewall sits between the Client and Server, checking every packet against an ordered rule list. Test each packet below and watch the firewall decide.',
+   nodes:[{icon:'💻',label:'Client',sub:'Untrusted'},{icon:'🧱',label:'Firewall',sub:'FW-1'},{icon:'🖥️',label:'Server',sub:'10.0.0.10'}],
+   rules:[{n:1,match:'TCP/443',action:'ALLOW',note:'Permit HTTPS'},{n:2,match:'UDP/53',action:'ALLOW',note:'Permit DNS'},{n:3,match:'TCP/23',action:'DENY',note:'Block Telnet — insecure'}],
+   packets:[{label:'HTTPS request (tcp/443)',match:1},{label:'DNS query (udp/53)',match:2},{label:'Telnet attempt (tcp/23)',match:3}],
+   challenge:{q:'A packet arrives that matches none of the explicit rules above (say, TCP/3389 for RDP). What happens to it?',opts:['It\'s allowed by default, since no DENY rule matched it','It\'s blocked by the implicit deny-all at the end of the rule list','The firewall crashes and passes all traffic through','It waits indefinitely for a matching rule to be added'],correct:1,
+     goodMsg:'Correct — every firewall rule list ends with an implicit deny-all. If nothing explicitly allows a packet, it gets blocked by default.',
+     badMsg:'Not quite — firewalls fail closed, not open. Anything that doesn\'t match an explicit ALLOW rule falls through to the implicit deny-all at the bottom.'}},
+
+  {id:'nat',type:'flow',title:'NAT',icon:'🌐',diff:'Intermediate',
+   scenario:'A private device sends traffic to the internet. Watch the router/NAT device translate its address before it ever leaves the network.',
+   nodes:[{icon:'💻',label:'PC-10',sub:'10.0.0.10'},{icon:'🌐',label:'Router / NAT',sub:'NAT-1'},{icon:'🖥️',label:'Internet Server',sub:'93.184.216.34'}],
+   steps:[
+     {pos:0,title:'PC sends a packet with a private source address',log:'Source 10.0.0.10:51000 → Destination 93.184.216.34:443',explain:'10.0.0.10 is a private address — it\'s meaningless anywhere outside this local network, so it cannot be routed across the internet as-is.'},
+     {pos:1,title:'NAT translates the source address',log:'10.0.0.10:51000 is rewritten to 203.0.113.10:40001',explain:'The router swaps the private source IP and port for a public one it owns, and remembers the mapping so any reply can be sent back to the right internal device.',tableHighlight:0},
+     {pos:2,title:'Server receives the translated packet',log:'The server only ever sees 203.0.113.10:40001 — never the real private address',explain:'From the internet server\'s point of view, the request came from the router\'s public IP. It has no visibility into the private network behind it.'}
+   ],
+   refTable:{cols:['Private (Internal)','Public (Translated)'],rows:[['10.0.0.10:51000','203.0.113.10:40001']]},
+   challenge:{q:'Why does the internet server never see the PC\'s real 10.0.0.10 address?',opts:['Private addresses are automatically encrypted','NAT rewrites the private source IP/port to a public one before the packet leaves the network','The firewall deletes the source address','10.0.0.10 is not a valid IP address at all'],correct:1,
+     goodMsg:'Correct — NAT translates the private source address to a public one the router owns, which is also why NAT provides a side benefit of hiding internal addressing from the internet.',
+     badMsg:'Not quite — 10.0.0.10 is a perfectly valid private address; NAT is what rewrites it to a public one before the packet is routed onward.'}},
+
+  {id:'https',type:'flow',title:'HTTP/HTTPS',icon:'🔒',diff:'Intermediate',
+   scenario:'The Client opens an HTTPS connection through a firewall to a web server. Follow it from the first SYN to the encrypted request.',
+   nodes:[{icon:'💻',label:'Client',sub:'Browser'},{icon:'🧱',label:'Firewall',sub:'FW-1'},{icon:'🖥️',label:'Web Server',sub:'443/tcp'}],
+   steps:[
+     {pos:0,title:'Client initiates the connection',log:'TCP SYN sent toward 203.0.113.50:443',explain:'Before any HTTP happens, a plain TCP connection has to be opened to the server on port 443.'},
+     {pos:1,title:'Firewall inspects the connection',log:'Rule ALLOW TCP/443 matched — traffic permitted through',explain:'The firewall checks this connection against its rule list, the same as in the Firewall lab, before letting it continue.'},
+     {pos:2,title:'TCP handshake completes',log:'SYN, SYN-ACK, ACK exchanged — TCP ESTABLISHED',explain:'This is the exact three-way handshake from the TCP lab — HTTPS still needs a working TCP connection underneath everything else.'},
+     {pos:2,title:'TLS handshake begins',log:'ClientHello → ServerHello + Certificate → Key Exchange',explain:'TLS negotiates encryption keys before any HTTP data is sent. This is why the actual request stays private even from something watching the network.'},
+     {pos:2,title:'HTTP request sent — now encrypted',log:'GET /index.html sent inside the encrypted TLS tunnel',explain:'The request itself hasn\'t changed — it\'s still an HTTP GET — but it\'s now wrapped in encryption, which is the entire difference between HTTP and HTTPS.'},
+     {pos:1,title:'Response returns through the firewall',log:'Encrypted HTTP response permitted back through the established connection',explain:'Return traffic for an already-approved connection is allowed back through — this is exactly what a stateful firewall tracks.'}
+   ],
+   challenge:{q:'At which point does the actual HTTP request (the URL, headers, etc.) become hidden from anyone watching the network?',opts:['As soon as the TCP handshake completes','Only after the TLS handshake completes','It\'s never hidden — HTTPS just uses a different port','During the very first SYN packet'],correct:1,
+     goodMsg:'Correct — TCP alone provides no encryption at all. The request stays fully visible until the TLS handshake finishes and encryption actually begins.',
+     badMsg:'Not quite — TCP just opens a connection; it adds no encryption by itself. The request isn\'t protected until TLS finishes negotiating encryption.'}}
+];
+
+let activeLabIdx=0,p2Timer=null,p2StepIdx=-1,p2Running=false,currentLab=null;
+
+function renderP2Tabs(){
+  document.getElementById('p2Tabs').innerHTML=LAB_DEFS.map((l,i)=>
+    `<button class="p2-tab ${i===0?'active':''}" onclick="renderLabTab(${i})">${l.icon} ${l.title}</button>`).join('');
+}
+function renderLabTab(idx){
+  activeLabIdx=idx;p2StepIdx=-1;p2Running=false;clearTimeout(p2Timer);
+  currentLab=LAB_DEFS[idx];
+  document.querySelectorAll('#p2Tabs .p2-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  const lab=LAB_DEFS[idx];
+  const area=document.getElementById('p2Area');
+  if(lab.type==='flow'){area.innerHTML=buildFlowHTML(lab)}
+  else if(lab.type==='firewall'){area.innerHTML=buildFirewallHTML(lab)}
+  else{area.innerHTML=buildClassifyHTML(lab)}
+}
+function buildFlowHTML(lab){
+  let h=`<div class="p2-scenario">${lab.scenario}</div>`;
+  h+=`<div class="topo-wrap"><div class="topo-row" id="p2Row">`;
+  lab.nodes.forEach((n,i)=>{
+    h+=`<div class="topo-node"><div class="node-icon">${n.icon}</div><div class="node-label">${n.label}</div><div class="node-sub">${n.sub}</div></div>`;
+    if(i<lab.nodes.length-1)h+=`<div class="topo-line"></div>`;
+  });
+  h+=`<div class="pkt-marker" id="p2Marker">📨</div></div></div>`;
+  h+=`<div class="status-bar" style="grid-template-columns:1fr"><div class="status-cell"><div class="status-k">Current Step</div><div class="status-v" id="p2StepTitle">—</div></div></div>`;
+  h+=`<div class="callout callout-info" id="p2Explain" style="display:none"><strong id="p2ExplainTitle">Explain</strong><p id="p2ExplainBody"></p></div>`;
+  if(lab.refTable){
+    h+=`<table class="dev-table" id="p2RefTable" style="margin-top:12px"><tr><th>${lab.refTable.cols[0]}</th><th>${lab.refTable.cols[1]}</th></tr>`+
+       lab.refTable.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+`</table>`;
+  }
+  h+=`<div class="lab-controls"><button class="ctl-btn primary" id="p2Run" onclick="runP2Lab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run Scenario</button>`+
+     `<button class="ctl-btn" onclick="resetP2Lab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button>`+
+     `<button class="ctl-btn" onclick="explainP2()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Explain</button></div>`;
+  h+=`<div class="card-sub" style="margin-top:18px"><b style="color:var(--text)">Packet Log</b></div>`;
+  h+=`<div class="log-list" id="p2Log"><div class="log-empty">Press "Run Scenario" to begin.</div></div>`;
+  h+=buildChallengeHTML(lab);
+  return h;
+}
+function buildClassifyHTML(lab){
+  let h=`<div class="p2-scenario">${lab.scenario}</div>`;
+  if(lab.devices){
+    h+=`<div class="dev-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px">`+
+       lab.devices.map(d=>`<div class="dev-field"><div class="dev-k">${d.name}</div><div class="dev-v">${d.ip}</div></div>`).join('')+`</div>`;
+    h+=lab.pairs.map((p,i)=>`<div class="p2-pair"><div class="p2-pair-label">${p.label}</div>`+
+       `<div class="p2-pair-btns"><button class="ctl-btn" onclick="pickPair(${i},'same')">Same Network</button>`+
+       `<button class="ctl-btn" onclick="pickPair(${i},'diff')">Different Network</button></div>`+
+       `<div class="pair-fb" id="pairFb${i}"></div></div>`).join('');
+  }
+  if(lab.compareRows){
+    h+=`<table class="dev-table" style="margin-bottom:16px"><tr><th>Property</th><th>TCP</th><th>UDP</th></tr>`+
+       lab.compareRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+`</table>`;
+  }
+  h+=buildChallengeHTML(lab);
+  return h;
+}
+function buildChallengeHTML(lab,ns){
+  ns=ns||'p2';
+  const fn=ns==='sec'?'pickSecChallenge':'pickP2Challenge';
+  return `<div class="sdiv" style="padding:18px 0 10px"><div class="line"></div><span class="label">Challenge</span><div class="line"></div></div>`+
+    `<p class="card-sub" style="font-size:12.5px">${lab.challenge.q}</p>`+
+    `<div class="opt-row" id="${ns}ChalOpts">`+lab.challenge.opts.map((o,i)=>`<div class="opt" onclick="${fn}(this,${i})">${o}</div>`).join('')+`</div>`+
+    `<div class="chal-fb" id="${ns}ChalFb"></div>`;
+}
+
+function buildFirewallHTML(lab){
+  let h=`<div class="p2-scenario">${lab.scenario}</div>`;
+  h+=`<div class="topo-wrap"><div class="topo-row" id="p2Row">`;
+  lab.nodes.forEach((n,i)=>{
+    h+=`<div class="topo-node"><div class="node-icon">${n.icon}</div><div class="node-label">${n.label}</div><div class="node-sub">${n.sub}</div></div>`;
+    if(i<lab.nodes.length-1)h+=`<div class="topo-line"></div>`;
+  });
+  h+=`<div class="pkt-marker" id="p2Marker">📨</div></div></div>`;
+  h+=`<div class="status-bar" style="grid-template-columns:1fr"><div class="status-cell"><div class="status-k">Current Step</div><div class="status-v" id="p2StepTitle">—</div></div></div>`;
+  h+=`<table class="dev-table" id="fwRules" style="margin-top:12px"><tr><th>#</th><th>Match</th><th>Action</th><th>Note</th></tr>`+
+     lab.rules.map(r=>`<tr><td>${r.n}</td><td>${r.match}</td><td>${r.action}</td><td>${r.note}</td></tr>`).join('')+`</table>`;
+  h+=`<div class="lab-controls">`+lab.packets.map((p,i)=>`<button class="ctl-btn" onclick="testFirewallPacket(${i})">Test: ${p.label}</button>`).join('')+
+     `<button class="ctl-btn primary" onclick="resetP2Lab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button></div>`;
+  h+=`<div class="card-sub" style="margin-top:18px"><b style="color:var(--text)">Packet Log</b></div>`;
+  h+=`<div class="log-list" id="p2Log"><div class="log-empty">Pick a packet above to test it against the firewall rules.</div></div>`;
+  h+=buildChallengeHTML(lab);
+  return h;
+}
+function testFirewallPacket(idx){
+  const lab=LAB_DEFS[activeLabIdx];
+  const pkt=lab.packets[idx];
+  const ruleIdx=lab.rules.findIndex(r=>r.n===pkt.match);
+  const rule=lab.rules[ruleIdx];
+  clearTimeout(p2Timer);
+  const marker=document.getElementById('p2Marker');
+  marker.className='pkt-marker show';
+  positionP2Marker(0);
+  document.querySelectorAll('#fwRules tr').forEach(tr=>tr.classList.remove('match'));
+  document.querySelectorAll('#p2Row .topo-node').forEach((n,i)=>n.classList.toggle('active',i===0));
+  document.getElementById('p2StepTitle').textContent='Client sends: '+pkt.label;
+  logFirewall('Packet sent: '+pkt.label);
+  p2Timer=setTimeout(()=>{
+    positionP2Marker(1);
+    document.querySelectorAll('#p2Row .topo-node').forEach((n,i)=>n.classList.toggle('active',i===1));
+    document.querySelectorAll('#fwRules tr').forEach((tr,i)=>tr.classList.toggle('match',i-1===ruleIdx));
+    document.getElementById('p2StepTitle').textContent='Firewall checks rule #'+rule.n;
+    logFirewall('Firewall matched rule #'+rule.n+' ('+rule.match+') → '+rule.action);
+    p2Timer=setTimeout(()=>{
+      if(rule.action==='ALLOW'){
+        positionP2Marker(2);
+        document.querySelectorAll('#p2Row .topo-node').forEach((n,i)=>n.classList.toggle('active',i===2));
+        marker.classList.add('allowed');
+        document.getElementById('p2StepTitle').textContent='Allowed — forwarded to server';
+        logFirewall('✅ ALLOWED — traffic forwarded to the server');
+      }else{
+        marker.classList.add('blocked');
+        document.getElementById('p2StepTitle').textContent='Blocked at the firewall';
+        logFirewall('⛔ BLOCKED — traffic dropped at the firewall, never reached the server');
+      }
+    },800);
+  },800);
+}
+function logFirewall(msg){
+  const log=document.getElementById('p2Log');
+  if(log.querySelector('.log-empty'))log.innerHTML='';
+  const item=document.createElement('div');item.className='log-item';
+  item.innerHTML='<span class="log-t">Live</span><span class="log-d">'+msg+'</span>';
+  log.appendChild(item);log.scrollTop=log.scrollHeight;
+}
+function jumpToLab(id){
+  let idx=LAB_DEFS.findIndex(l=>l.id===id);
+  if(idx>=0){renderLabTab(idx);document.getElementById('phase2').scrollIntoView({behavior:'smooth',block:'start'});return}
+  idx=SECURITY_LABS.findIndex(l=>l.id===id);
+  if(idx>=0){renderSecTab(idx);document.getElementById('security').scrollIntoView({behavior:'smooth',block:'start'});return}
+}
+
+/* ══════════════ PHASE 4: SECURITY ARENA ══════════════ */
+const SECURITY_LABS=[
+  {id:'portscan',type:'security',title:'Port Scanning',icon:'🔍',diff:'Intermediate',
+   scenario:'A server exposes a handful of ports. Compare its normal traffic baseline against a synthetic scan event, then decide what stands out.',
+   normal:{title:'Normal Traffic (baseline)',rows:[['10.0.0.55 → 10.0.0.10:443','Single connection, normal handshake'],['10.0.0.61 → 10.0.0.10:22','Single connection (known admin host)']]},
+   anomaly:{title:'Synthetic Scan Event',severity:'MEDIUM',rows:[['Source IP','203.0.113.77'],['Target','10.0.0.10 — 4 ports touched'],['Behavior','SYN only, no follow-up data, on every port'],['Time span','90ms across all 4 ports']],
+     log:['203.0.113.77 → 10.0.0.10:22 SYN (09:20:01.010)','203.0.113.77 → 10.0.0.10:80 SYN (09:20:01.040)','203.0.113.77 → 10.0.0.10:443 SYN (09:20:01.070)','203.0.113.77 → 10.0.0.10:3306 SYN (09:20:01.100)']},
+   pattern:'One source IP hitting four different ports within 90 milliseconds, sending only a SYN with no follow-up data on any of them — a classic port-scan signature, most likely an automated scanning tool rather than a real user.',
+   challenge:{q:'Why can port scanning be useful to defenders, not just attackers?',opts:['It never has any legitimate use','Security teams run their own scans to find exposed or misconfigured ports before an attacker does','It only exists to slow down networks','It replaces the need for a firewall entirely'],correct:1,
+     goodMsg:'Correct — defenders regularly scan their own systems (vulnerability scanning) specifically to catch open or misconfigured ports before someone else finds them first.',
+     badMsg:'Not quite — defenders actively use scanning themselves, as part of routine vulnerability management, to find exposed ports before attackers do.'}},
+
+  {id:'arpspoof',type:'security',title:'ARP Spoofing',icon:'🎭',diff:'Advanced',
+   scenario:'The Client already has a cached, stable ARP entry for the Server. Compare that baseline against an unexpected ARP reply that just arrived.',
+   normal:{title:'Expected ARP Cache Entry',rows:[['IP','192.168.1.20 (Server)'],['MAC on file','AA:BB:CC:DD:EE:FF'],['Learned','09:00:00, via a normal ARP exchange'],['Status','Stable — unchanged for hours']]},
+   anomaly:{title:'Unexpected ARP Reply Received',severity:'HIGH',rows:[['IP','192.168.1.20 (Server)'],['MAC observed','11:22:33:44:55:66 — different from what\'s on file'],['Request sent?','No — this reply arrived completely unsolicited'],['Risk','Traffic meant for the server could be silently redirected']],
+     log:['ARP Reply: "192.168.1.20 is at 11:22:33:44:55:66" (unsolicited, 09:24:17)']},
+   pattern:'The Client receives an ARP reply claiming 192.168.1.20 now belongs to a completely different MAC address — without the Client ever sending a request for it. That combination (unsolicited + binding change) is the defining signature of ARP spoofing.',
+   challenge:{q:'What changed here, and why is it suspicious?',opts:['The IP address changed — that\'s normal on any network','The MAC address bound to a known IP changed unexpectedly and unsolicited, which can redirect traffic through an attacker\'s device','Nothing changed — ARP entries are always temporary and this is routine','The switch changed the client\'s own IP address'],correct:1,
+     goodMsg:'Correct — an unsolicited ARP reply changing a known IP-to-MAC binding is the classic signature of ARP spoofing, where an attacker tries to insert themselves into the traffic path.',
+     badMsg:'Not quite — the real red flag is the MAC binding changing without any request ever being sent, which is exactly what ARP spoofing looks like.'}},
+
+  {id:'synflood',type:'security',title:'SYN Flood',icon:'🌊',diff:'Advanced',
+   scenario:'Compare a server\'s normal connection rate against a simulated SYN flood targeting it.',
+   normal:{title:'Normal Traffic',rows:[['SYN rate','~10 per second'],['Source IPs','Varied, consistent with real returning users'],['Handshakes','Complete normally — SYN, SYN-ACK, ACK']]},
+   anomaly:{title:'Simulated Attack Traffic',severity:'CRITICAL',rows:[['SYN rate','~500 per second — a 50× spike'],['Source IPs','Mostly spoofed / inconsistent, no repeat visitors'],['Handshakes','Never complete — SYN-ACKs go unanswered'],['Effect','Server\'s connection table fills with half-open connections']]},
+   pattern:'A sudden 50× spike in SYN packets, almost none of which complete the handshake, steadily exhausting the server\'s connection-state table until it can\'t accept new legitimate connections.',
+   challenge:{q:'Which OSI layer is primarily involved in a SYN flood attack?',opts:['Layer 7 — Application','Layer 4 — Transport','Layer 3 — Network','Layer 2 — Data Link'],correct:1,
+     goodMsg:'Correct — SYN is a TCP flag, and TCP operates at Layer 4 (Transport). The attack specifically targets the connection-state table maintained at this layer.',
+     badMsg:'Not quite — SYN packets belong to TCP, which operates at Layer 4 (Transport), even though the ultimate goal is exhausting server resources.'}},
+
+  {id:'dnsanomaly',type:'security',title:'DNS Anomaly',icon:'🧭',diff:'Advanced',
+   scenario:'Compare a host\'s normal DNS query behavior against a suspicious pattern from that same host.',
+   normal:{title:'Normal DNS Traffic',rows:[['Query rate','~2 per minute'],['Domains queried','A handful of familiar business domains'],['Responses','Consistent IPs, normal TTLs']]},
+   anomaly:{title:'Suspicious DNS Traffic',severity:'MEDIUM',rows:[['Query rate','~40 per minute from a single host'],['Domains queried','Long, random-looking subdomains (e.g. a8f3e1x.example-cdn.net)'],['Responses','Mostly NXDOMAIN, with unusually tiny TTLs']]},
+   pattern:'A single host suddenly generating dozens of queries per minute for long, randomized-looking subdomains that mostly fail to resolve — a known signature of DNS tunneling or malware command-and-control beaconing.',
+   challenge:{q:'What does this DNS pattern most closely resemble?',opts:['A normal software update check','Possible DNS tunneling or malware command-and-control beaconing','A DNS server simply being restarted','A user mistyping one domain name once'],correct:1,
+     goodMsg:'Correct — high-frequency queries for long, randomized subdomains with mostly-failed resolutions is a well-known pattern for DNS tunneling or C2 beaconing, often used to move data covertly through DNS.',
+     badMsg:'Not quite — a one-time typo wouldn\'t produce dozens of randomized queries per minute; this specific pattern is consistent with DNS tunneling or beaconing.'}},
+
+  {id:'httpanomaly',type:'security',title:'HTTP Anomaly',icon:'🌐',diff:'Advanced',
+   scenario:'Compare normal HTTP traffic to the web server against a suspicious burst of requests.',
+   normal:{title:'Normal HTTP Traffic',rows:[['Source','10.0.0.44'],['Requests','GET /products, GET /about'],['Status codes','200 OK'],['Frequency','A few requests per minute']]},
+   anomaly:{title:'Suspicious HTTP Traffic',severity:'MEDIUM',rows:[['Source','203.0.113.90'],['Requests','GET /admin, GET /.env, GET /wp-login.php'],['Status codes','404 Not Found, repeated'],['Frequency','~30 requests per second']]},
+   pattern:'A single source rapidly requesting a list of common admin and config paths that don\'t exist on this particular site, every one returning 404 — a signature of automated directory/file discovery scanning.',
+   challenge:{q:'What is the most likely explanation for this traffic pattern?',opts:['A single confused user retyping URLs by hand','Automated scanning/enumeration probing for common admin paths and exposed config files','A search engine indexing the site','A load balancer health check'],correct:1,
+     goodMsg:'Correct — rapid, automated requests for well-known sensitive paths (like /.env or /wp-login.php) that don\'t exist on this specific site is a classic automated reconnaissance pattern.',
+     badMsg:'Not quite — the request rate and the specific list of paths probed are far too consistent and deliberate to be a real user or a search engine crawler.'}}
+];
+
+let activeSecIdx=0,currentSecLab=null;
+function renderSecTabs(){
+  document.getElementById('secTabs').innerHTML=SECURITY_LABS.map((l,i)=>
+    `<button class="p2-tab ${i===0?'active':''}" onclick="renderSecTab(${i})">${l.icon} ${l.title}</button>`).join('');
+}
+function renderSecTab(idx){
+  activeSecIdx=idx;
+  currentSecLab=SECURITY_LABS[idx];
+  document.querySelectorAll('#secTabs .p2-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  document.getElementById('secArea').innerHTML=buildSecurityHTML(currentSecLab);
+}
+function buildSecurityHTML(lab){
+  let h=`<div class="p2-scenario">${lab.scenario}</div>`;
+  h+=`<div class="dev-field" style="border-left:3px solid var(--green);margin-bottom:14px">`+
+     `<div class="dev-k" style="color:var(--green);margin-bottom:6px">${lab.normal.title}</div>`+
+     lab.normal.rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:3px 0;color:var(--text-muted)"><span>${r[0]}</span><span style="color:var(--text);font-family:var(--mono);text-align:right">${r[1]}</span></div>`).join('')+
+     `</div>`;
+  h+=`<div class="lab-controls"><button class="ctl-btn primary" id="secReveal" onclick="revealAnomaly()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v2m0 4h.01M10.29 3.86l-8.18 14.14A2 2 0 0 0 3.82 21h16.36a2 2 0 0 0 1.71-3l-8.18-14.14a2 2 0 0 0-3.42 0z"/></svg>Reveal Anomaly</button>`+
+     `<button class="ctl-btn" onclick="resetSecurityLab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button></div>`;
+  h+=`<div id="secAnomalyWrap" style="display:none;margin-top:14px">`+
+     `<div class="dev-field" style="border-left:3px solid var(--danger)">`+
+     `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">`+
+     `<div class="dev-k" style="color:var(--danger)">${lab.anomaly.title}</div>`+
+     `<span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">${lab.anomaly.severity} SEVERITY</span></div>`+
+     lab.anomaly.rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:3px 0;color:var(--text-muted)"><span>${r[0]}</span><span style="color:var(--text);font-family:var(--mono);text-align:right">${r[1]}</span></div>`).join('')+
+     `</div>`;
+  if(lab.anomaly.log){
+    h+=`<div class="log-list" style="margin-top:10px">`+lab.anomaly.log.map(l=>`<div class="log-item"><span class="log-t">Evt</span><span class="log-d">${l}</span></div>`).join('')+`</div>`;
+  }
+  h+=`<div class="callout callout-info" style="margin-top:12px"><strong>Pattern Identified</strong><p>${lab.pattern}</p></div>`;
+  h+=`</div>`;
+  h+=buildChallengeHTML(lab,'sec');
+  return h;
+}
+function revealAnomaly(){
+  const wrap=document.getElementById('secAnomalyWrap');
+  const btn=document.getElementById('secReveal');
+  if(wrap)wrap.style.display='block';
+  if(btn)btn.disabled=true;
+}
+function resetSecurityLab(){
+  const wrap=document.getElementById('secAnomalyWrap');
+  const btn=document.getElementById('secReveal');
+  if(wrap)wrap.style.display='none';
+  if(btn)btn.disabled=false;
+}
+function positionP2Marker(posIndex){
+  const row=document.getElementById('p2Row');if(!row)return;
+  const nodeEl=row.querySelectorAll('.topo-node')[posIndex];
+  const marker=document.getElementById('p2Marker');
+  if(!nodeEl||!marker)return;
+  marker.style.left=(nodeEl.offsetLeft+nodeEl.offsetWidth/2)+'px';
+}
+function runP2Lab(){
+  const lab=LAB_DEFS[activeLabIdx];
+  if(lab.type!=='flow'||p2Running)return;
+  p2Running=true;p2StepIdx=-1;
+  document.getElementById('p2Log').innerHTML='';
+  document.getElementById('p2Run').disabled=true;
+  advanceP2();
+}
+function advanceP2(){
+  const lab=LAB_DEFS[activeLabIdx];
+  p2StepIdx++;
+  const s=lab.steps[p2StepIdx];
+  const marker=document.getElementById('p2Marker');
+  marker.classList.add('show');
+  positionP2Marker(s.pos);
+  document.querySelectorAll('#p2Row .topo-node').forEach((n,i)=>n.classList.toggle('active',i===s.pos));
+  document.querySelectorAll('#p2Row .topo-line').forEach((l,i)=>l.classList.toggle('flowed',i<s.pos));
+  document.getElementById('p2StepTitle').textContent=s.title;
+  const log=document.getElementById('p2Log');
+  const item=document.createElement('div');item.className='log-item';
+  item.innerHTML=`<span class="log-t">Step ${p2StepIdx+1}</span><span class="log-d"><strong>${s.title}.</strong> ${s.log}</span>`;
+  log.appendChild(item);log.scrollTop=log.scrollHeight;
+  if(s.tableHighlight!=null){
+    document.querySelectorAll('#p2RefTable tr').forEach((tr,i)=>tr.classList.toggle('match',i-1===s.tableHighlight));
+  }
+  document.getElementById('p2Explain').style.display='none';
+  if(p2StepIdx<lab.steps.length-1){p2Timer=setTimeout(advanceP2,900)}
+  else{p2Running=false;document.getElementById('p2Run').disabled=false}
+}
+function resetP2Lab(){
+  clearTimeout(p2Timer);p2Running=false;p2StepIdx=-1;
+  const marker=document.getElementById('p2Marker');if(marker)marker.className='pkt-marker';
+  document.querySelectorAll('#p2Row .topo-node').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('#p2Row .topo-line').forEach(l=>l.classList.remove('flowed'));
+  const log=document.getElementById('p2Log');if(log)log.innerHTML='<div class="log-empty">No activity yet.</div>';
+  const st=document.getElementById('p2StepTitle');if(st)st.textContent='—';
+  document.querySelectorAll('#p2RefTable tr').forEach(tr=>tr.classList.remove('match'));
+  document.querySelectorAll('#fwRules tr').forEach(tr=>tr.classList.remove('match'));
+  const run=document.getElementById('p2Run');if(run)run.disabled=false;
+  const eb=document.getElementById('p2Explain');if(eb)eb.style.display='none';
+}
+function explainP2(){
+  const lab=LAB_DEFS[activeLabIdx];
+  const box=document.getElementById('p2Explain');
+  if(p2StepIdx<0){
+    document.getElementById('p2ExplainTitle').textContent='Explain';
+    document.getElementById('p2ExplainBody').textContent='Press "Run Scenario" first, then click Explain at any point for a plain-language description of that step.';
+  }else{
+    const s=lab.steps[p2StepIdx];
+    document.getElementById('p2ExplainTitle').textContent=s.title;
+    document.getElementById('p2ExplainBody').textContent=s.explain;
+  }
+  box.style.display='block';
+}
+function pickPair(i,choice){
+  const p=currentLab.pairs[i];
+  const fb=document.getElementById('pairFb'+i);
+  const correct=choice===p.answer;
+  fb.style.display='block';
+  fb.style.color=correct?'var(--green)':'var(--danger)';
+  const truth=p.answer==='same'?'these two share the same network portion of their address.':'these two are on different networks and need a router.';
+  fb.textContent=(correct?'✓ Correct — ':'✗ Not quite — ')+truth;
+}
+function pickP2Challenge(el,idx){
+  const lab=currentLab;
+  const wrap=el.parentElement;
+  if(wrap.classList.contains('answered'))return;
+  wrap.classList.add('answered');
+  wrap.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('p2ChalFb');
+  if(idx===lab.challenge.correct){
+    el.classList.add('correct');
+    fb.className='chal-fb show good';
+    fb.innerHTML=lab.challenge.goodMsg+' <span class="xp-pop">+20 XP</span>';
+  }else{
+    el.classList.add('wrong');
+    wrap.querySelectorAll('.opt')[lab.challenge.correct].classList.add('correct');
+    fb.className='chal-fb show bad';
+    fb.textContent=lab.challenge.badMsg;
+  }
+}
+function pickSecChallenge(el,idx){
+  const lab=currentSecLab;
+  const wrap=el.parentElement;
+  if(wrap.classList.contains('answered'))return;
+  wrap.classList.add('answered');
+  wrap.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('secChalFb');
+  if(idx===lab.challenge.correct){
+    el.classList.add('correct');
+    fb.className='chal-fb show good';
+    fb.innerHTML=lab.challenge.goodMsg+' <span class="xp-pop">+30 XP</span>';
+  }else{
+    el.classList.add('wrong');
+    wrap.querySelectorAll('.opt')[lab.challenge.correct].classList.add('correct');
+    fb.className='chal-fb show bad';
+    fb.textContent=lab.challenge.badMsg;
+  }
+}
+
+/* ══════════════ PHASE 5 — SHARED NOC / SOC OPERATIONS STATE ══════════════ */
+const OPS_DEVICES=[
+  {id:'pc',  name:'PC-01',  role:'Workstation',   ip:'192.168.1.10', mac:'AA:BB:CC:00:00:01', port:'SW-1 Fa0/1', gw:'192.168.1.1'},
+  {id:'sw',  name:'SW-1',   role:'Access Switch', ip:'192.168.1.2',  mac:'AA:BB:CC:00:00:0B', port:'—',          gw:'192.168.1.1'},
+  {id:'rtr', name:'RTR-1',  role:'Router',        ip:'192.168.1.1',  mac:'AA:BB:CC:00:00:0A', port:'Gi0/0',      gw:'10.0.0.254'},
+  {id:'fw',  name:'FW-1',   role:'Firewall',      ip:'10.0.0.1',     mac:'AA:BB:CC:00:00:0C', port:'Gi0/1',      gw:'—'},
+  {id:'dns', name:'DNS-01', role:'DNS Server',    ip:'192.168.1.53', mac:'AA:BB:CC:00:00:0D', port:'SW-1 Fa0/4', gw:'192.168.1.1'},
+  {id:'srv', name:'SRV-1',  role:'Web Server',    ip:'192.168.2.10', mac:'AA:BB:CC:00:00:02', port:'FW-1 Gi0/2', gw:'192.168.2.1'},
+  {id:'db',  name:'DB-01',  role:'Database',      ip:'192.168.2.20', mac:'AA:BB:CC:00:00:0E', port:'FW-1 Gi0/3', gw:'192.168.2.1'}
+];
+const OPS_FAULTS=[
+  {k:'port', label:'Switch port Fa0/1 shut down',   fix:'no shutdown on Fa0/1',              cause:'Physical / Layer 1'},
+  {k:'gw',   label:'Wrong default gateway on PC-01',fix:'Restore gateway 192.168.1.1',       cause:'Layer 3 config'},
+  {k:'mask', label:'Wrong subnet mask on PC-01 (/28)',fix:'Restore mask 255.255.255.0',      cause:'Layer 3 config'},
+  {k:'dns',  label:'DNS-01 service stopped',        fix:'Start the DNS service',             cause:'Service availability'},
+  {k:'fw',   label:'Firewall rule blocks TCP/443',  fix:'Re-allow TCP/443 to SRV-1',         cause:'Policy'},
+  {k:'arp',  label:'Rogue ARP reply for 192.168.1.1',fix:'Clear ARP cache / enable DAI',     cause:'Layer 2 anomaly'},
+  {k:'exfil',label:'Large outbound transfer to 203.0.113.77:4444',fix:'Block destination, isolate host',cause:'Suspicious traffic'}
+];
+let opsFaults={port:false,gw:false,mask:false,dns:false,fw:false,arp:false,exfil:false};
+let opsView='noc', opsLog=[], opsEvents=[];
+
+function opsLogAdd(tag,text,tone){
+  opsLog.unshift({t:new Date().toLocaleTimeString([], {hour12:false}),tag:tag,d:text,tone:tone||''});
+  opsLog=opsLog.slice(0,40);
+}
+function opsSetView(v){opsView=v;renderOps();}
+function opsClearLog(){opsLog=[];renderOps();}
+function opsToggleFault(k){
+  opsFaults[k]=!opsFaults[k];
+  const f=OPS_FAULTS.find(x=>x.k===k);
+  if(opsFaults[k]){opsLogAdd('Change','Fault injected — '+f.label+' ('+f.cause+')','bad');opsEventsFor(k);}
+  else{opsLogAdd('Fix','Repaired — '+f.fix,'good');opsEvents=opsEvents.filter(e=>e.k!==k);}
+  renderOps();
+}
+function opsFixAll(){
+  Object.keys(opsFaults).forEach(k=>opsFaults[k]=false);
+  opsEvents=[];
+  opsLogAdd('Fix','Baseline restored — all interfaces up, policy and addressing corrected','good');
+  renderOps();
+}
+function opsEventsFor(k){
+  const m={
+    arp:{sev:'HIGH',t:'Unsolicited ARP reply',d:'192.168.1.1 now maps to AA:BB:CC:00:00:99 — gateway MAC changed without a request (possible MITM)',layer:'L2'},
+    exfil:{sev:'CRITICAL',t:'Anomalous outbound transfer',d:'PC-01 192.168.1.10 → 203.0.113.77:4444 · 1.4 GB in 6 min · protocol TCP · no prior history',layer:'L4/L7'},
+    fw:{sev:'LOW',t:'Policy denies HTTPS',d:'Repeated TCP/443 denies to 192.168.2.10 — verify whether change was authorised',layer:'L4'},
+    dns:{sev:'MEDIUM',t:'Resolution failures',d:'NXDOMAIN/timeout burst from 192.168.1.10 — outage or DNS tampering',layer:'L7'}
+  };
+  if(m[k])opsEvents.unshift(Object.assign({k:k},m[k]));
+}
+function opsDeviceState(d){
+  if(d.id==='pc'&&opsFaults.port)return{s:'down',n:'Link down — Fa0/1 administratively shut'};
+  if(d.id==='dns'&&opsFaults.dns)return{s:'degraded',n:'Interface up, DNS service not responding on 53/udp'};
+  if(d.id==='srv'&&opsFaults.fw)return{s:'degraded',n:'Host up, TCP/443 unreachable from client VLAN'};
+  if(d.id==='pc'&&(opsFaults.gw||opsFaults.mask))return{s:'degraded',n:opsFaults.mask?'Local only — mask /28 excludes the gateway':'Local only — gateway unreachable'};
+  return{s:'up',n:'Nominal'};
+}
+function opsTest(){
+  const hops=[['PC-01','Builds frame, ARP for gateway'],['SW-1','Forwards frame by destination MAC'],['RTR-1','Routes toward 192.168.2.0/24'],['FW-1','Evaluates policy for TCP/443'],['SRV-1','Web service answers']];
+  opsLogAdd('Test','Connectivity test started: PC-01 → https://web01.local (192.168.2.10:443)','');
+  if(opsFaults.port){opsLogAdd('NOC','FAIL at PC-01 — no link. Layer 1 first: interface Fa0/1 is down, no frames leave the host.','bad');renderOps();return;}
+  if(opsFaults.mask){opsLogAdd('NOC','FAIL at PC-01 — /28 mask places 192.168.1.1 outside the local subnet, so the host never ARPs the gateway.','bad');renderOps();return;}
+  if(opsFaults.gw){opsLogAdd('NOC','FAIL at PC-01 — default gateway unreachable, remote networks are unroutable. Local LAN still works.','bad');renderOps();return;}
+  if(opsFaults.dns){opsLogAdd('NOC','FAIL at DNS-01 — web01.local does not resolve. IP connectivity is fine; name resolution is not.','bad');opsLogAdd('SOC','Check whether resolution failures are an outage or redirection to an attacker-controlled record.','');renderOps();return;}
+  hops.forEach(h=>{
+    if(h[0]==='FW-1'&&opsFaults.fw){opsLogAdd('NOC','BLOCKED at FW-1 — TCP/443 denied by policy. Packet stops here; the server never sees it.','bad');return;}
+    opsLogAdd('Hop',h[0]+' — '+h[1],'');
+  });
+  if(!opsFaults.fw)opsLogAdd('NOC','SUCCESS — HTTP 200 from 192.168.2.10 · RTT 6 ms · 0% loss','good');
+  if(opsFaults.arp)opsLogAdd('SOC','Path traversed a gateway MAC that changed 40 s ago — traffic may be relayed through an unauthorised host.','bad');
+  if(opsFaults.exfil)opsLogAdd('SOC','Concurrent 1.4 GB outbound session to 203.0.113.77:4444 from the same host — investigate user, process and time-of-day.','bad');
+  renderOps();
+}
+function renderOps(){
+  const panel=document.getElementById('opsPanel');if(!panel)return;
+  const states=OPS_DEVICES.map(d=>Object.assign({},d,opsDeviceState(d)));
+  const up=states.filter(s=>s.s==='up').length;
+  const nf=Object.values(opsFaults).filter(Boolean).length;
+  document.getElementById('opsUp').textContent=up+' / '+states.length;
+  const reach=(opsFaults.port||opsFaults.gw||opsFaults.mask||opsFaults.fw||opsFaults.dns)?'Impaired':'End-to-end';
+  const re=document.getElementById('opsReach');re.textContent=reach;re.style.color=reach==='Impaired'?'var(--danger)':'var(--green)';
+  document.getElementById('opsFaultN').textContent=nf;
+  document.getElementById('opsEvtN').textContent=opsEvents.length;
+  document.getElementById('opsTabNoc').classList.toggle('active',opsView==='noc');
+  document.getElementById('opsTabSoc').classList.toggle('active',opsView==='soc');
+  const col=s=>s==='up'?'var(--green)':s==='degraded'?'var(--warning)':'var(--danger)';
+  let h='';
+  if(opsView==='noc'){
+    h+='<table class="dev-table"><tr><th>Device</th><th>Role</th><th>IP</th><th>Interface / Port</th><th>State</th><th>NOC Observation</th></tr>';
+    h+=states.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.role}</td><td>${s.ip}</td><td>${s.port}</td><td style="color:${col(s.s)};font-weight:700">${s.s.toUpperCase()}</td><td>${s.n}</td></tr>`).join('');
+    h+='</table>';
+    h+=`<div class="status-bar" style="grid-template-columns:repeat(4,1fr);margin-top:14px">
+      <div class="status-cell"><div class="status-k">Avg Latency</div><div class="status-v">${nf?'42 ms':'6 ms'}</div></div>
+      <div class="status-cell"><div class="status-k">Packet Loss</div><div class="status-v" style="color:${nf?'var(--warning)':'var(--green)'}">${nf?'4.2%':'0%'}</div></div>
+      <div class="status-cell"><div class="status-k">Routes Learned</div><div class="status-v">${opsFaults.gw?'2':'3'}</div></div>
+      <div class="status-cell"><div class="status-k">Service Availability</div><div class="status-v" style="color:${(opsFaults.fw||opsFaults.dns)?'var(--danger)':'var(--green)'}">${(opsFaults.fw||opsFaults.dns)?'Degraded':'100%'}</div></div></div>`;
+  }else{
+    h+='<table class="dev-table"><tr><th>Severity</th><th>Event</th><th>Layer</th><th>Investigation Detail</th></tr>';
+    h+= opsEvents.length? opsEvents.map(e=>`<tr><td style="color:${e.sev==='CRITICAL'||e.sev==='HIGH'?'var(--danger)':e.sev==='MEDIUM'?'var(--warning)':'var(--text-muted)'};font-weight:700">${e.sev}</td><td><b>${e.t}</b></td><td>${e.layer}</td><td>${e.d}</td></tr>`).join('')
+      :'<tr><td colspan="4" style="color:var(--text-muted)">No security events. Inject a fault in the Break / Fix lab to generate one.</td></tr>';
+    h+='</table>';
+    h+=`<div class="callout callout-info" style="margin-top:14px"><strong>SOC triage questions</strong><p>Source IP · destination IP · user · device · protocol · port · time · prior behaviour for this host. A NOC-visible symptom becomes a SOC case only when the traffic itself is unexplained.</p></div>`;
+  }
+  panel.innerHTML=h;
+  const logEl=document.getElementById('opsLog');
+  logEl.innerHTML= opsLog.length? opsLog.map(l=>`<div class="log-item"><span class="log-t">${l.t}</span><span class="log-d" style="${l.tone==='bad'?'color:var(--danger)':l.tone==='good'?'color:var(--green)':''}"><b>${l.tag}</b> — ${l.d}</span></div>`).join('')
+    :'<div class="log-empty">Run the test, or inject a fault below, to generate observations.</div>';
+  const g=document.getElementById('opsFaultGrid');
+  if(g)g.innerHTML=OPS_FAULTS.map(f=>`<div class="dev-field" style="border-left:3px solid ${opsFaults[f.k]?'var(--danger)':'var(--border)'};margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div style="font-weight:700;font-size:12.5px;color:${opsFaults[f.k]?'var(--danger)':'var(--text)'}">${f.label}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:3px">${f.cause} · ${opsFaults[f.k]?'Fix: '+f.fix:'Currently healthy'}</div></div>
+      <button class="ctl-btn ${opsFaults[f.k]?'':'primary'}" onclick="opsToggleFault('${f.k}')">${opsFaults[f.k]?'Fix':'Break'}</button>
+    </div></div>`).join('');
+}
+
+/* ══════════════ INIT ══════════════ */
+window.addEventListener('load',()=>{
+  renderLayers();
+  renderPacketInspector();
+  inspectDevice('client');
+  document.querySelector('.topo-node[data-dev="client"]').classList.remove('selected');
+  renderP2Tabs();
+  renderLabTab(0);
+  renderSecTabs();
+  renderSecTab(0);
+  renderOps();
+});
+window.addEventListener('resize',()=>{if(currentStepIdx>=0)positionMarker(STEPS[currentStepIdx].pos)});
+</script>
+</body>
+</html>
