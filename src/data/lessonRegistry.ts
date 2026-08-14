@@ -15,6 +15,8 @@ export interface LessonEntry {
   monthLabel: string;
   /** Public path to the self-contained standalone HTML lesson (if authored). */
   htmlPath?: string;
+  /** Public path to an interactive standalone simulation lab (if authored). */
+  simPath?: string;
   estimatedMinutes?: number;
 }
 
@@ -22,6 +24,11 @@ export interface LessonEntry {
 export const LESSON_HTML: Record<string, { path: string; minutes: number }> = {
   C01: { path: "/lessons/c01-cybersecurity-fundamentals.html", minutes: 90 },
   C02: { path: "/lessons/c02-networking-fundamentals.html", minutes: 90 },
+};
+
+/** Codes that have an interactive standalone simulation lab. */
+export const LESSON_SIM: Record<string, string> = {
+  C02: "/lessons/c02-network-simulation-lab.html",
 };
 
 export const lessonOrder: LessonEntry[] = roadmapMonths.flatMap((m) =>
@@ -33,9 +40,11 @@ export const lessonOrder: LessonEntry[] = roadmapMonths.flatMap((m) =>
     role: c.role,
     monthLabel: m.label,
     htmlPath: LESSON_HTML[c.code]?.path,
+    simPath: LESSON_SIM[c.code],
     estimatedMinutes: LESSON_HTML[c.code]?.minutes,
   })),
 );
+
 
 export const getLesson = (code?: string) =>
   lessonOrder.find((l) => l.code.toLowerCase() === (code || "").toLowerCase());
