@@ -64,6 +64,8 @@ export default function LessonViewer() {
   const [showResume, setShowResume] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [simMode, setSimMode] = useState(false);
+
 
   const post = useCallback((msg: Record<string, unknown>) => {
     frameRef.current?.contentWindow?.postMessage({ target: "shadowxlab-lesson", ...msg }, "*");
