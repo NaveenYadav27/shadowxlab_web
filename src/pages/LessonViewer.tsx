@@ -64,6 +64,8 @@ export default function LessonViewer() {
   const [showResume, setShowResume] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [simMode, setSimMode] = useState(false);
+
 
   const post = useCallback((msg: Record<string, unknown>) => {
     frameRef.current?.contentWindow?.postMessage({ target: "shadowxlab-lesson", ...msg }, "*");
@@ -179,7 +181,20 @@ export default function LessonViewer() {
 
               <div className="flex items-center gap-1 ml-auto lg:ml-0">
                 <ThemeToggle className="mr-1 h-7 w-12" />
+                {lesson.simPath && (
+                  <Button
+                    size="sm"
+                    variant={simMode ? "default" : "outline"}
+                    className="h-8 px-2.5 gap-1.5 text-[11px]"
+                    onClick={() => { setSimMode((v) => !v); setReady(false); }}
+                    title="Interactive network simulation lab"
+                  >
+                    <FlaskConical className="w-3.5 h-3.5" />
+                    {simMode ? "Lesson" : "Sim Lab"}
+                  </Button>
+                )}
                 <Button size="sm" variant="ghost" className="h-8 px-2" onClick={() => setNotesOpen((v) => !v)} title="Personal notes">
+
                   <NotebookPen className={cn("w-4 h-4", state.notes && "text-primary")} />
                 </Button>
                 <a href={lesson.htmlPath} download title="Download standalone HTML">
@@ -273,12 +288,14 @@ export default function LessonViewer() {
 
               <iframe
                 ref={frameRef}
-                src={lesson.htmlPath}
-                title={`${lesson.code} — ${lesson.title}`}
+                key={simMode ? "sim" : "lesson"}
+                src={simMode && lesson.simPath ? lesson.simPath : lesson.htmlPath}
+                title={`${lesson.code} — ${simMode ? "Simulation Lab" : lesson.title}`}
                 onLoad={() => { setReady(true); post({ type: "ping" }); }}
                 className="w-full border-0 bg-[#060a13]"
                 style={{ height: fullscreen ? "calc(100vh - 3rem)" : "calc(100vh - 7rem)" }}
               />
+
 
               {notesOpen && (
                 <div className="absolute bottom-16 right-4 z-20 w-[min(360px,90vw)] rounded-xl border border-border bg-card p-3 shadow-2xl">
