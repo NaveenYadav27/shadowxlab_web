@@ -273,12 +273,14 @@ export default function LessonViewer() {
 
               <iframe
                 ref={frameRef}
-                src={lesson.htmlPath}
-                title={`${lesson.code} — ${lesson.title}`}
+                key={simMode ? "sim" : "lesson"}
+                src={simMode && lesson.simPath ? lesson.simPath : lesson.htmlPath}
+                title={`${lesson.code} — ${simMode ? "Simulation Lab" : lesson.title}`}
                 onLoad={() => { setReady(true); post({ type: "ping" }); }}
                 className="w-full border-0 bg-[#060a13]"
                 style={{ height: fullscreen ? "calc(100vh - 3rem)" : "calc(100vh - 7rem)" }}
               />
+
 
               {notesOpen && (
                 <div className="absolute bottom-16 right-4 z-20 w-[min(360px,90vw)] rounded-xl border border-border bg-card p-3 shadow-2xl">
