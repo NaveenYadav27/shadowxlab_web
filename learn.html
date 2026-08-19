@@ -410,13 +410,22 @@ const MODULES = [
       {id:'c10', num:10, title:'IPv4 vs IPv6: Security Perspective', render:renderConcept10},
     ],
   },
-  { id:'m2', num:'02', title:'Subnetting & CIDR', status:'available', interactionTarget:6,
+  { id:'m2', num:'02', title:'Subnetting & CIDR', status:'available', interactionTarget:20,
     concepts:[
       {id:'m2c1', num:1, title:'Subnet Masks & CIDR', render:renderM2Concept1},
       {id:'m2c2', num:2, title:'Network, Broadcast & Usable Range', render:renderM2Concept2},
       {id:'m2c3', num:3, title:'VLSM for Security Zones', render:renderM2Concept3},
+      {id:'m2c4', num:4, title:'Binary Subnetting Math', render:renderM2Concept4},
+      {id:'m2c5', num:5, title:'Subnetting a Class C Network', render:renderM2Concept5},
+      {id:'m2c6', num:6, title:'Subnetting a Class B Network', render:renderM2Concept6},
+      {id:'m2c7', num:7, title:'Supernetting & Route Summarization', render:renderM2Concept7},
+      {id:'m2c8', num:8, title:'Point-to-Point Links: /31 and /32', render:renderM2Concept8},
+      {id:'m2c9', num:9, title:'Classless vs Classful Routing', render:renderM2Concept9},
+      {id:'m2c10', num:10, title:'Common Subnet Sizes Cheat Sheet', render:renderM2Concept10},
+      {id:'m2c11', num:11, title:'Subnetting Pitfalls & Security Misconfigurations', render:renderM2Concept11},
+      {id:'m2c12', num:12, title:'CIDR in Firewall & ACL Rules', render:renderM2Concept12},
+      {id:'m2c13', num:13, title:'Subnetting Drills & Speed Practice', render:renderM2Concept13},
     ],
-    upcoming:['Supernetting & Route Summarization','Subnetting Drills & Speed Practice']
   },
   { id:'m3', num:'03', title:'Ethernet & MAC Addressing', status:'locked', concepts:[] },
   { id:'m4', num:'04', title:'ARP & Neighbor Discovery', status:'locked', concepts:[] },
@@ -691,6 +700,27 @@ function classifyIPv6(expanded){
   if(first.toLowerCase().startsWith('ff')) return {label:'Multicast (ff00::/8)', scope:'One-to-many delivery', color:'purple'};
   return {label:'Other / reserved range', scope:'Not commonly assigned', color:'amber'};
 }
+
+function bitsNeededForCount(n){
+  let bits=0;
+  while(Math.pow(2,bits) < n) bits++;
+  return bits;
+}
+function ipRangeToCIDRs(startNum, endNum){
+  const blocks = [];
+  let start = startNum;
+  while(start <= endNum){
+    // largest block size aligned to `start` that doesn't overshoot endNum
+    let maxSizeByAlignment = start===0 ? 32 : Math.min(32, Math.log2(start & -start));
+    let maxSizeBySpan = Math.floor(Math.log2(endNum - start + 1));
+    let size = Math.min(maxSizeByAlignment, maxSizeBySpan);
+    const prefix = 32 - size;
+    blocks.push({network:numToOctets(start), prefix});
+    start += Math.pow(2, size);
+  }
+  return blocks;
+}
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
 
 /* ============================================================
    CONCEPT 1 — WHAT IS AN IP ADDRESS?
@@ -1452,7 +1482,7 @@ function renderConcept10(root){
    ============================================================ */
 function renderM2Concept1(root){
   root.innerHTML = `
-    <div class="eyebrow">Concept 01 / 03 · Subnetting & CIDR</div>
+    <div class="eyebrow">Concept 01 / 13 · Subnetting & CIDR</div>
     <h1 class="concept-title">Subnet Masks & CIDR</h1>
     <p class="concept-intro">A subnet mask marks which bits of an address are the <strong>network portion</strong>. CIDR notation writes that same boundary as a slash and a number — <span class="ip-token">/24</span> means "the first 24 bits are network bits." They're two notations for one idea.</p>
 
@@ -1532,7 +1562,7 @@ function renderM2Concept1(root){
    ============================================================ */
 function renderM2Concept2(root){
   root.innerHTML = `
-    <div class="eyebrow">Concept 02 / 03 · Subnetting & CIDR</div>
+    <div class="eyebrow">Concept 02 / 13 · Subnetting & CIDR</div>
     <h1 class="concept-title">Network, Broadcast & Usable Range</h1>
     <p class="concept-intro">Every subnet reserves its first address as the <strong>network address</strong> and its last as the <strong>broadcast address</strong> — neither is assignable to a host. Everything in between is usable.</p>
 
@@ -1605,7 +1635,7 @@ function renderM2Concept2(root){
    ============================================================ */
 function renderM2Concept3(root){
   root.innerHTML = `
-    <div class="eyebrow">Concept 03 / 03 · Subnetting & CIDR</div>
+    <div class="eyebrow">Concept 03 / 13 · Subnetting & CIDR</div>
     <h1 class="concept-title">VLSM for Security Zones</h1>
     <p class="concept-intro">Variable-Length Subnet Masking carves one address block into differently-sized subnets, sized to what each zone actually needs — which is exactly how security zones get built in practice: Users, Servers, Management, and Guest rarely need the same number of addresses.</p>
 
@@ -1713,6 +1743,656 @@ function renderM2Concept3(root){
 
   applyDepthGates(root);
   conceptFooter(root, 'm2c3');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 4 — BINARY SUBNETTING MATH
+   ============================================================ */
+function renderM2Concept4(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 04 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Binary Subnetting Math</h1>
+    <p class="concept-intro">Working out subnet boundaries by converting every octet to binary is slow. The <strong>"magic number" method</strong> gets the same answer from one subtraction: find the octet the mask splits, subtract its mask value from 256, and every subnet boundary in that octet is a multiple of the result.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Find the Magic Number')}
+      <div class="panel">
+        <div class="ip-input-row">
+          <input class="ip-input mono" id="m2c4ip" value="192.168.10.0" spellcheck="false">
+        </div>
+        <div class="prefix-slider-wrap">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:12.5px; color:var(--text-dim);">Prefix length</span>
+            <span class="prefix-value mono" id="m2c4prefixLabel">/27</span>
+          </div>
+          <input type="range" min="17" max="30" value="27" id="m2c4slider">
+        </div>
+        <div id="m2c4out"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="detailed">
+      ${sectionHead('','The Shortcut, Step by Step')}
+      <div class="panel">
+        <p><strong>1.</strong> Find the "interesting octet" — the one octet where the mask is neither 0 nor 255.<br>
+        <strong>2.</strong> Magic number = 256 − (mask value in that octet).<br>
+        <strong>3.</strong> Every subnet boundary in that octet is a multiple of the magic number: 0, magic, 2×magic, 3×magic … up to 256.<br>
+        <strong>4.</strong> All octets before the interesting one stay fixed; all octets after it start at 0.</p>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Reading a Rule Fast, Under Pressure')}
+      <div class="panel">
+        <p>During an incident, you rarely get to sit and do long division. A defender who can look at <span class="ip-token">10.10.10.0/27</span> and immediately know the boundaries are 0, 32, 64, 96… can tell in seconds whether an alerting IP is even inside the scope of a given firewall rule or subnet — without opening a calculator.</p>
+      </div>
+    </div>
+  `;
+
+  const ipInput = root.querySelector('#m2c4ip');
+  const slider = root.querySelector('#m2c4slider');
+  const prefixLabel = root.querySelector('#m2c4prefixLabel');
+  const out = root.querySelector('#m2c4out');
+
+  function render(){
+    const val = ipInput.value.trim();
+    const prefix = Number(slider.value);
+    prefixLabel.textContent = '/'+prefix;
+    if(!isValidIPv4(val)){ ipInput.classList.add('invalid'); return; }
+    ipInput.classList.remove('invalid');
+    const o = val.split('.').map(Number);
+    const mask = prefixToMaskOctets(prefix);
+    const octetIdx = mask.findIndex(m=> m>0 && m<255);
+    const idx = octetIdx===-1 ? (prefix===32?3:0) : octetIdx;
+    const magic = 256 - mask[idx];
+    const boundaries = [];
+    for(let b=0; b<256; b+=magic){ boundaries.push(b); if(boundaries.length>=8) break; }
+
+    out.innerHTML = `
+      <div class="detail-grid" style="margin-top:16px;">
+        <div class="detail-item"><div class="detail-label">Interesting octet</div><div class="detail-value">Octet ${idx+1}</div></div>
+        <div class="detail-item"><div class="detail-label">Mask value there</div><div class="detail-value mono">${mask[idx]}</div></div>
+        <div class="detail-item"><div class="detail-label">Magic number</div><div class="detail-value mono">256 − ${mask[idx]} = ${magic}</div></div>
+        <div class="detail-item"><div class="detail-label">Full mask</div><div class="detail-value mono">${fmt(mask)}</div></div>
+      </div>
+      <div class="panel-sunken" style="margin-top:14px;">
+        <div class="detail-label" style="margin-bottom:8px;">Subnet boundaries in octet ${idx+1} (first 8)</div>
+        <div class="octet-row">
+          ${boundaries.map(b=>`<div class="octet-box mono"><div class="octet-dec">${b}</div></div>`).join('<div class="octet-dot">·</div>')}
+        </div>
+        <p style="margin-top:12px;">So the subnets are <span class="ip-token">${o.slice(0,idx).join('.')}${idx>0?'.':''}${boundaries[0]}${'.0'.repeat(3-idx)}/${prefix}</span>, <span class="ip-token">${o.slice(0,idx).join('.')}${idx>0?'.':''}${boundaries[1]||''}${'.0'.repeat(3-idx)}/${prefix}</span>, and so on — no binary conversion required.</p>
+      </div>
+    `;
+    markInteraction('m2c4-magic');
+  }
+  ipInput.addEventListener('input', render);
+  slider.addEventListener('input', render);
+  render();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c4');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 5 — SUBNETTING A CLASS C NETWORK
+   ============================================================ */
+function renderM2Concept5(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 05 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Subnetting a Class C Network</h1>
+    <p class="concept-intro">The classic exam scenario: you're handed a single <span class="ip-token">/24</span> and told how many subnets you need. Borrow just enough host bits to cover that count, and the rest of the block splits itself evenly.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Split 192.168.1.0/24')}
+      <div class="panel">
+        <div class="detail-grid" style="margin-bottom:14px;">
+          <div class="detail-item">
+            <div class="detail-label">Subnets needed</div>
+            <input type="number" min="2" max="64" value="6" id="m2c5count" class="ip-input mono" style="width:100%; font-size:14px; padding:8px 10px;">
+          </div>
+        </div>
+        <div id="m2c5out"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Right-Sizing a Small Site')}
+      <div class="panel">
+        <p>Branch offices and small sites are exactly where a single /24 gets carved up like this — one subnet per floor, per department, or per VLAN. Under-provisioning a subnet forces a disruptive re-numbering later; over-provisioning wastes addresses and needlessly widens the broadcast domain.</p>
+      </div>
+    </div>
+  `;
+
+  const countInput = root.querySelector('#m2c5count');
+  const out = root.querySelector('#m2c5out');
+  function render(){
+    const count = Math.max(2, Math.min(64, Number(countInput.value)||2));
+    const bits = bitsNeededForCount(count);
+    const newPrefix = 24 + bits;
+    const totalSubnets = Math.pow(2,bits);
+    const base = [192,168,1,0];
+    const rows = [];
+    for(let i=0;i<Math.min(totalSubnets,16);i++){
+      const s = computeSubnet([base[0],base[1],base[2], i*Math.pow(2,32-newPrefix)%256], newPrefix);
+      rows.push(s);
+    }
+    out.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Bits borrowed</div><div class="detail-value">${bits}</div></div>
+        <div class="detail-item"><div class="detail-label">New prefix</div><div class="detail-value mono">/${newPrefix}</div></div>
+        <div class="detail-item"><div class="detail-label">Subnets created</div><div class="detail-value">${totalSubnets}</div></div>
+        <div class="detail-item"><div class="detail-label">Usable hosts each</div><div class="detail-value">${Math.max(Math.pow(2,32-newPrefix)-2,0)}</div></div>
+      </div>
+      <div class="panel-sunken" style="margin-top:14px; max-height:280px; overflow-y:auto;">
+        ${rows.map((s,i)=>`<p style="margin-bottom:6px;"><span class="ip-token">${fmt(s.network)}/${newPrefix}</span> — usable ${s.first?fmt(s.first):'—'} to ${s.last?fmt(s.last):'—'}</p>`).join('')}
+        ${totalSubnets>16?`<p style="color:var(--text-faint);">…and ${totalSubnets-16} more, following the same pattern.</p>`:''}
+      </div>
+    `;
+    markInteraction('m2c5-split');
+  }
+  countInput.addEventListener('input', render);
+  render();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c5');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 6 — SUBNETTING A CLASS B NETWORK
+   ============================================================ */
+function renderM2Concept6(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 06 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Subnetting a Class B Network</h1>
+    <p class="concept-intro">A /16 gives you 65,534 usable addresses to work with — enough that the question flips: instead of "how many subnets do I need," it's usually "what prefix gives me the subnet size I actually want." Slide the prefix and watch both numbers move together.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Split 172.16.0.0/16')}
+      <div class="panel">
+        <div class="prefix-slider-wrap">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:12.5px; color:var(--text-dim);">New prefix</span>
+            <span class="prefix-value mono" id="m2c6prefixLabel">/20</span>
+          </div>
+          <input type="range" min="17" max="30" value="20" id="m2c6slider">
+        </div>
+        <div id="m2c6out"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="detailed">
+      ${sectionHead('','Bigger Block, Bigger Trade-off')}
+      <div class="panel">
+        <p>Borrowing few bits from a /16 (like /20) yields fewer, larger subnets — good for a large single site. Borrowing many bits (like /27) yields many small subnets — good for tight per-team or per-VLAN segmentation, but it multiplies the number of routes and rules to manage.</p>
+      </div>
+    </div>
+  `;
+
+  const slider = root.querySelector('#m2c6slider');
+  const prefixLabel = root.querySelector('#m2c6prefixLabel');
+  const out = root.querySelector('#m2c6out');
+  function render(){
+    const newPrefix = Number(slider.value);
+    prefixLabel.textContent = '/'+newPrefix;
+    const subnetCount = Math.pow(2, newPrefix-16);
+    const usable = Math.max(Math.pow(2,32-newPrefix)-2,0);
+    const rows = [];
+    for(let i=0;i<Math.min(subnetCount,8);i++){
+      const stepBytes = Math.pow(2,32-newPrefix);
+      const num = octetsToNum([172,16,0,0]) + i*stepBytes;
+      const s = computeSubnet(numToOctets(num), newPrefix);
+      rows.push(s);
+    }
+    out.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Subnets created</div><div class="detail-value">${subnetCount.toLocaleString()}</div></div>
+        <div class="detail-item"><div class="detail-label">Usable hosts each</div><div class="detail-value">${usable.toLocaleString()}</div></div>
+      </div>
+      <div class="panel-sunken" style="margin-top:14px; max-height:260px; overflow-y:auto;">
+        ${rows.map(s=>`<p style="margin-bottom:6px;"><span class="ip-token">${fmt(s.network)}/${newPrefix}</span> — usable ${s.first?fmt(s.first):'—'} to ${s.last?fmt(s.last):'—'}</p>`).join('')}
+        ${subnetCount>8?`<p style="color:var(--text-faint);">…and ${(subnetCount-8).toLocaleString()} more, spaced identically.</p>`:''}
+      </div>
+    `;
+    markInteraction('m2c6-split');
+  }
+  slider.addEventListener('input', render);
+  render();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c6');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 7 — SUPERNETTING & ROUTE SUMMARIZATION
+   ============================================================ */
+function renderM2Concept7(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 07 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Supernetting & Route Summarization</h1>
+    <p class="concept-intro">Subnetting splits one block into many. Supernetting runs the process in reverse — combining several contiguous, same-size blocks into <strong>one shorter prefix</strong>, so a router only needs a single routing-table entry instead of many.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Summarize Contiguous /24s')}
+      <div class="panel">
+        <div class="prefix-slider-wrap">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="font-size:12.5px; color:var(--text-dim);">Number of /24s to combine (starting at 192.168.0.0)</span>
+            <span class="prefix-value mono" id="m2c7countLabel">4</span>
+          </div>
+          <input type="range" min="0" max="4" value="2" id="m2c7slider" step="1">
+        </div>
+        <div id="m2c7out"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Fewer Routes, Fewer Places to Get It Wrong')}
+      <div class="panel">
+        <p>Route summarization isn't just efficiency — it's attack-surface reduction for the control plane. Fewer routing entries means fewer places for a misconfiguration or a route-injection attack to hide, and it shrinks what a routing-table dump reveals about your internal topology to anyone who gets a look at it.</p>
+      </div>
+    </div>
+  `;
+
+  const slider = root.querySelector('#m2c7slider');
+  const countLabel = root.querySelector('#m2c7countLabel');
+  const out = root.querySelector('#m2c7out');
+  const counts = [2,4,8,16,32];
+  function render(){
+    const count = counts[Number(slider.value)];
+    countLabel.textContent = count;
+    const bits = Math.log2(count);
+    const aggPrefix = 24 - bits;
+    const individualRoutes = [];
+    for(let i=0;i<count;i++){ individualRoutes.push(fmt([192,168,i,0])+'/24'); }
+    out.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Individual routes</div><div class="detail-value">${count}</div></div>
+        <div class="detail-item"><div class="detail-label">Summarized route</div><div class="detail-value mono">1</div></div>
+        <div class="detail-item"><div class="detail-label">Aggregate prefix</div><div class="detail-value mono">192.168.0.0/${aggPrefix}</div></div>
+      </div>
+      <div class="transition-flow">
+        <div class="flow-node" style="max-width:260px;">${individualRoutes.slice(0,4).join('<br>')}${count>4?`<br>…+${count-4} more`:''}</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node" style="border-color:var(--red); color:var(--red);">192.168.0.0/${aggPrefix}<br><span style="color:var(--text-faint); font-weight:400;">one routing entry</span></div>
+      </div>
+    `;
+    markInteraction('m2c7-summarize');
+  }
+  slider.addEventListener('input', render);
+  render();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c7');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 8 — POINT-TO-POINT LINKS: /31 AND /32
+   ============================================================ */
+function renderM2Concept8(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 08 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Point-to-Point Links: /31 and /32</h1>
+    <p class="concept-intro">A normal subnet reserves a network address and a broadcast address, wasting 2 out of every block. For a link with exactly two devices, RFC 3021 defines <span class="ip-token">/31</span> to skip that waste entirely — and <span class="ip-token">/32</span> identifies exactly one address, most often a loopback or a host route.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Compare /30, /31, and /32')}
+      <div class="panel">
+        <div class="btn-row" id="m2c8btns">
+          <button class="btn" data-p="30">/30 — traditional WAN link</button>
+          <button class="btn" data-p="31">/31 — RFC 3021 point-to-point</button>
+          <button class="btn" data-p="32">/32 — host route / loopback</button>
+        </div>
+        <div id="m2c8out" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Why This Shows Up in ACLs')}
+      <div class="panel">
+        <p>A firewall rule scoped to a <span class="ip-token">/32</span> is as tight as scoping gets — exactly one host, nothing else. That precision is exactly why /32 host routes and /32 ACL entries are the standard way to whitelist a single management workstation or lock a rule down to one specific server, rather than accidentally permitting an entire subnet.</p>
+      </div>
+    </div>
+  `;
+
+  const info = {
+    30:{total:4, usable:2, note:'The traditional choice: 4 total addresses, network + broadcast reserved, 2 usable — one per side of the link.'},
+    31:{total:2, usable:2, note:'RFC 3021: on a link with only two devices, there\'s no need for a broadcast address. Both addresses in the block are usable — zero waste.'},
+    32:{total:1, usable:1, note:'Identifies exactly one address. Used for loopback interfaces and for host routes in a routing table that must match one specific destination and nothing else.'},
+  };
+  const out = root.querySelector('#m2c8out');
+  function show(p){
+    const i = info[p];
+    out.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-item"><div class="detail-label">Prefix</div><div class="detail-value mono">/${p}</div></div>
+        <div class="detail-item"><div class="detail-label">Total addresses</div><div class="detail-value">${i.total}</div></div>
+        <div class="detail-item"><div class="detail-label">Usable</div><div class="detail-value">${i.usable}</div></div>
+      </div>
+      <div class="panel-sunken" style="margin-top:14px;"><p>${i.note}</p></div>
+    `;
+    markInteraction('m2c8-compare');
+  }
+  root.querySelectorAll('#m2c8btns .btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      root.querySelectorAll('#m2c8btns .btn').forEach(b=>b.classList.remove('btn-primary'));
+      btn.classList.add('btn-primary');
+      show(btn.dataset.p);
+    });
+  });
+  root.querySelector('#m2c8btns .btn[data-p="31"]').classList.add('btn-primary');
+  show('31');
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c8');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 9 — CLASSLESS VS CLASSFUL ROUTING
+   ============================================================ */
+function renderM2Concept9(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 09 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Classless vs Classful Routing</h1>
+    <p class="concept-intro">CIDR and VLSM only work if the <strong>routing protocol</strong> carrying the routes can carry a prefix length along with each address. Older "classful" protocols couldn't — which is exactly why they can't support the subnetting techniques covered in this module.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Pick a Routing Protocol')}
+      <div class="btn-row" id="m2c9btns">
+        <button class="btn" data-k="ripv1">RIPv1 (classful)</button>
+        <button class="btn" data-k="ripv2">RIPv2 (classless)</button>
+        <button class="btn" data-k="ospf">OSPF (classless)</button>
+        <button class="btn" data-k="bgp">BGP (classless)</button>
+      </div>
+      <div class="panel" id="m2c9out" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Discontiguous Subnets: A Classic Outage-Causer')}
+      <div class="panel">
+        <p>A classful protocol assumes every subnet of a network shares one mask and summarizes at the classful boundary automatically. If VLSM created differently-sized subnets, or the network is split across two locations (discontiguous), classful routing silently drops or misroutes traffic — a well-known, hard-to-diagnose failure mode that classless protocols were built specifically to eliminate.</p>
+      </div>
+    </div>
+  `;
+
+  const info = {
+    ripv1:{label:'RIPv1', text:'Does not send subnet mask information in its updates at all — it assumes the classful default mask for whatever address class it sees. Cannot support VLSM or CIDR; any subnetting more granular than the classful default breaks it.'},
+    ripv2:{label:'RIPv2', text:'Adds subnet mask information to every route update, making it classless. A direct, minimal fix to RIPv1 that enables VLSM and discontiguous subnets to work correctly.'},
+    ospf:{label:'OSPF', text:'Classless by design from the start — every link-state advertisement carries an explicit prefix length, which is exactly what makes OSPF suitable for real-world VLSM-heavy enterprise networks.'},
+    bgp:{label:'BGP', text:'The internet\'s routing protocol; every route it carries is a full CIDR prefix. Without classless routing, the internet\'s dramatic address-space efficiency gains from CIDR would have been impossible to actually deploy.'},
+  };
+  const out = root.querySelector('#m2c9out');
+  function show(k){
+    out.innerHTML = `<p><strong>${info[k].label}:</strong> ${info[k].text}</p>`;
+    markInteraction('m2c9-protocol');
+  }
+  root.querySelectorAll('#m2c9btns .btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      root.querySelectorAll('#m2c9btns .btn').forEach(b=>b.classList.remove('btn-primary'));
+      btn.classList.add('btn-primary');
+      show(btn.dataset.k);
+    });
+  });
+  root.querySelector('#m2c9btns .btn[data-k="ripv1"]').classList.add('btn-primary');
+  show('ripv1');
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c9');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 10 — COMMON SUBNET SIZES CHEAT SHEET
+   ============================================================ */
+function renderM2Concept10(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 10 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Common Subnet Sizes Cheat Sheet</h1>
+    <p class="concept-intro">The prefixes below cover nearly every real-world subnet you'll size. Click any row for the full picture — this is the reference table worth having memorized.</p>
+
+    <div class="section-block">
+      ${sectionHead('02 · VISUAL MODEL','/24 Through /32')}
+      <div class="class-grid" id="m2c10grid"></div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Sizing a Segment to Its Actual Risk')}
+      <div class="panel">
+        <p>The right-hand column below isn't trivia — a management VLAN sized to a /29 or /28 is a deliberate control: it caps the blast radius if that segment is ever compromised, while a /24 for general user workstations balances manageability against a much larger broadcast domain.</p>
+      </div>
+    </div>
+  `;
+
+  const rows = [
+    {p:24, use:'Standard LAN / general workstation VLAN'},
+    {p:25, use:'Splitting a /24 into two halves'},
+    {p:26, use:'Mid-size department segment'},
+    {p:27, use:'Small team or lab segment'},
+    {p:28, use:'Small server or DMZ segment'},
+    {p:29, use:'Tight management/admin segment'},
+    {p:30, use:'Traditional router-to-router WAN link'},
+    {p:31, use:'RFC 3021 point-to-point link, zero waste'},
+    {p:32, use:'Single host route / loopback'},
+  ];
+  const grid = root.querySelector('#m2c10grid');
+  grid.innerHTML = rows.map((r,i)=>{
+    const mask = prefixToMaskOctets(r.p);
+    const total = Math.pow(2,32-r.p);
+    const usable = r.p>=31 ? total : Math.max(total-2,0);
+    return `
+    <div class="class-card" data-i="${i}">
+      <div class="class-letter" style="font-size:17px;">/${r.p}</div>
+      <div class="class-range mono">${fmt(mask)}</div>
+      <div class="class-detail" id="m2c10d${i}">
+        <div class="detail-grid">
+          <div class="detail-item"><div class="detail-label">Total addresses</div><div class="detail-value mono">${total.toLocaleString()}</div></div>
+          <div class="detail-item"><div class="detail-label">Usable hosts</div><div class="detail-value mono">${usable.toLocaleString()}</div></div>
+        </div>
+        <p style="margin-top:10px;">${r.use}</p>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.class-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const isOpen = card.querySelector('.class-detail').classList.contains('show');
+      grid.querySelectorAll('.class-card').forEach(c=>{c.classList.remove('selected'); c.querySelector('.class-detail').classList.remove('show');});
+      if(!isOpen){ card.classList.add('selected'); card.querySelector('.class-detail').classList.add('show'); }
+      markInteraction('m2c10-cheatsheet');
+    });
+  });
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c10');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 11 — SUBNETTING PITFALLS & SECURITY MISCONFIGURATIONS
+   ============================================================ */
+function renderM2Concept11(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 11 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Subnetting Pitfalls & Security Misconfigurations</h1>
+    <p class="concept-intro">Subnetting mistakes rarely announce themselves — they surface later as an outage, an audit finding, or an incident that spread further than it should have. Click each pitfall to see the consequence and the fix.</p>
+
+    <div class="section-block">
+      ${sectionHead('02 · VISUAL MODEL','Five Mistakes That Recur in Real Networks')}
+      <div class="class-grid" id="m2c11grid"></div>
+    </div>
+  `;
+
+  const pitfalls = [
+    {title:'Oversized broadcast domains', text:'A /16 or /20 used as a flat LAN means thousands of hosts share one broadcast domain — ARP traffic, broadcast storms, and any Layer-2 attack (like ARP spoofing) affect everyone at once. Fix: segment with smaller VLANs and route between them.'},
+    {title:'Overlapping VLSM allocations', text:'Manually carving VLSM blocks without tracking what\'s already allocated leads to two "different" subnets that actually overlap — causing unpredictable routing and hard-to-reproduce connectivity bugs. Fix: maintain a single authoritative IP address management (IPAM) record.'},
+    {title:'Forgetting to widen ACLs after resizing', text:'A subnet gets resized from /27 to /26 to fit growth, but the firewall rule still references the old /27 — new hosts silently fall outside every rule written for that segment. Fix: treat subnet resizing and ACL review as one change, not two.'},
+    {title:'Assuming default masks blindly', text:'Treating every 192.168.x.x as automatically /24 (its classful default) breaks the moment someone actually deployed VLSM there — a /26 or /27 masquerading as a "normal" Class C. Fix: always verify the actual mask, never assume it from the address class.'},
+    {title:'No room reserved for growth', text:'Allocating the exact number of addresses needed today, with zero headroom, forces a disruptive re-numbering project the moment the team grows — often at the worst possible time, like mid-incident when temporary hosts are needed fast. Fix: size subnets with reasonable headroom from the start.'},
+  ];
+  const grid = root.querySelector('#m2c11grid');
+  grid.innerHTML = pitfalls.map((p,i)=>`
+    <div class="class-card" data-i="${i}">
+      <div class="class-letter" style="font-size:15px; color:var(--red);">${p.title}</div>
+      <div class="class-detail" id="m2c11d${i}"><p>${p.text}</p></div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.class-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const isOpen = card.querySelector('.class-detail').classList.contains('show');
+      grid.querySelectorAll('.class-card').forEach(c=>{c.classList.remove('selected'); c.querySelector('.class-detail').classList.remove('show');});
+      if(!isOpen){ card.classList.add('selected'); card.querySelector('.class-detail').classList.add('show'); }
+      markInteraction('m2c11-pitfall');
+    });
+  });
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c11');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 12 — CIDR IN FIREWALL & ACL RULES
+   ============================================================ */
+function renderM2Concept12(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 12 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">CIDR in Firewall & ACL Rules</h1>
+    <p class="concept-intro">Real address ranges rarely line up on a clean CIDR boundary — an ACL might need to cover exactly "10.0.4.10 through 10.0.4.200." Scoping that as one giant block over-permits; this tool shows the minimal set of CIDR blocks that covers a range exactly, with nothing extra.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Scope an Address Range Exactly')}
+      <div class="panel">
+        <div class="ip-input-row" style="gap:14px;">
+          <input class="ip-input mono" id="m2c12start" value="10.0.4.10" spellcheck="false" style="width:170px;">
+          <span style="color:var(--text-faint); font-weight:700;">to</span>
+          <input class="ip-input mono" id="m2c12end" value="10.0.4.30" spellcheck="false" style="width:170px;">
+        </div>
+        <div id="m2c12out" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <div class="section-block" data-depth-gate="security">
+      ${sectionHead('06 · CYBERSECURITY CONNECTION','Over-Scoping Is a Live Vulnerability')}
+      <div class="panel">
+        <p>An ACL that's supposed to cover 21 specific hosts but gets written as a /24 "because it's close enough" silently permits every other address in that subnet too — including future hosts nobody has reviewed. Minimal CIDR aggregation is how you write a rule that grants access to exactly what was intended, and nothing else.</p>
+      </div>
+    </div>
+  `;
+
+  const startInput = root.querySelector('#m2c12start');
+  const endInput = root.querySelector('#m2c12end');
+  const out = root.querySelector('#m2c12out');
+  function render(){
+    const sVal = startInput.value.trim(), eVal = endInput.value.trim();
+    if(!isValidIPv4(sVal) || !isValidIPv4(eVal)){
+      startInput.classList.toggle('invalid', !isValidIPv4(sVal));
+      endInput.classList.toggle('invalid', !isValidIPv4(eVal));
+      out.innerHTML = `<p style="color:var(--red);">Enter two valid IPv4 addresses.</p>`;
+      return;
+    }
+    startInput.classList.remove('invalid'); endInput.classList.remove('invalid');
+    const sNum = octetsToNum(sVal.split('.').map(Number));
+    const eNum = octetsToNum(eVal.split('.').map(Number));
+    if(eNum < sNum){
+      out.innerHTML = `<p style="color:var(--red);">End address must come after the start address.</p>`;
+      return;
+    }
+    const blocks = ipRangeToCIDRs(sNum, eNum);
+    const singleBlockGuess = fmt(numToOctets(sNum))+'/24 (a common over-broad guess)';
+    out.innerHTML = `
+      <div class="detail-item" style="margin-bottom:12px;"><div class="detail-label">Addresses covered</div><div class="detail-value mono">${(eNum-sNum+1).toLocaleString()}</div></div>
+      <div class="panel-sunken">
+        <div class="detail-label" style="margin-bottom:8px;">Minimal exact CIDR blocks (${blocks.length})</div>
+        ${blocks.map(b=>`<p style="margin-bottom:4px;" class="mono">${fmt(b.network)}/${b.prefix}</p>`).join('')}
+      </div>
+      <p style="margin-top:12px;">Compare this to a lazy guess like <span class="ip-token">${singleBlockGuess}</span> — the exact set above grants access to only the addresses actually in range.</p>
+    `;
+    markInteraction('m2c12-scope');
+  }
+  startInput.addEventListener('input', render);
+  endInput.addEventListener('input', render);
+  render();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c12');
+}
+
+/* ============================================================
+   MODULE 02 · CONCEPT 13 — SUBNETTING DRILLS & SPEED PRACTICE
+   ============================================================ */
+function renderM2Concept13(root){
+  root.innerHTML = `
+    <div class="eyebrow">Concept 13 / 13 · Subnetting & CIDR</div>
+    <h1 class="concept-title">Subnetting Drills & Speed Practice</h1>
+    <p class="concept-intro">Everything in this module comes together here. Answer as many as you can — questions are randomly generated, so no two runs are the same.</p>
+
+    <div class="section-block">
+      ${sectionHead('04 · INTERACT','Speed Drill')}
+      <div class="panel">
+        <div class="detail-grid" style="margin-bottom:16px;">
+          <div class="detail-item"><div class="detail-label">Score</div><div class="detail-value mono" id="m2c13score">0 / 0</div></div>
+          <div class="detail-item"><div class="detail-label">Streak</div><div class="detail-value mono" id="m2c13streak">0</div></div>
+        </div>
+        <div id="m2c13q" class="panel-sunken"></div>
+        <div class="ip-input-row" style="margin-top:14px;">
+          <input class="ip-input mono" id="m2c13answer" placeholder="Your answer" spellcheck="false" style="width:260px;">
+          <button class="btn btn-primary" id="m2c13submit">Check</button>
+          <button class="btn" id="m2c13skip">Skip →</button>
+        </div>
+        <div id="m2c13feedback" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  `;
+
+  let score=0, total=0, streak=0, current=null;
+
+  function randomIPv4(){ return [randInt(1,223), randInt(0,255), randInt(0,255), randInt(0,255)]; }
+
+  function genQuestion(){
+    const types = ['usable','network','broadcast','mask'];
+    const type = types[randInt(0,types.length-1)];
+    const prefix = randInt(20,30);
+    const o = randomIPv4();
+    const s = computeSubnet(o, prefix);
+    if(type==='usable'){
+      return {prompt:`How many usable hosts does <span class="ip-token">${fmt(o)}/${prefix}</span> have?`, answer:String(s.usable), hint:'Total addresses minus network and broadcast.'};
+    }
+    if(type==='network'){
+      return {prompt:`What is the network address of <span class="ip-token">${fmt(o)}/${prefix}</span>?`, answer:fmt(s.network), hint:'Round down to the nearest subnet boundary.'};
+    }
+    if(type==='broadcast'){
+      return {prompt:`What is the broadcast address of <span class="ip-token">${fmt(o)}/${prefix}</span>?`, answer:fmt(s.broadcast), hint:'The last address in the block.'};
+    }
+    return {prompt:`What is the subnet mask for <span class="ip-token">/${prefix}</span>?`, answer:fmt(prefixToMaskOctets(prefix)), hint:'Convert the prefix length to four octets of 1s and 0s.'};
+  }
+
+  const qEl = root.querySelector('#m2c13q');
+  const scoreEl = root.querySelector('#m2c13score');
+  const streakEl = root.querySelector('#m2c13streak');
+  const answerInput = root.querySelector('#m2c13answer');
+  const feedback = root.querySelector('#m2c13feedback');
+
+  function nextQuestion(){
+    current = genQuestion();
+    qEl.innerHTML = `<p>${current.prompt}</p>`;
+    answerInput.value = '';
+    feedback.innerHTML = '';
+    answerInput.focus();
+  }
+  function check(){
+    if(!current) return;
+    total++;
+    const correct = answerInput.value.trim().replace(/\s+/g,'') === current.answer.replace(/\s+/g,'');
+    if(correct){ score++; streak++; feedback.innerHTML = `<span class="badge badge-green">Correct</span>`; }
+    else { streak=0; feedback.innerHTML = `<span class="badge badge-red">Not quite</span> <span style="margin-left:8px;">Answer: <span class="ip-token">${current.answer}</span></span>`; }
+    scoreEl.textContent = `${score} / ${total}`;
+    streakEl.textContent = streak;
+    markInteraction('m2c13-drill');
+    setTimeout(nextQuestion, correct ? 900 : 2200);
+  }
+  root.querySelector('#m2c13submit').addEventListener('click', check);
+  answerInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') check(); });
+  root.querySelector('#m2c13skip').addEventListener('click', ()=>{ total++; streak=0; scoreEl.textContent = `${score} / ${total}`; streakEl.textContent = streak; nextQuestion(); });
+
+  nextQuestion();
+
+  applyDepthGates(root);
+  conceptFooter(root, 'm2c13');
 }
 
 /* ---------- depth gating (Basic / Detailed / Security Deep Dive) ---------- */
