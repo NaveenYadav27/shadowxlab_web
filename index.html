@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShadowXLab — Cybersecurity Visual Learning Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E31E24; --red-dim:#B0181D; --red-glow:rgba(227,30,36,.18);
+  --green:#1F9D55; --amber:#C77D0A; --blue:#2563AF; --purple:#7C4DBF;
+  --bg:#FBFAF9; --bg-alt:#F2F0EE; --surface:#FFFFFF; --surface-sunken:#F5F3F1;
+  --border:#E3E0DC; --text:#17140F; --text-dim:#5C574F; --text-faint:#8A8478;
+  --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'IBM Plex Mono',monospace;
+  --radius:12px;
+}
+html[data-theme="dark"]{
+  --bg:#0B1120; --bg-alt:#0F1626; --surface:#121A2C; --surface-sunken:#0B1120;
+  --border:#233049; --text:#F2EFEA; --text-dim:#B8B2A6; --text-faint:#736C5F; --red-glow:rgba(227,30,36,.28);
+}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg); color:var(--text); font-family:var(--font-body); line-height:1.55; -webkit-font-smoothing:antialiased;}
+h1,h2,h3{font-family:var(--font-display); margin:0; letter-spacing:-.01em;}
+a{color:inherit; text-decoration:none;}
+:focus-visible{outline:2px solid var(--red); outline-offset:2px;}
+.mono{font-family:var(--font-mono);}
+
+.topbar{
+  position:sticky; top:0; z-index:20; background:var(--surface); border-bottom:1px solid var(--border);
+  padding:14px 28px; display:flex; align-items:center; gap:12px; backdrop-filter:blur(6px);
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{
+  width:32px;height:32px;border-radius:8px; background:linear-gradient(135deg,var(--red),var(--red-dim));
+  display:flex;align-items:center;justify-content:center; color:#fff;font-family:var(--font-display);font-weight:700;font-size:14px;
+}
+.brand-text{font-family:var(--font-display); font-weight:700; font-size:15.5px; line-height:1.1;}
+.brand-sub{font-size:10px; color:var(--text-faint); font-family:var(--font-mono); letter-spacing:.05em;}
+.topbar-spacer{flex:1;}
+.theme-toggle{
+  background:var(--surface-sunken); border:1px solid var(--border); border-radius:99px;
+  width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer;
+}
+
+/* Hero */
+.hero{max-width:1040px; margin:0 auto; padding:64px 28px 40px;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:11.5px; color:var(--red); letter-spacing:.09em; text-transform:uppercase;
+  font-weight:600; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+}
+.eyebrow::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--red); display:inline-block;}
+.hero h1{font-size:clamp(30px,5vw,46px); font-weight:700; max-width:780px; margin-bottom:16px;}
+.hero p{font-size:16px; color:var(--text-dim); max-width:620px; margin-bottom:0;}
+
+/* Live packet-flow signature strip */
+.signature{
+  max-width:1040px; margin:36px auto 0; padding:0 28px;
+}
+.flow-strip{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:26px 24px; overflow:hidden; position:relative;
+}
+.flow-strip-label{font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.07em; margin-bottom:16px;}
+.flow-track{display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap;}
+.flow-stage{
+  font-family:var(--font-mono); font-size:11.5px; font-weight:600; color:var(--text-dim);
+  background:var(--surface-sunken); border:1px solid var(--border); border-radius:7px; padding:8px 12px; white-space:nowrap;
+}
+.flow-stage.hot{color:var(--red); border-color:var(--red);}
+.flow-sep{color:var(--text-faint); font-size:14px;}
+.flow-rail{height:2px; background:var(--border); position:relative; margin-top:16px; border-radius:2px; overflow:hidden;}
+.flow-dot{position:absolute; top:-3px; width:8px; height:8px; border-radius:50%; background:var(--red); box-shadow:0 0 8px var(--red); left:0; animation:flowmove 5s linear infinite;}
+@keyframes flowmove{ 0%{left:0%;} 100%{left:calc(100% - 8px);} }
+
+/* Module grid */
+.modules{max-width:1040px; margin:52px auto 0; padding:0 28px 80px;}
+.section-title{font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); font-family:var(--font-mono); margin-bottom:18px;}
+.module-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;}
+
+.module-card{
+  background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius);
+  padding:22px; display:flex; flex-direction:column; gap:14px; position:relative;
+  transition:border-color .15s, transform .15s;
+}
+.module-card.available{cursor:pointer;}
+.module-card.available:hover{border-color:var(--red); transform:translateY(-2px);}
+.module-card.locked{opacity:.55;}
+.module-num{
+  font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--text-faint);
+  background:var(--surface-sunken); border:1px solid var(--border); border-radius:5px;
+  padding:2px 8px; width:fit-content; letter-spacing:.04em;
+}
+.module-card.available .module-num{background:var(--red-glow); color:var(--red); border-color:transparent;}
+.module-title{font-size:17px; font-weight:700;}
+.module-desc{font-size:13px; color:var(--text-dim); flex:1;}
+.module-meta{display:flex; align-items:center; justify-content:space-between; font-size:12px; font-family:var(--font-mono); color:var(--text-faint); padding-top:10px; border-top:1px dashed var(--border);}
+.status-pill{
+  font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:99px;
+}
+.status-available{background:rgba(31,157,85,.13); color:var(--green);}
+.status-locked{background:var(--surface-sunken); color:var(--text-faint);}
+.module-progress-track{height:5px; background:var(--surface-sunken); border-radius:99px; overflow:hidden; margin-top:2px;}
+.module-progress-fill{height:100%; background:var(--red); border-radius:99px;}
+
+.tracks{display:flex; gap:22px; flex-wrap:wrap; margin-top:6px; margin-bottom:34px;}
+.track-chip{
+  font-family:var(--font-mono); font-size:11.5px; font-weight:600; color:var(--text-dim);
+  background:var(--surface-sunken); border:1px solid var(--border); border-radius:99px; padding:6px 14px;
+}
+
+footer{max-width:1040px; margin:0 auto; padding:0 28px 60px; color:var(--text-faint); font-size:12.5px; font-family:var(--font-mono);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">SX</div>
+    <div>
+      <div class="brand-text">ShadowXLab</div>
+      <div class="brand-sub">CYBERSECURITY VISUAL LEARNING PLATFORM</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">Networking Track · Interactive Lab</div>
+  <h1>See it. Break it apart. Manipulate it. Then defend it.</h1>
+  <p>A working visual laboratory for networking and cybersecurity — not a slide deck. Every module pairs a real interactive simulation with the attacker/defender reasoning behind it.</p>
+</div>
+
+<div class="signature">
+  <div class="flow-strip">
+    <div class="flow-strip-label">The ShadowXLab learning loop</div>
+    <div class="flow-track">
+      <span class="flow-stage">LEARN</span><span class="flow-sep">→</span>
+      <span class="flow-stage">SEE</span><span class="flow-sep">→</span>
+      <span class="flow-stage">INTERACT</span><span class="flow-sep">→</span>
+      <span class="flow-stage">TRACE</span><span class="flow-sep">→</span>
+      <span class="flow-stage hot">ATTACK</span><span class="flow-sep">→</span>
+      <span class="flow-stage hot">DETECT</span><span class="flow-sep">→</span>
+      <span class="flow-stage">INVESTIGATE</span><span class="flow-sep">→</span>
+      <span class="flow-stage">DEFEND</span><span class="flow-sep">→</span>
+      <span class="flow-stage">MASTER</span>
+    </div>
+    <div class="flow-rail"><div class="flow-dot"></div></div>
+  </div>
+</div>
+
+<div class="modules">
+  <div class="tracks">
+    <span class="track-chip">🌐 Networking Fundamentals</span>
+    <span class="track-chip">🛡️ Security Arena</span>
+    <span class="track-chip">🧪 Guided Labs</span>
+  </div>
+
+  <div class="section-title">Module Index</div>
+  <div class="module-grid" id="moduleGrid"></div>
+</div>
+
+<footer>ShadowXLab © — Interactive Cybersecurity &amp; Networking Training</footer>
+
+<script>
+const MODULES = [
+  {
+    num:'01', title:'IP Addressing Fundamentals',
+    desc:'IPv4 structure, address classes, network/host IDs, and how addressing maps to attacker and defender reasoning.',
+    status:'available', href:'learn.html?m=m1', concepts:'10 concepts · 4 built'
+  },
+  {
+    num:'02', title:'Subnetting & CIDR',
+    desc:'Subnet masks, CIDR, live subnet calculator, and VLSM-based security zone segmentation with a reachability test.',
+    status:'available', href:'learn.html?m=m2', concepts:'13 concepts · 3 built'
+  },
+  {num:'03', title:'Ethernet & MAC Addressing', desc:'Frame structure, NICs, and Layer-2 fundamentals behind MAC spoofing and NAC.', status:'locked', concepts:'Not yet built'},
+  {num:'04', title:'ARP & Neighbor Discovery', desc:'IPv4-to-MAC resolution and how ARP poisoning enables MITM.', status:'locked', concepts:'Not yet built'},
+  {num:'05', title:'Switching', desc:'MAC tables, forwarding, and MAC flooding.', status:'locked', concepts:'Not yet built'},
+  {num:'06', title:'VLANs & Segmentation', desc:'Trunking, 802.1Q, and VLAN hopping.', status:'locked', concepts:'Not yet built'},
+  {num:'07', title:'Routing', desc:'Routing tables, next hop, and attack-path reasoning.', status:'locked', concepts:'Not yet built'},
+  {num:'08', title:'NAT & PAT', desc:'Translation tables and attribution challenges for a SOC.', status:'locked', concepts:'Not yet built'},
+  {num:'09', title:'DHCP', desc:'DORA, rogue DHCP, and starvation attacks.', status:'locked', concepts:'Not yet built'},
+  {num:'10', title:'DNS', desc:'Resolution flow, tunneling, and poisoning.', status:'locked', concepts:'Not yet built'},
+  {num:'11', title:'TCP/IP Protocol Suite', desc:'Encapsulation from data to bits and back.', status:'locked', concepts:'Not yet built'},
+  {num:'12', title:'TCP, UDP & Ports', desc:'The three-way handshake and scan-pattern detection.', status:'locked', concepts:'Not yet built'},
+  {num:'13', title:'Common Network Protocols', desc:'HTTP through SMB — purpose, risk, and SOC evidence for each.', status:'locked', concepts:'Not yet built'},
+  {num:'14', title:'ICMP', desc:'Ping, traceroute, and ICMP tunneling.', status:'locked', concepts:'Not yet built'},
+  {num:'15', title:'Firewalls & ACLs', desc:'Stateful vs stateless filtering with a live rule engine.', status:'locked', concepts:'Not yet built'},
+  {num:'16', title:'Network Reconnaissance', desc:'Host, port, and service discovery in a safe simulated subnet.', status:'locked', concepts:'Not yet built'},
+  {num:'17', title:'Network Attacks', desc:'Twelve core attacks, each traced attacker → evidence → detection → response.', status:'locked', concepts:'Not yet built'},
+  {num:'18', title:'Wireshark & Packet Analysis', desc:'Simulated PCAP inspection with real filter syntax.', status:'locked', concepts:'Not yet built'},
+  {num:'19', title:'Network Monitoring & SOC', desc:'Telemetry, correlation, and alerting end to end.', status:'locked', concepts:'Not yet built'},
+  {num:'20', title:'Incident Response Capstone', desc:'Full enterprise attack chain reconstruction, recon through containment.', status:'locked', concepts:'Not yet built'},
+];
+
+function readProgress(key){
+  // Progress lives in-session inside each module (no persistent storage by design).
+  // This just renders the index; module cards show 0% until a module reports its own state via postMessage.
+  return 0;
+}
+
+const grid = document.getElementById('moduleGrid');
+grid.innerHTML = MODULES.map(m=>{
+  const available = m.status==='available';
+  const inner = `
+    <div class="module-num">MODULE ${m.num}</div>
+    <div class="module-title">${m.title}</div>
+    <div class="module-desc">${m.desc}</div>
+    <div class="module-meta">
+      <span>${m.concepts}</span>
+      <span class="status-pill ${available?'status-available':'status-locked'}">${available?'Available':'Coming Next'}</span>
+    </div>
+    ${available? `<div class="module-progress-track"><div class="module-progress-fill" style="width:0%"></div></div>` : ''}
+  `;
+  return available
+    ? `<a class="module-card available" href="${m.href}">${inner}</a>`
+    : `<div class="module-card locked">${inner}</div>`;
+}).join('');
+
+document.getElementById('themeToggle').addEventListener('click', ()=>{
+  const html = document.documentElement;
+  const next = html.dataset.theme==='dark' ? 'light' : 'dark';
+  html.dataset.theme = next;
+  document.getElementById('themeToggle').textContent = next==='dark' ? '☀️' : '🌙';
+});
+</script>
+</body>
+</html>
