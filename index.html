@@ -292,6 +292,93 @@ html[data-theme="dark"] .theme-toggle .icon-moon{display:block}
 html[data-theme="light"] .ws-cli-output{background:#111418}
 .ws-cli-line-http{color:#ffb347}
 .ws-cli-line-meta{color:#5b8def}
+/* === Ports & Protocols Deep Dive (Security + Infra) === */
+.pp-search-row{margin-bottom:12px}
+.pp-search{width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-deep-alt);color:var(--text);font:12.5px var(--sans)}
+.pp-search::placeholder{color:var(--text-dim)}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin-bottom:14px;max-height:420px;overflow-y:auto;padding-right:2px}
+.pp-chip{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-deep-alt);padding:9px 10px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:4px}
+.pp-chip:hover{border-color:var(--accent-mid)}
+.pp-chip.active{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 1px var(--accent-mid)}
+.pp-chip-port{font:12px var(--mono);font-weight:700;color:var(--accent)}
+.pp-chip-name{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.3}
+.pp-chip-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:1px}
+.pp-tag{font:9.5px var(--mono);padding:1px 6px;border-radius:99px;border:1px solid var(--border);color:var(--text-muted);white-space:nowrap}
+.pp-tag.sec{color:var(--danger);border-color:var(--danger-mid);background:var(--danger-dim)}
+.pp-tag.infra{color:var(--info);border-color:var(--info-mid);background:var(--info-dim)}
+.pp-tag.risk{color:var(--warning);border-color:var(--warning-mid);background:var(--warning-dim)}
+.pp-empty{padding:20px;text-align:center;color:var(--text-dim);font-size:12px;grid-column:1/-1}
+.pp-detail{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;background:var(--bg-deep-alt);font-size:12.5px;line-height:1.65;color:var(--text-muted);min-height:56px}
+.pp-detail-h{display:flex;align-items:center;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+.pp-detail-h b{font-size:15px;color:var(--text)}
+.pp-detail-port{font:12px var(--mono);color:var(--accent);border:1px solid var(--accent-mid);padding:2px 9px;border-radius:99px}
+.pp-detail-row{margin-bottom:7px}
+.pp-detail-row b{color:var(--text);font-weight:600}
+
+/* === Role-Based Ports & Protocols Tool Consoles === */
+.pp-role-console{margin-top:12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);overflow:hidden}
+.pp-role-head{padding:14px 16px;border-bottom:1px solid var(--border)}
+.pp-role-head h3{margin:0;font-size:15px}
+.pp-role-head p{margin:5px 0 0;color:var(--text-muted);font-size:12px;line-height:1.6}
+.pp-role-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid var(--border)}
+.pp-role-tab{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card-hover);color:var(--text-muted);font:600 10px var(--mono);cursor:pointer}
+.pp-role-tab:hover{border-color:var(--accent-mid);color:var(--accent)}
+.pp-role-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pp-role-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:10px;padding:14px}
+.pp-console{border:1px solid var(--border);border-radius:9px;background:#0b0f14;overflow:hidden}
+.pp-console-bar{height:32px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #26313b;background:#111821}
+.pp-console-title{font:600 10px var(--mono);color:#b8c5d1;letter-spacing:.04em}
+.pp-console-dots{display:flex;gap:5px}
+.pp-console-dots i{width:7px;height:7px;border-radius:50%;background:#65717d;display:block}
+.pp-console-body{padding:12px;font:11px/1.65 var(--mono);color:#c7d2dc;white-space:pre-wrap;overflow:auto;min-height:225px}
+.pp-prompt{color:#7ee787}
+.pp-cmd{color:#f2f5f7}
+.pp-out{color:#aebbc7}
+.pp-alert{color:#ff7b72}
+.pp-ok{color:#7ee787}
+.pp-tool-note{padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg-deep-alt)}
+.pp-tool-note h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim)}
+.pp-tool-note div{font-size:11.5px;line-height:1.65;color:var(--text-muted)}
+.pp-tool-note strong{color:var(--text)}
+.pp-tool-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pp-tool-chip{padding:5px 7px;border:1px solid var(--border);border-radius:6px;font:10px var(--mono);color:var(--text)}
+.pp-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+@media(max-width:900px){.pp-role-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.pp-role-grid{grid-template-columns:1fr}}
+
+/* === Ports & Protocols — Practical Infra + Security Flow === */
+.pp-practical{margin-top:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);overflow:hidden}
+.pp-practical-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pp-practical-head h3{margin:0;font-size:15px}
+.pp-practical-head p{width:100%;margin:0;color:var(--text-muted);font-size:12px;line-height:1.6}
+.pp-practical-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--border)}
+.pp-practical-tab{padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card-hover);color:var(--text-muted);font:600 11px var(--mono);cursor:pointer}
+.pp-practical-tab:hover{border-color:var(--accent-mid);color:var(--accent)}
+.pp-practical-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pp-practical-body{padding:14px}
+.pp-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:stretch}
+.pp-flow-node{position:relative;border:1px solid var(--border);border-radius:9px;padding:11px;background:var(--bg-deep-alt);min-height:92px}
+.pp-flow-node:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:34px;color:var(--accent);font:700 16px var(--mono);z-index:2}
+.pp-flow-node .pp-node-k{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim)}
+.pp-flow-node b{display:block;margin-top:5px;font-size:13px;color:var(--text)}
+.pp-flow-node code{display:block;margin-top:6px;font:11px var(--mono);color:var(--accent);word-break:break-word}
+.pp-flow-node span{display:block;margin-top:6px;font-size:10.5px;line-height:1.45;color:var(--text-muted)}
+.pp-practical-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.pp-practical-box{border:1px solid var(--border);border-radius:9px;padding:11px;background:var(--bg-deep-alt)}
+.pp-practical-box h4{margin:0 0 7px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim)}
+.pp-practical-box div{font-size:11.5px;line-height:1.6;color:var(--text-muted)}
+.pp-practical-box strong{color:var(--text)}
+.pp-log{font:11px var(--mono);line-height:1.7;color:var(--text-muted);white-space:pre-wrap}
+.pp-practical-note{margin-top:10px;padding:10px 12px;border:1px solid var(--accent-mid);border-radius:8px;background:var(--accent-dim);font-size:11.5px;line-height:1.6;color:var(--text)}
+@media(max-width:900px){
+  .pp-flow{grid-template-columns:1fr 1fr}
+  .pp-flow-node:not(:last-child)::after{display:none}
+}
+@media(max-width:600px){
+  .pp-flow,.pp-practical-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:860px){.pp-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
 
 .footer{padding:26px 0;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--text-dim)}
 
@@ -565,68 +652,13 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 
 
 /* ===== SHADOWXLAB NETWORKING MASTER PRACTICE PACK ===== */
-.sxmaster{margin-top:14px}.sxm-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}.sxm-head{padding:14px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}.sxm-head h3{margin:0;font-size:14px}.sxm-tag{margin-left:auto;font:11px var(--mono);letter-spacing:.1em;color:var(--text-dim);border:1px solid var(--border);padding:4px 7px;border-radius:99px}.sxm-body{padding:15px}.sxm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sxm-card{border:1px solid var(--border);background:var(--bg-deep-alt);border-radius:9px;padding:11px;cursor:pointer}.sxm-card:hover{border-color:var(--accent-mid)}.sxm-card b{font-size:12.5px;display:block}.sxm-card small{font-size:11px;color:var(--text-muted);line-height:1.5;display:block;margin-top:4px}.sxm-output{margin-top:9px;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--bg-deep-alt);font-size:12px;line-height:1.65;color:var(--text-muted)}.sxm-output b{color:var(--text)}.sxm-bases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sxm-base{border:1px solid var(--border);border-radius:9px;padding:12px;background:var(--bg-deep-alt);text-align:center}.sxm-base .big{font:22px var(--mono);font-weight:800;color:var(--accent)}.sxm-base b{font-size:12.5px;display:block;margin-top:4px}.sxm-base small{font:11px var(--mono);color:var(--text-dim)}.sxm-convert{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.sxm-input{width:100%;box-sizing:border-box;background:var(--bg-deep-alt);color:var(--text);border:1px solid var(--border);padding:9px;border-radius:7px;font:13px var(--mono)}.sxm-btn{border:1px solid var(--border);background:var(--bg-card);color:var(--text);padding:8px 10px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}.sxm-btn:hover{border-color:var(--accent-mid);color:var(--accent)}.sxm-bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}.sxm-bit{border:1px solid var(--border);border-radius:6px;padding:8px 3px;text-align:center;background:var(--bg-card)}.sxm-bit b{font:12px var(--mono);display:block;color:var(--accent)}.sxm-bit small{font:10px var(--mono);color:var(--text-dim)}.sxm-octets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}.sxm-oct{border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;background:var(--bg-deep-alt)}.sxm-oct b{font:14px var(--mono);color:var(--accent)}.sxm-oct small{display:block;font:10px var(--mono);color:var(--text-dim);margin-top:3px}.sxm-mask{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}.sxm-mask span{font:10px var(--mono);text-align:center;padding:5px 1px;border-radius:4px;background:var(--accent-dim);color:var(--accent)}.sxm-mask span.host{background:var(--bg-card);color:var(--text-dim)}.sxm-result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.sxm-result{border:1px solid var(--border);border-radius:7px;padding:8px;background:var(--bg-card)}.sxm-result b{font-size:11px;display:block;color:var(--text-dim)}.sxm-result span{font:12px var(--mono);display:block;color:var(--accent);margin-top:4px}.sxm-range{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:7px}.sxm-range div{padding:8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border);font-size:11px}.sxm-range b{display:block;color:var(--text)}.sxm-classes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sxm-class{border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;background:var(--bg-deep-alt)}.sxm-class b{font:17px var(--mono);color:var(--accent)}.sxm-class small{font-size:10px;display:block;line-height:1.5;margin-top:4px}.sxm-ipv6{position:relative;min-height:210px;border:1px solid var(--border);border-radius:10px;background:radial-gradient(circle at 50% 45%,var(--accent-dim),transparent 38%),var(--bg-deep-alt);overflow:hidden}.sxm-v6node{position:absolute;border:1px solid var(--accent-mid);background:var(--bg-card);border-radius:8px;padding:8px;text-align:center}.sxm-v6node b{font-size:11px;display:block}.sxm-v6node small{font:10px var(--mono);color:var(--accent)}.sxm-v6line{position:absolute;height:1px;background:var(--accent-mid);transform-origin:left}.sxm-quiz{display:grid;grid-template-columns:1fr .8fr;gap:9px}.sxm-q{border:1px solid var(--border);border-radius:9px;padding:13px;background:var(--bg-deep-alt)}.sxm-q h4{margin:0;font-size:13px}.sxm-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.sxm-options button{padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card);color:var(--text);cursor:pointer;font-size:12px}.sxm-options button:hover{border-color:var(--accent-mid)}.sxm-score{font:24px var(--mono);font-weight:800;color:var(--green)}@media(max-width:850px){.sxm-grid,.sxm-bases,.sxm-classes{grid-template-columns:repeat(2,1fr)}.sxm-convert,.sxm-quiz{grid-template-columns:1fr}.sxm-bits{grid-template-columns:repeat(4,1fr)}}@media(max-width:600px){.sxm-result-grid,.sxm-range,.sxm-octets{grid-template-columns:1fr 1fr}.sxm-mask{grid-template-columns:repeat(4,1fr)}}
+.sxmaster{margin-top:14px}.sxm-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}.sxm-head{padding:14px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}.sxm-head h3{margin:0;font-size:14px}.sxm-tag{margin-left:auto;font:11px var(--mono);letter-spacing:.1em;color:var(--text-dim);border:1px solid var(--border);padding:4px 7px;border-radius:99px}.sxm-body{padding:15px}.sxm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sxm-card{border:1px solid var(--border);background:var(--bg-deep-alt);border-radius:9px;padding:11px;cursor:pointer}.sxm-card:hover{border-color:var(--accent-mid)}.sxm-card b{font-size:12.5px;display:block}.sxm-card small{font-size:11px;color:var(--text-muted);line-height:1.5;display:block;margin-top:4px}.sxm-output{margin-top:9px;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--bg-deep-alt);font-size:12px;line-height:1.65;color:var(--text-muted)}.sxm-output b{color:var(--text)}.sxm-bases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.sxm-base{border:1px solid var(--border);border-radius:9px;padding:12px;background:var(--bg-deep-alt);text-align:center}.sxm-base .big{font:22px var(--mono);font-weight:800;color:var(--accent)}.sxm-base b{font-size:12.5px;display:block;margin-top:4px}.sxm-base small{font:11px var(--mono);color:var(--text-dim)}.sxm-convert{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.sxm-input{width:100%;box-sizing:border-box;background:var(--bg-deep-alt);color:var(--text);border:1px solid var(--border);padding:9px;border-radius:7px;font:13px var(--mono)}.sxm-btn{border:1px solid var(--border);background:var(--bg-card);color:var(--text);padding:8px 10px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}.sxm-btn:hover{border-color:var(--accent-mid);color:var(--accent)}.sxm-bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px}.sxm-bit{border:1px solid var(--border);border-radius:6px;padding:8px 3px;text-align:center;background:var(--bg-card)}.sxm-bit b{font:12px var(--mono);display:block;color:var(--accent)}.sxm-bit small{font:10px var(--mono);color:var(--text-dim)}.sxm-octets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px}.sxm-oct{border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;background:var(--bg-deep-alt)}.sxm-oct b{font:14px var(--mono);color:var(--accent)}.sxm-oct small{display:block;font:10px var(--mono);color:var(--text-dim);margin-top:3px}.sxm-mask{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}.sxm-calc-steps{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:9px}.sxm-step{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--bg-deep-alt);position:relative}.sxm-step .num{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--accent-dim);color:var(--accent);font:11px var(--mono);font-weight:800;margin-right:6px}.sxm-step h4{display:inline;font-size:12px;margin:0;color:var(--text)}.sxm-step p{margin:7px 0 0;font-size:11.5px;line-height:1.55;color:var(--text-muted)}.sxm-step code{font:11px var(--mono);color:var(--accent)}.sxm-step .formula{display:block;margin-top:5px;padding:6px 7px;border-radius:6px;background:var(--bg-card);font:11px var(--mono);color:var(--text);overflow:auto}.sxm-step.final{border-color:var(--accent-mid)}.sxm-step.full{grid-column:1/-1}.sxm-subnet-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}.sxm-subnet-flow div{padding:7px 5px;text-align:center;border:1px solid var(--border);border-radius:6px;background:var(--bg-card);font:10px var(--mono);color:var(--text-muted)}.sxm-subnet-flow div strong{display:block;color:var(--accent);font-size:11px;margin-bottom:2px}@media(max-width:850px){.sxm-calc-steps{grid-template-columns:1fr}.sxm-step.full{grid-column:auto}.sxm-subnet-flow{grid-template-columns:1fr 1fr}}.sxm-mask span{font:10px var(--mono);text-align:center;padding:5px 1px;border-radius:4px;background:var(--accent-dim);color:var(--accent)}.sxm-mask span.host{background:var(--bg-card);color:var(--text-dim)}.sxm-result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.sxm-result{border:1px solid var(--border);border-radius:7px;padding:8px;background:var(--bg-card)}.sxm-result b{font-size:11px;display:block;color:var(--text-dim)}.sxm-result span{font:12px var(--mono);display:block;color:var(--accent);margin-top:4px}.sxm-range{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:7px}.sxm-range div{padding:8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border);font-size:11px}.sxm-range b{display:block;color:var(--text)}.sxm-classes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.sxm-class{border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;background:var(--bg-deep-alt)}.sxm-class b{font:17px var(--mono);color:var(--accent)}.sxm-class small{font-size:10px;display:block;line-height:1.5;margin-top:4px}.sxm-ipv6{position:relative;min-height:210px;border:1px solid var(--border);border-radius:10px;background:radial-gradient(circle at 50% 45%,var(--accent-dim),transparent 38%),var(--bg-deep-alt);overflow:hidden}.sxm-v6node{position:absolute;border:1px solid var(--accent-mid);background:var(--bg-card);border-radius:8px;padding:8px;text-align:center}.sxm-v6node b{font-size:11px;display:block}.sxm-v6node small{font:10px var(--mono);color:var(--accent)}.sxm-v6line{position:absolute;height:1px;background:var(--accent-mid);transform-origin:left}.sxm-quiz{display:grid;grid-template-columns:1fr .8fr;gap:9px}.sxm-q{border:1px solid var(--border);border-radius:9px;padding:13px;background:var(--bg-deep-alt)}.sxm-q h4{margin:0;font-size:13px}.sxm-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.sxm-options button{padding:9px;border:1px solid var(--border);border-radius:7px;background:var(--bg-card);color:var(--text);cursor:pointer;font-size:12px}.sxm-options button:hover{border-color:var(--accent-mid)}.sxm-score{font:24px var(--mono);font-weight:800;color:var(--green)}@media(max-width:850px){.sxm-grid,.sxm-bases,.sxm-classes{grid-template-columns:repeat(2,1fr)}.sxm-convert,.sxm-quiz{grid-template-columns:1fr}.sxm-bits{grid-template-columns:repeat(4,1fr)}}@media(max-width:600px){.sxm-result-grid,.sxm-range,.sxm-octets{grid-template-columns:1fr 1fr}.sxm-mask{grid-template-columns:repeat(4,1fr)}}
 
-</style>
-<style>
-.sxr-arp-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text-muted)}
-.sxr-leg{display:flex;align-items:center;gap:5px}
-.sxr-leg b{color:var(--text)}
-.sxr-leg .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
-.sxr-leg .dot.bcast{background:var(--accent);box-shadow:0 0 5px var(--accent)}
-.sxr-leg .dot.ucast{background:var(--green);box-shadow:0 0 5px var(--green)}
-.sxr-leg .dot.idle{background:var(--text-dim)}
-.sxr-arp-topo{position:relative;min-height:230px;border:1px solid var(--border);border-radius:10px;background:radial-gradient(circle at 45% 45%,var(--accent-dim),transparent 45%),var(--bg-deep-alt);overflow:hidden;margin-top:10px}
-.sxr-node{position:absolute;transform:translate(-50%,-50%);width:88px;text-align:center;border:1px solid var(--border);background:var(--bg-card);border-radius:9px;padding:8px 5px;z-index:2;transition:border-color .3s,box-shadow .3s,opacity .3s}
-.sxr-node .ico{font-size:16px;display:block;margin-bottom:2px}
-.sxr-node b{display:block;font-size:11px}
-.sxr-node small{display:block;font:10px var(--mono);color:var(--text-dim);margin-top:2px}
-.sxr-node.sxr-dim{opacity:.32}
-.sxr-node.sxr-hl{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-dim)}
-.sxr-node.sxr-hl-green{border-color:var(--green);box-shadow:0 0 0 4px var(--green-dim)}
-#sxrNodeSrc{left:8%;top:50%}
-#sxrNodeSwitch{left:44%;top:50%}
-#sxrNodeTarget{left:84%;top:16%}
-#sxrNodeOther1{left:84%;top:50%}
-#sxrNodeOther2{left:84%;top:84%}
-.sxr-link{position:absolute;height:2px;background:var(--border);transform-origin:0 50%;z-index:1;transition:background .3s,opacity .3s}
-.sxr-link.sxr-bcast{background:var(--accent-mid)}
-.sxr-link.sxr-bcast-active{background:var(--accent)}
-.sxr-link.sxr-ucast-active{background:var(--green)}
-.sxr-link.sxr-dim{opacity:.2}
-.sxr-pkt{position:absolute;top:-3px;left:0;width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;box-shadow:0 0 6px var(--accent);pointer-events:none}
-.sxr-pkt.sxr-green{background:var(--green);box-shadow:0 0 6px var(--green)}
-.sxr-pkt.sxr-run{animation:sxrPktMove .9s linear forwards}
-.sxr-pkt.sxr-run-rev{animation:sxrPktMoveRev .9s linear forwards}
-@keyframes sxrPktMove{from{left:0;opacity:1}to{left:100%;opacity:1}}
-@keyframes sxrPktMoveRev{from{left:100%;opacity:1}to{left:0;opacity:1}}
-.sxr-wire-label{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:11px var(--mono);color:var(--text-dim);background:var(--bg-card);border:1px solid var(--border);padding:5px 12px;border-radius:99px;z-index:3;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:700px){.sxr-node{width:66px;padding:6px 3px}.sxr-node small{display:none}.sxr-arp-topo{min-height:200px}}
 
-.sxq-octgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.sxq-octcard{border:1px solid var(--border);border-radius:8px;padding:9px 6px;background:var(--bg-deep-alt);text-align:center}
-.sxq-oct-label{font:11px var(--mono);color:var(--text-dim);margin-bottom:5px;letter-spacing:.05em}
-.sxq-bits{font:13px var(--mono);letter-spacing:1.5px;margin:3px 0;white-space:nowrap}
-.sxq-bits.sxq-rowlabel{font:10px var(--mono);color:var(--text-dim);letter-spacing:.05em;margin:5px 0 1px}
-.sxq-bits span.sxq-net{color:var(--accent);font-weight:700}
-.sxq-bits span.sxq-host{color:var(--text-dim)}
-.sxq-bits span.sxq-zero{color:var(--text-dim);opacity:.5}
-.sxq-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px}
-.sxq-table th,.sxq-table td{border:1px solid var(--border);padding:5px 7px;text-align:left;white-space:nowrap;font-family:var(--mono)}
-.sxq-table th{background:var(--bg-card);color:var(--text-dim);font-size:11px;letter-spacing:.04em}
-.sxq-table tr.sxq-match td{background:var(--accent-dim);color:var(--accent);font-weight:700}
-.sxq-ok{color:var(--green)!important;border-color:var(--green)!important}
-.sxq-bad{color:var(--danger)!important;border-color:var(--danger)!important}
-@media(max-width:700px){.sxq-octgrid{grid-template-columns:repeat(2,1fr)}}
+/* ShadowXLab navigation */
+.sx-sidebar-toggle{position:fixed;left:8px;top:76px;z-index:999;width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);cursor:pointer}.sx-sidebar-collapsed .sx-sidebar{width:0!important;min-width:0!important;overflow:hidden}.sx-sidebar-collapsed .sx-main{margin-left:0!important}.sx-lesson-toggle{cursor:pointer}.sx-role-route{margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg-deep-alt)}.sx-role-route h3{margin:0 0 5px;font-size:14px}.sx-role-route p{margin:0 0 10px;color:var(--text-muted);font-size:11px}.sx-role-route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sx-role-route-btn{border:1px solid var(--border);border-radius:8px;background:var(--bg-card);padding:9px;text-align:left;color:var(--text);cursor:pointer}.sx-role-route-btn:hover{border-color:var(--accent-mid)}.sx-role-route-btn b{display:block;font-size:10px}.sx-role-route-btn span{display:block;margin-top:3px;font:9px var(--mono);color:var(--text-dim)}@media(max-width:700px){.sx-role-route-grid{grid-template-columns:1fr 1fr}}@media(max-width:450px){.sx-role-route-grid{grid-template-columns:1fr}}
 
-.sx-network-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 14px;padding:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;position:sticky;top:8px;z-index:20;backdrop-filter:blur(8px)}
-.sx-network-tabs .sx-tab{border:1px solid var(--border);background:var(--bg-deep-alt);color:var(--text-muted);padding:10px 8px;border-radius:7px;font:700 12px var(--mono);letter-spacing:.03em;cursor:pointer;text-align:center;line-height:1.35;transition:all .15s}
-.sx-network-tabs .sx-tab:hover,.sx-network-tabs .sx-tab.active{border-color:var(--accent-mid);color:var(--accent);background:var(--accent-dim)}
-[id^="number-systems"],[id^="binary-practice"],[id^="ipv4-foundation"],[id^="subnet-foundation"],[id^="addressing-advanced"],[id^="ipv6-foundation"],[id^="networking-quiz"]{scroll-margin-top:90px}
-@media(max-width:900px){.sx-network-tabs{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.sx-network-tabs{grid-template-columns:1fr}}
-</style>
-<style id="sxl-network-curriculum-order-style">
+
 .sxl-network-curriculum-flow{display:flex;flex-direction:column;gap:0}
 .sxl-network-curriculum-flow > *{width:100%;box-sizing:border-box}
 .sxl-network-curriculum-flow .sxmaster,
@@ -638,8 +670,19 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 @media (max-width:900px){
   .sxl-network-curriculum-flow{gap:0}
 }
+
+/* === FIXED SHADOWXLAB SIDEBAR + LESSON CONTROLS === */
+.sxside-toggle{cursor:pointer!important;pointer-events:auto!important;z-index:9999!important}
+.sxside{z-index:9998!important}
+.sx-control-panel{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;gap:6px}
+.sx-control-btn{border:1px solid var(--border);background:var(--bg-card);color:var(--text);border-radius:8px;padding:7px 9px;cursor:pointer;font:600 10px var(--mono)}
+.sx-control-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
+.sx-control-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10000;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg-card);color:var(--text);font:10px var(--mono);opacity:0;pointer-events:none;transition:opacity .15s}
+.sx-control-toast.show{opacity:1}
+
 </style></head>
 <body>
+
 <div class="noise"></div>
 <nav class="nav"><div class="nav-inner">
 <span aria-label="ShadowXLab" class="sx-logo"><span class="sx-logo-mark">SX</span><span class="sx-logo-word">Shadow<span>XLab</span></span></span>
@@ -650,6 +693,7 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <a class="nav-link" href="#topology">Topology</a>
 <a class="nav-link" href="#packet-inspector">Packet Inspector</a>
 <a class="nav-link" href="#lab01">Lab 01</a>
+<a class="nav-link" href="#ports-protocols">Ports &amp; Protocols</a>
 <a class="nav-link" href="#phase2">Protocol Labs</a>
 <a class="nav-link" href="#security">Security Arena</a>
 <a class="nav-link" href="#monitoring">Mini SOC</a>
@@ -661,6 +705,12 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 </button>
 </div></nav>
 <button aria-label="Toggle labs sidebar" class="sxside-toggle" id="sxSideToggle" onclick="sxSideToggleFn()">☰ All Labs</button>
+<div class="sx-control-panel" aria-label="Lesson controls">
+  <button class="sx-control-btn" id="sxExpandAll" type="button">EXPAND ALL</button>
+  <button class="sx-control-btn" id="sxCollapseAll" type="button">COLLAPSE ALL</button>
+</div>
+<div class="sx-control-toast" id="sxControlToast"></div>
+
 <div class="sxside-backdrop" id="sxSideBackdrop" onclick="sxSideCloseFn()"></div>
 <aside class="sxside" id="sxSide">
 <div class="sxside-inner">
@@ -671,7 +721,7 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 
 
 
-<a class="sxside-link" href="#foundations" onclick="sxSideClick(this)">🧱 Foundations Lab</a><a class="sxside-link" href="#number-systems" onclick="sxSideClick(this)">01 · Number Systems</a><a class="sxside-link" href="#binary-practice" onclick="sxSideClick(this)">02 · Binary Practice</a><a class="sxside-link" href="#binary-number-system" onclick="sxSideClick(this)">🔢 Binary Number Lab</a><a class="sxside-link" href="#models" onclick="sxSideClick(this)">📶 OSI / TCP-IP Models</a><a class="sxside-link" href="#encap-wireshark" onclick="sxSideClick(this)">🦈 Encapsulation — Wireshark Sim</a></div>
+<a class="sxside-link" href="#foundations" onclick="sxSideClick(this)">🧱 Foundations Lab</a><a class="sxside-link" href="#number-systems" onclick="sxSideClick(this)">01 · Number Systems</a><a class="sxside-link" href="#binary-practice" onclick="sxSideClick(this)">02 · Binary Practice</a><a class="sxside-link" href="#models" onclick="sxSideClick(this)">📶 OSI / TCP-IP Models</a><a class="sxside-link" href="#encap-wireshark" onclick="sxSideClick(this)">🦈 Encapsulation — Wireshark Sim</a></div>
 <div class="sxside-group">
 <div class="sxside-gt">2 · Live Topology &amp; Packets</div>
 
@@ -714,7 +764,7 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 
 
 
-<a class="sxside-link" href="#phase2" onclick="sxSideClick(this)">🧪 12 Protocol &amp; Perimeter Labs</a><a class="sxside-link" href="#security" onclick="sxSideClick(this)">🛡️ Security Arena (5 labs)</a><a class="sxside-link" href="#network-security-sim" onclick="sxSideClick(this)">🧯 Component Failure Sim</a><a class="sxside-link" href="#monitoring" onclick="sxSideClick(this)">📡 Mini SOC — Monitoring</a></div>
+<a class="sxside-link" href="#ports-protocols" onclick="sxSideClick(this)">🔌 Ports &amp; Protocols Deep Dive</a><a class="sxside-link" href="#phase2" onclick="sxSideClick(this)">🧪 12 Protocol &amp; Perimeter Labs</a><a class="sxside-link" href="#security" onclick="sxSideClick(this)">🛡️ Security Arena (5 labs)</a><a class="sxside-link" href="#network-security-sim" onclick="sxSideClick(this)">🧯 Component Failure Sim</a><a class="sxside-link" href="#monitoring" onclick="sxSideClick(this)">📡 Mini SOC — Monitoring</a></div>
 </div>
 </aside>
 <section class="hero">
@@ -730,6 +780,7 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 </div>
 </div>
 </section>
+<!-- SHADOWXLAB: duplicate lesson topics removed; existing primary lessons preserved. -->
 <main class="main"><div class="container"><div aria-label="Existing ShadowXLab network curriculum" class="sxl-network-curriculum-flow"><div class="sdiv" id="foundations">
 <div class="line"></div><span class="label">Networking Foundations — Visual Engine</span><div class="line"></div>
 </div><section aria-label="Interactive networking foundations" class="fx-foundations">
@@ -803,157 +854,6 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <p><b>MAC</b> is used for local Layer-2 delivery. <b>IP</b> is used for Layer-3 logical addressing and routing. A switch primarily makes forwarding decisions from MAC information.</p>
 </div>
 </div>
-</div>
-</div>
-<!-- BINARY WORKBENCH -->
-<div class="fx-panel" style="margin-top:14px">
-<div class="fx-panel-h">
-<div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)">
-<svg fill="none" stroke="var(--purple)" stroke-width="2" viewbox="0 0 24 24">
-<rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M7 8h2M11 8h2M15 8h2M7 12h2M11 12h2M15 12h2M7 16h2M11 16h2M15 16h2"></path>
-</svg>
-</div>
-<h3>Binary Number System — Powers of Two</h3>
-<span class="fx-pill">CALCULATE IT</span>
-</div>
-<div class="fx-panel-b">
-<p class="fx-muted">Networking values are built from bits. Toggle the bits below and watch the decimal value and calculation change.</p>
-<div class="fx-binary-workbench">
-<div class="fx-bit-row" id="fxBitRow"></div>
-<div class="fx-calc-line">
-<div><div class="fx-sum">8-bit binary</div><div class="big" id="fxBinaryValue">00000000</div></div>
-<div><div class="fx-sum">Decimal</div><div class="big" id="fxDecimalValue">0</div></div>
-</div>
-<div class="fx-detail">
-<strong id="fxBitExplanation">2⁸ = 256 possible combinations.</strong>
-<p id="fxBitSum">Selected weights: none</p>
-</div>
-</div>
-<div class="fx-convert">
-<div class="fx-field">
-<div class="k">Decimal → Binary</div>
-<input class="fx-input" id="fxDecInput" max="255" min="0" oninput="fxDecimalInput(this.value)" type="number" value="192"/>
-<div class="fx-detail" style="margin-top:7px"><strong id="fxDecResult">11000000</strong><p id="fxDecSteps">128 + 64 = 192</p></div>
-</div>
-<div class="fx-field">
-<div class="k">Binary → Decimal</div>
-<input class="fx-input" id="fxBinInput" maxlength="8" oninput="fxBinaryInput(this.value)" value="11000000"/>
-<div class="fx-detail" style="margin-top:7px"><strong id="fxBinResult">192</strong><p id="fxBinSteps">128 + 64 = 192</p></div>
-</div>
-</div>
-</div>
-</div>
-<!-- IPv4 + SUBNET -->
-<div class="fx-hero-grid" style="margin-top:14px">
-<div class="fx-panel">
-<div class="fx-panel-h">
-<div class="icon" style="background:var(--warning-dim);border:1px solid var(--warning-mid)">
-<svg fill="none" stroke="var(--warning)" stroke-width="2" viewbox="0 0 24 24">
-<circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M12 8v8"></path>
-</svg>
-</div>
-<h3>IPv4 = 32 Bits = 4 Octets</h3>
-<span class="fx-pill">BUILD THE ADDRESS</span>
-</div>
-<div class="fx-panel-b">
-<p class="fx-muted">Each octet is 8 bits. That gives 2⁸ = 256 values, numbered 0–255.</p>
-<div class="fx-octets">
-<div class="fx-octet"><input id="fxO1" oninput="fxUpdateIP()" value="192"/><div class="bin" id="fxB1">11000000</div></div>
-<div class="fx-octet"><input id="fxO2" oninput="fxUpdateIP()" value="168"/><div class="bin" id="fxB2">10101000</div></div>
-<div class="fx-octet"><input id="fxO3" oninput="fxUpdateIP()" value="1"/><div class="bin" id="fxB3">00000001</div></div>
-<div class="fx-octet"><input id="fxO4" oninput="fxUpdateIP()" value="10"/><div class="bin" id="fxB4">00001010</div></div>
-</div>
-<div class="fx-mask">
-<span class="fx-muted">CIDR</span>
-<select id="fxCidr" onchange="fxUpdateIP()">
-<option>/8</option><option>/16</option><option>/20</option><option>/21</option><option>/22</option><option>/23</option><option selected="">/24</option><option>/25</option><option>/26</option><option>/27</option><option>/28</option><option>/29</option><option>/30</option>
-</select>
-<span class="fx-muted" id="fxMaskText">255.255.255.0</span>
-</div>
-<div class="fx-result-grid">
-<div class="fx-result"><div class="k">Network</div><div class="v" id="fxNetwork">192.168.1.0</div></div>
-<div class="fx-result"><div class="k">Broadcast</div><div class="v" id="fxBroadcast">192.168.1.255</div></div>
-<div class="fx-result"><div class="k">Usable Hosts</div><div class="v" id="fxHosts">254</div></div>
-<div class="fx-result"><div class="k">Network / Host</div><div class="v" id="fxBits">24 / 8</div></div>
-</div>
-<div class="fx-detail">
-<strong>Binary subnet mask</strong>
-<p id="fxMaskBinary">11111111.11111111.11111111.00000000</p>
-</div>
-</div>
-</div>
-<!-- ARP -->
-<div class="fx-panel">
-<div class="fx-panel-h">
-<div class="icon" style="background:var(--green-dim);border:1px solid var(--green-mid)">
-<svg fill="none" stroke="var(--green)" stroke-width="2" viewbox="0 0 24 24">
-<path d="M4 12h16M12 4l8 8-8 8"></path>
-</svg>
-</div>
-<h3>ARP — IP → MAC</h3>
-<span class="fx-pill">WATCH IT HAPPEN</span>
-</div>
-<div class="fx-panel-b">
-<p class="fx-muted">The sender knows the destination IP, but local Ethernet delivery needs the destination MAC.</p>
-<div class="fx-arp">
-<div class="fx-host">
-<h4>PC-01</h4>
-<div>IP 192.168.1.10</div>
-<div>MAC AA:BB:CC:11:22:33</div>
-</div>
-<div class="fx-arp-mid">
-<div class="fx-arrow" id="fxArpArrow">→</div>
-<div class="fx-arp-msg" id="fxArpMsg">ARP REQUEST</div>
-</div>
-<div class="fx-host">
-<h4>PC-02</h4>
-<div>IP 192.168.1.20</div>
-<div>MAC AA:BB:CC:44:55:66</div>
-</div>
-</div>
-<div class="lab-controls">
-<button class="ctl-btn primary" onclick="fxRunArp()">Run ARP</button>
-<button class="ctl-btn" onclick="fxClearArp()">Clear ARP Cache</button>
-</div>
-<div class="fx-detail">
-<strong>ARP Cache</strong>
-<p id="fxArpCache">192.168.1.20 → not learned yet</p>
-</div>
-</div>
-</div>
-</div>
-<!-- ENCAPSULATION + TRACE -->
-<div class="fx-panel" style="margin-top:14px">
-<div class="fx-panel-h">
-<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)">
-<svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24">
-<path d="M4 7h16M4 12h16M4 17h16"></path><path d="m8 4-4 3 4 3M16 14l4 3-4 3"></path>
-</svg>
-</div>
-<h3>Encapsulation + Complete Packet Journey</h3>
-<span class="fx-pill">TRACE EVERYTHING</span>
-</div>
-<div class="fx-panel-b">
-<div class="fx-encap">
-<div class="fx-encap-row"><b>DATA</b><code>GET /index.html</code><span>APPLICATION</span></div>
-<div class="fx-encap-row"><b>SEGMENT</b><code>TCP 51542 → 443</code><span>L4</span></div>
-<div class="fx-encap-row"><b>PACKET</b><code>192.168.1.10 → 192.168.1.100</code><span>L3</span></div>
-<div class="fx-encap-row"><b>FRAME</b><code>AA:BB:CC:11:22:33 → AA:BB:CC:44:55:66</code><span>L2</span></div>
-<div class="fx-encap-row"><b>BITS</b><code>Signals carried by the physical medium</code><span>L1</span></div>
-</div>
-<div class="fx-trace" id="fxTrace">
-<div class="fx-trace-row"><div class="fx-trace-num">1</div><div class="fx-trace-main"><b>Application creates data</b><span>GET /index.html</span></div><div class="fx-trace-layer">L7</div></div>
-<div class="fx-trace-row"><div class="fx-trace-num">2</div><div class="fx-trace-main"><b>TCP adds ports</b><span>51542 → 443</span></div><div class="fx-trace-layer">L4</div></div>
-<div class="fx-trace-row"><div class="fx-trace-num">3</div><div class="fx-trace-main"><b>IP adds logical addresses</b><span>192.168.1.10 → 192.168.1.100</span></div><div class="fx-trace-layer">L3</div></div>
-<div class="fx-trace-row"><div class="fx-trace-num">4</div><div class="fx-trace-main"><b>NIC/Ethernet adds MAC addresses</b><span>Source MAC → Destination MAC</span></div><div class="fx-trace-layer">L2</div></div>
-<div class="fx-trace-row"><div class="fx-trace-num">5</div><div class="fx-trace-main"><b>Physical medium carries bits</b><span>Signals across the link</span></div><div class="fx-trace-layer">L1</div></div>
-</div>
-<div class="lab-controls">
-<button class="ctl-btn primary" onclick="fxTracePacket()">Trace Packet</button>
-<button class="ctl-btn" onclick="fxResetTrace()">Reset Trace</button>
-</div>
-<div class="fx-progress"><i id="fxTraceProgress"></i></div>
-<div class="fx-status" id="fxTraceStatus">Press Trace Packet to animate encapsulation and delivery.</div>
 </div>
 </div>
 <!-- BREAK / FIX -->
@@ -1070,6 +970,8 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <div><div class="sxm-kicker">CIDR prefix</div><input class="sxm-input" id="sxmPrefix" max="32" min="0" oninput="sxmCalcSubnet()" type="number" value="24"/></div>
 </div>
 <div class="sxm-mask" id="sxmMaskVisual"></div>
+<div class="sxm-output" id="sxmSubnetFlow"><b>Follow the calculation:</b> CIDR → host bits → address count → subnet mask → block size → network → broadcast → host range.</div>
+<div class="sxm-calc-steps" id="sxmCalcSteps"></div>
 <div class="sxm-result-grid">
 <div class="sxm-result"><b>NETWORK</b><span id="sxmNetwork">192.168.10.0</span></div>
 <div class="sxm-result"><b>BROADCAST</b><span id="sxmBroadcast">192.168.10.255</span></div>
@@ -1472,10 +1374,42 @@ Capturing on 'eth0'...</pre>
 <div class="chal-fb" id="chalFb"></div>
 </div>
 </div>
-</div><div class="sdiv" id="binary-number-system">
-<div class="line"></div><span class="label">Binary Number System → IPv4 Addressing</span><div class="line"></div>
 </div><div class="sdiv" id="internet-visual">
 <div class="line"></div><span class="label">The Internet — From Your NIC to a Global Network</span><div class="line"></div>
+</div><div class="sdiv" id="ports-protocols"><div class="line"></div><span class="label">Ports &amp; Protocols Deep Dive</span><div class="line"></div></div><div class="card" id="ports-deep-dive" style="margin-bottom:20px">
+<div class="card-h">
+<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="6"></rect><path d="M6 12h.01M10 12h.01"></path></svg></div>
+<h2>Ports &amp; Protocols — Cybersecurity &amp; Infra Deep Dive</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">32 MUST-KNOW PORTS</span>
+</div>
+<div class="card-b">
+<p class="card-sub">Do not memorize ports in isolation. Use the practical visual below to follow the real path: service → TCP/UDP → port → firewall/ACL → server listener → logs/SIEM. Then switch roles to see how the same evidence is used by red teams, VAPT testers, SOC analysts, network/infra engineers, GRC auditors and incident responders. Then use the port directory to inspect individual services and their security implications.</p>
+<div class="p2-tabs" id="ppFilterTabs"></div>
+<div class="pp-search-row"><input class="pp-search" id="ppSearch" oninput="ppRenderGrid()" placeholder="Search a port, protocol, or keyword… (e.g. 445, RDP, ransomware)" type="text"/></div>
+<div class="pp-grid" id="ppGrid"></div>
+<div class="pp-detail" id="ppDetail">Click any chip above to open its full deep dive.</div>
+
+<div class="sx-role-route"><h3>Role-Based Lab Route</h3><p>Choose the professional path. Each route opens the existing role console for the same ports and protocols.</p><div class="sx-role-route-grid">
+<button class="sx-role-route-btn" onclick="sxRoleRoute('attacker')"><b>🔴 Attacker / Red Team</b><span>DISCOVER → ENUMERATE</span></button><button class="sx-role-route-btn" onclick="sxRoleRoute('pentest')"><b>🟠 Ethical Hacker / VAPT</b><span>ASSESS → VERIFY → REPORT</span></button><button class="sx-role-route-btn" onclick="sxRoleRoute('soc')"><b>🔵 SOC Analyst</b><span>DETECT → TRIAGE → CORRELATE</span></button><button class="sx-role-route-btn" onclick="sxRoleRoute('infra')"><b>🟢 Infra / Network</b><span>CONFIGURE → TEST → TROUBLESHOOT</span></button><button class="sx-role-route-btn" onclick="sxRoleRoute('grc')"><b>🟣 GRC / Auditor</b><span>CONTROL → EVIDENCE → REVIEW</span></button><button class="sx-role-route-btn" onclick="sxRoleRoute('incident')"><b>🟡 IR / Threat Hunter</b><span>BASELINE → HUNT → INVESTIGATE</span></button></div></div>
+<div class="pp-role-console" id="ppRoleConsole">
+  <div class="pp-role-head">
+    <h3>Tool Consoles — What Each Role Actually Does With Ports & Protocols</h3>
+    <p>Same network evidence, different professional questions. These are safe, local/simulated console views for learning the workflow used by infrastructure, security, assessment and governance teams. No external target is contacted.</p>
+  </div>
+  <div class="pp-role-tabs" id="ppRoleTabs"></div>
+  <div class="pp-role-layout" id="ppRoleBody"></div>
+</div>
+
+<div class="pp-practical" id="ppPractical">
+  <div class="pp-practical-head">
+    <h3>Ports in the Real Network — Infra → Packet → Service → Security</h3>
+    <span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">PRACTICAL VISUAL</span>
+    <p>Do not memorize ports in isolation. Follow what an infrastructure engineer configures and what a security professional observes: client → DNS/service discovery → TCP/UDP → destination port → firewall/ACL → server listener → logs/SIEM.</p>
+  </div>
+  <div class="pp-practical-tabs" id="ppPracticalTabs"></div>
+  <div class="pp-practical-body" id="ppPracticalBody"></div>
+</div>
+
+</div>
 </div><div class="sdiv" id="phase2"><div class="line"></div><span class="label">Phase 2 — Core Protocol Labs</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><circle cx="12" cy="12" r="2"></circle></svg></div>
@@ -1816,118 +1750,6 @@ Capturing on 'eth0'...</pre>
 <b>Important: IP normally stays end-to-end</b>
 <p>The source and destination IP addresses identify the Layer-3 endpoints. NAT can modify addresses, but that is a separate function and should not be confused with ordinary routing.</p>
 </div>
-</div>
-</div>
-</div>
-</section>
-<!-- =======================================================
-       SHADOWXLAB — BINARY NUMBER SYSTEM + IPv4 VISUAL LAB
-       ======================================================= -->
-
-<section aria-label="Binary number system and IPv4 visual lesson" class="sxbb-wrap">
-<div class="sxbb-grid">
-<div class="sxbb-panel">
-<div class="sxbb-head">
-<div class="icon" style="background:var(--accent-dim);border:1px solid var(--accent-mid)">
-<svg fill="none" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24">
-<path d="M5 4h14v16H5z"></path><path d="M8 8h8M8 12h8M8 16h5"></path>
-</svg>
-</div>
-<h3>Binary Number System — Learn It Visually</h3>
-<span class="sxbb-tag">0 / 1 • POWERS OF 2</span>
-</div>
-<div class="sxbb-body">
-<div class="sxbb-kicker">A computer represents binary values using two states: 0 and 1</div>
-<div class="sxbb-number" id="sxbbBinaryDisplay">00001010</div>
-<div class="sxbb-bits" id="sxbbBits">
-<div class="sxbb-bit" onclick="sxbbToggle(0)"><div class="power">2⁷</div><div class="weight">128</div><div class="state">0</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(1)"><div class="power">2⁶</div><div class="weight">64</div><div class="state">0</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(2)"><div class="power">2⁵</div><div class="weight">32</div><div class="state">0</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(3)"><div class="power">2⁴</div><div class="weight">16</div><div class="state">0</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(4)"><div class="power">2³</div><div class="weight">8</div><div class="state">1</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(5)"><div class="power">2²</div><div class="weight">4</div><div class="state">0</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(6)"><div class="power">2¹</div><div class="weight">2</div><div class="state">1</div></div>
-<div class="sxbb-bit" onclick="sxbbToggle(7)"><div class="power">2⁰</div><div class="weight">1</div><div class="state">0</div></div>
-</div>
-<div class="sxbb-equation" id="sxbbEquation">
-<strong>00001010</strong> = (0×128) + (0×64) + (0×32) + (0×16) + (1×8) + (0×4) + (1×2) + (0×1)<br/>
-            = <span class="sum">8 + 2 = <span class="sxbb-decimal">10</span></span>
-</div>
-<div class="sxbb-note">
-<strong>Why powers of 2?</strong> Each binary position doubles as you move left: 
-            <code>1, 2, 4, 8, 16, 32, 64, 128</code>. An 8-bit binary number can therefore represent
-            <strong>256 values: 0 through 255</strong>. That is why each IPv4 octet ranges from 0–255.
-          </div>
-<div class="sxbb-controls">
-<button class="sxbb-btn active" onclick="sxbbPreset(10,this)">10 → 00001010</button>
-<button class="sxbb-btn" onclick="sxbbPreset(192,this)">192 → 11000000</button>
-<button class="sxbb-btn" onclick="sxbbPreset(255,this)">255 → 11111111</button>
-<button class="sxbb-btn" onclick="sxbbReset()">Reset</button>
-</div>
-</div>
-</div>
-<div class="sxbb-panel">
-<div class="sxbb-head">
-<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)">
-<svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24">
-<circle cx="12" cy="12" r="8"></circle><path d="M8 12h8M12 8v8"></path>
-</svg>
-</div>
-<h3>Decimal ↔ Binary Converter</h3>
-<span class="sxbb-tag">IPv4 OCTET</span>
-</div>
-<div class="sxbb-body">
-<div class="sxbb-kicker">Try any IPv4 octet: 0–255</div>
-<input class="sxbb-input" id="sxbbDecimalInput" max="255" min="0" oninput="sxbbConvertDecimal()" type="number" value="192"/>
-<div class="sxbb-result" id="sxbbConvertResult">
-<b>192 decimal</b> = <code>11000000 binary</code><br/>
-            Calculation: <code>128 + 64 = 192</code>
-</div>
-<div class="sxbb-kicker" style="margin-top:14px">The eight bit positions inside one IPv4 octet</div>
-<table class="sxbb-table">
-<tr><th>Bit</th><th>2⁷</th><th>2⁶</th><th>2⁵</th><th>2⁴</th><th>2³</th><th>2²</th><th>2¹</th><th>2⁰</th></tr>
-<tr><th>Value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
-</table>
-<div class="sxbb-note">
-<strong>Example:</strong> <code>192 = 128 + 64</code>, so its binary representation is
-            <strong>11000000</strong>. The first two bits are ON and the remaining six are OFF.
-          </div>
-<div class="sxbb-flow">
-<div class="sxbb-flow-node"><b>Binary</b><small>11000000</small></div>
-<div class="sxbb-arrow">→</div>
-<div class="sxbb-flow-node"><b>Decimal</b><small>128 + 64 = 192</small></div>
-<div class="sxbb-arrow">→</div>
-<div class="sxbb-flow-node"><b>IPv4 Octet</b><small>192.168.1.10</small></div>
-</div>
-</div>
-</div>
-</div>
-<div class="sxbb-panel" style="margin-top:14px">
-<div class="sxbb-head">
-<div class="icon" style="background:var(--green-dim);border:1px solid var(--green-mid)">
-<svg fill="none" stroke="var(--green)" stroke-width="2" viewbox="0 0 24 24">
-<path d="M4 7h16M4 12h16M4 17h16"></path><circle cx="8" cy="7" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="11" cy="17" r="1.5"></circle>
-</svg>
-</div>
-<h3>Now Connect Binary to an IPv4 Address</h3>
-<span class="sxbb-tag">WHY 192.168.1.10?</span>
-</div>
-<div class="sxbb-body">
-<div class="sxbb-octets">
-<div class="sxbb-octet"><div class="label">OCTET 1</div><div class="bin">11000000</div><div class="dec">192</div></div>
-<div class="sxbb-octet"><div class="label">OCTET 2</div><div class="bin">10101000</div><div class="dec">168</div></div>
-<div class="sxbb-octet"><div class="label">OCTET 3</div><div class="bin">00000001</div><div class="dec">1</div></div>
-<div class="sxbb-octet"><div class="label">OCTET 4</div><div class="bin">00001010</div><div class="dec">10</div></div>
-</div>
-<div class="sxbb-note">
-<strong>IPv4 = 32 bits.</strong> It is divided into four 8-bit octets:
-          <code>8 + 8 + 8 + 8 = 32 bits</code>. Each octet is written in decimal for humans,
-          but the underlying value is binary. This is the bridge from the binary number system to
-          subnet masks, network addresses, broadcast addresses, and routing.
-        </div>
-<div class="sxbb-controls">
-<button class="sxbb-btn" onclick="document.getElementById('switch-router-ip').scrollIntoView({behavior:'smooth'})">Next: See IP at the Router →</button>
-<button class="sxbb-btn" onclick="document.getElementById('foundations').scrollIntoView({behavior:'smooth'})">Back to Foundations</button>
 </div>
 </div>
 </div>
@@ -2423,7 +2245,46 @@ const LAB_DEFS=[
    ],
    challenge:{q:'At which point does the actual HTTP request (the URL, headers, etc.) become hidden from anyone watching the network?',opts:['As soon as the TCP handshake completes','Only after the TLS handshake completes','It\'s never hidden — HTTPS just uses a different port','During the very first SYN packet'],correct:1,
      goodMsg:'Correct — TCP alone provides no encryption at all. The request stays fully visible until the TLS handshake finishes and encryption actually begins.',
-     badMsg:'Not quite — TCP just opens a connection; it adds no encryption by itself. The request isn\'t protected until TLS finishes negotiating encryption.'}}
+     badMsg:'Not quite — TCP just opens a connection; it adds no encryption by itself. The request isn\'t protected until TLS finishes negotiating encryption.'}},
+
+  {id:'ports',type:'portmatch',title:'Ports & Protocols',icon:'🔌',diff:'Intermediate',
+   scenario:'A SOC analyst or sysadmin has to recognize a service by its port number on sight. Match each port to the correct protocol/service — this is exactly the muscle memory Network+ and Security+ expect.',
+   rounds:[
+     {port:'22',transport:'TCP',clue:'Encrypted remote shell access, and the transport under SFTP/SCP.',options:['Telnet','SSH','RDP','FTP'],correct:1,
+      explain:'Port 22 is SSH — encrypted remote administration. Telnet (23) is its insecure ancestor.'},
+     {port:'23',transport:'TCP',clue:'Legacy remote terminal access — sends everything, including passwords, in plaintext.',options:['SSH','SNMP','Telnet','RDP'],correct:2,
+      explain:'Port 23 is Telnet. It should never be exposed today — SSH (22) replaced it for a reason.'},
+     {port:'25',transport:'TCP',clue:'Relays outgoing email between mail servers.',options:['IMAP','SMTP','POP3','DNS'],correct:1,
+      explain:'Port 25 is SMTP — server-to-server mail relay. POP3 (110) and IMAP (143) are for clients reading mail, not sending it.'},
+     {port:'53',transport:'TCP/UDP',clue:'Resolves domain names to IP addresses; also a common covert-channel target.',options:['DHCP','NTP','DNS','LDAP'],correct:2,
+      explain:'Port 53 is DNS. SOC teams watch it closely — it\'s a favorite channel for tunneling data out (DNS exfiltration/C2).'},
+     {port:'88',transport:'TCP/UDP',clue:'Ticket-based authentication used by Active Directory.',options:['RADIUS','Kerberos','LDAP','SNMP'],correct:1,
+      explain:'Port 88 is Kerberos — core AD authentication, and the target of Kerberoasting attacks.'},
+     {port:'161',transport:'UDP',clue:'Monitors and manages network devices like switches and routers.',options:['Syslog','SNMP','NTP','TFTP'],correct:1,
+      explain:'Port 161 is SNMP. v1/v2c using default "public/private" community strings is one of the most common real-world findings.'},
+     {port:'389',transport:'TCP/UDP',clue:'Queries and authenticates against a directory service such as Active Directory.',options:['LDAP','Kerberos','RADIUS','SMB'],correct:0,
+      explain:'Port 389 is LDAP — unencrypted by default. LDAPS (636) is the encrypted version.'},
+     {port:'443',transport:'TCP',clue:'TLS-encrypted web traffic.',options:['HTTP','HTTPS','SSH','DNS'],correct:1,
+      explain:'Port 443 is HTTPS — HTTP (80) wrapped in TLS encryption.'},
+     {port:'445',transport:'TCP',clue:'Modern Windows file/printer sharing — and today\'s #1 ransomware lateral-movement path.',options:['NetBIOS','FTP','SMB','WinRM'],correct:2,
+      explain:'Port 445 is SMB. This is the port EternalBlue/WannaCry exploited — it should never face the internet.'},
+     {port:'3389',transport:'TCP',clue:'Graphical remote desktop access to Windows machines — the most-attacked exposed port on the internet.',options:['WinRM','RDP','VNC','SSH'],correct:1,
+      explain:'Port 3389 is RDP. Ransomware crews scan the entire internet for open RDP around the clock — this is a critical port to never expose.'}
+   ]},
+
+  {id:'scanner',type:'scanner',title:'Recon & Port Scanning',icon:'🛰️',diff:'Advanced',
+   scenario:'Pick a target, then run the same recon tools a pentester or SOC analyst would: Nmap for port/service discovery, Recon-ng for OSINT host enumeration, and Netcat for manual banner-grabbing — each output is analyzed against the Ports & Protocols risk data above.',
+   targets:[
+     {id:'web',name:'WEB-PROD-01',ip:'203.0.113.50',os:'Ubuntu 22.04.3 LTS',domain:'targetcorp.com',
+      ports:[{p:'22',svc:'ssh',ver:'OpenSSH 8.9p1 Ubuntu 3ubuntu0.6'},{p:'80',svc:'http',ver:'nginx 1.24.0'},{p:'443',svc:'https',ver:'nginx 1.24.0 (TLS 1.3)'}],
+      hosts:['www.targetcorp.com','203.0.113.50','mail.targetcorp.com','203.0.113.51']},
+     {id:'ad',name:'DC01',ip:'10.10.10.5',os:'Windows Server 2022',domain:'corp.internal',
+      ports:[{p:'53',svc:'domain',ver:'Microsoft DNS'},{p:'88',svc:'kerberos-sec',ver:'Microsoft Windows Kerberos'},{p:'135',svc:'msrpc',ver:'Microsoft Windows RPC'},{p:'389',svc:'ldap',ver:'Microsoft Windows AD LDAP'},{p:'445',svc:'microsoft-ds',ver:'Windows Server 2022 SMB'},{p:'3389',svc:'ms-wbt-server',ver:'Microsoft Terminal Services'}],
+      hosts:['dc01.corp.internal','10.10.10.5','fileserver.corp.internal','10.10.10.12']},
+     {id:'db',name:'DB-CACHE-02',ip:'198.51.100.20',os:'Debian 12',domain:'targetcorp.com',
+      ports:[{p:'22',svc:'ssh',ver:'OpenSSH 9.2p1 Debian 2'},{p:'3306',svc:'mysql',ver:'MySQL 8.0.34-0ubuntu0.22.04.1'},{p:'6379',svc:'redis',ver:'Redis 7.2.3 (no auth required)'},{p:'9200',svc:'http',ver:'Elasticsearch 8.9.0 (no auth configured)'}],
+      hosts:['db-cache-02.targetcorp.com','198.51.100.20']}
+   ]}
 ];
 
 let activeLabIdx=0,p2Timer=null,p2StepIdx=-1,p2Running=false,currentLab=null;
@@ -2440,6 +2301,8 @@ function renderLabTab(idx){
   const area=document.getElementById('p2Area');
   if(lab.type==='flow'){area.innerHTML=buildFlowHTML(lab)}
   else if(lab.type==='firewall'){area.innerHTML=buildFirewallHTML(lab)}
+  else if(lab.type==='portmatch'){area.innerHTML=buildPortMatchHTML(lab);pmInit(lab)}
+  else if(lab.type==='scanner'){area.innerHTML=buildScannerHTML(lab);rscInit(lab)}
   else{area.innerHTML=buildClassifyHTML(lab)}
 }
 function buildFlowHTML(lab){
@@ -2549,6 +2412,179 @@ function logFirewall(msg){
   item.innerHTML='<span class="log-t">Live</span><span class="log-d">'+msg+'</span>';
   log.appendChild(item);log.scrollTop=log.scrollHeight;
 }
+
+/* === Ports & Protocols — match quiz lab === */
+let pmIdx=0,pmScore=0,pmAnswered=false;
+function buildPortMatchHTML(lab){
+  let h='<div class="p2-scenario">'+lab.scenario+'</div>';
+  h+='<div class="status-bar" style="grid-template-columns:1fr 1fr">'+
+     '<div class="status-cell"><div class="status-k">Round</div><div class="status-v" id="pmRoundLbl">1 / '+lab.rounds.length+'</div></div>'+
+     '<div class="status-cell"><div class="status-k">Score</div><div class="status-v" id="pmScoreLbl">0 / '+lab.rounds.length+'</div></div></div>';
+  h+='<div class="callout callout-info" style="margin-top:14px"><strong>Port <span id="pmPort"></span>/<span id="pmTransport"></span></strong><p id="pmClue"></p></div>';
+  h+='<div class="opt-row" id="pmOpts"></div>';
+  h+='<div class="chal-fb" id="pmFb"></div>';
+  h+='<div class="lab-controls" style="margin-top:10px"><button class="ctl-btn primary" id="pmNextBtn" onclick="pmNext()" style="display:none">Next Port →</button>'+
+     '<button class="ctl-btn" onclick="pmRestart()">Restart</button></div>';
+  return h;
+}
+function pmInit(lab){pmIdx=0;pmScore=0;pmAnswered=false;pmRenderRound(lab);}
+function pmRenderRound(lab){
+  lab=lab||LAB_DEFS[activeLabIdx];
+  const r=lab.rounds[pmIdx];
+  pmAnswered=false;
+  document.getElementById('pmRoundLbl').textContent=(pmIdx+1)+' / '+lab.rounds.length;
+  document.getElementById('pmScoreLbl').textContent=pmScore+' / '+lab.rounds.length;
+  document.getElementById('pmPort').textContent=r.port;
+  document.getElementById('pmTransport').textContent=r.transport;
+  document.getElementById('pmClue').textContent=r.clue;
+  document.getElementById('pmOpts').innerHTML=r.options.map((o,i)=>'<div class="opt" onclick="pmPick('+i+')">'+o+'</div>').join('');
+  const fbEl=document.getElementById('pmFb');fbEl.innerHTML='';fbEl.className='chal-fb';
+  document.getElementById('pmNextBtn').style.display='none';
+}
+function pmPick(i){
+  if(pmAnswered)return;
+  pmAnswered=true;
+  const lab=LAB_DEFS[activeLabIdx];
+  const r=lab.rounds[pmIdx];
+  const opts=document.querySelectorAll('#pmOpts .opt');
+  opts.forEach((o,idx)=>{
+    o.classList.add('disabled');
+    if(idx===r.correct)o.classList.add('correct');
+    else if(idx===i)o.classList.add('wrong');
+  });
+  const fb=document.getElementById('pmFb');
+  if(i===r.correct){pmScore++;fb.className='chal-fb show good';fb.innerHTML='✓ Correct. '+r.explain+' <span class="xp-pop">+20 XP</span>';}
+  else{fb.className='chal-fb show bad';fb.innerHTML='✗ Not quite — the correct answer is '+r.options[r.correct]+'. '+r.explain;}
+  document.getElementById('pmScoreLbl').textContent=pmScore+' / '+lab.rounds.length;
+  document.getElementById('pmNextBtn').style.display='inline-flex';
+  document.getElementById('pmNextBtn').textContent=(pmIdx<lab.rounds.length-1)?'Next Port →':'See Final Score →';
+}
+function pmNext(){
+  const lab=LAB_DEFS[activeLabIdx];
+  if(pmIdx<lab.rounds.length-1){pmIdx++;pmRenderRound(lab);}
+  else{
+    document.getElementById('pmOpts').innerHTML='';
+    document.getElementById('pmClue').textContent='Round complete.';
+    const fb=document.getElementById('pmFb');fb.className='chal-fb show good';fb.innerHTML='Final score: '+pmScore+' / '+lab.rounds.length;
+    document.getElementById('pmNextBtn').style.display='none';
+  }
+}
+function pmRestart(){pmInit(LAB_DEFS[activeLabIdx]);}
+
+/* === Recon & Port Scanning — Nmap / Recon-ng / Netcat simulator === */
+let rscTarget=null,rscTool='nmap',rscRunning=false;
+function buildScannerHTML(lab){
+  let h='<div class="p2-scenario">'+lab.scenario+'</div>';
+  h+='<div class="p2-tabs" id="rscTargetTabs" style="margin-bottom:10px"></div>';
+  h+='<div class="p2-tabs" id="rscToolTabs"></div>';
+  h+='<div class="dev-grid" id="rscTargetInfo" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px"></div>';
+  h+='<div class="lab-controls"><button class="ctl-btn primary" id="rscRunBtn" onclick="rscRun()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>Run Tool</button>'+
+     '<button class="ctl-btn" onclick="rscClear()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Clear</button></div>';
+  h+='<pre class="ws-cli-output" id="rscOutput" style="margin-top:10px">Select a target and a tool, then press "Run Tool".</pre>';
+  h+='<div class="callout callout-info" id="rscFindings" style="display:none;margin-top:12px"><strong>Analyst Findings</strong><div id="rscFindingsBody"></div></div>';
+  return h;
+}
+function rscInit(lab){
+  lab=lab||LAB_DEFS[activeLabIdx];
+  rscTarget=lab.targets[0].id;rscTool='nmap';rscRunning=false;
+  rscRenderTargetTabs(lab);rscRenderToolTabs();rscRenderTargetInfo(lab);rscClear();
+}
+function rscRenderTargetTabs(lab){
+  document.getElementById('rscTargetTabs').innerHTML=lab.targets.map(t=>
+    '<button class="p2-tab'+(rscTarget===t.id?' active':'')+'" onclick="rscSetTarget(\''+t.id+'\')">🎯 '+t.name+'</button>').join('');
+}
+function rscRenderToolTabs(){
+  const tools=[{id:'nmap',label:'🛰️ Nmap'},{id:'reconng',label:'🕵️ Recon-ng'},{id:'netcat',label:'📟 Netcat'}];
+  document.getElementById('rscToolTabs').innerHTML=tools.map(t=>
+    '<button class="p2-tab'+(rscTool===t.id?' active':'')+'" onclick="rscSetTool(\''+t.id+'\')">'+t.label+'</button>').join('');
+}
+function rscRenderTargetInfo(lab){
+  lab=lab||LAB_DEFS[activeLabIdx];
+  const t=lab.targets.find(x=>x.id===rscTarget);
+  document.getElementById('rscTargetInfo').innerHTML=
+    '<div class="dev-field"><div class="dev-k">Host</div><div class="dev-v">'+t.name+'</div></div>'+
+    '<div class="dev-field"><div class="dev-k">IP</div><div class="dev-v">'+t.ip+'</div></div>'+
+    '<div class="dev-field"><div class="dev-k">OS</div><div class="dev-v">'+t.os+'</div></div>'+
+    '<div class="dev-field"><div class="dev-k">Domain</div><div class="dev-v">'+t.domain+'</div></div>';
+}
+function rscSetTarget(id){if(rscRunning)return;rscTarget=id;const lab=LAB_DEFS[activeLabIdx];rscRenderTargetTabs(lab);rscRenderTargetInfo(lab);rscClear();}
+function rscSetTool(id){if(rscRunning)return;rscTool=id;rscRenderToolTabs();rscClear();}
+function rscClear(){
+  document.getElementById('rscOutput').textContent='Select a target and a tool, then press "Run Tool".';
+  document.getElementById('rscFindings').style.display='none';
+  document.getElementById('rscFindingsBody').innerHTML='';
+}
+function rscSleep(ms){return new Promise(res=>setTimeout(res,ms));}
+async function rscType(lines,delay){
+  const out=document.getElementById('rscOutput');
+  out.textContent='';
+  for(const line of lines){
+    out.textContent+=(out.textContent?'\n':'')+line;
+    out.scrollTop=out.scrollHeight;
+    await rscSleep(delay);
+  }
+}
+async function rscRun(){
+  if(rscRunning)return;
+  rscRunning=true;
+  document.getElementById('rscRunBtn').disabled=true;
+  document.getElementById('rscFindings').style.display='none';
+  const lab=LAB_DEFS[activeLabIdx];
+  const t=lab.targets.find(x=>x.id===rscTarget);
+  if(rscTool==='nmap')await rscRunNmap(t);
+  else if(rscTool==='reconng')await rscRunReconNg(t);
+  else await rscRunNetcat(t);
+  rscRunning=false;
+  document.getElementById('rscRunBtn').disabled=false;
+}
+async function rscRunNmap(t){
+  const lines=['$ nmap -sV -Pn '+t.ip,'Starting Nmap 7.94 ( https://nmap.org )','Nmap scan report for '+t.name+' ('+t.ip+')','Host is up (0.031s latency).','','PORT      STATE SERVICE          VERSION'];
+  t.ports.forEach(p=>lines.push((p.p+'/tcp').padEnd(10)+'open  '+p.svc.padEnd(17)+p.ver));
+  lines.push('','Service detection performed. Nmap done: 1 IP address (1 host up) scanned in '+(2+t.ports.length*0.6).toFixed(2)+' seconds');
+  await rscType(lines,220);
+  rscShowFindings(t);
+}
+async function rscRunReconNg(t){
+  const ws=t.domain.split('.')[0];
+  const lines=[
+    '$ recon-ng','[recon-ng][default] > workspace create '+ws,
+    '[recon-ng]['+ws+'] > modules load recon/domains-hosts/hackertarget',
+    '[recon-ng]['+ws+'][hackertarget] > options set SOURCE '+t.domain,
+    '[recon-ng]['+ws+'][hackertarget] > run',''
+  ];
+  t.hosts.forEach(h=>lines.push('[*] Host: '+h));
+  lines.push('','[*] '+t.hosts.length+' total (0 new) hosts found.','[recon-ng]['+ws+'][hackertarget] > show hosts','');
+  lines.push('  rowid  host                              ip_address');
+  lines.push('  -----  --------------------------------  --------------');
+  t.hosts.forEach((h,i)=>lines.push('  '+(i+1).toString().padEnd(7)+h.padEnd(34)+(i===0?t.ip:'—')));
+  await rscType(lines,220);
+  rscShowFindings(t,true);
+}
+async function rscRunNetcat(t){
+  const p=t.ports[0];
+  const banners={ssh:'SSH-2.0-OpenSSH_'+(p.ver.match(/[\d.]+p?\d*/)||[''])[0],http:'HTTP/1.1 200 OK\\r\\nServer: '+p.ver,https:'HTTP/1.1 200 OK\\r\\nServer: '+p.ver,mysql:'\\x0a5.7.0-'+t.name,redis:'-NOAUTH Authentication required (but not enforced)',domain:'; <<>> Microsoft DNS <<>>'};
+  const lines=['$ nc -nv '+t.ip+' '+p.p,'Connection to '+t.ip+' '+p.p+' port ['+p.svc+'] succeeded!','← '+(banners[p.svc]||p.ver)];
+  await rscType(lines,260);
+  rscShowFindings(t);
+}
+function rscShowFindings(t,osint){
+  const box=document.getElementById('rscFindings'),body=document.getElementById('rscFindingsBody');
+  let html='';
+  if(osint){
+    html+='<p>Recon-ng passively enumerated '+t.hosts.length+' hosts for <b>'+t.domain+'</b> from public sources — no packets were ever sent to the target. Compare that with Nmap\'s active scan above.</p>';
+  }else{
+    t.ports.forEach(p=>{
+      const ref=PORTS_PROTOCOLS.find(x=>x.port.split('/').includes(p.p));
+      if(ref&&ref.tags.includes('risk')){
+        html+='<p>⚠️ <b>'+p.p+'/'+p.svc+'</b> — '+ref.risk+'</p>';
+      }
+    });
+    if(!html)html='<p>No high-risk ports flagged for this target — all discovered services carry standard, expected risk.</p>';
+  }
+  body.innerHTML=html;
+  box.style.display='block';
+}
+
 function jumpToLab(id){
   let idx=LAB_DEFS.findIndex(l=>l.id===id);
   if(idx>=0){renderLabTab(idx);document.getElementById('phase2').scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -3196,8 +3232,12 @@ function toNum(a){return (((a[0]*256+a[1])*256+a[2])*256+a[3])>>>0}
 function fromNum(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
 window.sxmCalcSubnet=function(){
  const ip=ipNums(document.getElementById('sxmIp').value)||[192,168,10,25];
- let p=Math.max(0,Math.min(32,parseInt(document.getElementById('sxmPrefix').value)||24));
- const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0, addr=toNum(ip), network=(addr&mask)>>>0, broadcast=(network|(~mask))>>>0;
+ let rawPrefix=parseInt(document.getElementById('sxmPrefix').value);
+ if(Number.isNaN(rawPrefix)) rawPrefix=24;
+ let p=Math.max(0,Math.min(32,rawPrefix));
+ document.getElementById('sxmPrefix').value=p;
+ const mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0;
+ const addr=toNum(ip), network=(addr&mask)>>>0, broadcast=(network|(~mask))>>>0;
  const total=2**(32-p), hostBits=32-p;
  let usable=total,first=network,last=broadcast;
  if(p<=30){usable=Math.max(0,total-2);first=network+1;last=broadcast-1}
@@ -3209,7 +3249,39 @@ window.sxmCalcSubnet=function(){
  document.getElementById('sxmLast').textContent=p<=30?fromNum(last):fromNum(broadcast);
  document.getElementById('sxmUsable').textContent=usable.toLocaleString();
  const maskParts=[(mask>>>24)&255,(mask>>>16)&255,(mask>>>8)&255,mask&255];
- document.getElementById('sxmMaskVisual').innerHTML=maskParts.map(x=>x.toString(2).padStart(8,'0')).join('').split('').map((b,i)=>`<span class="${i>=p?'host':''}">${b}</span>`).join('');
+ const maskBinary=maskParts.map(x=>x.toString(2).padStart(8,'0')).join('');
+ const ipBinary=ip.map(x=>x.toString(2).padStart(8,'0')).join('');
+ document.getElementById('sxmMaskVisual').innerHTML=maskBinary.split('').map((b,i)=>`<span class="${i>=p?'host':''}">${b}</span>`).join('');
+
+ // Step-by-step teaching calculation — uses the existing calculator values and visual template.
+ const interestingIndex = p===0 ? 0 : Math.min(3,Math.floor((p-1)/8));
+ const interestingMask = maskParts[interestingIndex];
+ const blockSize = p===0 ? 256 : 256-interestingMask;
+ const networkOctets=fromNum(network).split('.');
+ const broadcastOctets=fromNum(broadcast).split('.');
+ const ipOctets=ip.join('.');
+ const maskText=maskParts.join('.');
+ const networkBitsText=p+' network bits';
+ const hostBitsText=hostBits+' host bits';
+ let boundaryText='';
+ if(p===0){
+   boundaryText='A /0 covers the complete IPv4 space: 0.0.0.0 through 255.255.255.255.';
+ }else{
+   const start=networkOctets[interestingIndex], end=broadcastOctets[interestingIndex];
+   boundaryText=`The changing octet is octet ${interestingIndex+1}. With a block size of ${blockSize}, ${start}–${end} is the subnet block containing ${ipOctets}.`;
+ }
+ const usableFormula = p<=30 ? `2<sup>${hostBits}</sup> − 2 = ${usable.toLocaleString()} usable hosts` : (p===31 ? 'Special /31 point-to-point rules apply' : '/32 identifies one host address');
+ const steps=[
+  {n:1,t:'Separate network and host bits',p:`IPv4 always has 32 bits. A <code>/${p}</code> prefix reserves <b>${p}</b> bits for the network and leaves <b>${hostBits}</b> bits for hosts.`,f:`32 − ${p} = ${hostBits} host bits`},
+  {n:2,t:'Calculate total addresses',p:`Every host bit can be 0 or 1, so the number of addresses is two raised to the host-bit count.`,f:`2<sup>${hostBits}</sup> = ${total.toLocaleString()} total addresses`},
+  {n:3,t:'Convert CIDR to subnet mask',p:`The first ${p} bits are 1 and the remaining ${hostBits} bits are 0.`,f:`/${p} = ${maskText}`},
+  {n:4,t:'Find the block size',p:p===0?'There is no fixed interesting octet for /0.':`Look at octet ${interestingIndex+1}, where the mask is <code>${interestingMask}</code>. Subtract it from 256 to find the subnet increment.`,f:p===0?'Complete IPv4 address space':'256 − '+interestingMask+' = '+blockSize+' addresses per block'},
+  {n:5,t:'Locate the subnet block',p:boundaryText,f:p===0?'0.0.0.0 → 255.255.255.255':`${networkOctets.join('.')} → ${broadcastOctets.join('.')} is the block`},
+  {n:6,t:'Find network and broadcast',p:`The network address is the first address in the block. The broadcast address is the last address.`,f:`NETWORK = ${fromNum(network)}<br>BROADCAST = ${fromNum(broadcast)}`},
+  {n:7,t:'Find the host range',p:p<=30?`Exclude the network and broadcast addresses from normal host assignment.`:'Use the special /31 or /32 rules.',f:p<=30?`${fromNum(first)} → ${fromNum(last)}<br>${usableFormula}`:usableFormula,final:true}
+ ];
+ document.getElementById('sxmCalcSteps').innerHTML=steps.map(s=>`<div class="sxm-step${s.final?' final':''}"><span class="num">${s.n}</span><h4>${s.t}</h4><p>${s.p}</p><span class="formula">${s.f}</span></div>`).join('');
+ document.getElementById('sxmSubnetFlow').innerHTML=`<b>Calculation flow:</b> /${p} → ${networkBitsText} + ${hostBitsText} → 2<sup>${hostBits}</sup> = ${total.toLocaleString()} → ${maskText} → block size ${blockSize} → ${fromNum(network)} → ${fromNum(broadcast)} → ${p<=30?fromNum(first)+' – '+fromNum(last):'special host rules'}.`;
  document.getElementById('sxmSubnetExplain').innerHTML=`<b>Calculation:</b> /${p} uses ${p} network bits and ${hostBits} host bits. 2<sup>${hostBits}</sup> = ${total.toLocaleString()} total addresses. ${p<=30?'Traditional IPv4 usable hosts = total − network − broadcast = '+usable.toLocaleString()+'.':'For /31 and /32, special point-to-point or host-address rules apply.'}`;
 };
 window.sxmPreset=function(ip,p){document.getElementById('sxmIp').value=ip;document.getElementById('sxmPrefix').value=p;sxmCalcSubnet();document.getElementById('sxmPracticeOut').innerHTML=`<b>Scenario loaded:</b> ${ip}/${p}. Work out the network, broadcast, first valid host and last valid host before checking the calculator.`;
@@ -3587,7 +3659,7 @@ window.sxSideClick=function(el){
   if(window.innerWidth<1500)window.sxSideCloseFn();
 };
 if(!('IntersectionObserver' in window))return;
-const sideIds=['topology','foundations','models','packet-inspector','lab01','phase2','security','monitoring','network-security-sim','switch-router-ip','binary-number-system','internet-visual','roadmap','number-systems','binary-practice','ipv4-foundation','subnet-foundation','addressing-advanced','ipv6-foundation','networking-quiz','sw-deep-switching','sw-deep-routing','sw-deep-arp','sw-deep-ipwork','sw-deep-vlsm','sw-deep-and','sw-deep-split','sw-deep-wildcard','sw-deep-drill'];
+const sideIds=['topology','foundations','models','packet-inspector','lab01','phase2','security','monitoring','network-security-sim','switch-router-ip','internet-visual','roadmap','number-systems','binary-practice','ipv4-foundation','subnet-foundation','addressing-advanced','ipv6-foundation','networking-quiz','sw-deep-switching','sw-deep-routing','sw-deep-arp','sw-deep-ipwork','sw-deep-vlsm','sw-deep-and','sw-deep-split','sw-deep-wildcard','sw-deep-drill'];
 const sideObserver=new IntersectionObserver(entries=>{
   entries.forEach(entry=>{
     if(!entry.isIntersecting)return;
@@ -3728,6 +3800,531 @@ function wsShowTab(t){
 }
 
 wsRenderLayers();
+
+/* === Ports & Protocols Deep Dive (Security + Infra) === */
+const PORTS_PROTOCOLS=[
+ {port:'20/21',transport:'TCP',name:'FTP',cat:'File Transfer',tags:['infra','risk'],secure:false,
+  why:'Transfers files between client and server — port 21 is the control channel, port 20 is data.',
+  risk:'Credentials and file contents travel in cleartext, fully sniffable on the wire. Prefer SFTP (22) or FTPS.'},
+ {port:'22',transport:'TCP',name:'SSH',cat:'Remote Access',tags:['infra','sec','risk'],secure:true,
+  why:'Encrypted remote shell/admin access, and the transport underneath SFTP and SCP.',
+  risk:'One of the most brute-forced ports on the internet — restrict source IPs, disable password auth, use keys.'},
+ {port:'23',transport:'TCP',name:'Telnet',cat:'Remote Access',tags:['infra','sec','risk'],secure:false,
+  why:'Legacy unencrypted remote terminal access to network devices and hosts.',
+  risk:'Sends everything — including credentials — in plaintext. Should never be exposed on a modern network.'},
+ {port:'25',transport:'TCP',name:'SMTP',cat:'Email',tags:['infra','sec'],secure:false,
+  why:'Relays email between mail servers across the internet.',
+  risk:'Misconfigured open relays get abused for spam/phishing. Defended with SPF, DKIM and DMARC records.'},
+ {port:'53',transport:'TCP/UDP',name:'DNS',cat:'Name Resolution',tags:['infra','sec','risk'],secure:false,
+  why:'Translates domain names to IP addresses — UDP for normal lookups, TCP for zone transfers or large responses.',
+  risk:'Targeted by cache poisoning and spoofing, and abused for DNS tunneling / C2 — a port every SOC watches closely.'},
+ {port:'67/68',transport:'UDP',name:'DHCP',cat:'Addressing',tags:['infra','risk'],secure:false,
+  why:'Automatically assigns IP address, subnet mask, gateway and DNS to hosts joining the network.',
+  risk:'A rogue DHCP server can hijack a whole segment by handing out a malicious gateway or DNS server.'},
+ {port:'69',transport:'UDP',name:'TFTP',cat:'File Transfer',tags:['infra','sec','risk'],secure:false,
+  why:'Very simple file transfer, commonly used for network device config backups and firmware pushes.',
+  risk:'Has no authentication at all — anyone on the segment can pull or push files.'},
+ {port:'80',transport:'TCP',name:'HTTP',cat:'Web',tags:['infra','sec'],secure:false,
+  why:'Unencrypted web traffic between browsers and servers.',
+  risk:'Fully readable in transit — credentials and session cookies can be captured. Always prefer 443/HTTPS.'},
+ {port:'88',transport:'TCP/UDP',name:'Kerberos',cat:'Directory / Auth',tags:['sec','infra','risk'],secure:true,
+  why:'Ticket-based authentication protocol that Active Directory uses to verify identity without sending passwords.',
+  risk:'Core Active Directory attack surface — target of Kerberoasting and Golden/Silver Ticket attacks.'},
+ {port:'110',transport:'TCP',name:'POP3',cat:'Email',tags:['infra'],secure:false,
+  why:'Downloads email from a mail server down to a single client, typically removing it from the server.',
+  risk:'Cleartext by default — use the encrypted version, POP3S, on port 995.'},
+ {port:'123',transport:'UDP',name:'NTP',cat:'Infra Services',tags:['infra','sec','risk'],secure:false,
+  why:'Synchronizes clocks across every device on the network — critical for accurate logs, certificates and Kerberos.',
+  risk:'A classic reflection/amplification vector abused to build large UDP-based DDoS attacks.'},
+ {port:'135',transport:'TCP',name:'MS-RPC',cat:'Windows Services',tags:['infra','sec','risk'],secure:false,
+  why:'Endpoint mapper that coordinates dynamically-assigned RPC ports for many Windows services.',
+  risk:'A frequent target for remote code execution and lateral movement across Windows environments.'},
+ {port:'137-139',transport:'TCP/UDP',name:'NetBIOS',cat:'File Sharing (legacy)',tags:['infra','sec','risk'],secure:false,
+  why:'Legacy Windows name resolution and file/printer sharing that predates modern SMB-over-TCP.',
+  risk:'SMB-relay and NTLM-relay attacks commonly pivot straight through this legacy service.'},
+ {port:'143',transport:'TCP',name:'IMAP',cat:'Email',tags:['infra'],secure:false,
+  why:'Synchronizes email between a mail server and multiple clients, keeping mail on the server.',
+  risk:'Cleartext by default — use the encrypted version, IMAPS, on port 993.'},
+ {port:'161/162',transport:'UDP',name:'SNMP',cat:'Monitoring',tags:['infra','sec','risk'],secure:false,
+  why:'Monitors and manages network devices — switches, routers, printers, UPS units.',
+  risk:'v1/v2c authenticate with plaintext "public/private" community strings — one of the most common real-world misconfigurations.'},
+ {port:'179',transport:'TCP',name:'BGP',cat:'Routing',tags:['infra','sec','risk'],secure:false,
+  why:'Exchanges routing information between autonomous systems — the protocol that literally runs the internet\'s backbone routing.',
+  risk:'BGP hijacking can silently reroute or blackhole traffic for entire networks or countries.'},
+ {port:'389',transport:'TCP/UDP',name:'LDAP',cat:'Directory / Auth',tags:['infra','sec','risk'],secure:false,
+  why:'Queries and authenticates against a directory service such as Active Directory.',
+  risk:'Unencrypted by default — vulnerable to credential sniffing and LDAP injection. Use LDAPS (636) instead.'},
+ {port:'443',transport:'TCP',name:'HTTPS',cat:'Web',tags:['infra','sec'],secure:true,
+  why:'TLS-encrypted web traffic — the secure version of HTTP.',
+  risk:'Encryption alone isn\'t enough — cert validity, TLS version and cipher strength still need regular checks.'},
+ {port:'445',transport:'TCP',name:'SMB',cat:'File Sharing',tags:['infra','sec','risk'],secure:false,
+  why:'Modern Windows file and printer sharing, running directly over TCP without NetBIOS.',
+  risk:'The path EternalBlue/WannaCry used, and still today\'s #1 ransomware lateral-movement channel — must never face the internet.'},
+ {port:'465/587',transport:'TCP',name:'SMTPS / Submission',cat:'Email',tags:['infra'],secure:true,
+  why:'TLS-encrypted mail submission — how modern mail clients and servers actually send email securely.',
+  why2:''},
+ {port:'500/4500',transport:'UDP',name:'IPSec / IKE',cat:'VPN',tags:['infra','sec'],secure:true,
+  why:'Negotiates and encrypts site-to-site and remote-access VPN tunnels.',
+  risk:'Weak pre-shared keys or outdated IKE versions quietly undermine the security of the whole tunnel.'},
+ {port:'514',transport:'UDP/TCP',name:'Syslog',cat:'Logging',tags:['infra','sec'],secure:false,
+  why:'Centralizes log messages from devices and servers into a log server or SIEM.',
+  risk:'UDP syslog is unauthenticated and spoofable — log integrity has to be verified at the source, not just trusted in transit.'},
+ {port:'636',transport:'TCP',name:'LDAPS',cat:'Directory / Auth',tags:['sec','infra'],secure:true,
+  why:'TLS-encrypted LDAP — the fix for LDAP\'s cleartext-credential problem.',
+  risk:'Should be mandatory anywhere LDAP authentication is in use.'},
+ {port:'993',transport:'TCP',name:'IMAPS',cat:'Email',tags:['infra'],secure:true,why:'TLS-encrypted IMAP.'},
+ {port:'995',transport:'TCP',name:'POP3S',cat:'Email',tags:['infra'],secure:true,why:'TLS-encrypted POP3.'},
+ {port:'1433',transport:'TCP',name:'MS SQL Server',cat:'Database',tags:['infra','sec','risk'],secure:false,
+  why:'Connections to a Microsoft SQL Server database.',
+  risk:'A common SQL-injection and credential-stuffing target whenever it\'s left internet-facing.'},
+ {port:'1701/1723',transport:'TCP/UDP',name:'L2TP / PPTP',cat:'VPN',tags:['infra','risk'],secure:false,
+  why:'Older VPN tunneling protocols — L2TP is usually paired with IPSec; PPTP is legacy and weak on its own.',
+  risk:'PPTP\'s encryption has known breaks — treat it as insecure and migrate to IPSec/IKEv2 or WireGuard.'},
+ {port:'1812/1813',transport:'UDP',name:'RADIUS',cat:'AAA',tags:['infra','sec'],secure:false,
+  why:'Centralized Authentication, Authorization and Accounting for VPNs, Wi-Fi (802.1X) and network device logins.',
+  risk:'Weak or reused shared secrets between RADIUS client and server are a routine audit finding.'},
+ {port:'3306',transport:'TCP',name:'MySQL',cat:'Database',tags:['infra','sec'],secure:false,
+  why:'Connections to a MySQL/MariaDB database.',
+  risk:'Should never be internet-facing — default or weak credentials are constantly mass-scanned for.'},
+ {port:'3389',transport:'TCP',name:'RDP',cat:'Remote Access',tags:['infra','sec','risk'],secure:false,
+  why:'Graphical remote-desktop access to Windows machines.',
+  risk:'The single most-attacked exposed port on the internet — ransomware crews scan for open RDP around the clock.'},
+ {port:'5432',transport:'TCP',name:'PostgreSQL',cat:'Database',tags:['infra'],secure:false,
+  why:'Connections to a PostgreSQL database.'},
+ {port:'5985/5986',transport:'TCP',name:'WinRM',cat:'Remote Management',tags:['infra','sec','risk'],secure:false,
+  why:'PowerShell Remoting / remote Windows management, used heavily by admins and automation tooling.',
+  risk:'A favorite lateral-movement channel once an attacker already has valid credentials on the network.'},
+ {port:'6379',transport:'TCP',name:'Redis',cat:'Database / Cache',tags:['infra','sec','risk'],secure:false,
+  why:'In-memory data store/cache, often sitting behind a web application.',
+  risk:'Ships with no authentication by default — exposed instances are mass-scanned and hijacked for cryptomining or ransom.'},
+ {port:'9200',transport:'TCP',name:'Elasticsearch',cat:'Data / SIEM',tags:['infra','sec','risk'],secure:false,
+  why:'Search/analytics engine that also powers many SIEM stacks (the "E" in ELK).',
+  risk:'No authentication by default on older versions — exposed instances have leaked massive real-world datasets.'}
+];
+let ppState={filter:'all',search:'',selected:null};
+
+
+const PP_ROLES=[
+ {
+  id:'attacker', label:'ATTACKER / RED TEAM',
+  title:'Discovery → service identification → evidence',
+  tools:['Nmap','Ncat','curl','dig','Netcat-compatible clients'],
+  console:`<span class="pp-prompt">analyst@lab:~$</span> <span class="pp-cmd">nmap -sV -p 22,53,80,443,445,3389 10.10.20.50</span>
+<span class="pp-out">PORT     STATE  SERVICE
+22/tcp   open   ssh
+53/tcp   open   domain
+80/tcp   open   http
+443/tcp  open   https
+445/tcp  open   microsoft-ds
+3389/tcp open   ms-wbt-server
+
+Service inventory collected from the authorized lab target.</span>
+<span class="pp-prompt">analyst@lab:~$</span> <span class="pp-cmd">curl -I https://10.10.20.50</span>
+<span class="pp-out">HTTP/1.1 200 OK
+Server: example-web
+Content-Type: text/html</span>`,
+  question:'What is exposed? Which services are reachable? What should be validated next?',
+  boundary:'Use only systems explicitly authorized for testing. Discovery is evidence collection, not permission to exploit.',
+  output:'Port inventory → service/version clues → attack-surface hypothesis → finding candidates'
+ },
+ {
+  id:'pentest', label:'ETHICAL HACKER / VAPT',
+  title:'Validate exposure and security controls',
+  tools:['Nmap','curl','openssl','Wireshark/tshark','Burp Suite (authorized web testing)'],
+  console:`<span class="pp-prompt">vapt@lab:~$</span> <span class="pp-cmd">nmap -sV -p 22,80,443,445,3389 10.10.20.50</span>
+<span class="pp-out">22/tcp   open   ssh
+80/tcp   open   http
+443/tcp  open   https
+445/tcp  filtered
+3389/tcp closed</span>
+<span class="pp-prompt">vapt@lab:~$</span> <span class="pp-cmd">curl -I http://10.10.20.50</span>
+<span class="pp-alert">HTTP/1.1 301 Moved Permanently
+Location: https://10.10.20.50/</span>
+<span class="pp-prompt">vapt@lab:~$</span> <span class="pp-cmd">openssl s_client -connect 10.10.20.50:443</span>
+<span class="pp-ok">TLS service responds; certificate and protocol configuration require review.</span>`,
+  question:'Is the service exposed as intended, encrypted correctly, and protected by the expected control?',
+  boundary:'The console demonstrates validation workflow. Do not turn the lab into an uncontrolled exploitation target.',
+  output:'Observed exposure → control validation → evidence → risk statement → remediation recommendation'
+ },
+ {
+  id:'soc', label:'SOC ANALYST',
+  title:'Detect suspicious port activity from telemetry',
+  tools:['SIEM','Wireshark/tshark','EDR/network telemetry','Syslog','Firewall logs'],
+  console:`<span class="pp-prompt">soc@siem:~$</span> <span class="pp-cmd">search src=203.0.113.77 ports=22,445,3389</span>
+<span class="pp-alert">14:06:02 DENY 203.0.113.77 → 10.10.20.60:3389
+14:06:05 DENY 203.0.113.77 → 10.10.20.50:445
+14:06:08 DENY 203.0.113.77 → 10.10.20.20:22
+14:06:12 ALERT repeated_remote_service_probing</span>
+<span class="pp-prompt">soc@siem:~$</span> <span class="pp-cmd">search src=203.0.113.77 last=15m</span>
+<span class="pp-out">18 denied connections / 3 destination hosts / 3 admin-related ports</span>
+<span class="pp-ok">Next: correlate endpoint, authentication and firewall telemetry.</span>`,
+  question:'Is this normal traffic, scanning, brute force, lateral movement or an approved assessment?',
+  boundary:'SOC work depends on context. Confirm asset ownership, maintenance windows and approved testing before escalation.',
+  output:'Alert → triage → correlate → scope → severity → containment/escalation decision'
+ },
+ {
+  id:'infra', label:'INFRA / NETWORK ENGINEER',
+  title:'Prove the service path works',
+  tools:['ping','traceroute/tracert','ss/netstat','ipconfig/ip','dig/nslookup','tcpdump'],
+  console:`<span class="pp-prompt">neteng@server:~$</span> <span class="pp-cmd">ss -lntup</span>
+<span class="pp-out">LISTEN 0 128 0.0.0.0:22    users:(("sshd"))
+LISTEN 0 512 0.0.0.0:443   users:(("nginx"))
+LISTEN 0 128 10.10.20.50:53 users:(("named"))</span>
+<span class="pp-prompt">neteng@server:~$</span> <span class="pp-cmd">dig app.example.internal</span>
+<span class="pp-out">ANSWER: 10.10.20.50</span>
+<span class="pp-prompt">neteng@server:~$</span> <span class="pp-cmd">traceroute 10.10.20.50</span>
+<span class="pp-ok">Path reaches destination through expected gateway/firewall hops.</span>`,
+  question:'Is the process listening, is DNS correct, and does the network path permit the intended flow?',
+  boundary:'Use packet captures and logs to diagnose the path rather than guessing from a port number.',
+  output:'Listener → DNS → route → firewall → packet flow → application response'
+ },
+ {
+  id:'grc', label:'GRC / AUDITOR',
+  title:'Turn port exposure into control evidence',
+  tools:['Asset inventory','Firewall rule review','CMDB','Vulnerability report','Change records','Evidence register'],
+  console:`<span class="pp-prompt">auditor@evidence:~$</span> <span class="pp-cmd">check-service 10.10.20.50:3389</span>
+<span class="pp-out">Asset: WIN-SRV-060
+Owner: Infrastructure
+Business service: Remote administration
+Internet exposure: No
+Approved path: VPN / RD Gateway
+Change record: CHG-1042
+Review status: PASS</span>
+<span class="pp-prompt">auditor@evidence:~$</span> <span class="pp-cmd">check-firewall 3389</span>
+<span class="pp-ok">Rule scope = management subnet only
+Rule owner = Network Operations
+Last review = current cycle</span>`,
+  question:'Is the exposure documented, authorized, least-privileged, reviewed and supported by evidence?',
+  boundary:'An auditor does not infer control effectiveness from a port number alone; verify policy, ownership, evidence and exceptions.',
+  output:'Asset → owner → business need → policy → technical evidence → exception/risk decision'
+ },
+ {
+  id:'incident', label:'IR / THREAT HUNTER',
+  title:'Use ports as behavioral signals',
+  tools:['SIEM queries','PCAP/Wireshark','EDR','DNS telemetry','Firewall logs'],
+  console:`<span class="pp-prompt">hunter@lab:~$</span> <span class="pp-cmd">hunt host=10.10.10.25 group_by=dst_port</span>
+<span class="pp-out">443  812 connections
+53   126 queries
+445  94 connections
+3389 0
+22   0</span>
+<span class="pp-prompt">hunter@lab:~$</span> <span class="pp-cmd">hunt host=10.10.10.25 dst_port=445 timeline=1h</span>
+<span class="pp-alert">94 SMB connections to 17 peers — baseline deviation.</span>
+<span class="pp-ok">Next: compare with workstation role, user activity and process telemetry.</span>`,
+  question:'What changed from the baseline, and does the port behavior match the host role?',
+  boundary:'A port anomaly is a signal, not proof of compromise. Correlate with process, identity and endpoint evidence.',
+  output:'Baseline → anomaly → correlation → hypothesis → scoped investigation'
+ }
+];
+
+function ppRenderRoleTabs(){
+ const el=document.getElementById('ppRoleTabs'); if(!el)return;
+ el.innerHTML=PP_ROLES.map(r=>`<button class="pp-role-tab ${ppRoleState.id===r.id?'active':''}" onclick="ppSetRole('${r.id}')">${r.label}</button>`).join('');
+}
+let ppRoleState={id:'attacker'};
+function ppSetRole(id){ppRoleState.id=id;ppRenderRoleTabs();ppRenderRole();}
+function ppRenderRole(){
+ const r=PP_ROLES.find(x=>x.id===ppRoleState.id)||PP_ROLES[0];
+ const el=document.getElementById('ppRoleBody'); if(!el)return;
+ el.innerHTML=`
+  <div>
+    <div class="pp-console">
+      <div class="pp-console-bar"><span class="pp-console-title">${r.title}</span><span class="pp-console-dots"><i></i><i></i><i></i></span></div>
+      <div class="pp-console-body">${r.console}</div>
+    </div>
+  </div>
+  <div>
+    <div class="pp-tool-note"><h4>Tools used</h4><div>${r.tools.map(t=>`<span class="pp-tool-chip">${t}</span>`).join('')}</div></div>
+    <div class="pp-role-grid">
+      <div class="pp-tool-note"><h4>Professional question</h4><div><strong>${r.question}</strong></div></div>
+      <div class="pp-tool-note"><h4>Expected output</h4><div>${r.output}</div></div>
+    </div>
+    <div class="pp-tool-note" style="margin-top:9px"><h4>Safety / scope</h4><div>${r.boundary}</div></div>
+  </div>`;
+}
+
+
+const PP_PRACTICAL=[
+  {
+    id:'web443', label:'HTTPS : 443',
+    title:'Web application request',
+    protocol:'HTTPS / TCP',
+    service:'Web server / reverse proxy',
+    infra:'Firewall/ACL allows TCP 443 → load balancer → web server',
+    security:'SOC validates source, destination, port, TLS, HTTP method/path and response pattern.',
+    flow:[
+      ['CLIENT','Browser','192.168.10.25:51544','Starts HTTPS connection'],
+      ['DNS','Name resolution','DNS : 53','Finds the server IP'],
+      ['FIREWALL','Policy check','TCP 443','Allow / deny decision'],
+      ['SERVER','Web service','10.10.20.50:443','TLS + HTTPS listener'],
+      ['SIEM','Telemetry','443 / TLS / HTTP','Detects anomalies']
+    ],
+    logs:`14:02:11 ALLOW src=192.168.10.25 dst=10.10.20.50 proto=TCP dport=443
+14:02:11 TLS handshake observed
+14:02:12 HTTP GET /login
+14:02:12 response=200 bytes=18432`,
+    lesson:'Infrastructure view: 443 must be reachable through the intended firewall path and a process must actually listen on 443. Security view: an allowed 443 flow is not automatically benign — inspect TLS metadata, URI patterns, source reputation, rate and authentication behavior.'
+  },
+  {
+    id:'dns53', label:'DNS : 53',
+    title:'Name resolution before the connection',
+    protocol:'DNS / UDP normally',
+    service:'DNS resolver / DNS server',
+    infra:'Client sends query to configured resolver; resolver answers or forwards it.',
+    security:'SOC watches unusual query volume, randomized subdomains, suspicious domains and tunneling patterns.',
+    flow:[
+      ['CLIENT','Application','192.168.10.25','Needs example.internal'],
+      ['DNS','Resolver','UDP 53','Query A/AAAA record'],
+      ['FIREWALL','DNS policy','UDP/TCP 53','Permit approved resolver'],
+      ['SERVER','Authoritative','10.10.1.53:53','Returns DNS answer'],
+      ['SIEM','DNS telemetry','Queries / answers','Baseline + anomaly detection']
+    ],
+    logs:`14:03:01 DNS query src=192.168.10.25 name=app.example.internal type=A
+14:03:01 DNS response dst=192.168.10.25 answer=10.10.20.50
+14:03:05 DNS query rate=42/min host=192.168.10.25`,
+    lesson:'Infrastructure view: DNS is a dependency for many services. Security view: a host making large numbers of randomized or newly observed queries can indicate malware, tunneling or command-and-control activity.'
+  },
+  {
+    id:'ssh22', label:'SSH : 22',
+    title:'Secure infrastructure administration',
+    protocol:'SSH / TCP',
+    service:'sshd on Linux/network appliance',
+    infra:'Restrict TCP 22 to management networks, VPN or jump host.',
+    security:'SOC watches failed logins, impossible source locations, brute force and unusual successful sessions.',
+    flow:[
+      ['ADMIN','Terminal','10.20.0.15:53210','Initiates SSH'],
+      ['FIREWALL','Management ACL','TCP 22','Only approved admin zone'],
+      ['JUMP HOST','Bastion','10.20.0.20:22','Controlled entry point'],
+      ['SERVER','sshd','10.20.10.20:22','Authenticates admin'],
+      ['SIEM','Auth logs','SSH login events','Detects abuse']
+    ],
+    logs:`14:04:10 ACCEPT src=10.20.0.15 dst=10.20.10.20 dport=22
+14:04:10 sshd authentication success user=admin
+14:04:11 session opened src=10.20.0.15`,
+    lesson:'Infrastructure view: SSH is an administrative control plane service, not a general public service. Security view: repeated failures followed by success, new source IPs or unusual commands deserve investigation.'
+  },
+  {
+    id:'smb445', label:'SMB : 445',
+    title:'Windows file sharing and lateral movement',
+    protocol:'SMB / TCP',
+    service:'Windows file/printer sharing',
+    infra:'Allow only between required servers, clients and management zones.',
+    security:'SOC watches SMB exposure, unusual east-west access and authentication anomalies.',
+    flow:[
+      ['CLIENT','Windows host','10.10.10.25','Requests shared folder'],
+      ['DNS','Name lookup','53','Resolves file server'],
+      ['FIREWALL','Segmentation ACL','TCP 445','Allow approved subnet only'],
+      ['SERVER','SMB service','10.10.10.50:445','File share access'],
+      ['SIEM','Windows telemetry','SMB / auth','Lateral movement signals']
+    ],
+    logs:`14:05:20 ALLOW src=10.10.10.25 dst=10.10.10.50 dport=445
+14:05:21 SMB session established
+14:05:24 authentication=success user=alice`,
+    lesson:'Infrastructure view: segment SMB and never expose TCP 445 directly to the public internet. Security view: unexpected SMB connections between workstation subnets are a strong lateral-movement investigation point.'
+  },
+  {
+    id:'rdp3389', label:'RDP : 3389',
+    title:'Remote Windows administration',
+    protocol:'RDP / TCP',
+    service:'Remote Desktop Services',
+    infra:'Expose through VPN, RD Gateway or tightly controlled management ACLs.',
+    security:'SOC monitors repeated connection attempts, geographic anomalies and successful logins after scans.',
+    flow:[
+      ['ADMIN','RDP client','10.20.0.15','Requests remote desktop'],
+      ['VPN/GATEWAY','Access control','Policy','Authenticate + authorize'],
+      ['FIREWALL','ACL','TCP 3389','Allow management path'],
+      ['SERVER','RDP service','10.10.20.60:3389','Desktop session'],
+      ['SIEM','Auth/network logs','3389 + login','Detect abuse']
+    ],
+    logs:`14:06:02 DENY src=203.0.113.77 dst=10.10.20.60 dport=3389
+14:06:05 DENY src=203.0.113.77 dst=10.10.20.60 dport=3389
+14:07:12 ACCEPT src=10.20.0.15 dst=10.10.20.60 dport=3389`,
+    lesson:'Infrastructure view: RDP belongs behind a controlled access path. Security view: repeated denied 3389 attempts are useful reconnaissance telemetry; correlate them with other destinations and ports.'
+  },
+  {
+    id:'dhcp6768', label:'DHCP : 67/68',
+    title:'How a new host gets network configuration',
+    protocol:'DHCP / UDP',
+    service:'DHCP server',
+    infra:'DHCP supplies IP, subnet mask, default gateway and DNS server.',
+    security:'SOC watches rogue DHCP behavior and unexpected DHCP server/gateway information.',
+    flow:[
+      ['CLIENT','DHCP client','UDP 68','DISCOVER'],
+      ['SWITCH','Broadcast domain','L2','Floods DHCP discovery'],
+      ['SERVER','DHCP server','UDP 67','OFFER / ACK'],
+      ['CLIENT','Network config','IP + mask + GW + DNS','Applies lease'],
+      ['SIEM','Network telemetry','DHCP events','Detect anomalies']
+    ],
+    logs:`14:07:30 DHCPDISCOVER chaddr=AA:BB:CC:00:00:25
+14:07:30 DHCPOFFER server=10.10.1.10 yiaddr=10.10.10.25
+14:07:31 DHCPACK gw=10.10.10.1 dns=10.10.1.53`,
+    lesson:'Infrastructure view: DHCP is part of the host onboarding path. Security view: a rogue DHCP server can redirect an entire segment by advertising a malicious gateway or DNS server.'
+  },
+  {
+    id:'snmp161', label:'SNMP : 161/162',
+    title:'Infrastructure monitoring',
+    protocol:'SNMP / UDP',
+    service:'Network device management and telemetry',
+    infra:'NMS polls devices on UDP 161; traps/informs commonly use UDP 162.',
+    security:'SOC audits community strings, unexpected polling sources and device configuration changes.',
+    flow:[
+      ['NMS','Monitoring server','10.30.0.10','Polls device'],
+      ['FIREWALL','Management ACL','UDP 161','Permit NMS only'],
+      ['SWITCH','SNMP agent','10.30.1.20:161','Returns counters'],
+      ['TRAP','Device event','UDP 162','Sends alert'],
+      ['SIEM','Telemetry','SNMP events','Correlates changes']
+    ],
+    logs:`14:08:10 SNMP GET src=10.30.0.10 dst=10.30.1.20 dport=161
+14:08:10 interface=Gi0/1 ifInOctets=842113
+14:08:55 SNMP TRAP src=10.30.1.20 dport=162 linkDown=Gi0/2`,
+    lesson:'Infrastructure view: SNMP provides visibility into switches, routers, UPS and other appliances. Security view: unexpected SNMP sources or weak community strings can expose device information and control.'
+  },
+  {
+    id:'syslog514', label:'Syslog : 514',
+    title:'Network events reaching the SIEM',
+    protocol:'Syslog / UDP or TCP',
+    service:'Central log collector',
+    infra:'Devices and servers forward logs to a collector/SIEM.',
+    security:'SOC correlates firewall, DNS, authentication and endpoint events using time and source information.',
+    flow:[
+      ['FIREWALL','Security device','10.30.1.1','Generates deny event'],
+      ['ROUTER','Network device','10.30.1.2','Generates route/link event'],
+      ['SERVER','Linux/Windows','10.30.2.10','Generates auth event'],
+      ['COLLECTOR','Syslog','UDP/TCP 514','Receives events'],
+      ['SIEM','Correlation','Rules / alerts','Finds attack pattern']
+    ],
+    logs:`14:09:01 firewall DENY src=203.0.113.77 dst=10.10.20.60 dport=3389
+14:09:02 server SSH_FAIL src=203.0.113.77 user=admin
+14:09:03 SIEM CORRELATION matched repeated_remote_access_activity`,
+    lesson:'Infrastructure view: central logging turns isolated device messages into operational visibility. Security view: the value is correlation — a port denial plus authentication failures from the same source is more meaningful than either event alone.'
+  }
+];
+
+let ppPracticalState={id:'web443'};
+function ppRenderPracticalTabs(){
+  const el=document.getElementById('ppPracticalTabs');
+  if(!el)return;
+  el.innerHTML=PP_PRACTICAL.map(s=>`<button class="pp-practical-tab ${ppPracticalState.id===s.id?'active':''}" onclick="ppSetPractical('${s.id}')">${s.label}</button>`).join('');
+}
+function ppSetPractical(id){
+  ppPracticalState.id=id;
+  ppRenderPracticalTabs();
+  ppRenderPractical();
+}
+function ppRenderPractical(){
+  const s=PP_PRACTICAL.find(x=>x.id===ppPracticalState.id)||PP_PRACTICAL[0];
+  const body=document.getElementById('ppPracticalBody');
+  if(!body)return;
+  body.innerHTML=`
+    <div style="margin-bottom:10px">
+      <div class="card-sub" style="margin:0"><b>${s.title}</b> · ${s.protocol} · <b>${s.service}</b></div>
+    </div>
+    <div class="pp-flow">
+      ${s.flow.map((n,i)=>`
+        <div class="pp-flow-node">
+          <div class="pp-node-k">${n[0]}</div>
+          <b>${n[1]}</b>
+          <code>${n[2]}</code>
+          <span>${n[3]}</span>
+        </div>`).join('')}
+    </div>
+    <div class="pp-practical-grid">
+      <div class="pp-practical-box"><h4>Infrastructure engineer sees</h4><div>${s.infra}</div></div>
+      <div class="pp-practical-box"><h4>Security professional sees</h4><div>${s.security}</div></div>
+    </div>
+    <div class="pp-practical-grid">
+      <div class="pp-practical-box"><h4>What the log can look like</h4><div class="pp-log">${s.logs}</div></div>
+      <div class="pp-practical-box"><h4>Operational meaning</h4><div>${s.lesson}</div></div>
+    </div>
+    <div class="pp-practical-note"><strong>Practical mental model:</strong> A port is not the service itself. Think <b>process/service listening → transport protocol → port → firewall/ACL path → packets → logs</b>. That is what infrastructure teams configure and what security teams investigate.</div>
+  `;
+}
+
+function ppRenderTabs(){
+  const tabs=[{id:'all',label:'All ('+PORTS_PROTOCOLS.length+')'},{id:'sec',label:'🛡️ Cybersecurity'},{id:'infra',label:'🏗️ Infrastructure'},{id:'risk',label:'⚠️ High-Risk'}];
+  document.getElementById('ppFilterTabs').innerHTML=tabs.map(t=>'<button class="p2-tab'+(ppState.filter===t.id?' active':'')+'" onclick="ppSetFilter(\''+t.id+'\')">'+t.label+'</button>').join('');
+}
+function ppSetFilter(id){ppState.filter=id;ppRenderTabs();ppRenderGrid();}
+function ppMatches(p){
+  if(ppState.filter!=='all'&&!p.tags.includes(ppState.filter))return false;
+  if(ppState.search){
+    const q=ppState.search.toLowerCase();
+    return p.port.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||(p.why&&p.why.toLowerCase().includes(q))||(p.risk&&p.risk.toLowerCase().includes(q));
+  }
+  return true;
+}
+function ppRenderGrid(){
+  ppState.search=document.getElementById('ppSearch').value;
+  const list=PORTS_PROTOCOLS.filter(ppMatches);
+  const grid=document.getElementById('ppGrid');
+  if(!list.length){grid.innerHTML='<div class="pp-empty">No matches — try a different search or filter.</div>';return;}
+  grid.innerHTML=list.map(p=>'<div class="pp-chip'+(ppState.selected===p.port+p.name?' active':'')+'" onclick="ppSelect(\''+p.port.replace(/'/g,"\\'")+"','"+p.name.replace(/'/g,"\\'")+'\')"><div class="pp-chip-port">'+p.port+'/'+p.transport+'</div><div class="pp-chip-name">'+p.name+'</div><div class="pp-chip-tags">'+p.tags.map(t=>'<span class="pp-tag '+t+'">'+(t==='sec'?'SEC':t==='infra'?'INFRA':'RISK')+'</span>').join('')+'</div></div>').join('');
+}
+function ppSelect(port,name){
+  ppState.selected=port+name;
+  ppRenderGrid();
+  const p=PORTS_PROTOCOLS.find(x=>x.port===port&&x.name===name);
+  if(!p)return;
+  let html='<div class="pp-detail-h"><b>'+p.name+'</b><span class="pp-detail-port">'+p.port+'/'+p.transport+'</span><span class="pp-tag">'+p.cat+'</span>'+(p.secure?'<span class="pp-tag infra">ENCRYPTED</span>':'<span class="pp-tag risk">CLEARTEXT</span>')+'</div>';
+  html+='<div class="pp-detail-row"><b>What it does:</b> '+p.why+'</div>';
+  if(p.risk)html+='<div class="pp-detail-row"><b>Why it matters for Security/Infra:</b> '+p.risk+'</div>';
+  document.getElementById('ppDetail').innerHTML=html;
+}
+ppRenderTabs();
+ppRenderGrid();
+ppRenderPracticalTabs();
+ppRenderPractical();
 </script>
+<script>
+(function(){const b=document.getElementById('sxSidebarToggle');if(b){const c=localStorage.getItem('sxSidebarCollapsed')==='1';document.body.classList.toggle('sx-sidebar-collapsed',c);b.textContent=c?'☰':'×';b.onclick=()=>{const n=!document.body.classList.contains('sx-sidebar-collapsed');document.body.classList.toggle('sx-sidebar-collapsed',n);localStorage.setItem('sxSidebarCollapsed',n?'1':'0');b.textContent=n?'☰':'×';};}})();
+function sxRoleRoute(role){if(typeof ppSetRole==='function')ppSetRole(role);const el=document.getElementById('ppRoleConsole');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function sxToggleLesson(el){const body=el.nextElementSibling;if(!body)return;const open=body.style.display!=='none';body.style.display=open?'none':'';el.setAttribute('aria-expanded',String(!open));}
+</script>
+
+<script>
+(function(){
+  'use strict';
+  function side(){return document.getElementById('sxSide')}
+  function backdrop(){return document.getElementById('sxSideBackdrop')}
+  function toggleBtn(){return document.getElementById('sxSideToggle')}
+  function toast(msg){
+    const t=document.getElementById('sxControlToast'); if(!t)return;
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(window.__sxToast);window.__sxToast=setTimeout(()=>t.classList.remove('show'),1000);
+  }
+  window.sxSideToggleFn=function(){
+    const el=side(), bd=backdrop(), b=toggleBtn(); if(!el)return;
+    const open=el.classList.toggle('sxside-open');
+    if(bd)bd.classList.toggle('sxside-show',open);
+    if(b){b.textContent=open?'✕ Close Labs':'☰ All Labs';b.setAttribute('aria-expanded',String(open));}
+  };
+  window.sxSideCloseFn=function(){
+    const el=side(),bd=backdrop(),b=toggleBtn(); if(el)el.classList.remove('sxside-open');
+    if(bd)bd.classList.remove('sxside-show');
+    if(b){b.textContent='☰ All Labs';b.setAttribute('aria-expanded','false');}
+  };
+  window.sxSideClick=function(link){
+    document.querySelectorAll('.sxside-link.sxside-active').forEach(x=>x.classList.remove('sxside-active'));
+    if(link)link.classList.add('sxside-active');
+    const target=link && link.getAttribute('href');
+    if(target && target.startsWith('#')){
+      const el=document.querySelector(target);
+      if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    if(window.innerWidth<1500)window.sxSideCloseFn();
+  };
+  function lessons(){
+    return Array.from(document.querySelectorAll('.sx-lesson-collapsible'));
+  }
+  function setup(){
+    const ex=document.getElementById('sxExpandAll'), co=document.getElementById('sxCollapseAll');
+    if(ex)ex.onclick=()=>{lessons().forEach(x=>x.classList.add('sx-open'));toast('All lessons expanded')};
+    if(co)co.onclick=()=>{lessons().forEach(x=>x.classList.remove('sx-open'));toast('All lessons collapsed')};
+    const b=toggleBtn();if(b)b.setAttribute('aria-expanded',String(side()?.classList.contains('sxside-open')||false));
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+</script>
+
 </body>
 </html>
