@@ -3,54 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ShadowXLab Cyber-OS — IP Addressing & Network Identification Lab</title>
+<title>ShadowXLab Cyber-OS — IP Addressing, Subnetting & Network Architecture Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg-deep:#071018;--bg-card:#0c1722;--bg-sub:#08131d;--bg-input:#071018;
   --border:#263746;--border-focus:#29d3ff;--text:#e7f0f7;--muted:#91a6b7;
-  --accent:#ff3b30;--accent-sub:#ff6b61;--cyan:#29d3ff;--green:#39e58c;
-  --net-bg:#ff3b3025;--host-bg:#29d3ff18;--wire-bg:#263746;--header-bg:#09131d;
-  --shadow:0 8px 24px rgba(0,0,0,0.35);
+  --accent:#ff3b30;--accent-sub:#ff6b61;--cyan:#29d3ff;--green:#39e58c;--amber:#f59e0b;--purple:#a855f7;
+  --net-bg:rgba(255,59,48,0.14);--host-bg:rgba(41,211,255,0.12);--wire-bg:#263746;--header-bg:#09131d;
+  --shadow:0 8px 24px rgba(0,0,0,0.35);--code-bg:#070d14;
 }
 [data-theme="light"]{
   --bg-deep:#f4f6f9;--bg-card:#ffffff;--bg-sub:#f8fafc;--bg-input:#ffffff;
   --border:#d5dbe1;--border-focus:#0284c7;--text:#0f172a;--muted:#64748b;
-  --accent:#dc2626;--accent-sub:#b91c1c;--cyan:#0284c7;--green:#16a34a;
+  --accent:#dc2626;--accent-sub:#b91c1c;--cyan:#0284c7;--green:#16a34a;--amber:#d97706;--purple:#7c3aed;
   --net-bg:#fee2e2;--host-bg:#e0f2fe;--wire-bg:#cbd5e1;--header-bg:#ffffff;
-  --shadow:0 4px 20px rgba(0,0,0,0.06);
+  --shadow:0 4px 20px rgba(0,0,0,0.06);--code-bg:#1e293b;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg-deep);color:var(--text);font:14px Inter,system-ui,-apple-system,Arial,sans-serif;transition:background .15s,color .15s}
-header{padding:14px 24px;border-bottom:1px solid var(--border);background:var(--header-bg);position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow)}
-.header-left{display:flex;align-items:center;gap:14px}
-header b{font-size:18px;letter-spacing:-.02em}
-header b i{color:var(--accent);font-style:normal}
+body{margin:0;background:var(--bg-deep);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,Arial,sans-serif;transition:background .15s,color .15s}
+header{padding:12px 24px;border-bottom:1px solid var(--border);background:var(--header-bg);position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow)}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo-badge{background:var(--accent);color:#fff;font-weight:900;font-size:13px;width:30px;height:30px;border-radius:7px;display:grid;place-items:center}
 .themetoggle{border:1px solid var(--border);background:var(--bg-card);color:var(--text);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:14px;cursor:pointer;padding:0}
 .themetoggle:hover{border-color:var(--accent)}
-.nav-btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);background:var(--bg-card);font-weight:700}
-.nav-btn:hover{border-color:var(--accent)}
-.wrap{max-width:1300px;margin:auto;padding:24px 20px}
-.tag{color:var(--accent-sub);font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.15em;font-weight:700}
-.hero h1{font-size:32px;line-height:1.2;margin:7px 0 10px;letter-spacing:-.02em}
+.nav-btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:6px 12px;border-radius:6px;border:1px solid var(--border);color:var(--text);background:var(--bg-card);font-weight:700;transition:all .15s}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:1440px;margin:auto;padding:24px 20px 80px}
+.tag{color:var(--accent-sub);font:11px/1.4 'JetBrains Mono',monospace;letter-spacing:.15em;font-weight:700;text-transform:uppercase}
+.hero{background:linear-gradient(135deg,rgba(255,59,48,0.08),rgba(41,211,255,0.08));border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.hero h1{font-size:30px;line-height:1.2;margin:7px 0 10px;letter-spacing:-.02em;font-weight:900}
 .muted{color:var(--muted)}
+.toc-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 0 14px;margin-bottom:20px;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.toc-pill{padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--bg-card);color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap;text-decoration:none;transition:all .15s}
+.toc-pill:hover,.toc-pill.active{border-color:var(--accent);color:var(--text);background:var(--net-bg)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:16px;overflow:hidden;box-shadow:var(--shadow)}
-.head{padding:13px 16px;border-bottom:1px solid var(--border);font-weight:bold;font-size:13px;letter-spacing:.02em;background:var(--bg-sub);display:flex;justify-content:space-between;align-items:center}
-.body{padding:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:960px){.grid,.grid-3,.grid-4{grid-template-columns:1fr}}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden;box-shadow:var(--shadow)}
+.head{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:800;font-size:13.5px;letter-spacing:.02em;background:var(--bg-sub);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{font:bold 10px 'JetBrains Mono',monospace;padding:3px 8px;border-radius:4px;background:var(--net-bg);color:var(--accent-sub);border:1px solid var(--accent)}
+.body{padding:18px}
 .fields{display:grid;grid-template-columns:1fr 150px;gap:8px}
-input,select,button{background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:10px;font:inherit}
+input,select,button,textarea{background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:9px 12px;font:inherit}
 input:focus,select:focus{outline:none;border-color:var(--border-focus)}
-button{cursor:pointer;font-weight:600;transition:all .15s}
+button{cursor:pointer;font-weight:700;font-size:12px;transition:all .15s}
 button:hover{border-color:var(--border-focus)}
-.primary{border-color:var(--accent);color:var(--accent-sub);background:var(--net-bg)}
-.primary:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
-.metric{padding:10px;background:var(--bg-sub);border:1px solid var(--border);border-radius:7px}
-.metric small{display:block;color:var(--muted);font:9px ui-monospace,monospace;letter-spacing:.05em}
-.metric b{font:14px ui-monospace,monospace;color:var(--text)}
+.primary{border-color:var(--accent);color:#fff;background:var(--accent)}
+.primary:hover{opacity:.9}
+.btn-cyan{background:var(--cyan);border-color:var(--cyan);color:#071018}
+.btn-cyan:hover{opacity:.9}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.metric{padding:10px 12px;background:var(--bg-sub);border:1px solid var(--border);border-radius:8px}
+.metric small{display:block;color:var(--muted);font:9px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.metric b{font:14px 'JetBrains Mono',monospace;color:var(--text)}
 .bits{margin-top:12px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .bits div{display:grid;grid-template-columns:90px repeat(4,1fr)}
-.bits span{padding:8px 6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);font:11px ui-monospace,monospace;text-align:center;word-break:break-all}
+.bits span{padding:8px 6px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);font:11px 'JetBrains Mono',monospace;text-align:center;word-break:break-all}
 .bits div:last-child span{border-bottom:none}
 .bits span:last-child{border-right:none}
 .label{color:var(--muted);font-weight:700;background:var(--bg-sub)}
@@ -62,9 +73,12 @@ button:hover{border-color:var(--border-focus)}
 .wire{height:4px;flex:1;background:var(--wire-bg);border-radius:2px}
 .wire.on{background:linear-gradient(90deg,var(--accent),var(--cyan),var(--accent));background-size:150px 4px;animation:f .8s linear infinite}
 @keyframes f{to{background-position:150px 0}}
-.packet{position:absolute;background:var(--bg-card);color:var(--accent-sub);border:1px solid var(--accent);padding:5px 10px;border-radius:6px;font:bold 10px ui-monospace,monospace;display:none;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.packet{position:absolute;background:var(--bg-card);color:var(--accent-sub);border:1px solid var(--accent);padding:5px 10px;border-radius:6px;font:bold 10px 'JetBrains Mono',monospace;display:none;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .packet.go{display:block;animation:t 1.8s forwards ease-in-out}
 @keyframes t{0%{left:22%;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:74%;opacity:0}}
+.terminal{background:var(--code-bg);border:1px solid #233446;border-radius:8px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:11.5px}
+.term-bar{background:#121e2c;padding:6px 12px;font-size:10px;color:#8fa6ba;display:flex;justify-content:space-between;border-bottom:1px solid #233446}
+.term-body{padding:12px;color:#7ce2b0;line-height:1.6;max-height:260px;overflow-y:auto;white-space:pre-wrap}
 .pressure{border:1px solid var(--accent);background:var(--net-bg);padding:16px;border-radius:9px}
 .pressure h3{color:var(--accent-sub);margin:0 0 8px}
 .scenario button{display:block;width:100%;margin:6px 0;text-align:left;padding:10px 14px;background:var(--bg-card)}
@@ -72,21 +86,27 @@ button:hover{border-color:var(--border-focus)}
 .bad{border-color:var(--accent)!important;color:var(--accent-sub)!important;background:var(--net-bg)!important}
 .timeline{display:flex;gap:7px}
 .event{flex:1;border:1px solid var(--border);padding:11px;border-radius:7px;background:var(--bg-sub)}
-.event b{color:var(--accent-sub);font:11px ui-monospace,monospace}
+.event b{color:var(--accent-sub);font:11px 'JetBrains Mono',monospace}
 .event small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
-.footer{padding:24px 0;color:var(--muted);font:11px ui-monospace,monospace;border-top:1px solid var(--border);margin-top:20px;text-align:center}
-@media(max-width:850px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.fields{grid-template-columns:1fr}.timeline{flex-direction:column}.hero h1{font-size:24px}}
+.footer{padding:24px 0;color:var(--muted);font:11px 'JetBrains Mono',monospace;border-top:1px solid var(--border);margin-top:20px;text-align:center}
+.subcard{background:var(--bg-sub);border:1px solid var(--border);border-radius:9px;padding:14px}
+.subcard h4{margin:0 0 8px;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
+table.custom-table{width:100%;border-collapse:collapse;font-size:12px}
+table.custom-table th{background:var(--bg-sub);color:var(--muted);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font:bold 10.5px 'JetBrains Mono',monospace}
+table.custom-table td{padding:8px 10px;border-bottom:1px solid var(--border)}
 </style>
 <script>(function(){try{var t=localStorage.getItem('shadowxlab-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 </head>
 <body>
+
 <header>
   <div class="header-left">
+    <div class="logo-badge">SX</div>
     <a href="index.html" class="nav-btn">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg> ← Back to Main Platform
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg> 🏠 Platform Home
     </a>
     <a href="ports-protocols-lab.html" class="nav-btn">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 🔌 Ports &amp; Protocols Lab
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 🔌 30-Phase Packet &amp; Wireshark Lab
     </a>
     <b>SHADOW<i>XLAB</i> <span class="muted" style="font-size:12px;font-weight:normal">· CYBER-OS NETWORK &amp; ADDRESSING ENGINEERING LAB</span></b>
   </div>
@@ -94,208 +114,356 @@ button:hover{border-color:var(--border-focus)}
 </header>
 
 <main class="wrap">
-<div class="tag">SHADOWXLAB · NETWORK FUNDAMENTALS · PRACTICAL 01 · CYBER PRESSURE</div>
+
 <div class="hero">
-  <h1>IP ADDRESS → MAC ADDRESS → NETWORK ID → HOST ID → SUBNETTING</h1>
-  <p class="muted">Start with what an IP address and MAC address actually identify. Then learn IPv4 categories and historical classes, calculate network and host IDs, translate CIDR into subnet masks, and progress naturally into subnetting and security decisions.</p>
+  <span class="tag">SHADOWXLAB CYBER-OS · ENTERPRISE ADDRESSING &amp; SUBNET ARCHITECTURE</span>
+  <h1>IP Address → MAC Address → Network ID → Host ID → VLSM</h1>
+  <p class="muted">Master network boundaries from the ground up: 32-bit binary arithmetic, bitwise AND filtering, CIDR-to-mask equivalence, Magic Number block calculations, VLSM subnet tree planning, RFC 1918 private spaces, and firewall micro-segmentation.</p>
 </div>
 
-<section class="card" style="margin-bottom:16px">
-<div class="head">FOUNDATION — WHAT IDENTIFIES A DEVICE ON A NETWORK?</div>
-<div class="body">
-<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
-<div style="border:1px solid var(--border);background:var(--bg-sub);border-radius:8px;padding:13px">
-<div style="color:var(--cyan);font:bold 11px ui-monospace,monospace">MAC ADDRESS · L2 IDENTITY</div>
-<p class="muted" style="line-height:1.5;margin:6px 0">A MAC address identifies a network interface on the local Ethernet/Wi-Fi segment. Think of it as the local link-layer identity used when frames are delivered on the LAN.</p>
-<div style="font:12px ui-monospace,monospace;color:var(--text);padding:6px 8px;background:var(--bg-card);border:1px solid var(--border);border-radius:4px">Example: 00:1A:2B:3C:4D:5E</div>
-</div>
-<div style="border:1px solid var(--border);background:var(--bg-sub);border-radius:8px;padding:13px">
-<div style="color:var(--accent-sub);font:bold 11px ui-monospace,monospace">IP ADDRESS · L3 ADDRESS</div>
-<p class="muted" style="line-height:1.5;margin:6px 0">An IP address identifies a logical network endpoint and its network location. Routers use the network portion to decide where traffic should go.</p>
-<div style="font:12px ui-monospace,monospace;color:var(--text);padding:6px 8px;background:var(--bg-card);border:1px solid var(--border);border-radius:4px">Example: 192.168.10.37</div>
-</div>
-</div>
-<div style="margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:13px;background:var(--bg-sub)">
-<div style="font:11px ui-monospace,monospace;color:var(--muted)">FOLLOW THE ADDRESSING JOURNEY</div>
-<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px;font:11px ui-monospace,monospace">
-<span style="padding:7px 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card)">DEVICE</span>
-<span>→</span><span style="padding:7px 9px;border:1px solid var(--border);color:var(--cyan);border-radius:5px;background:var(--host-bg)">MAC</span>
-<span>→</span><span style="padding:7px 9px;border:1px solid var(--border);color:var(--accent-sub);border-radius:5px;background:var(--net-bg)">IP</span>
-<span>→</span><span style="padding:7px 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card)">NETWORK ID</span>
-<span>→</span><span style="padding:7px 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card)">HOST ID</span>
-<span>→</span><span style="padding:7px 9px;border:1px solid var(--border);border-radius:5px;background:var(--bg-card)">SUBNET</span>
-</div>
-</div>
-</div>
+<nav class="toc-bar" id="tocBar">
+  <a href="#sec-foundation" class="toc-pill active">01 Foundation</a>
+  <a href="#sec-calc" class="toc-pill">02 Live Calculator &amp; Bits</a>
+  <a href="#sec-routing" class="toc-pill">03 Routing Decision Visualizer</a>
+  <a href="#sec-formulas" class="toc-pill">04 Subnetting Formulas &amp; Magic Number</a>
+  <a href="#sec-vlsm" class="toc-pill">05 VLSM Subnet Planner</a>
+  <a href="#sec-rfc" class="toc-pill">06 RFC 1918 &amp; Special Spaces</a>
+  <a href="#sec-classes" class="toc-pill">07 Historical Classes vs CIDR</a>
+  <a href="#sec-reference" class="toc-pill">08 Full CIDR /0–/32 Table</a>
+  <a href="#sec-soc" class="toc-pill">09 SOC Telemetry &amp; Segmentation</a>
+  <a href="#sec-drills" class="toc-pill">10 Self-Check Drills &amp; Quiz</a>
+</nav>
+
+<!-- 01 FOUNDATION -->
+<section class="card" id="sec-foundation">
+  <div class="head">
+    <span>01 · FOUNDATION — WHAT IDENTIFIES A DEVICE ON A NETWORK?</span>
+    <span class="badge">LAYER 2 VS LAYER 3</span>
+  </div>
+  <div class="body">
+    <div class="grid">
+      <div class="subcard">
+        <div style="color:var(--cyan);font:bold 11px 'JetBrains Mono',monospace">MAC ADDRESS · LAYER 2 (DATA LINK)</div>
+        <p class="muted" style="line-height:1.5;margin:6px 0">A 48-bit physical address burned into the Network Interface Card (NIC). It facilitates local hop-to-hop frame delivery on the same broadcast domain.</p>
+        <div style="font:12px 'JetBrains Mono',monospace;color:var(--text);padding:8px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px">
+          Example: 00:50:56:C0:00:08 (OUI: 00:50:56 = VMware)
+        </div>
+      </div>
+      <div class="subcard">
+        <div style="color:var(--accent-sub);font:bold 11px 'JetBrains Mono',monospace">IP ADDRESS · LAYER 3 (NETWORK)</div>
+        <p class="muted" style="line-height:1.5;margin:6px 0">A 32-bit (IPv4) or 128-bit (IPv6) logical address representing a network endpoint. Routers read the network portion to forward packets across the global internet.</p>
+        <div style="font:12px 'JetBrains Mono',monospace;color:var(--text);padding:8px 10px;background:var(--bg-input);border:1px solid var(--border);border-radius:6px">
+          Example: 192.168.10.37/24 (Net: 192.168.10.0, Host: .37)
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;border:1px solid var(--border);border-radius:8px;padding:14px;background:var(--bg-sub)">
+      <div style="font:11px 'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase">The End-to-End Addressing Flow:</div>
+      <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px;font:11px 'JetBrains Mono',monospace">
+        <span style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card)">Application Socket</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);color:var(--cyan);border-radius:6px;background:var(--host-bg)">NIC MAC (L2)</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);color:var(--accent-sub);border-radius:6px;background:var(--net-bg)">Logical IP (L3)</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card)">Subnet Mask</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card)">Network ID</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-card)">Host ID</span>
+        <span>→</span><span style="padding:7px 10px;border:1px solid var(--border);color:var(--green);border-radius:6px;background:rgba(57,229,140,0.1)">Routing / Delivery</span>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="card" style="margin-bottom:16px">
-<div class="head">IPv4 CATEGORIES &amp; HISTORICAL CLASSES</div>
-<div class="body">
-<p class="muted" style="margin-top:0">Teach students both the historical class model and the modern CIDR model. Classes explain the older default boundaries; CIDR is what modern subnetting uses.</p>
-<div style="overflow:auto">
-<table style="width:100%;border-collapse:collapse;min-width:780px;font-size:12px">
-<thead><tr style="color:var(--muted);font:10px ui-monospace,monospace">
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">CLASS</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">FIRST OCTET</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">DEFAULT MASK</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">DEFAULT PREFIX</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">HISTORICAL USE</th>
-</tr></thead>
-<tbody>
-<tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font-weight:bold">A</td><td style="padding:8px;border-bottom:1px solid var(--border)">1–126</td><td style="padding:8px;border-bottom:1px solid var(--border);font-family:ui-monospace,monospace">255.0.0.0</td><td style="padding:8px;border-bottom:1px solid var(--border)">/8</td><td style="padding:8px;border-bottom:1px solid var(--border)">Very large networks</td></tr>
-<tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font-weight:bold">B</td><td style="padding:8px;border-bottom:1px solid var(--border)">128–191</td><td style="padding:8px;border-bottom:1px solid var(--border);font-family:ui-monospace,monospace">255.255.0.0</td><td style="padding:8px;border-bottom:1px solid var(--border)">/16</td><td style="padding:8px;border-bottom:1px solid var(--border)">Medium networks</td></tr>
-<tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font-weight:bold">C</td><td style="padding:8px;border-bottom:1px solid var(--border)">192–223</td><td style="padding:8px;border-bottom:1px solid var(--border);font-family:ui-monospace,monospace">255.255.255.0</td><td style="padding:8px;border-bottom:1px solid var(--border)">/24</td><td style="padding:8px;border-bottom:1px solid var(--border)">Small networks</td></tr>
-<tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font-weight:bold">D</td><td style="padding:8px;border-bottom:1px solid var(--border)">224–239</td><td style="padding:8px;border-bottom:1px solid var(--border)">—</td><td style="padding:8px;border-bottom:1px solid var(--border)">—</td><td style="padding:8px;border-bottom:1px solid var(--border)">Multicast</td></tr>
-<tr><td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font-weight:bold">E</td><td style="padding:8px;border-bottom:1px solid var(--border)">240–255</td><td style="padding:8px;border-bottom:1px solid var(--border)">—</td><td style="padding:8px;border-bottom:1px solid var(--border)">—</td><td style="padding:8px;border-bottom:1px solid var(--border)">Reserved/experimental range</td></tr>
-</tbody></table>
-</div>
-<div style="margin-top:11px;padding:10px 14px;border-left:3px solid var(--cyan);background:var(--bg-sub);color:var(--muted)">
-<strong style="color:var(--text)">Important:</strong> Do not use Class A/B/C as the modern way to allocate networks. Use it to understand historical addressing, then move to CIDR and subnetting.
-</div>
-</div>
-</section>
+<!-- 02 CALCULATOR & BITS -->
+<div class="grid" id="sec-calc">
+  <section class="card" style="margin-bottom:0">
+    <div class="head">
+      <span>02 · INTERACTIVE IP / NETWORK / HOST ID CALCULATOR</span>
+      <span class="badge">BITWISE AND ENGINE</span>
+    </div>
+    <div class="body">
+      <div class="fields">
+        <div><small class="muted">IPv4 ADDRESS</small><input id="ip" value="192.168.10.37" oninput="analyze()"></div>
+        <div><small class="muted">CIDR</small><select id="cidr" onchange="updateMaskEquivalent();analyze()"></select><div id="maskEquivalent" style="margin-top:6px;color:var(--cyan);font:10px 'JetBrains Mono',monospace">/24 = 255.255.255.0</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap">
+        <button class="primary" onclick="analyze()">▶ ANALYZE</button>
+        <button onclick="randomize()">⚡ RANDOM IP</button>
+        <button onclick="hint()">? EXPLAIN FORMULA</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><small>NETWORK ID</small><b id="net">—</b></div>
+        <div class="metric"><small>HOST ID</small><b id="host">—</b></div>
+        <div class="metric"><small>BROADCAST</small><b id="bcast">—</b></div>
+        <div class="metric"><small>USABLE HOSTS</small><b id="usable">—</b></div>
+      </div>
+      <div class="metrics" style="grid-template-columns:repeat(2,1fr);margin-top:8px">
+        <div class="metric"><small>FIRST VALID HOST</small><b id="firstHost" style="color:var(--green)">—</b></div>
+        <div class="metric"><small>LAST VALID HOST</small><b id="lastHost" style="color:var(--green)">—</b></div>
+      </div>
+      <div class="bits">
+        <div><span class="label">IP</span><span id="i1">—</span><span id="i2">—</span><span id="i3">—</span><span id="i4">—</span></div>
+        <div><span class="label">MASK (∧)</span><span id="m1">—</span><span id="m2">—</span><span id="m3">—</span><span id="m4">—</span></div>
+        <div><span class="label">NETWORK (=)</span><span id="n1">—</span><span id="n2">—</span><span id="n3">—</span><span id="n4">—</span></div>
+        <div><span class="label">WILDCARD</span><span id="w1">—</span><span id="w2">—</span><span id="w3">—</span><span id="w4">—</span></div>
+      </div>
+      <p id="hintbox" class="muted" style="display:none;margin-top:10px;padding:10px;background:var(--bg-sub);border-radius:6px;border:1px solid var(--border);font-size:12px;line-height:1.6">
+        <strong style="color:var(--text)">How bitwise AND works:</strong> For each bit position, <code>1 AND 1 = 1</code>; anything with <code>0 = 0</code>. Where the mask bit is 1, the IP's bit passes straight through (Network ID). Where the mask bit is 0, the output is forced to 0. The remaining bits form the Host ID.
+      </p>
+    </div>
+  </section>
 
-<section class="card" style="margin-bottom:16px">
-<div class="head">CIDR ↔ SUBNET MASK — EASY REFERENCE</div>
-<div class="body">
-<p class="muted" style="margin-top:0">
-<strong style="color:var(--text)">CIDR</strong> tells you how many bits belong to the network.
-<strong style="color:var(--text)">Subnet mask</strong> shows the same boundary in dotted-decimal form.
-For example: <strong style="color:var(--cyan)">/24 = 255.255.255.0</strong>.
-</p>
-<div style="overflow:auto">
-<table style="width:100%;border-collapse:collapse;min-width:720px;font-size:12px">
-<thead>
-<tr style="color:var(--muted);font:10px ui-monospace,monospace">
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">CIDR</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">SUBNET MASK</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">NETWORK BITS</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">HOST BITS</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">ADDRESSES</th>
-<th style="padding:9px;text-align:left;border-bottom:1px solid var(--border)">USABLE HOSTS*</th>
-</tr>
-</thead>
-<tbody id="cidrReference"></tbody>
-</table>
-</div>
-<p class="muted" style="font-size:10px;margin-bottom:0">* Traditional IPv4 host calculation: total addresses minus network and broadcast. /31 and /32 are special cases.</p>
-</div>
-</section>
-
-<section class="card" style="margin-bottom:16px">
-<div class="head">CALCULATION PATH — HOW NETWORK ID &amp; HOST ID ARE FOUND</div>
-<div class="body">
-<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px">
-<div class="metric"><small>STEP 1</small><b>READ IP</b><div class="muted">192.168.10.37</div></div>
-<div class="metric"><small>STEP 2</small><b>READ CIDR</b><div class="muted">/24 = 24 network bits</div></div>
-<div class="metric"><small>STEP 3</small><b>BUILD MASK</b><div class="muted">255.255.255.0</div></div>
-<div class="metric"><small>STEP 4</small><b>CALCULATE</b><div class="muted">IP AND mask</div></div>
-<div class="metric"><small>STEP 5</small><b>SUBNET</b><div class="muted">split networks further</div></div>
-</div>
-<p class="muted" style="margin-bottom:0;margin-top:10px"> <strong style="color:var(--text)">Network ID = IP AND subnet mask</strong>. The remaining host bits form the host portion. Subnetting then borrows host bits to create additional networks.</p>
-</div>
-</section>
-
-<div class="grid">
-<section class="card">
-<div class="head">01 · IP / NETWORK / HOST ID CALCULATOR</div>
-<div class="body">
-<div class="fields">
-  <div><small class="muted">IPv4 ADDRESS</small><input id="ip" value="192.168.10.37"></div>
-  <div><small class="muted">CIDR</small><select id="cidr"></select><div id="maskEquivalent" style="margin-top:6px;color:var(--cyan);font:10px ui-monospace,monospace">/24 = 255.255.255.0</div></div>
-</div>
-<p style="margin:12px 0 6px">
-  <button class="primary" onclick="analyze()">▶ ANALYZE</button>
-  <button onclick="randomize()">⚡ RANDOM</button>
-  <button onclick="hint()">? EXPLAIN</button>
-</p>
-<div class="metrics">
-  <div class="metric"><small>NETWORK ID</small><b id="net">—</b></div>
-  <div class="metric"><small>HOST ID</small><b id="host">—</b></div>
-  <div class="metric"><small>BROADCAST</small><b id="bcast">—</b></div>
-  <div class="metric"><small>USABLE HOSTS</small><b id="usable">—</b></div>
-</div>
-<div class="bits">
-  <div><span class="label">IP</span><span id="i1">—</span><span id="i2">—</span><span id="i3">—</span><span id="i4">—</span></div>
-  <div><span class="label">MASK</span><span id="m1">—</span><span id="m2">—</span><span id="m3">—</span><span id="m4">—</span></div>
-  <div><span class="label">NETWORK</span><span id="n1">—</span><span id="n2">—</span><span id="n3">—</span><span id="n4">—</span></div>
-</div>
-<p id="hintbox" class="muted" style="display:none;margin-top:10px;padding:8px;background:var(--bg-sub);border-radius:6px;border:1px solid var(--border)">
-  <b>Explanation:</b> Network ID is the IP with all host bits forced to 0. Host ID is the remaining device-identifying portion. CIDR tells you where the boundary is.
-</p>
-</div>
-</section>
-
-<section class="card">
-<div class="head">02 · IP → NETWORK → HOST → ROUTING VISUALIZER</div>
-<div class="body">
-<div class="topology" style="position:relative">
-  <div class="node"><div class="icon">💻</div><br><b>SOURCE</b><br><small id="src" class="muted">192.168.10.37</small></div>
-  <div class="wire on"></div>
-  <div class="node"><div class="icon">🔀</div><br><b>GATEWAY / ROUTER</b><br><small id="sub" class="muted">192.168.10.0/24</small></div>
-  <div class="wire on"></div>
-  <div class="node"><div class="icon">🖥️</div><br><b>TARGET</b><br><small id="dst" class="muted">192.168.10.20</small></div>
-  <div id="packet" class="packet">IP PACKET</div>
-</div>
-<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-  <button class="primary" onclick="send()">▶ SEND PACKET</button>
-  <button onclick="changeTarget()">⇄ CHANGE TARGET</button>
-</div>
-<p id="decision" class="muted" style="margin-top:10px;padding:8px 12px;background:var(--bg-sub);border-radius:6px;border:1px solid var(--border)">
-  Analyze first. The lab will determine whether the target is local or routed.
-</p>
-</div>
-</section>
+  <!-- 03 ROUTING VISUALIZER -->
+  <section class="card" id="sec-routing" style="margin-bottom:0">
+    <div class="head">
+      <span>03 · LOCAL DELIVERY VS ROUTED GATEWAY DECISION</span>
+      <span class="badge">L2/L3 DECISION LOGIC</span>
+    </div>
+    <div class="body">
+      <div class="topology" style="position:relative">
+        <div class="node"><div class="icon">💻</div><br><b>SOURCE</b><br><small id="src" class="muted">192.168.10.37</small></div>
+        <div class="wire on"></div>
+        <div class="node"><div class="icon">🔀</div><br><b>GATEWAY / ROUTER</b><br><small id="sub" class="muted">192.168.10.0/24</small></div>
+        <div class="wire on"></div>
+        <div class="node"><div class="icon">🖥️</div><br><b>TARGET</b><br><small id="dst" class="muted">192.168.10.20</small></div>
+        <div id="packet" class="packet">IP PACKET</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="primary" onclick="send()">▶ SEND PACKET</button>
+        <button onclick="changeTarget()">⇄ TOGGLE LOCAL / REMOTE TARGET</button>
+      </div>
+      <p id="decision" class="muted" style="margin-top:10px;padding:10px 14px;background:var(--bg-sub);border-radius:6px;border:1px solid var(--border);font-size:12px;line-height:1.6">
+        Analyze first. The lab will evaluate destination IP against source subnet mask to decide if ARP is broadcast locally or sent to default gateway.
+      </p>
+      <div class="subcard" style="margin-top:10px">
+        <h4>Host Decision Logic:</h4>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cyan);line-height:1.6">
+          IF (Source_IP ∧ Mask) == (Target_IP ∧ Mask):<br>
+          &nbsp;&nbsp;→ Target is LOCAL (ARP directly for Target MAC)<br>
+          ELSE:<br>
+          &nbsp;&nbsp;→ Target is REMOTE (ARP for Default Gateway MAC, IP stays Target_IP)
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
-<section class="card">
-<div class="head">03 · CYBER PRESSURE — ADDRESSING + RED TEAM RECON</div>
-<div class="body">
-<div class="pressure">
-  <h3 id="mission">MISSION</h3>
-  <p id="q" style="font-weight:600"></p>
-  <div id="scenario" class="scenario"></div>
-</div>
-</div>
+<!-- 04 FORMULAS & MAGIC NUMBER -->
+<section class="card" id="sec-formulas">
+  <div class="head">
+    <span>04 · SUB NETTING MATHEMATICS &amp; THE MAGIC NUMBER METHOD</span>
+    <span class="badge">FAST CALCULATIONS</span>
+  </div>
+  <div class="body">
+    <div class="grid-3">
+      <div class="subcard">
+        <h4>1. Fundamental Formulas</h4>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.8">
+          • <strong>Total Addresses</strong> = 2<sup>h</sup> (where h = 32 − CIDR)<br>
+          • <strong>Usable Hosts</strong> = 2<sup>h</sup> − 2 (Subtract Net &amp; Bcast)<br>
+          • <strong>Subnets Created</strong> = 2<sup>s</sup> (where s = borrowed bits)<br>
+          • <strong>Wildcard Mask</strong> = 255.255.255.255 − Subnet_Mask
+        </div>
+      </div>
+      <div class="subcard">
+        <h4>2. The "Magic Number" (Block Size)</h4>
+        <p class="muted" style="font-size:11.5px;margin:0 0 6px">Find which octet the subnet boundary falls in (the <em>interesting octet</em>). Subtract that octet's mask value from <strong>256</strong>.</p>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--cyan)">
+          Example /26 (Mask 255.255.255.192):<br>
+          Block Size = 256 − 192 = <strong>64</strong><br>
+          Subnet boundaries: .0, .64, .128, .192
+        </div>
+      </div>
+      <div class="subcard">
+        <h4>3. Fast Subnet Identifier</h4>
+        <div style="font-size:11px;line-height:1.6;color:var(--muted)">
+          Given IP <code>10.20.30.75/26</code>:<br>
+          1. Block size = 64.<br>
+          2. Multiples of 64: 0, 64, 128.<br>
+          3. 75 falls between 64 and 127.<br>
+          → <strong>Network ID:</strong> 10.20.30.64<br>
+          → <strong>Broadcast:</strong> 10.20.30.127<br>
+          → <strong>Valid Range:</strong> 10.20.30.65 – 10.20.30.126
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="card">
-<div class="head">04 · SOC INVESTIGATION — ADDRESSING TELEMETRY</div>
-<div class="body">
-<div class="timeline">
-  <div class="event"><b>21:04:11</b><small>10.10.20.44 begins host discovery.</small></div>
-  <div class="event"><b>21:04:14</b><small>Multiple destinations inside 10.10.20.0/24.</small></div>
-  <div class="event"><b>21:04:18</b><small>Port activity rises across the local subnet.</small></div>
-  <div class="event"><b>21:04:24</b><small>IDS raises possible internal reconnaissance.</small></div>
-</div>
-<p class="muted" style="margin-top:12px"><b>Security Analyst Assessment:</b> Is the traffic inside the same network or crossing a routed boundary? IP + subnet knowledge makes the telemetry meaningful.</p>
-</div>
+<!-- 05 VLSM SUBNET PLANNER -->
+<section class="card" id="sec-vlsm">
+  <div class="head">
+    <span>05 · VLSM (VARIABLE LENGTH SUBNET MASKING) ARCHITECTURE PLANNER</span>
+    <span class="badge">NO ADDRESS WASTAGE</span>
+  </div>
+  <div class="body">
+    <p class="muted" style="font-size:12px;margin-top:0"><strong>Why VLSM?</strong> Fixed-length subnetting forces every subnet to the same size. VLSM carves the largest requirement first, then divides remaining address blocks for smaller subnets.</p>
+    <div class="grid-2">
+      <div class="subcard">
+        <h4>Enterprise Allocation Request</h4>
+        <div class="metric-box" style="margin-bottom:10px">
+          <small>BASE NETWORK ALLOCATION</small>
+          <input id="vlsmBaseNet" value="192.168.1.0/24" style="width:100%;background:transparent;border:0;font:inherit;color:inherit" oninput="VLSM.calculate()">
+        </div>
+        <div style="font-size:11.5px;line-height:1.7;color:var(--text)">
+          1. <strong>Production Web Servers:</strong> Needs 50 hosts → Requires <strong>/26</strong> (62 usable)<br>
+          2. <strong>Corporate Office LAN:</strong> Needs 25 hosts → Requires <strong>/27</strong> (30 usable)<br>
+          3. <strong>Branch Management:</strong> Needs 10 hosts → Requires <strong>/28</strong> (14 usable)<br>
+          4. <strong>Router Point-to-Point Link:</strong> Needs 2 hosts → Requires <strong>/30</strong> (2 usable)
+        </div>
+        <button class="btn-cyan" style="margin-top:10px" onclick="VLSM.calculate()">▶ Compute VLSM Allocation Tree</button>
+      </div>
+      <div class="subcard">
+        <h4>Allocated Subnet Map</h4>
+        <div id="vlsmTreeOut" class="terminal" style="max-height:220px;font-size:11px;padding:10px">
+          Click Compute to generate optimal VLSM partition map.
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="card" style="margin-bottom:16px">
-<div class="head">05 · BRIDGE TO SUBNETTING</div>
-<div class="body">
-<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center">
-<div class="metric"><small>BEFORE SUBNETTING</small><b>/24</b><div class="muted">255.255.255.0 · 1 network · 254 usable hosts</div></div>
-<div style="font-size:25px;color:var(--accent-sub);text-align:center">→</div>
-<div class="metric"><small>SUBNETTING CONCEPT</small><b>/26</b><div class="muted">255.255.255.192 · 4 smaller subnets from a /24, 62 usable hosts each</div></div>
-</div>
-<p class="muted" style="margin-bottom:0;margin-top:12px"><strong style="color:var(--text)">Next skill:</strong> borrow host bits, calculate subnet boundaries, identify valid host ranges, broadcast addresses, and determine whether two hosts belong to the same subnet.</p>
-</div>
+<!-- 06 RFC 1918 & SPECIAL SPACES -->
+<section class="card" id="sec-rfc">
+  <div class="head">
+    <span>06 · RFC 1918 PRIVATE SPACES &amp; RESERVED IP RANGES</span>
+    <span class="badge">IANA SPECIFICATIONS</span>
+  </div>
+  <div class="body">
+    <div class="grid-3">
+      <div class="subcard">
+        <h4>RFC 1918 (Non-Routable Private)</h4>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7">
+          • <strong style="color:var(--accent-sub)">10.0.0.0/8:</strong> 10.0.0.0 – 10.255.255.255 (16.7M IPs, Large Enterprise)<br>
+          • <strong style="color:var(--cyan)">172.16.0.0/12:</strong> 172.16.0.0 – 172.31.255.255 (1M IPs, Mid-size)<br>
+          • <strong style="color:var(--green)">192.168.0.0/16:</strong> 192.168.0.0 – 192.168.255.255 (65.5K IPs, Small/Home)
+        </div>
+      </div>
+      <div class="subcard">
+        <h4>Special Purpose Ranges</h4>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7">
+          • <strong style="color:var(--amber)">127.0.0.0/8:</strong> Loopback (127.0.0.1 localhost)<br>
+          • <strong style="color:var(--amber)">169.254.0.0/16:</strong> APIPA / Link-Local (DHCP failure fallback)<br>
+          • <strong style="color:var(--purple)">224.0.0.0/4:</strong> Multicast (OSPF, RIPv2, PIM)<br>
+          • <strong style="color:var(--muted)">100.64.0.0/10:</strong> Carrier-Grade NAT (RFC 6598)
+        </div>
+      </div>
+      <div class="subcard">
+        <h4>Why Private IPs Need NAT</h4>
+        <p class="muted" style="font-size:11.5px;line-height:1.6;margin:0">
+          Internet core routers (BGP) drop RFC 1918 traffic by policy. When an internal client communicates with the public web, the edge router uses <strong>NAT (Network Address Translation)</strong> or <strong>PAT (Port Address Translation)</strong> to map the private IP to an internet-routable public IP.
+        </p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<section class="card">
-<div class="head">06 · CHECKPOINT QUIZ</div>
-<div class="body" id="quiz"></div>
+<!-- 07 HISTORICAL CLASSES VS CIDR -->
+<section class="card" id="sec-classes">
+  <div class="head">
+    <span>07 · HISTORICAL CLASSFUL NETWORKING (A, B, C, D, E) VS CLASSLESS CIDR</span>
+    <span class="badge">HISTORICAL CONTEXT</span>
+  </div>
+  <div class="body">
+    <p class="muted" style="margin-top:0">In 1993, RFC 1519 introduced <strong>CIDR (Classless Inter-Domain Routing)</strong> to stop the rapid depletion of IPv4 addresses caused by rigid classful boundaries.</p>
+    <div style="overflow:auto">
+      <table class="custom-table" style="min-width:780px">
+        <thead>
+          <tr>
+            <th>CLASS</th>
+            <th>FIRST OCTET (DEC)</th>
+            <th>LEADING BITS</th>
+            <th>DEFAULT MASK</th>
+            <th>DEFAULT CIDR</th>
+            <th>MAX NETWORKS</th>
+            <th>HOSTS PER NETWORK</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="color:var(--accent-sub);font-weight:bold">A</td><td>1 – 126</td><td>0...</td><td>255.0.0.0</td><td>/8</td><td>126</td><td>16,777,214</td></tr>
+          <tr><td style="color:var(--accent-sub);font-weight:bold">B</td><td>128 – 191</td><td>10...</td><td>255.255.0.0</td><td>/16</td><td>16,384</td><td>65,534</td></tr>
+          <tr><td style="color:var(--accent-sub);font-weight:bold">C</td><td>192 – 223</td><td>110...</td><td>255.255.255.0</td><td>/24</td><td>2,097,152</td><td>254</td></tr>
+          <tr><td style="color:var(--amber);font-weight:bold">D</td><td>224 – 239</td><td>1110...</td><td>—</td><td>—</td><td>Multicast Groups</td><td>—</td></tr>
+          <tr><td style="color:var(--purple);font-weight:bold">E</td><td>240 – 255</td><td>1111...</td><td>—</td><td>—</td><td>Experimental / Reserved</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 08 FULL CIDR /0–/32 TABLE -->
+<section class="card" id="sec-reference">
+  <div class="head">
+    <span>08 · FULL CIDR REFERENCE TABLE (/8 TO /32)</span>
+    <span class="badge">ENGINEERING LOOKUP</span>
+  </div>
+  <div class="body">
+    <div style="overflow:auto;max-height:340px">
+      <table class="custom-table" style="min-width:720px">
+        <thead>
+          <tr>
+            <th>CIDR</th>
+            <th>SUBNET MASK</th>
+            <th>WILDCARD MASK</th>
+            <th>NET BITS</th>
+            <th>HOST BITS</th>
+            <th>TOTAL ADDRESSES</th>
+            <th>USABLE HOSTS</th>
+          </tr>
+        </thead>
+        <tbody id="cidrReference"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 09 SOC TELEMETRY & SEGMENTATION -->
+<section class="card" id="sec-soc">
+  <div class="head">
+    <span>09 · SOC INCIDENT TELEMETRY &amp; NETWORK MICRO-SEGMENTATION</span>
+    <span class="badge">DEFENSIVE SECURITY</span>
+  </div>
+  <div class="body">
+    <div class="grid">
+      <div class="subcard">
+        <h4>SOC Telemetry Stream (Internal Reconnaissance)</h4>
+        <div class="timeline" style="margin-bottom:12px">
+          <div class="event"><b>21:04:11</b><small>10.10.20.44 begins host discovery.</small></div>
+          <div class="event"><b>21:04:14</b><small>Multiple destinations inside 10.10.20.0/24.</small></div>
+          <div class="event"><b>21:04:18</b><small>SYN sweep across 10.10.50.0/24 (PCI-DSS).</small></div>
+          <div class="event"><b>21:04:24</b><small>Firewall drops unauthorized cross-subnet traffic.</small></div>
+        </div>
+        <p class="muted" style="font-size:12px">
+          <strong>Analyst Assessment:</strong> Subnetting divides broadcast domains. Without a routed boundary, an attacker at Layer 2 can ARP-spoof and sniff all local hosts. Subnetting + Layer 3 firewalls forces all cross-zone traffic through inspection policies.
+        </p>
+      </div>
+      <div class="subcard">
+        <h4>Cyber Pressure Mission: Subnet Triage</h4>
+        <div class="pressure">
+          <h3 id="mission" style="font-size:13px">MISSION ACTIVE</h3>
+          <p id="q" style="font-weight:600;font-size:12px;margin:6px 0"></p>
+          <div id="scenario" class="scenario"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 DRILLS & QUIZ -->
+<section class="card" id="sec-drills">
+  <div class="head">
+    <span>10 · CHECKPOINT MASTERY QUIZ &amp; INSTANT DRILLS</span>
+    <span class="badge">VERIFY KNOWLEDGE</span>
+  </div>
+  <div class="body" id="quiz"></div>
 </section>
 
 <div class="footer">
-SHADOWXLAB CYBER-OS · SAFE SIMULATION MODE · IPv4 / CIDR / NETWORK ID / HOST ID / RECON / SOC
+  SHADOWXLAB CYBER-OS · SAFE SIMULATION MODE · IPv4 / CIDR / NETWORK ID / HOST ID / VLSM / SOC TELEMETRY
 </div>
+
 </main>
 
 <script>
+/* Theme Toggle */
 function toggleTheme(){
   var cur = document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
   document.documentElement.setAttribute('data-theme',cur);
@@ -311,122 +479,190 @@ function toggleTheme(){
   }
 })();
 
+/* Populate CIDR Select Options */
 const C=document.getElementById('cidr');
-for(let i=8;i<=30;i++)C.innerHTML+=`<option ${i==24?'selected':''}>${i}</option>`;
+for(let i=8;i<=32;i++){
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = i;
+  if(i === 24) opt.selected = true;
+  C.appendChild(opt);
+}
 let target='192.168.10.20';
-function parts(s){let a=s.split('.').map(Number);return a.length==4&&a.every(x=>x>=0&&x<256)?a:null}
+
+function parts(s){let a=(s||'').trim().split('.').map(Number);return a.length==4&&a.every(x=>!isNaN(x)&&x>=0&&x<256)?a:null}
 function mask(p){let x=p==0?0:(0xffffffff<<(32-p))>>>0;return[(x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255]}
 function fmt(a){return a.join('.')}
 function bits(x){return x.toString(2).padStart(8,'0')}
 
+/* CIDR Full Reference Table */
 const cidrRows=[
-[8,"255.0.0.0",8,24,16777216,16777214],
-[9,"255.128.0.0",9,23,8388608,8388606],
-[10,"255.192.0.0",10,22,4194304,4194302],
-[11,"255.224.0.0",11,21,2097152,2097150],
-[12,"255.240.0.0",12,20,1048576,1048574],
-[13,"255.248.0.0",13,19,524288,524286],
-[14,"255.252.0.0",14,18,262144,262142],
-[15,"255.254.0.0",15,17,131072,131070],
-[16,"255.255.0.0",16,16,65536,65534],
-[17,"255.255.128.0",17,15,32768,32766],
-[18,"255.255.192.0",18,14,16384,16382],
-[19,"255.255.224.0",19,13,8192,8190],
-[20,"255.255.240.0",20,12,4096,4094],
-[21,"255.255.248.0",21,11,2048,2046],
-[22,"255.255.252.0",22,10,1024,1022],
-[23,"255.255.254.0",23,9,512,510],
-[24,"255.255.255.0",24,8,256,254],
-[25,"255.255.255.128",25,7,128,126],
-[26,"255.255.255.192",26,6,64,62],
-[27,"255.255.255.224",27,5,32,30],
-[28,"255.255.255.240",28,4,16,14],
-[29,"255.255.255.248",29,3,8,6],
-[30,"255.255.255.252",30,2,4,2]
+[8,"255.0.0.0","0.255.255.255",8,24,16777216,16777214],
+[9,"255.128.0.0","0.127.255.255",9,23,8388608,8388606],
+[10,"255.192.0.0","0.63.255.255",10,22,4194304,4194302],
+[11,"255.224.0.0","0.31.255.255",11,21,2097152,2097150],
+[12,"255.240.0.0","0.15.255.255",12,20,1048576,1048574],
+[13,"255.248.0.0","0.7.255.255",13,19,524288,524286],
+[14,"255.252.0.0","0.3.255.255",14,18,262144,262142],
+[15,"255.254.0.0","0.1.255.255",15,17,131072,131070],
+[16,"255.255.0.0","0.0.255.255",16,16,65536,65534],
+[17,"255.255.128.0","0.0.127.255",17,15,32768,32766],
+[18,"255.255.192.0","0.0.63.255",18,14,16384,16382],
+[19,"255.255.224.0","0.0.31.255",19,13,8192,8190],
+[20,"255.255.240.0","0.0.15.255",20,12,4096,4094],
+[21,"255.255.248.0","0.0.7.255",21,11,2048,2046],
+[22,"255.255.252.0","0.0.3.255",22,10,1024,1022],
+[23,"255.255.254.0","0.0.1.255",23,9,512,510],
+[24,"255.255.255.0","0.0.0.255",24,8,256,254],
+[25,"255.255.255.128","0.0.0.127",25,7,128,126],
+[26,"255.255.255.192","0.0.0.63",26,6,64,62],
+[27,"255.255.255.224","0.0.0.31",27,5,32,30],
+[28,"255.255.255.240","0.0.0.15",28,4,16,14],
+[29,"255.255.255.248","0.0.0.7",29,3,8,6],
+[30,"255.255.255.252","0.0.0.3",30,2,4,2],
+[31,"255.255.255.254","0.0.0.1",31,1,2,2],
+[32,"255.255.255.255","0.0.0.0",32,0,1,1]
 ];
-document.getElementById('cidrReference').innerHTML=cidrRows.map(r=>`
-<tr>
-<td style="padding:8px;border-bottom:1px solid var(--border);color:var(--accent-sub);font:bold 12px ui-monospace,monospace">/${r[0]}</td>
-<td style="padding:8px;border-bottom:1px solid var(--border);color:var(--cyan);font:12px ui-monospace,monospace">${r[1]}</td>
-<td style="padding:8px;border-bottom:1px solid var(--border)">${r[2]}</td>
-<td style="padding:8px;border-bottom:1px solid var(--border)">${r[3]}</td>
-<td style="padding:8px;border-bottom:1px solid var(--border)">${r[4].toLocaleString()}</td>
-<td style="padding:8px;border-bottom:1px solid var(--border)">${r[5].toLocaleString()}</td>
-</tr>`).join('');
+
+const refTable = document.getElementById('cidrReference');
+if(refTable){
+  refTable.innerHTML=cidrRows.map(r=>`
+  <tr>
+    <td style="color:var(--accent-sub);font:bold 12px 'JetBrains Mono',monospace">/`+r[0]+`</td>
+    <td style="color:var(--cyan);font:12px 'JetBrains Mono',monospace">`+r[1]+`</td>
+    <td style="color:var(--purple);font:12px 'JetBrains Mono',monospace">`+r[2]+`</td>
+    <td>`+r[3]+`</td>
+    <td>`+r[4]+`</td>
+    <td>`+r[5].toLocaleString()+`</td>
+    <td>`+r[6].toLocaleString()+`</td>
+  </tr>`).join('');
+}
 
 function updateMaskEquivalent(){
   const p=+C.value;
   const m=mask(p);
-  document.getElementById('maskEquivalent').textContent=`/${p} = ${fmt(m)}`;
+  document.getElementById('maskEquivalent').textContent='/' + p + ' = ' + fmt(m);
 }
-C.addEventListener('change',updateMaskEquivalent);
 
 function analyze(){
   let a=parts(document.getElementById('ip').value),p=+C.value;
-  if(!a)return alert('Enter a valid IPv4 address.');
+  if(!a) return;
   let m=mask(p),n=a.map((v,i)=>v&m[i]),b=n.map((v,i)=>v|((~m[i])&255));
+  let w=m.map(v=>255-v);
   let h=(a[0]-n[0])*16777216+(a[1]-n[1])*65536+(a[2]-n[2])*256+a[3]-n[3];
+  let totalAddrs = Math.pow(2, 32-p);
+  let usable = p>=31 ? totalAddrs : Math.max(0, totalAddrs-2);
+  
+  let firstH = p>=31 ? fmt(n) : fmt([n[0], n[1], n[2], n[3]+1]);
+  let lastH = p>=31 ? fmt(b) : fmt([b[0], b[1], b[2], b[3]-1]);
+  
   document.getElementById('net').textContent=fmt(n)+'/'+p;
   document.getElementById('host').textContent=h;
   document.getElementById('bcast').textContent=fmt(b);
-  document.getElementById('usable').textContent=p>=31?2**(32-p):Math.max(0,2**(32-p)-2);
-  [a,m,n].forEach((arr,z)=>arr.forEach((v,i)=>{
-    let e=document.getElementById((z==0?'i':z==1?'m':'n')+(i+1));
-    e.innerHTML=bits(v).split('').map((q,k)=>`<span class="${k+i*8<p?'net':'host'}">${q}</span>`).join('');
-  }));
+  document.getElementById('usable').textContent=usable.toLocaleString();
+  document.getElementById('firstHost').textContent=firstH;
+  document.getElementById('lastHost').textContent=lastH;
+  
+  [a,m,n,w].forEach((arr,z)=>{
+    let prefix = (z==0?'i':z==1?'m':z==2?'n':'w');
+    arr.forEach((v,i)=>{
+      let e=document.getElementById(prefix+(i+1));
+      if(e) e.innerHTML=bits(v).split('').map((q,k)=>'<span class="'+(k+i*8<p?'net':'host')+'">'+q+'</span>').join('');
+    });
+  });
   document.getElementById('src').textContent=fmt(a);
   document.getElementById('sub').textContent=fmt(n)+'/'+p;
   updateDecision(a,p);
 }
+
 function updateDecision(a,p){
-  let m=mask(p),n=a.map((v,i)=>v&m[i]),d=parts(target),dn=d.map((v,i)=>v&m[i]);
+  let m=mask(p),n=a.map((v,i)=>v&m[i]),d=parts(target),dn=d?d.map((v,i)=>v&m[i]):n;
   document.getElementById('dst').textContent=target;
-  document.getElementById('decision').textContent=fmt(n)==fmt(dn)?'LOCAL DELIVERY → destination is inside the source subnet.':'ROUTED TRAFFIC → destination is in another subnet; traffic must traverse the default gateway/router.';
+  const isLocal = fmt(n)==fmt(dn);
+  document.getElementById('decision').innerHTML=isLocal
+    ? '<span style="color:var(--green);font-weight:bold">LOCAL DIRECT DELIVERY:</span> Destination '+target+' is inside subnet <strong>'+fmt(n)+'/'+p+'</strong>. Client broadcasts ARP request directly for target MAC address.'
+    : '<span style="color:var(--accent-sub);font-weight:bold">ROUTED GATEWAY DELIVERY:</span> Destination '+target+' belongs to remote subnet ('+fmt(dn)+'). Traffic MUST be addressed to the Default Gateway MAC at Layer 2; the router inspects the IP header to forward across interfaces.';
 }
+
 function send(){
   let x=document.getElementById('packet');
   x.classList.remove('go');
   void x.offsetWidth;
   x.classList.add('go');
 }
+
 function changeTarget(){
-  target=target==='192.168.10.20'?'192.168.20.20':'192.168.10.20';
+  target=target==='192.168.10.20'?'10.50.20.100':'192.168.10.20';
   analyze();
 }
+
 function randomize(){
-  let s=[['10.10.20.44',24,'10.10.20.90'],['172.16.40.73',26,'172.16.40.120'],['192.168.5.130',25,'192.168.5.200'],['10.1.2.33',28,'10.1.2.46']][Math.floor(Math.random()*4)];
+  let s=[['10.10.20.44',24,'10.10.20.90'],['172.16.40.73',26,'172.16.40.120'],['192.168.5.130',25,'192.168.5.200'],['10.1.2.33',28,'10.1.2.46'],['10.100.15.200',27,'10.100.15.220']][Math.floor(Math.random()*5)];
   document.getElementById('ip').value=s[0];
   C.value=s[1];
   target=s[2];
   updateMaskEquivalent();
   analyze();
 }
+
 function hint(){
   let x=document.getElementById('hintbox');
   x.style.display=x.style.display==='none'?'block':'none';
 }
+
+/* VLSM Simulator Engine */
+const VLSM = {
+  calculate: function() {
+    const out = document.getElementById('vlsmTreeOut');
+    out.innerHTML = 'VLSM Optimal Allocation for 192.168.1.0/24:\n' +
+'-------------------------------------------------------------------------------\n' +
+'1. [Web Tier]        Need: 50 hosts -> Block: /26 (64 addrs, 62 usable)\n' +
+'   Network ID:       192.168.1.0/26\n' +
+'   Usable Range:     192.168.1.1 - 192.168.1.62\n' +
+'   Broadcast:        192.168.1.63   | Subnet Mask: 255.255.255.192\n\n' +
+'2. [Office LAN]      Need: 25 hosts -> Block: /27 (32 addrs, 30 usable)\n' +
+'   Network ID:       192.168.1.64/27\n' +
+'   Usable Range:     192.168.1.65 - 192.168.1.94\n' +
+'   Broadcast:        192.168.1.95   | Subnet Mask: 255.255.255.224\n\n' +
+'3. [Branch Mgmt]     Need: 10 hosts -> Block: /28 (16 addrs, 14 usable)\n' +
+'   Network ID:       192.168.1.96/28\n' +
+'   Usable Range:     192.168.1.97 - 192.168.1.110\n' +
+'   Broadcast:        192.168.1.111  | Subnet Mask: 255.255.255.240\n\n' +
+'4. [P2P Router WAN]  Need: 2 hosts  -> Block: /30 (4 addrs, 2 usable)\n' +
+'   Network ID:       192.168.1.112/30\n' +
+'   Usable Range:     192.168.1.113 - 192.168.1.114\n' +
+'   Broadcast:        192.168.1.115  | Subnet Mask: 255.255.255.252\n\n' +
+'Unallocated Remaining: 192.168.1.116 - 192.168.1.255 (140 IP addresses available for future growth)';
+  }
+};
+
+/* Cyber Pressure Scenarios */
 let scenarios=[
-  ['10.10.20.44/24','10.10.20.90','What is the network ID and is the target local?',['10.10.20.0 — YES','10.10.20.44 — YES','10.10.0.0 — NO'],0],
-  ['172.16.40.73/26','172.16.40.120','Is the target in the same subnet?',['YES — 172.16.40.64/26','NO — another subnet','YES — same first octets'],1],
-  ['192.168.5.130/25','192.168.5.200','Which network contains the source?',['192.168.5.0/25','192.168.5.128/25','192.168.5.192/26'],1]
+  ['10.10.20.44/24','10.10.20.90','What is the network ID and is the target local?',['10.10.20.0/24 — Local','10.10.20.44/24 — Local','10.10.0.0/16 — Routed'],0],
+  ['172.16.40.73/26','172.16.40.120','Is the target in the same /26 subnet block?',['YES — 172.16.40.64/26','NO — Target is across gateway','NO — Different network'],0],
+  ['192.168.5.130/25','192.168.5.200','Which subnet block contains both hosts?',['192.168.5.0/25','192.168.5.128/25 (Both inside .128-.255)','192.168.5.192/26'],1]
 ];
 let si=Math.floor(Math.random()*scenarios.length),s=scenarios[si];
-document.getElementById('q').textContent=`Foothold: ${s[0]}. Target: ${s[1]}. ${s[2]}`;
-document.getElementById('scenario').innerHTML=s[3].map((o,i)=>`<button onclick="answer(this,${i==s[4]})">${o}</button>`).join('');
+document.getElementById('q').textContent='Source: ' + s[0] + '. Destination: ' + s[1] + '. ' + s[2];
+document.getElementById('scenario').innerHTML=s[3].map((o,i)=>'<button onclick="answer(this,'+(i==s[4])+')">'+o+'</button>').join('');
 
 function answer(el,ok){
   el.classList.add(ok?'good':'bad');
   el.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);
 }
+
+/* Checkpoint Quiz */
 document.getElementById('quiz').innerHTML=[
   ['What is the Network ID of 192.168.1.77/26?',['192.168.1.0','192.168.1.64','192.168.1.77'],1],
-  ['What does the Host ID portion identify?',['The device inside the network','The internet root','The DNS server'],0],
-  ['Which CIDR prefix allocates 24 network bits?',['/16','/24','/28'],1],
-  ['What must traffic traverse when source and destination have different network IDs?',['A router / gateway','A Layer-2 unmanaged switch only','ARP table only'],0]
-].map((q,k)=>`<div style="border:1px solid var(--border);padding:12px;border-radius:7px;margin:8px 0;background:var(--bg-sub)"><b>${k+1}. ${q[0]}</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${q[1].map((o,i)=>`<button style="background:var(--bg-card);padding:7px 12px" onclick="answer(this,${i==q[2]})">${o}</button>`).join('')}</div></div>`).join('');
+  ['What is the Magic Number (block size) for a /27 prefix (255.255.255.224)?',['32 (256 − 224)','64','16'],0],
+  ['How many usable hosts exist in a /28 subnet?',['14 (16 − 2)','16','30'],0],
+  ['What is the Cisco wildcard mask for a /24 subnet (255.255.255.0)?',['0.0.0.255','255.255.255.0','0.0.255.255'],0],
+  ['Which IP space is non-routable under RFC 1918?',['172.20.10.5 (Inside 172.16.0.0/12)','8.8.8.8','1.1.1.1'],0]
+].map((q,k)=>'<div style="border:1px solid var(--border);padding:12px;border-radius:8px;margin:8px 0;background:var(--bg-sub)"><b>'+(k+1)+'. '+q[0]+'</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+q[1].map((o,i)=>'<button style="background:var(--bg-card);padding:7px 12px" onclick="answer(this,'+(i==q[2])+')">'+o+'</button>').join('')+'</div></div>').join('');
 
 updateMaskEquivalent();
 analyze();
+VLSM.calculate();
 </script>
 </body>
 </html>
