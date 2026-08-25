@@ -702,10 +702,10 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <div class="nav-links">
 <a class="nav-link" href="#stage-1">1. L1/L2 Foundations</a>
 <a class="nav-link" href="#stage-2">2. L3 IP &amp; Subnetting</a>
-<a class="nav-link" href="#stage-3">3. L4 Transport &amp; Ports</a>
-<a class="nav-link" href="#stage-4">4. Packet Forensics</a>
-<a class="nav-link" href="#stage-5">5. Security Arena</a>
-<a class="nav-link" href="#stage-6">6. Operations &amp; Drills</a>
+<a class="nav-link" href="#stage-3">3. Switching &amp; Routing</a>
+<a class="nav-link" href="#stage-4">4. Transport &amp; Ports</a>
+<a class="nav-link" href="#stage-5">5. Packet Forensics</a>
+<a class="nav-link" href="#stage-6">6. Security &amp; SOC</a>
 <a class="nav-link" href="ports-protocols-lab.html" style="color:var(--accent);font-weight:700">🔌 30-Phase Packet Lab</a>
 <a class="nav-link" href="networking-lab.html" style="color:var(--info);font-weight:700">🧮 IP Addressing Lab</a>
 </div>
@@ -718,57 +718,67 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <div class="sxside-backdrop" id="sxSideBackdrop" onclick="sxSideCloseFn()"></div>
 <aside class="sxside" id="sxSide">
 <div class="sxside-inner">
-<div class="sxside-top"><span class="sxside-title">📚 All Labs</span><button aria-label="Close" class="sxside-close" onclick="sxSideCloseFn()">✕</button></div>
+<div class="sxside-top"><span class="sxside-title">📚 ShadowXLab Curriculum</span><button aria-label="Close" class="sxside-close" onclick="sxSideCloseFn()">✕</button></div>
+
 <div class="sxside-group">
-<div class="sxside-gt">1 · Foundations</div>
+<div class="sxside-gt">STAGE 1 · L1 &amp; L2 FOUNDATIONS</div>
+<a class="sxside-link" href="#foundations" onclick="sxSideClick(this)">01 · Host → NIC → MAC → Frame</a>
+</div>
 
-
-
-
-<a class="sxside-link" href="#foundations" onclick="sxSideClick(this)">🧱 Foundations Lab</a><a class="sxside-link" href="#number-systems" onclick="sxSideClick(this)">01 · Number Systems</a><a class="sxside-link" href="#binary-practice" onclick="sxSideClick(this)">02 · Binary Practice</a><a class="sxside-link" href="#models" onclick="sxSideClick(this)">📶 OSI / TCP-IP Models</a><a class="sxside-link" href="#encap-wireshark" onclick="sxSideClick(this)">🦈 Encapsulation — Wireshark Sim</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">2 · Live Topology &amp; Packets</div>
+<div class="sxside-gt">STAGE 2 · L3 NETWORK &amp; ADDRESSING</div>
+<a class="sxside-link" href="#number-systems" onclick="sxSideClick(this)">02 · Number Systems (Dec/Bin/Hex)</a>
+<a class="sxside-link" href="#binary-practice" onclick="sxSideClick(this)">03 · Binary 8-Bit Practice</a>
+<a class="sxside-link" href="#ipv4-foundation" onclick="sxSideClick(this)">04 · IPv4 32-Bit Structure</a>
+<a class="sxside-link" href="#addressing-advanced" onclick="sxSideClick(this)">05 · Historical Classes (A–E)</a>
+<a class="sxside-link" href="#subnet-foundation" onclick="sxSideClick(this)">06 · Subnet Calculator &amp; CIDR</a>
+<a class="sxside-link" href="#ipv6-foundation" onclick="sxSideClick(this)">07 · IPv6 128-Bit Visual Lab</a>
+<a class="sxside-link" href="#networking-quiz" onclick="sxSideClick(this)">08 · Mastery Practice Quiz</a>
+</div>
 
-
-
-
-<a class="sxside-link" href="#topology" onclick="sxSideClick(this)">🖥️ Network Canvas</a><a class="sxside-link" href="#packet-inspector" onclick="sxSideClick(this)">📦 Packet Inspector</a><a class="sxside-link" href="#switch-router-ip" onclick="sxSideClick(this)">🔀 Switch → Router → IP</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">3 · Switching, ARP &amp; IP Addressing</div>
+<div class="sxside-gt">STAGE 3 · SWITCHING &amp; ROUTING</div>
+<a class="sxside-link" href="#sw-deep-switching" onclick="sxSideClick(this)">09 · Switching, CAM Table &amp; VLANs</a>
+<a class="sxside-link" href="#sw-deep-arp" onclick="sxSideClick(this)">10 · ARP Working (IP-to-MAC)</a>
+<a class="sxside-link" href="#sw-deep-ipwork" onclick="sxSideClick(this)">11 · Local vs Gateway Forwarding</a>
+<a class="sxside-link" href="#sw-deep-routing" onclick="sxSideClick(this)">12 · Routing Protocols (OSPF/BGP)</a>
+<a class="sxside-link" href="#sw-deep-vlsm" onclick="sxSideClick(this)">13 · VLSM Practical Sizing</a>
+<a class="sxside-link" href="#sw-deep-and" onclick="sxSideClick(this)">14 · Bitwise AND Visualizer</a>
+<a class="sxside-link" href="#sw-deep-split" onclick="sxSideClick(this)">15 · Equal-Split Subnet Planner</a>
+<a class="sxside-link" href="#sw-deep-wildcard" onclick="sxSideClick(this)">16 · Wildcard Mask Reference</a>
+<a class="sxside-link" href="#sw-deep-drill" onclick="sxSideClick(this)">17 · Subnetting Speed Drills</a>
+</div>
 
-
-
-
-
-<a class="sxside-link" href="#sw-deep-switching" onclick="sxSideClick(this)">A · Switching Deep Dive</a><a class="sxside-link" href="#sw-deep-arp" onclick="sxSideClick(this)">C · ARP Working (Visual)</a><a class="sxside-link" href="#sw-deep-ipwork" onclick="sxSideClick(this)">D · IP Working</a><a class="sxside-link" href="#ipv4-foundation" onclick="sxSideClick(this)">03 · IPv4 Structure</a><a class="sxside-link" href="#addressing-advanced" onclick="sxSideClick(this)">05 · Address Classes</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">4 · Subnetting Toolkit</div>
+<div class="sxside-gt">STAGE 4 · TRANSPORT &amp; PORTS</div>
+<a class="sxside-link" href="#models" onclick="sxSideClick(this)">18 · OSI 7 vs TCP/IP 4 Models</a>
+<a class="sxside-link" href="#ports-protocols" onclick="sxSideClick(this)">19 · Ports &amp; Protocols Deep Dive</a>
+<a class="sxside-link" href="#phase2" onclick="sxSideClick(this)">20 · 12 Protocol &amp; Perimeter Labs</a>
+</div>
 
-
-
-
-
-
-<a class="sxside-link" href="#subnet-foundation" onclick="sxSideClick(this)">04 · Subnet Calculator</a><a class="sxside-link" href="#sw-deep-and" onclick="sxSideClick(this)">F1 · Bitwise AND Visualizer</a><a class="sxside-link" href="#sw-deep-split" onclick="sxSideClick(this)">F2 · Equal-Split + Locator</a><a class="sxside-link" href="#sw-deep-wildcard" onclick="sxSideClick(this)">F3 · Wildcard Mask</a><a class="sxside-link" href="#sw-deep-vlsm" onclick="sxSideClick(this)">E · VLSM Practicals</a><a class="sxside-link" href="#ipv6-foundation" onclick="sxSideClick(this)">06 · IPv6 Lab</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">5 · Routing &amp; the Internet</div>
+<div class="sxside-gt">STAGE 5 · PACKET FORENSICS</div>
+<a class="sxside-link" href="#topology" onclick="sxSideClick(this)">21 · Live Network Topology Canvas</a>
+<a class="sxside-link" href="#packet-inspector" onclick="sxSideClick(this)">22 · Packet &amp; Device Inspectors</a>
+<a class="sxside-link" href="#encap-wireshark" onclick="sxSideClick(this)">23 · Wireshark &amp; tshark Simulator</a>
+<a class="sxside-link" href="#lab01" onclick="sxSideClick(this)">24 · Lab 01 — Follow the Packet</a>
+<a class="sxside-link" href="#internet-visual" onclick="sxSideClick(this)">25 · How the Global Internet Works</a>
+</div>
 
-
-<a class="sxside-link" href="#sw-deep-routing" onclick="sxSideClick(this)">B · Routing Protocols</a><a class="sxside-link" href="#internet-visual" onclick="sxSideClick(this)">🌐 How the Internet Works</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">6 · Labs &amp; Practice</div>
+<div class="sxside-gt">STAGE 6 · SECURITY, SOC &amp; ROADMAP</div>
+<a class="sxside-link" href="#security" onclick="sxSideClick(this)">26 · Security Arena (5 Incidents)</a>
+<a class="sxside-link" href="#network-security-sim" onclick="sxSideClick(this)">27 · Fault &amp; Failure Simulator</a>
+<a class="sxside-link" href="#monitoring" onclick="sxSideClick(this)">28 · Mini SOC Telemetry &amp; Alerts</a>
+<a class="sxside-link" href="#roadmap" onclick="sxSideClick(this)">29 · Enterprise Career Roadmap</a>
+</div>
 
-
-
-
-<a class="sxside-link" href="#lab01" onclick="sxSideClick(this)">🎯 Lab 01 — Follow the Packet</a><a class="sxside-link" href="#networking-quiz" onclick="sxSideClick(this)">07 · Practice Quiz</a><a class="sxside-link" href="#sw-deep-drill" onclick="sxSideClick(this)">F4 · Self-Check Drills</a><a class="sxside-link" href="#roadmap" onclick="sxSideClick(this)">🗺️ Roadmap</a></div>
 <div class="sxside-group">
-<div class="sxside-gt">7 · Security &amp; Operations</div>
+<div class="sxside-gt">🚀 Dedicated Deep Labs</div>
+<a class="sxside-link" href="ports-protocols-lab.html" style="color:var(--accent);font-weight:700">🔌 30-Phase Packet &amp; Wireshark Lab</a>
+<a class="sxside-link" href="networking-lab.html" style="color:var(--info);font-weight:700">🧮 IP Addressing &amp; VLSM Lab</a>
+</div>
 
-
-
-
-<a class="sxside-link" href="#ports-protocols" onclick="sxSideClick(this)">🔌 Ports &amp; Protocols Deep Dive</a><a class="sxside-link" href="#phase2" onclick="sxSideClick(this)">🧪 12 Protocol &amp; Perimeter Labs</a><a class="sxside-link" href="#security" onclick="sxSideClick(this)">🛡️ Security Arena (5 labs)</a><a class="sxside-link" href="#network-security-sim" onclick="sxSideClick(this)">🧯 Component Failure Sim</a><a class="sxside-link" href="#monitoring" onclick="sxSideClick(this)">📡 Mini SOC — Monitoring</a></div>
 </div>
 </aside>
 <section class="hero">
@@ -785,39 +795,40 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 </div>
 </section>
 <!-- SHADOWXLAB: duplicate lesson topics removed; existing primary lessons preserved. -->
+
 <main class="main"><div class="container">
 
-<!-- MASTER CURRICULUM STEPPER -->
+
 <div class="curriculum-stepper" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0 24px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.06);">
   <a href="#stage-1" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 1</span>
     <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Physical &amp; Data Link</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Binary, NIC, MAC, ARP, Switching</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">NIC, MAC, Frame, Break/Fix</span>
   </a>
   <a href="#stage-2" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 2</span>
     <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">IP &amp; Subnetting</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">IPv4, CIDR, FLSM, VLSM, Routing, IPv6</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">IPv4, Subnet Calc, Classes, IPv6</span>
   </a>
   <a href="#stage-3" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 3</span>
-    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Transport &amp; Ports</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">OSI/TCP-IP, Sockets, TCP vs UDP, Ports</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Switching &amp; Routing</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">CAM Table, ARP, OSPF/BGP, VLSM</span>
   </a>
   <a href="#stage-4" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 4</span>
-    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Packet Forensics</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Wireshark, Encap, TCP Streams</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Transport &amp; Ports</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">OSI/TCP-IP, Ports Directory, 12 Labs</span>
   </a>
   <a href="#stage-5" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 5</span>
-    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Security Arena</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Firewalls, Port Scans, SYN Floods</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Packet Forensics</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Wireshark, Topology, Packet Flow</span>
   </a>
   <a href="#stage-6" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 6</span>
-    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Operations &amp; Drills</span>
-    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Drills, Quizzes, Roadmap</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Security &amp; SOC</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Security Arena, Faults, Mini SOC</span>
   </a>
   <a href="ports-protocols-lab.html" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--accent-mid);background:var(--accent-dim);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
     <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 7</span>
@@ -825,7 +836,20 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
     <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Dedicated Wireshark &amp; Packet Suite</span>
   </a>
 </div>
-<div aria-label="Existing ShadowXLab network curriculum" class="sxl-network-curriculum-flow"><div id="stage-1" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 1 · PHYSICAL &amp; DATA LINK FOUNDATIONS (L1 &amp; L2)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+
+
+<div class="sxl-network-curriculum-flow">
+
+<!-- ========================================== -->
+<!-- STAGE 1: PHYSICAL & DATA LINK FOUNDATIONS -->
+<!-- ========================================== -->
+
+<div id="stage-1" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 1 · PHYSICAL &amp; DATA LINK FOUNDATIONS (L1 &amp; L2)</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
+</div>
+
 <div class="sdiv" id="foundations">
 <div class="line"></div><span class="label">Networking Foundations — Visual Engine</span><div class="line"></div>
 </div><section aria-label="Interactive networking foundations" class="fx-foundations">
@@ -928,7 +952,19 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 </div>
 </div>
 </div>
-</section><div class="sxmaster" id="networking-mastery">
+</section>
+
+<!-- ========================================== -->
+<!-- STAGE 2: NETWORK LAYER & IP ADDRESSING -->
+<!-- ========================================== -->
+
+<div id="stage-2" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 2 · NETWORK LAYER, IP ADDRESSING &amp; SUBNETTING (L3)</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
+</div>
+
+<div class="sxmaster" id="networking-mastery">
 <div class="sxm-panel" style="margin-bottom:12px">
 <div class="sxm-head"><h3>🗺️ Class 2 Learning Path</h3><span class="sxm-tag">FOLLOW IN ORDER</span></div>
 <div class="sxm-body">
@@ -1047,139 +1083,18 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <div class="sxm-q"><h4 id="sxmQ">Question</h4><div class="sxm-options" id="sxmOpts"></div></div>
 <div class="sxm-output"><div class="sxm-kicker">SCORE</div><div class="sxm-score" id="sxmScore">0 XP</div><div id="sxmQuizFeedback">Answer questions to build networking confidence.</div></div>
 </div>
-</div></div></div><div class="sdiv" id="models"><div class="line"></div><span class="label">Layer Models</span><div class="line"></div></div><div class="grid2">
-<div class="card" style="margin-bottom:0">
-<div class="card-h">
-<div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg fill="none" stroke="var(--purple)" stroke-width="2" viewbox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></div>
-<h2>Layer Model</h2>
+</div></div></div>
+
+<!-- ========================================== -->
+<!-- STAGE 3: SWITCHING, ROUTING & VLSM -->
+<!-- ========================================== -->
+
+<div id="stage-3" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 3 · SWITCHING, ROUTING &amp; VLSM ARCHITECTURE</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
 </div>
-<div class="card-b">
-<p class="card-sub">Click any layer below to see its job, PDU name, and example protocols. Layers also auto-highlight as a request travels through the topology above.</p>
-<div class="model-toggle">
-<button class="model-tbtn active" id="tbOsi" onclick="setModel('osi')">OSI MODEL</button>
-<button class="model-tbtn" id="tbTcpip" onclick="setModel('tcpip')">TCP/IP MODEL</button>
-</div>
-<div class="layer-stack" id="layerStack"></div>
-<div class="layer-detail" id="layerDetail"></div>
-<div class="model-note">Modern protocols don't always map to exactly one layer — treat these as "commonly associated with," not an absolute rule.</div>
-</div>
-</div>
-<!-- PACKET TIMELINE -->
-<div class="card" style="margin-bottom:0">
-<div class="card-h">
-<div class="icon" style="background:var(--warning-dim);border:1px solid var(--warning-mid)"><svg fill="none" stroke="var(--warning)" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
-<h2>Packet Timeline</h2>
-</div>
-<div class="card-b">
-<div class="log-list" id="logList"><div class="log-empty">No packet sent yet. Press "Send Request" on the canvas above.</div></div>
-</div>
-</div>
-</div>
-<div class="card" id="encap-wireshark" style="margin-bottom:20px">
-<div class="card-h">
-<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 9h18M9 21V9"></path></svg></div>
-<h2>Encapsulation / Decapsulation — Wireshark Simulator</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">TSHARK LIVE CAPTURE</span>
-</div>
-<div class="card-b">
-<p class="card-sub">Watch HTTP data get wrapped in headers layer by layer as it leaves the Client (<b>encapsulation</b>), then unwrapped hop by hop as the Server reads it (<b>decapsulation</b>) — while a Wireshark-style packet list and a live <code>tshark</code> capture log record the exact same frame, in real time.</p>
-<div class="model-toggle">
-<button class="model-tbtn active" id="wsTbOsi" onclick="wsSetModel('osi')">OSI MODEL</button>
-<button class="model-tbtn" id="wsTbTcpip" onclick="wsSetModel('tcpip')">TCP/IP MODEL</button>
-</div>
-<div class="ws-stage">
-<div class="ws-side">
-<div class="ws-side-label">💻 Client — Encapsulation ↓</div>
-<div class="ws-layers" id="wsEncapLayers"></div>
-</div>
-<div class="ws-wire">
-<div class="ws-wire-line"></div>
-<div class="ws-frame" id="wsFrameOnWire" style="display:none">HTTP</div>
-</div>
-<div class="ws-side">
-<div class="ws-side-label">🖥️ Server — Decapsulation ↑</div>
-<div class="ws-layers" id="wsDecapLayers"></div>
-</div>
-</div>
-<div class="lab-controls">
-<button class="ctl-btn primary" id="wsRunBtn" onclick="wsRun()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Capture Packet</button>
-<button class="ctl-btn" onclick="wsReset()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>Reset</button>
-<select class="speed-sel" id="wsSpeedSel" onchange="wsSetSpeed(this.value)"><option value="1.6">0.5×</option><option selected="" value="0.85">1×</option><option value="0.35">2×</option></select>
-</div>
-<div class="ws-capture-wrap">
-<div class="ws-capture-tabs">
-<button class="ws-tab active" id="wsTabGuiBtn" onclick="wsShowTab('gui')">🦈 Wireshark</button>
-<button class="ws-tab" id="wsTabCliBtn" onclick="wsShowTab('cli')"># tshark</button>
-</div>
-<div class="ws-tab-panel" id="wsGuiPanel">
-<div class="ws-packet-list">
-<div class="ws-pl-head"><span>No.</span><span>Time</span><span>Source</span><span>Destination</span><span>Proto</span><span>Len</span><span>Info</span></div>
-<div id="wsPacketList"><div class="ws-pl-empty">No frames captured yet — press "Capture Packet" above.</div></div>
-</div>
-<div class="ws-detail-pane" id="wsDetailPane">Select a captured frame to expand its encapsulated protocol layers, top (Frame) to bottom (Application data) — exactly how Wireshark's packet-details pane works.</div>
-</div>
-<div class="ws-tab-panel" id="wsCliPanel" style="display:none">
-<pre class="ws-cli-output" id="wsCliOutput">$ tshark -i eth0 -Y "http || tcp.port==80"
-Capturing on 'eth0'...</pre>
-</div>
-</div>
-</div>
-</div><div id="stage-4" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 4 · PACKET INSPECTION &amp; WIRESHARK FORENSICS</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
-<div class="sdiv" id="topology"><div class="line"></div><span class="label">Network Canvas</span><div class="line"></div></div><div class="card" style="margin-bottom:20px">
-<div class="card-h">
-<div class="icon" style="background:var(--accent-dim);border:1px solid var(--accent-mid)"><svg fill="none" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><path d="M6 11v2M10 11v2M14 11v2M18 11v2"></path></svg></div>
-<h2>Client → Switch → Router → Server</h2><span class="badge" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-mid)">LIVE TOPOLOGY</span>
-</div>
-<div class="card-b">
-<p class="card-sub">Click any device to inspect it. Press <b>Send Request</b> to watch an HTTP request travel hop by hop, with the OSI layer, protocol, and device updating live below.</p>
-<div class="topo-wrap">
-<div class="topo-row" id="topoRow">
-<div class="topo-node" data-dev="client" onclick="inspectDevice('client')"><div class="node-icon">💻</div><div class="node-label">Client</div><div class="node-sub">PC-01</div></div>
-<div class="topo-line" id="line1"></div>
-<div class="topo-node" data-dev="switch" onclick="inspectDevice('switch')"><div class="node-icon">🔀</div><div class="node-label">Switch</div><div class="node-sub">SW-1</div></div>
-<div class="topo-line" id="line2"></div>
-<div class="topo-node" data-dev="router" onclick="inspectDevice('router')"><div class="node-icon">📡</div><div class="node-label">Router</div><div class="node-sub">RTR-1</div></div>
-<div class="topo-line" id="line3"></div>
-<div class="topo-node" data-dev="server" onclick="inspectDevice('server')"><div class="node-icon">🖥️</div><div class="node-label">Server</div><div class="node-sub">SRV-1</div></div>
-<div class="pkt-marker" id="pktMarker" onclick="openPacketInspector()" title="Click to inspect this packet">📦</div>
-</div>
-</div>
-<div class="status-bar">
-<div class="status-cell"><div class="status-k">Current Device</div><div class="status-v" id="stDevice">—</div></div>
-<div class="status-cell"><div class="status-k">Protocol</div><div class="status-v accent" id="stProto">—</div></div>
-<div class="status-cell"><div class="status-k">OSI Layer</div><div class="status-v" id="stOsi">—</div></div>
-<div class="status-cell"><div class="status-k">TCP/IP Layer</div><div class="status-v" id="stTcpip">—</div></div>
-</div>
-<div class="lab-controls">
-<button class="ctl-btn primary" id="btnSend" onclick="runLab()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Send Request</button>
-<button class="ctl-btn" disabled="" id="btnPause" onclick="togglePause()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="16" width="4" x="6" y="4"></rect><rect height="16" width="4" x="14" y="4"></rect></svg>Pause</button>
-<button class="ctl-btn" disabled="" id="btnStep" onclick="stepOnce()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" x2="19" y1="5" y2="19"></line></svg>Step</button>
-<button class="ctl-btn" onclick="resetLab()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>Reset</button>
-<button class="ctl-btn" onclick="explainCurrent()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"></path><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>Explain</button>
-<select class="speed-sel" id="speedSel" onchange="setSpeed(this.value)"><option value="1.6">0.5×</option><option selected="" value="0.85">1×</option><option value="0.4">2×</option></select>
-</div>
-<div class="callout callout-info" id="explainBox" style="display:none"><strong id="explainTitle">Explain</strong><p id="explainBody"></p></div>
-</div>
-</div><div class="grid2" style="grid-template-columns:1fr 1fr">
-<div class="card" id="inspector" style="margin-bottom:0">
-<div class="card-h">
-<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg></div>
-<h2>Device Inspector</h2>
-</div>
-<div class="card-b" id="devPanel">
-<div class="dev-empty">Click any device on the canvas to inspect its configuration.</div>
-</div>
-</div>
-<div class="card" id="packet-inspector" style="margin-bottom:0">
-<div class="card-h">
-<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><line x1="3" x2="21" y1="9" y2="9"></line><line x1="3" x2="21" y1="15" y2="15"></line></svg></div>
-<h2>Packet Inspector</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">HTTP GET /index.html</span>
-</div>
-<div class="card-b" id="inspectorBody">
-<p class="card-sub">Click the 📦 on the canvas — or send a request — to see this same packet fully built. The layer matching the current step is highlighted.</p>
-<div class="pkt-stack" id="pktStack"></div>
-</div>
-</div>
-</div><div id="stage-2" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 2 · NETWORK LAYER, IP ADDRESSING &amp; SUBNETTING (L3)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+
 <div class="sdiv" id="switch-router-ip">
 <div class="line"></div><span class="label">Switch → Router → IP — Live Visual Explanation</span><div class="line"></div>
 </div><div id="switch-routing-master" style="margin-top:12px">
@@ -1403,7 +1318,187 @@ Capturing on 'eth0'...</pre>
 <button class="sxm-btn" onclick="sxqCheckDrill()" style="margin-top:9px">✅ Check Answers</button>
 <div class="sxm-output" id="sxqDrillFeedback" style="margin-top:9px">No attempt yet.</div>
 <div class="sxm-output" style="margin-top:9px"><div class="sxm-kicker">STREAK</div><div class="sxm-score" id="sxqDrillScore">0 correct</div></div>
-</div></div></div><div class="sdiv" id="lab01"><div class="line"></div><span class="label">Lab 01</span><div class="line"></div></div><div class="card">
+</div></div></div>
+
+<!-- ========================================== -->
+<!-- STAGE 4: TRANSPORT LAYER & PORTS -->
+<!-- ========================================== -->
+
+<div id="stage-4" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 4 · TRANSPORT LAYER, PORTS &amp; PROTOCOLS (L4 &amp; L7)</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
+</div>
+
+<div class="sdiv" id="models"><div class="line"></div><span class="label">Layer Models</span><div class="line"></div></div><div class="grid2">
+<div class="card" style="margin-bottom:0">
+<div class="card-h">
+<div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg fill="none" stroke="var(--purple)" stroke-width="2" viewbox="0 0 24 24"><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></div>
+<h2>Layer Model</h2>
+</div>
+<div class="card-b">
+<p class="card-sub">Click any layer below to see its job, PDU name, and example protocols. Layers also auto-highlight as a request travels through the topology above.</p>
+<div class="model-toggle">
+<button class="model-tbtn active" id="tbOsi" onclick="setModel('osi')">OSI MODEL</button>
+<button class="model-tbtn" id="tbTcpip" onclick="setModel('tcpip')">TCP/IP MODEL</button>
+</div>
+<div class="layer-stack" id="layerStack"></div>
+<div class="layer-detail" id="layerDetail"></div>
+<div class="model-note">Modern protocols don't always map to exactly one layer — treat these as "commonly associated with," not an absolute rule.</div>
+</div>
+</div>
+<!-- PACKET TIMELINE -->
+<div class="card" style="margin-bottom:0">
+<div class="card-h">
+<div class="icon" style="background:var(--warning-dim);border:1px solid var(--warning-mid)"><svg fill="none" stroke="var(--warning)" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+<h2>Packet Timeline</h2>
+</div>
+<div class="card-b">
+<div class="log-list" id="logList"><div class="log-empty">No packet sent yet. Press "Send Request" on the canvas above.</div></div>
+</div>
+</div>
+</div>
+<div class="card" id="encap-wireshark" style="margin-bottom:20px">
+<div class="card-h">
+<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 9h18M9 21V9"></path></svg></div>
+<h2>Encapsulation / Decapsulation — Wireshark Simulator</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">TSHARK LIVE CAPTURE</span>
+</div>
+<div class="card-b">
+<p class="card-sub">Watch HTTP data get wrapped in headers layer by layer as it leaves the Client (<b>encapsulation</b>), then unwrapped hop by hop as the Server reads it (<b>decapsulation</b>) — while a Wireshark-style packet list and a live <code>tshark</code> capture log record the exact same frame, in real time.</p>
+<div class="model-toggle">
+<button class="model-tbtn active" id="wsTbOsi" onclick="wsSetModel('osi')">OSI MODEL</button>
+<button class="model-tbtn" id="wsTbTcpip" onclick="wsSetModel('tcpip')">TCP/IP MODEL</button>
+</div>
+<div class="ws-stage">
+<div class="ws-side">
+<div class="ws-side-label">💻 Client — Encapsulation ↓</div>
+<div class="ws-layers" id="wsEncapLayers"></div>
+</div>
+<div class="ws-wire">
+<div class="ws-wire-line"></div>
+<div class="ws-frame" id="wsFrameOnWire" style="display:none">HTTP</div>
+</div>
+<div class="ws-side">
+<div class="ws-side-label">🖥️ Server — Decapsulation ↑</div>
+<div class="ws-layers" id="wsDecapLayers"></div>
+</div>
+</div>
+<div class="lab-controls">
+<button class="ctl-btn primary" id="wsRunBtn" onclick="wsRun()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Capture Packet</button>
+<button class="ctl-btn" onclick="wsReset()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>Reset</button>
+<select class="speed-sel" id="wsSpeedSel" onchange="wsSetSpeed(this.value)"><option value="1.6">0.5×</option><option selected="" value="0.85">1×</option><option value="0.35">2×</option></select>
+</div>
+<div class="ws-capture-wrap">
+<div class="ws-capture-tabs">
+<button class="ws-tab active" id="wsTabGuiBtn" onclick="wsShowTab('gui')">🦈 Wireshark</button>
+<button class="ws-tab" id="wsTabCliBtn" onclick="wsShowTab('cli')"># tshark</button>
+</div>
+<div class="ws-tab-panel" id="wsGuiPanel">
+<div class="ws-packet-list">
+<div class="ws-pl-head"><span>No.</span><span>Time</span><span>Source</span><span>Destination</span><span>Proto</span><span>Len</span><span>Info</span></div>
+<div id="wsPacketList"><div class="ws-pl-empty">No frames captured yet — press "Capture Packet" above.</div></div>
+</div>
+<div class="ws-detail-pane" id="wsDetailPane">Select a captured frame to expand its encapsulated protocol layers, top (Frame) to bottom (Application data) — exactly how Wireshark's packet-details pane works.</div>
+</div>
+<div class="ws-tab-panel" id="wsCliPanel" style="display:none">
+<pre class="ws-cli-output" id="wsCliOutput">$ tshark -i eth0 -Y "http || tcp.port==80"
+Capturing on 'eth0'...</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sdiv" id="ports-protocols"><div class="line"></div><span class="label">Ports &amp; Protocols Deep Dive</span><div class="line"></div></div><div class="card" id="ports-deep-dive" style="margin-bottom:20px">
+<div class="card-h">
+<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="6"></rect><path d="M6 12h.01M10 12h.01"></path></svg></div>
+<h2>Ports &amp; Protocols — Cybersecurity &amp; Infra Deep Dive</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">32 MUST-KNOW PORTS</span>
+</div>
+<div class="card-b">
+<p class="card-sub">Every port/protocol a SOC analyst, sysadmin, or network engineer is expected to recognize on sight — filter by role, or search by port number, name, or keyword. Click any entry to open its full deep dive: what it does, and why it matters for that role.</p>
+<div class="p2-tabs" id="ppFilterTabs"></div>
+<div class="pp-search-row"><input class="pp-search" id="ppSearch" oninput="ppRenderGrid()" placeholder="Search a port, protocol, or keyword… (e.g. 445, RDP, ransomware)" type="text"/></div>
+<div class="pp-grid" id="ppGrid"></div>
+<div class="pp-detail" id="ppDetail">Click any chip above to open its full deep dive.</div>
+</div>
+</div>
+<div class="sdiv" id="phase2"><div class="line"></div><span class="label">Phase 2 — Core Protocol Labs</span><div class="line"></div></div><div class="card">
+<div class="card-h">
+<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><circle cx="12" cy="12" r="2"></circle></svg></div>
+<h2>Twelve Protocol &amp; Perimeter Labs</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">DATA-DRIVEN</span>
+</div>
+<div class="card-b">
+<p class="card-sub">Each tab loads a self-contained scenario — its own topology, its own protocol messages, its own challenge — using the same simulation engine as Lab 01.</p>
+<div class="p2-tabs" id="p2Tabs"></div>
+<div id="p2Area"></div>
+</div>
+</div>
+
+<!-- ========================================== -->
+<!-- STAGE 5: PACKET FORENSICS & TOPOLOGY -->
+<!-- ========================================== -->
+
+<div id="stage-5" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 5 · PACKET FORENSICS, TOPOLOGY &amp; WIRESHARK</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
+</div>
+
+<div class="sdiv" id="topology"><div class="line"></div><span class="label">Network Canvas</span><div class="line"></div></div><div class="card" style="margin-bottom:20px">
+<div class="card-h">
+<div class="icon" style="background:var(--accent-dim);border:1px solid var(--accent-mid)"><svg fill="none" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><path d="M6 11v2M10 11v2M14 11v2M18 11v2"></path></svg></div>
+<h2>Client → Switch → Router → Server</h2><span class="badge" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-mid)">LIVE TOPOLOGY</span>
+</div>
+<div class="card-b">
+<p class="card-sub">Click any device to inspect it. Press <b>Send Request</b> to watch an HTTP request travel hop by hop, with the OSI layer, protocol, and device updating live below.</p>
+<div class="topo-wrap">
+<div class="topo-row" id="topoRow">
+<div class="topo-node" data-dev="client" onclick="inspectDevice('client')"><div class="node-icon">💻</div><div class="node-label">Client</div><div class="node-sub">PC-01</div></div>
+<div class="topo-line" id="line1"></div>
+<div class="topo-node" data-dev="switch" onclick="inspectDevice('switch')"><div class="node-icon">🔀</div><div class="node-label">Switch</div><div class="node-sub">SW-1</div></div>
+<div class="topo-line" id="line2"></div>
+<div class="topo-node" data-dev="router" onclick="inspectDevice('router')"><div class="node-icon">📡</div><div class="node-label">Router</div><div class="node-sub">RTR-1</div></div>
+<div class="topo-line" id="line3"></div>
+<div class="topo-node" data-dev="server" onclick="inspectDevice('server')"><div class="node-icon">🖥️</div><div class="node-label">Server</div><div class="node-sub">SRV-1</div></div>
+<div class="pkt-marker" id="pktMarker" onclick="openPacketInspector()" title="Click to inspect this packet">📦</div>
+</div>
+</div>
+<div class="status-bar">
+<div class="status-cell"><div class="status-k">Current Device</div><div class="status-v" id="stDevice">—</div></div>
+<div class="status-cell"><div class="status-k">Protocol</div><div class="status-v accent" id="stProto">—</div></div>
+<div class="status-cell"><div class="status-k">OSI Layer</div><div class="status-v" id="stOsi">—</div></div>
+<div class="status-cell"><div class="status-k">TCP/IP Layer</div><div class="status-v" id="stTcpip">—</div></div>
+</div>
+<div class="lab-controls">
+<button class="ctl-btn primary" id="btnSend" onclick="runLab()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>Send Request</button>
+<button class="ctl-btn" disabled="" id="btnPause" onclick="togglePause()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><rect height="16" width="4" x="6" y="4"></rect><rect height="16" width="4" x="14" y="4"></rect></svg>Pause</button>
+<button class="ctl-btn" disabled="" id="btnStep" onclick="stepOnce()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" x2="19" y1="5" y2="19"></line></svg>Step</button>
+<button class="ctl-btn" onclick="resetLab()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>Reset</button>
+<button class="ctl-btn" onclick="explainCurrent()"><svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 2-3 4"></path><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>Explain</button>
+<select class="speed-sel" id="speedSel" onchange="setSpeed(this.value)"><option value="1.6">0.5×</option><option selected="" value="0.85">1×</option><option value="0.4">2×</option></select>
+</div>
+<div class="callout callout-info" id="explainBox" style="display:none"><strong id="explainTitle">Explain</strong><p id="explainBody"></p></div>
+</div>
+</div><div class="grid2" style="grid-template-columns:1fr 1fr">
+<div class="card" id="inspector" style="margin-bottom:0">
+<div class="card-h">
+<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" x2="16.65" y1="21" y2="16.65"></line></svg></div>
+<h2>Device Inspector</h2>
+</div>
+<div class="card-b" id="devPanel">
+<div class="dev-empty">Click any device on the canvas to inspect its configuration.</div>
+</div>
+</div>
+<div class="card" id="packet-inspector" style="margin-bottom:0">
+<div class="card-h">
+<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><line x1="3" x2="21" y1="9" y2="9"></line><line x1="3" x2="21" y1="15" y2="15"></line></svg></div>
+<h2>Packet Inspector</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">HTTP GET /index.html</span>
+</div>
+<div class="card-b" id="inspectorBody">
+<p class="card-sub">Click the 📦 on the canvas — or send a request — to see this same packet fully built. The layer matching the current step is highlighted.</p>
+<div class="pkt-stack" id="pktStack"></div>
+</div>
+</div>
+</div>
+<div class="sdiv" id="lab01"><div class="line"></div><span class="label">Lab 01</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--green-dim);border:1px solid var(--green-mid)"><svg fill="none" stroke="var(--green)" stroke-width="2" viewbox="0 0 24 24"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
 <h2>Lab 01 — Follow the Packet</h2><span class="badge" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-mid)">BEGINNER</span>
@@ -1421,32 +1516,21 @@ Capturing on 'eth0'...</pre>
 <div class="chal-fb" id="chalFb"></div>
 </div>
 </div>
-</div><div class="sdiv" id="internet-visual">
+</div>
+<div class="sdiv" id="internet-visual">
 <div class="line"></div><span class="label">The Internet — From Your NIC to a Global Network</span><div class="line"></div>
-</div><div id="stage-3" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 3 · TRANSPORT LAYER, PORTS &amp; PROTOCOLS (L4 &amp; L7)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
-<div class="sdiv" id="ports-protocols"><div class="line"></div><span class="label">Ports &amp; Protocols Deep Dive</span><div class="line"></div></div><div class="card" id="ports-deep-dive" style="margin-bottom:20px">
-<div class="card-h">
-<div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="6"></rect><path d="M6 12h.01M10 12h.01"></path></svg></div>
-<h2>Ports &amp; Protocols — Cybersecurity &amp; Infra Deep Dive</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">32 MUST-KNOW PORTS</span>
 </div>
-<div class="card-b">
-<p class="card-sub">Every port/protocol a SOC analyst, sysadmin, or network engineer is expected to recognize on sight — filter by role, or search by port number, name, or keyword. Click any entry to open its full deep dive: what it does, and why it matters for that role.</p>
-<div class="p2-tabs" id="ppFilterTabs"></div>
-<div class="pp-search-row"><input class="pp-search" id="ppSearch" oninput="ppRenderGrid()" placeholder="Search a port, protocol, or keyword… (e.g. 445, RDP, ransomware)" type="text"/></div>
-<div class="pp-grid" id="ppGrid"></div>
-<div class="pp-detail" id="ppDetail">Click any chip above to open its full deep dive.</div>
+
+<!-- ========================================== -->
+<!-- STAGE 6: PERIMETER SECURITY & SOC -->
+<!-- ========================================== -->
+
+<div id="stage-6" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;">
+  <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div>
+  <span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 6 · PERIMETER DEFENSE, INCIDENT ARENA &amp; ROADMAP</span>
+  <div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div>
 </div>
-</div><div class="sdiv" id="phase2"><div class="line"></div><span class="label">Phase 2 — Core Protocol Labs</span><div class="line"></div></div><div class="card">
-<div class="card-h">
-<div class="icon" style="background:var(--info-dim);border:1px solid var(--info-mid)"><svg fill="none" stroke="var(--info)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><circle cx="12" cy="12" r="2"></circle></svg></div>
-<h2>Twelve Protocol &amp; Perimeter Labs</h2><span class="badge" style="background:var(--info-dim);color:var(--info);border:1px solid var(--info-mid)">DATA-DRIVEN</span>
-</div>
-<div class="card-b">
-<p class="card-sub">Each tab loads a self-contained scenario — its own topology, its own protocol messages, its own challenge — using the same simulation engine as Lab 01.</p>
-<div class="p2-tabs" id="p2Tabs"></div>
-<div id="p2Area"></div>
-</div>
-</div><div id="stage-5" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 5 · PERIMETER DEFENSE &amp; SECURITY ARENA</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+
 <div class="sdiv" id="security"><div class="line"></div><span class="label">Phase 4 — Security Arena</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
@@ -1457,9 +1541,10 @@ Capturing on 'eth0'...</pre>
 <div class="p2-tabs" id="secTabs"></div>
 <div id="secArea"></div>
 </div>
-</div><div class="sdiv" id="network-security-sim">
+</div>
+<div class="sdiv" id="network-security-sim">
 <div class="line"></div><span class="label">Failure Analysis + Network Security Simulation</span><div class="line"></div>
-</div><div id="stage-6" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 6 · OPERATIONS, MONITORING &amp; ROADMAP</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+</div>
 <div class="sdiv" id="monitoring"><div class="line"></div><span class="label">Network Monitoring</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg fill="none" stroke="var(--purple)" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></div>
@@ -1519,7 +1604,8 @@ Capturing on 'eth0'...</pre>
 <button class="ctl-btn" onclick="jumpToLab('https')">🔒 HTTPS Lab</button>
 </div>
 </div>
-</div><div class="sdiv" id="roadmap"><div class="line"></div><span class="label">Build Roadmap</span><div class="line"></div></div><div class="card">
+</div>
+<div class="sdiv" id="roadmap"><div class="line"></div><span class="label">Build Roadmap</span><div class="line"></div></div><div class="card">
 <div class="card-h"><h2>What's Next</h2></div>
 <div class="card-b">
 <div class="phase-grid">
@@ -1901,7 +1987,11 @@ Capturing on 'eth0'...</pre>
 
 
 </main>
-<footer class="footer"><div class="container">ShadowXLab Network Lab — Phase 1 Foundation · All traffic, devices, and events on this page are simulated.</div></footer>
+<footer class="footer"><div class="container">ShadowXLab Network Lab — Phase 1 Foundation · All traffic, devices, and events on this page are simulated.</div>
+
+</div></div></main>
+<footer class="footer"><div class="container">ShadowXLab Cyber-OS Network Platform · Safe Interactive Simulation Mode.</div></footer>
+
 <script>
 /* ══════════════ THEME ══════════════ */
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('shadowxlab-theme',t)}catch(e){}}
