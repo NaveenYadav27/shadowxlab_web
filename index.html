@@ -700,17 +700,13 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 <span aria-label="ShadowXLab" class="sx-logo"><span class="sx-logo-mark">SX</span><span class="sx-logo-word">Shadow<span>XLab</span></span></span>
 <span class="nav-tag">Network Lab</span>
 <div class="nav-links">
-<a class="nav-link" href="#foundations">Foundations</a>
-<a class="nav-link" href="#models">OSI / TCP-IP</a>
-<a class="nav-link" href="#topology">Topology</a>
-<a class="nav-link" href="#packet-inspector">Packet Inspector</a>
-<a class="nav-link" href="#lab01">Lab 01</a>
-<a class="nav-link" href="#ports-protocols">Ports &amp; Protocols</a>
-<a class="nav-link" href="#phase2">Protocol Labs</a>
-<a class="nav-link" href="#security">Security Arena</a>
-<a class="nav-link" href="#monitoring">Mini SOC</a>
-<a class="nav-link" href="#roadmap">Roadmap</a>
-<a class="nav-link" href="ports-protocols-lab.html" style="color:var(--accent);font-weight:700">🔌 Ports &amp; Wireshark Lab</a>
+<a class="nav-link" href="#stage-1">1. L1/L2 Foundations</a>
+<a class="nav-link" href="#stage-2">2. L3 IP &amp; Subnetting</a>
+<a class="nav-link" href="#stage-3">3. L4 Transport &amp; Ports</a>
+<a class="nav-link" href="#stage-4">4. Packet Forensics</a>
+<a class="nav-link" href="#stage-5">5. Security Arena</a>
+<a class="nav-link" href="#stage-6">6. Operations &amp; Drills</a>
+<a class="nav-link" href="ports-protocols-lab.html" style="color:var(--accent);font-weight:700">🔌 30-Phase Packet Lab</a>
 <a class="nav-link" href="networking-lab.html" style="color:var(--info);font-weight:700">🧮 IP Addressing Lab</a>
 </div>
 <button aria-label="Toggle dark mode" class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode">
@@ -773,11 +769,6 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 
 
 <a class="sxside-link" href="#ports-protocols" onclick="sxSideClick(this)">🔌 Ports &amp; Protocols Deep Dive</a><a class="sxside-link" href="#phase2" onclick="sxSideClick(this)">🧪 12 Protocol &amp; Perimeter Labs</a><a class="sxside-link" href="#security" onclick="sxSideClick(this)">🛡️ Security Arena (5 labs)</a><a class="sxside-link" href="#network-security-sim" onclick="sxSideClick(this)">🧯 Component Failure Sim</a><a class="sxside-link" href="#monitoring" onclick="sxSideClick(this)">📡 Mini SOC — Monitoring</a></div>
-<div class="sxside-group">
-<div class="sxside-gt">🚀 Cyber-OS Dedicated Labs</div>
-<a class="sxside-link" href="ports-protocols-lab.html" style="color:var(--accent);font-weight:700">🔌 30-Phase Packet &amp; Wireshark Lab</a>
-<a class="sxside-link" href="networking-lab.html" style="color:var(--info);font-weight:700">🧮 IP &amp; Network Identification Lab</a>
-</div>
 </div>
 </aside>
 <section class="hero">
@@ -794,7 +785,48 @@ html[data-theme="light"] .ws-cli-output{background:#111418}
 </div>
 </section>
 <!-- SHADOWXLAB: duplicate lesson topics removed; existing primary lessons preserved. -->
-<main class="main"><div class="container"><div aria-label="Existing ShadowXLab network curriculum" class="sxl-network-curriculum-flow"><div class="sdiv" id="foundations">
+<main class="main"><div class="container">
+
+<!-- MASTER CURRICULUM STEPPER -->
+<div class="curriculum-stepper" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0 24px;background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 4px 20px rgba(0,0,0,0.06);">
+  <a href="#stage-1" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 1</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Physical &amp; Data Link</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Binary, NIC, MAC, ARP, Switching</span>
+  </a>
+  <a href="#stage-2" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 2</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">IP &amp; Subnetting</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">IPv4, CIDR, FLSM, VLSM, Routing, IPv6</span>
+  </a>
+  <a href="#stage-3" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 3</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Transport &amp; Ports</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">OSI/TCP-IP, Sockets, TCP vs UDP, Ports</span>
+  </a>
+  <a href="#stage-4" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 4</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Packet Forensics</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Wireshark, Encap, TCP Streams</span>
+  </a>
+  <a href="#stage-5" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 5</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Security Arena</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Firewalls, Port Scans, SYN Floods</span>
+  </a>
+  <a href="#stage-6" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--bg-deep-alt);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 6</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">Operations &amp; Drills</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Drills, Quizzes, Roadmap</span>
+  </a>
+  <a href="ports-protocols-lab.html" class="step-chip" style="padding:10px;border-radius:9px;border:1px solid var(--accent-mid);background:var(--accent-dim);text-decoration:none;display:flex;flex-direction:column;gap:4px;transition:all .2s;">
+    <span style="font:bold 10px var(--mono);color:var(--accent);letter-spacing:.08em;text-transform:uppercase;">STAGE 7</span>
+    <span style="font-size:11.5px;font-weight:700;color:var(--text);line-height:1.3;">🔌 30-Phase Lab</span>
+    <span style="font-size:9.5px;color:var(--text-dim);line-height:1.3;">Dedicated Wireshark &amp; Packet Suite</span>
+  </a>
+</div>
+<div aria-label="Existing ShadowXLab network curriculum" class="sxl-network-curriculum-flow"><div id="stage-1" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 1 · PHYSICAL &amp; DATA LINK FOUNDATIONS (L1 &amp; L2)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="foundations">
 <div class="line"></div><span class="label">Networking Foundations — Visual Engine</span><div class="line"></div>
 </div><section aria-label="Interactive networking foundations" class="fx-foundations">
 <div class="fx-hero-grid">
@@ -1091,7 +1123,8 @@ Capturing on 'eth0'...</pre>
 </div>
 </div>
 </div>
-</div><div class="sdiv" id="topology"><div class="line"></div><span class="label">Network Canvas</span><div class="line"></div></div><div class="card" style="margin-bottom:20px">
+</div><div id="stage-4" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 4 · PACKET INSPECTION &amp; WIRESHARK FORENSICS</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="topology"><div class="line"></div><span class="label">Network Canvas</span><div class="line"></div></div><div class="card" style="margin-bottom:20px">
 <div class="card-h">
 <div class="icon" style="background:var(--accent-dim);border:1px solid var(--accent-mid)"><svg fill="none" stroke="var(--accent)" stroke-width="2" viewbox="0 0 24 24"><rect height="10" rx="2" width="20" x="2" y="7"></rect><path d="M6 11v2M10 11v2M14 11v2M18 11v2"></path></svg></div>
 <h2>Client → Switch → Router → Server</h2><span class="badge" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-mid)">LIVE TOPOLOGY</span>
@@ -1146,7 +1179,8 @@ Capturing on 'eth0'...</pre>
 <div class="pkt-stack" id="pktStack"></div>
 </div>
 </div>
-</div><div class="sdiv" id="switch-router-ip">
+</div><div id="stage-2" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 2 · NETWORK LAYER, IP ADDRESSING &amp; SUBNETTING (L3)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="switch-router-ip">
 <div class="line"></div><span class="label">Switch → Router → IP — Live Visual Explanation</span><div class="line"></div>
 </div><div id="switch-routing-master" style="margin-top:12px">
 <div class="sxm-panel" style="margin-bottom:12px">
@@ -1389,7 +1423,8 @@ Capturing on 'eth0'...</pre>
 </div>
 </div><div class="sdiv" id="internet-visual">
 <div class="line"></div><span class="label">The Internet — From Your NIC to a Global Network</span><div class="line"></div>
-</div><div class="sdiv" id="ports-protocols"><div class="line"></div><span class="label">Ports &amp; Protocols Deep Dive</span><div class="line"></div></div><div class="card" id="ports-deep-dive" style="margin-bottom:20px">
+</div><div id="stage-3" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 3 · TRANSPORT LAYER, PORTS &amp; PROTOCOLS (L4 &amp; L7)</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="ports-protocols"><div class="line"></div><span class="label">Ports &amp; Protocols Deep Dive</span><div class="line"></div></div><div class="card" id="ports-deep-dive" style="margin-bottom:20px">
 <div class="card-h">
 <div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="6"></rect><path d="M6 12h.01M10 12h.01"></path></svg></div>
 <h2>Ports &amp; Protocols — Cybersecurity &amp; Infra Deep Dive</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">32 MUST-KNOW PORTS</span>
@@ -1411,7 +1446,8 @@ Capturing on 'eth0'...</pre>
 <div class="p2-tabs" id="p2Tabs"></div>
 <div id="p2Area"></div>
 </div>
-</div><div class="sdiv" id="security"><div class="line"></div><span class="label">Phase 4 — Security Arena</span><div class="line"></div></div><div class="card">
+</div><div id="stage-5" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 5 · PERIMETER DEFENSE &amp; SECURITY ARENA</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="security"><div class="line"></div><span class="label">Phase 4 — Security Arena</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--danger-dim);border:1px solid var(--danger-mid)"><svg fill="none" stroke="var(--danger)" stroke-width="2" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
 <h2>Security Arena — Five Investigation Labs</h2><span class="badge" style="background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger-mid)">SIMULATED EVENTS ONLY</span>
@@ -1423,7 +1459,8 @@ Capturing on 'eth0'...</pre>
 </div>
 </div><div class="sdiv" id="network-security-sim">
 <div class="line"></div><span class="label">Failure Analysis + Network Security Simulation</span><div class="line"></div>
-</div><div class="sdiv" id="monitoring"><div class="line"></div><span class="label">Network Monitoring</span><div class="line"></div></div><div class="card">
+</div><div id="stage-6" style="display:flex;align-items:center;gap:16px;padding:36px 0 16px;scroll-margin-top:70px;"><div style="flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)"></div><span style="display:inline-flex;align-items:center;gap:8px;font:bold 12px var(--mono);color:var(--accent);background:var(--accent-dim);border:1px solid var(--accent-mid);padding:7px 18px;border-radius:100px;letter-spacing:.08em;text-transform:uppercase;">STAGE 6 · OPERATIONS, MONITORING &amp; ROADMAP</span><div style="flex:1;height:2px;background:linear-gradient(270deg,var(--border),transparent)"></div></div>
+<div class="sdiv" id="monitoring"><div class="line"></div><span class="label">Network Monitoring</span><div class="line"></div></div><div class="card">
 <div class="card-h">
 <div class="icon" style="background:var(--purple-dim);border:1px solid var(--purple-mid)"><svg fill="none" stroke="var(--purple)" stroke-width="2" viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></div>
 <h2>Mini SOC — Monitoring &amp; Alerts</h2><span class="badge" style="background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-mid)">SIMULATED</span>
