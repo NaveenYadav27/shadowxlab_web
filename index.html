@@ -1998,14 +1998,17 @@ function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try
 function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme');applyTheme(cur==='dark'?'light':'dark')}
 
 /* ══════════════ DATA MODEL ══════════════ */
-const DEVICES={
+window.DEVICES = {
+
   client:{name:'Client (PC-01)',type:'End Device',icon:'💻',ip:'192.168.1.10',mac:'AA:BB:CC:00:00:01',role:'Originates the HTTP request. Builds the packet from the application layer down to bits before it ever reaches the wire.',fields:[['IP Address','192.168.1.10'],['MAC Address','AA:BB:CC:00:00:01'],['Default Gateway','192.168.1.1'],['DNS Server','192.168.1.53']]},
   switch:{name:'Switch (SW-1)',type:'Layer 2 Switch',icon:'🔀',role:'Forwards frames within the LAN using MAC addresses only — it never looks at IP addresses.',fields:[['Device Type','Layer 2 Switch'],['Ports','8 (1 used)'],['VLAN','1 (default)'],['Uplink','Router — Gi0/1']],table:{title:'MAC Address Table',cols:['Port','MAC Address'],rows:[['Fa0/1','AA:BB:CC:00:00:01'],['Fa0/2','AA:BB:CC:00:00:03'],['Gi0/1','AA:BB:CC:00:00:0A']]}},
   router:{name:'Router (RTR-1)',type:'Layer 3 Router',icon:'📡',role:'Forwards packets between networks using IP addresses — the boundary between the client\'s LAN and the server\'s network.',fields:[['IP (LAN)','192.168.1.1'],['IP (WAN)','10.0.0.1'],['MAC Address','AA:BB:CC:00:00:0A'],['Routing Protocol','Static']],table:{title:'Routing Table',cols:['Destination','Next Hop / Interface'],rows:[['192.168.1.0/24','G0/0 (connected)'],['192.168.2.0/24','G0/1 (connected)'],['0.0.0.0/0','10.0.0.254']]}},
   server:{name:'Web Server (SRV-1)',type:'End Device',icon:'🖥️',ip:'192.168.2.10',mac:'AA:BB:CC:00:00:02',role:'Receives the fully de-encapsulated HTTP request and returns the requested page.',fields:[['IP Address','192.168.2.10'],['MAC Address','AA:BB:CC:00:00:02'],['Hostname','web01.local'],['Status','Listening']],table:{title:'Open Simulated Ports',cols:['Port','Service'],rows:[['22/tcp','SSH — open'],['80/tcp','HTTP — open'],['443/tcp','HTTPS — open']]}}
 };
 
-const OSI_LAYERS=[
+window.OSI_LAYERS = [
+
+
   {n:7,name:'Application',ex:'HTTP',pdu:'Data',protos:['HTTP','FTP','DNS','SMTP'],desc:'Where user-facing protocols operate — the interface between network services and the actual application (browser, email client, etc). This is the only layer end users ever consciously interact with.'},
   {n:6,name:'Presentation',ex:'—',pdu:'Data',protos:['SSL/TLS','JPEG','ASCII/Unicode'],desc:'Formats, encrypts, and compresses data so the Application layer can understand it — translation and encoding, not communication itself. Modern TLS often gets discussed here even though it also touches other layers.'},
   {n:5,name:'Session',ex:'—',pdu:'Data',protos:['NetBIOS','RPC','PPTP'],desc:'Opens, manages, and closes the conversation (session) between two devices — keeping multiple requests tied to the same ongoing exchange, and handling reconnects if it drops.'},
@@ -2014,7 +2017,8 @@ const OSI_LAYERS=[
   {n:2,name:'Data Link',ex:'Ethernet',pdu:'Frame',protos:['Ethernet','ARP','Wi-Fi (802.11)'],desc:'Adds physical (MAC) addressing for the very next hop only, and handles error detection on the local link — this is the layer switches operate at.'},
   {n:1,name:'Physical',ex:'Bits',pdu:'Bits',protos:['Cabling','Radio','Voltage / Light'],desc:'The actual electrical, optical, or radio signal that carries raw 1s and 0s across the physical medium — no addressing, no structure, just the wire or airwaves.'}
 ];
-const TCPIP_LAYERS=[
+window.TCPIP_LAYERS = [
+
   {n:4,name:'Application',ex:'HTTP',pdu:'Data',protos:['HTTP','FTP','DNS','SMTP'],desc:'Combines OSI\'s Application, Presentation, and Session layers into one — anything the end-user\'s software directly deals with, from formatting to session handling.'},
   {n:3,name:'Transport',ex:'TCP',pdu:'Segment',protos:['TCP','UDP'],desc:'Same job as OSI\'s Transport layer — ports, segmentation, and (for TCP) reliable, ordered delivery between two end hosts.'},
   {n:2,name:'Internet',ex:'IP',pdu:'Packet',protos:['IP','ICMP','ARP'],desc:'Equivalent to OSI\'s Network layer — logical (IP) addressing and routing packets between networks.'},
@@ -2023,14 +2027,16 @@ const TCPIP_LAYERS=[
 // maps a lab step's osi number -> which tcpip layer should highlight
 const OSI_TO_TCPIP={7:4,6:4,5:4,4:3,3:2,2:1,1:1};
 
-const PACKET={
+window.PACKET = {
+
   ethernet:{srcMac:'AA:BB:CC:00:00:01',dstMac:'AA:BB:CC:00:00:0A',type:'IPv4'},
   ip:{srcIp:'192.168.1.10',dstIp:'192.168.2.10',ttl:'64',protocol:'TCP'},
   tcp:{srcPort:'51322',dstPort:'80',flags:'SYN, ACK, PSH'},
   http:{method:'GET',uri:'/index.html',host:'web01.local'}
 };
 
-const STEPS=[
+window.STEPS = [
+
   {dev:'client',pos:0,proto:'HTTP',osi:7,title:'Client builds the HTTP request',log:'Client creates an HTTP GET request for /index.html',explain:'The browser builds the actual request — this is Application-layer data. Nothing has been wrapped in any headers yet.'},
   {dev:'client',pos:0,proto:'TCP',osi:4,title:'Data is wrapped in a TCP segment',log:'TCP header added — becomes a segment (src port 51322 → dst port 80)',explain:'TCP adds source/destination port numbers and sets up reliable delivery. The application data is now called a segment.'},
   {dev:'client',pos:0,proto:'IP',osi:3,title:'Segment is wrapped in an IP packet',log:'IP header added — becomes a packet (192.168.1.10 → 192.168.2.10)',explain:'IP adds the source and destination IP addresses. The segment is now called a packet — this is what a router will read.'},
@@ -2080,7 +2086,7 @@ function setModel(m){
   renderLayers();
 }
 function renderLayers(){
-  const layers=currentModel==='osi'?OSI_LAYERS:TCPIP_LAYERS;
+  const layers=currentModel==='osi'?window.OSI_LAYERS:window.TCPIP_LAYERS;
   const activeN=currentStepIdx>=0?(currentModel==='osi'?STEPS[currentStepIdx].osi:OSI_TO_TCPIP[STEPS[currentStepIdx].osi]):null;
   document.getElementById('layerStack').innerHTML=layers.map(l=>
     `<div class="layer-row ${l.n===activeN?'active':''} ${l.n===selectedLayerN?'sel':''}" onclick="selectLayer(${l.n})"><span class="layer-n">L${l.n}</span><span class="layer-name">${l.name}</span><span class="layer-ex">${l.ex}</span><span class="layer-caret">▶</span></div>`
@@ -2095,7 +2101,7 @@ function renderLayerDetail(){
   const box=document.getElementById('layerDetail');
   if(!box)return;
   if(selectedLayerN===null){box.classList.remove('show');box.innerHTML='';return;}
-  const layers=currentModel==='osi'?OSI_LAYERS:TCPIP_LAYERS;
+  const layers=currentModel==='osi'?window.OSI_LAYERS:window.TCPIP_LAYERS;
   const l=layers.find(x=>x.n===selectedLayerN);
   if(!l){box.classList.remove('show');return;}
   box.classList.add('show');
@@ -2172,8 +2178,8 @@ function advanceStep(){
   document.querySelectorAll('.topo-line').forEach((l,i)=>l.classList.toggle('flowed',i<s.pos));
   document.getElementById('stDevice').textContent=DEVICES[s.dev].name;
   document.getElementById('stProto').textContent=s.proto;
-  document.getElementById('stOsi').textContent='L'+s.osi+' — '+OSI_LAYERS.find(o=>o.n===s.osi).name;
-  document.getElementById('stTcpip').textContent='L'+OSI_TO_TCPIP[s.osi]+' — '+TCPIP_LAYERS.find(t=>t.n===OSI_TO_TCPIP[s.osi]).name;
+  document.getElementById('stOsi').textContent='L'+s.osi+' — '+window.OSI_LAYERS.find(o=>o.n===s.osi).name;
+  document.getElementById('stTcpip').textContent='L'+OSI_TO_TCPIP[s.osi]+' — '+window.TCPIP_LAYERS.find(t=>t.n===OSI_TO_TCPIP[s.osi]).name;
   const t=(currentStepIdx*0.35).toFixed(3).padStart(6,'0');
   const log=document.getElementById('logList');
   const item=document.createElement('div');
@@ -3333,13 +3339,15 @@ function renderBits(){
  const el=document.getElementById('sxmBits');if(!el)return;
  el.innerHTML=bits.map((b,i)=>`<div class="sxm-bit"><b>0</b><small>${b}=2^${7-i}</small></div>`).join('');
 }
-window.sxmConvert=function(){
+function sxmConvert(){
+window.sxmConvert=sxmConvert;
  const n=Math.max(0,Math.min(255,parseInt(document.getElementById('sxmDecimal').value)||0));
  const bin=n.toString(2).padStart(8,'0'),oct=n.toString(8),hex=n.toString(16).toUpperCase();
  document.getElementById('sxmConvertOut').innerHTML=`<b>${n}</b>₁₀ = <b>${bin}</b>₂ = <b>${oct}</b>₈ = <b>${hex}</b>₁₆`;
  document.querySelectorAll('#sxmBits .sxm-bit b').forEach((x,i)=>x.textContent=bin[i]);
 };
-window.sxmBinaryExample=function(n){
+function sxmBinaryExample(n){
+window.sxmBinaryExample=sxmBinaryExample;
  document.getElementById('sxmDecimal').value=n;sxmConvert();
  const bin=n.toString(2).padStart(8,'0');
  const parts=bits.filter((b,i)=>bin[i]==='1');
@@ -3348,7 +3356,8 @@ window.sxmBinaryExample=function(n){
 function ipNums(s){const a=s.trim().split('.').map(Number);return a.length===4&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=255)?a:null}
 function toNum(a){return (((a[0]*256+a[1])*256+a[2])*256+a[3])>>>0}
 function fromNum(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.')}
-window.sxmCalcSubnet=function(){
+function sxmCalcSubnet(){
+window.sxmCalcSubnet=sxmCalcSubnet;
  const ip=ipNums(document.getElementById('sxmIp').value)||[192,168,10,25];
  let rawPrefix=parseInt(document.getElementById('sxmPrefix').value);
  if(Number.isNaN(rawPrefix)) rawPrefix=24;
@@ -3402,7 +3411,8 @@ window.sxmCalcSubnet=function(){
  document.getElementById('sxmSubnetFlow').innerHTML=`<b>Calculation flow:</b> /${p} → ${networkBitsText} + ${hostBitsText} → 2<sup>${hostBits}</sup> = ${total.toLocaleString()} → ${maskText} → block size ${blockSize} → ${fromNum(network)} → ${fromNum(broadcast)} → ${p<=30?fromNum(first)+' – '+fromNum(last):'special host rules'}.`;
  document.getElementById('sxmSubnetExplain').innerHTML=`<b>Calculation:</b> /${p} uses ${p} network bits and ${hostBits} host bits. 2<sup>${hostBits}</sup> = ${total.toLocaleString()} total addresses. ${p<=30?'Traditional IPv4 usable hosts = total − network − broadcast = '+usable.toLocaleString()+'.':'For /31 and /32, special point-to-point or host-address rules apply.'}`;
 };
-window.sxmPreset=function(ip,p){document.getElementById('sxmIp').value=ip;document.getElementById('sxmPrefix').value=p;sxmCalcSubnet();document.getElementById('sxmPracticeOut').innerHTML=`<b>Scenario loaded:</b> ${ip}/${p}. Work out the network, broadcast, first valid host and last valid host before checking the calculator.`;
+function sxmPreset(ip,p){
+window.sxmPreset=sxmPreset;document.getElementById('sxmIp').value=ip;document.getElementById('sxmPrefix').value=p;sxmCalcSubnet();document.getElementById('sxmPracticeOut').innerHTML=`<b>Scenario loaded:</b> ${ip}/${p}. Work out the network, broadcast, first valid host and last valid host before checking the calculator.`;
 };
 const qs=[
  ['A /26 network has how many total IPv4 addresses?',['32','64','128','256'],1],
@@ -3420,7 +3430,8 @@ function renderQuiz(){
  title.textContent=`${qi+1}/${qs.length} — ${q[0]}`;
  document.getElementById('sxmOpts').innerHTML=q[1].map((x,i)=>`<button onclick="sxmQuiz(${i})">${x}</button>`).join('');
 }
-window.sxmQuiz=function(i){
+function sxmQuiz(i){
+window.sxmQuiz=sxmQuiz;
  const q=qs[qi],f=document.getElementById('sxmQuizFeedback');
  if(i===q[2]){score+=100;f.innerHTML='<span style="color:var(--green)">Correct! +100 XP</span>'}else f.innerHTML=`<span style="color:var(--danger)">Not quite.</span> Correct answer: <b>${q[1][q[2]]}</b>`;
  document.getElementById('sxmScore').textContent=score+' XP';qi=(qi+1)%qs.length;setTimeout(renderQuiz,650);
@@ -3441,7 +3452,8 @@ const sxrFrames=[
  {port:'Fa0/1',mac:'AA:BB:CC:00:00:01',text:'<b>Filter + Age:</b> if two devices on the same port/segment talk to each other, the switch filters (does not forward) traffic that doesn\'t need to leave that segment. Table entries that stay silent for ~300 seconds are aged out to keep the table current.'}
 ];
 let sxrMacRows=[];
-window.sxrSwitchStep=function(n){
+function sxrSwitchStep(n){
+window.sxrSwitchStep=sxrSwitchStep;
  const f=sxrFrames[n-1];
  document.getElementById('sxrSwitchExplain').innerHTML=f.text;
  if(!sxrMacRows.find(r=>r.mac===f.mac))sxrMacRows.push({port:f.port,mac:f.mac});
@@ -3605,7 +3617,8 @@ function numToIp(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.
 function maskFromCidr(p){return p<=0?0:(0xFFFFFFFF<<(32-p))>>>0;}
 
 /* --- F1. Bitwise AND visualizer --- */
-window.sxqRenderAnd=function(){
+function sxqRenderAnd(){
+window.sxqRenderAnd=sxqRenderAnd;
  const ipEl=document.getElementById('sxqAndIp'),cidrEl=document.getElementById('sxqAndCidr');
  if(!ipEl)return;
  const ip=ipParse(ipEl.value)||[192,168,1,140];
@@ -3632,7 +3645,8 @@ window.sxqRenderAnd=function(){
 };
 
 /* --- F2. Equal-split planner + locator --- */
-window.sxqRenderSplit=function(){
+function sxqRenderSplit(){
+window.sxqRenderSplit=sxqRenderSplit;
  const netEl=document.getElementById('sxqSplitNet');if(!netEl)return;
  const base=ipParse(netEl.value)||[192,168,1,0];
  const baseCidr=Math.max(0,Math.min(32,parseInt(document.getElementById('sxqSplitCidr').value)||24));
@@ -3667,7 +3681,8 @@ window.sxqRenderSplit=function(){
 };
 
 /* --- F3. Wildcard mask + cheat sheet --- */
-window.sxqRenderWc=function(){
+function sxqRenderWc(){
+window.sxqRenderWc=sxqRenderWc;
  const p=Math.max(0,Math.min(32,parseInt(document.getElementById('sxqWcCidr').value)||24));
  const mask=maskFromCidr(p);
  const wild=(~mask)>>>0;
@@ -3695,7 +3710,8 @@ window.sxqToggleCheatSheet=function(){
 
 /* --- F4. Self-check drill generator --- */
 let sxqCurrentDrill=null,sxqStreak=0;
-window.sxqNewDrill=function(){
+function sxqNewDrill(){
+window.sxqNewDrill=sxqNewDrill;
  const cidrs=[24,25,26,27,28,29,30];
  const p=cidrs[Math.floor(Math.random()*cidrs.length)];
  const o3=Math.floor(Math.random()*20);
@@ -3715,7 +3731,8 @@ window.sxqNewDrill=function(){
  ['sxqDrillNet','sxqDrillBcast','sxqDrillFirst','sxqDrillLast'].forEach(id=>{const el=document.getElementById(id);el.value='';el.classList.remove('sxq-ok','sxq-bad');});
  document.getElementById('sxqDrillFeedback').textContent='Work it out, then check your answers.';
 };
-window.sxqCheckDrill=function(){
+function sxqCheckDrill(){
+window.sxqCheckDrill=sxqCheckDrill;
  if(!sxqCurrentDrill){document.getElementById('sxqDrillFeedback').innerHTML='<b>Click "New Problem" first.</b>';return;}
  const d=sxqCurrentDrill;
  const checks=[['sxqDrillNet',d.net],['sxqDrillBcast',d.bc],['sxqDrillFirst',d.first],['sxqDrillLast',d.last]];
@@ -3793,12 +3810,12 @@ sideIds.forEach(id=>{const el=document.getElementById(id);if(el)sideObserver.obs
 </script>
 <script>
 /* === Encapsulation/Decapsulation + Wireshark/tshark Simulator ===
-   Reuses OSI_LAYERS, TCPIP_LAYERS and PACKET already defined above
+   Reuses window.OSI_LAYERS, window.TCPIP_LAYERS and PACKET already defined above
    so the numbers/names match the rest of the platform exactly. */
 let wsModel='osi',wsSpeed=850,wsRunning=false;
 let wsCaptureNo=0,wsCaptures=[],wsSelectedCapture=null;
 
-function wsLayers(){return wsModel==='osi'?OSI_LAYERS:TCPIP_LAYERS;}
+function wsLayers(){return wsModel==='osi'?window.OSI_LAYERS:window.TCPIP_LAYERS;}
 function wsSleep(ms){return new Promise(res=>setTimeout(res,ms));}
 
 function wsSetModel(m){
@@ -3896,7 +3913,7 @@ function wsRenderDetail(no){
   wsRenderPacketList();
   const cap=wsCaptures.find(c=>c.no===no);
   if(!cap)return;
-  const layers=(cap.model==='osi'?OSI_LAYERS:TCPIP_LAYERS).slice().reverse();
+  const layers=(cap.model==='osi'?window.OSI_LAYERS:window.TCPIP_LAYERS).slice().reverse();
   let html='<div class="ws-detail-node"><b>Frame '+cap.no+':</b> '+cap.len+' bytes on wire, captured on \'eth0\'</div>';
   layers.forEach(l=>{
     html+='<div class="ws-detail-node enc-'+cap.model+'"><b>'+(l.ex==='—'?l.name:l.name+' ('+l.ex+')')+'</b> — '+l.pdu+'</div><div class="ws-detail-sub" style="display:block">'+wsDetailSub(l)+'</div>';
@@ -4149,6 +4166,20 @@ function sol(k){let s=get(k),c=document.querySelector(`[data-id="${k}"]`),r=C(s[
 function init(){document.querySelectorAll('.sx-si-tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sx-si-tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.sx-si-view').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelector(`[data-si-view="${b.dataset.siTab}"]`).classList.add('active')});document.getElementById('sxSICalc').onclick=calc;document.querySelectorAll('.sx-si-filter').forEach(b=>b.onclick=()=>{if(b.dataset.sif){document.querySelectorAll('.sx-si-filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.sif)}});document.getElementById('sxSIScenarios').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.check)check(b.dataset.check);if(b.dataset.hint)hint(b.dataset.hint);if(b.dataset.sol)sol(b.dataset.sol)};render();calc()}
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init):init();
 })();
+</script>
+
+
+<script>
+// Global tab click & smooth scroll helper
+window.sxGoTab = function(id, btn) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  document.querySelectorAll('.sx-network-tabs .sx-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const navHeight = 65;
+  const y = target.getBoundingClientRect().top + window.pageYOffset - navHeight;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+};
 </script>
 
 </body>
