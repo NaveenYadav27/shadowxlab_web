@@ -295,7 +295,71 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
   </div>
 
   <!-- Detailed Step-by-Step Logic Breakdown -->
-  <div id="nthLogicBox" style="margin-top:14px;padding:16px;border-radius:10px;background:var(--bg-sub);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;">
+  
+  <!-- VISUAL 1: ALL SUBNETS ALLOCATION TAPE -->
+  <div style="margin-top:16px;">
+    <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <span>🗺️ VISUAL 1: ALL SUBNET BLOCKS IN PARENT NETWORK (CLICK ANY BLOCK)</span>
+      <span id="nthSubnetCountBadge" style="background:var(--bg-card);border:1px solid var(--line);padding:2px 8px;border-radius:4px;color:var(--accent, var(--red));">8 Subnets Total</span>
+    </div>
+    <div id="nthSubnetRibbon" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;"></div>
+  </div>
+
+  <!-- VISUAL 2: TARGET SUBNET MEMORY MAP & HOST BOUNDARIES -->
+  <div style="margin-top:16px;padding:16px;background:var(--bg-input);border:1px solid var(--line);border-radius:12px;">
+    <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">
+      🎯 VISUAL 2: TARGET SUBNET HOST RANGE &amp; MEMORY LAYOUT
+    </div>
+    
+    <!-- Linear Graphic Host Spectrum -->
+    <div style="display:grid;grid-template-columns:130px 140px 1fr 160px 130px;gap:4px;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-family:'JetBrains Mono',monospace;text-align:center;font-size:10px;background:var(--bg-card);" class="nth-spectrum-wrap">
+      
+      <!-- Network ID -->
+      <div style="background:rgba(255,59,48,0.15);border-right:1px solid var(--line);padding:10px 6px;">
+        <span style="color:var(--red);font-weight:900;display:block;font-size:9px;">NETWORK ID</span>
+        <b id="specNet" style="color:var(--red);font-size:11px;word-break:break-all;">172.16.128.0</b>
+        <small style="display:block;color:var(--muted);font-size:8.5px;margin-top:2px;">[Reserved]</small>
+      </div>
+
+      <!-- First Host -->
+      <div style="background:rgba(41,211,255,0.1);border-right:1px solid var(--line);padding:10px 6px;">
+        <span style="color:var(--cyan);font-weight:900;display:block;font-size:9px;">FIRST USABLE</span>
+        <b id="specFirst" style="color:var(--ink);font-size:11px;word-break:break-all;">172.16.128.1</b>
+        <small style="display:block;color:var(--muted);font-size:8.5px;margin-top:2px;">[Net + 1]</small>
+      </div>
+
+      <!-- Usable Middle Pool -->
+      <div style="background:var(--bg-sub);display:flex;flex-direction:column;justify-content:center;padding:10px 8px;border-right:1px solid var(--line);">
+        <span style="color:var(--muted);font-weight:800;font-size:9px;">USABLE HOST ADDRESS POOL</span>
+        <b id="specPool" style="color:var(--ink);font-size:11px;">8,190 Total Usable Host IP Slots</b>
+        <small style="color:var(--muted);font-size:8.5px;margin-top:2px;">Servers, Workstations, Access Points, Gateways</small>
+      </div>
+
+      <!-- TARGET: Last Host -->
+      <div style="background:rgba(52,211,153,0.2);border:2px solid var(--green);border-radius:6px;padding:10px 6px;box-shadow:0 0 12px rgba(52,211,153,0.3);">
+        <span style="color:var(--green);font-weight:900;display:block;font-size:9px;">🎯 TARGET: LAST HOST</span>
+        <b id="specLast" style="color:var(--green);font-size:12px;word-break:break-all;">172.16.159.254</b>
+        <small style="display:block;color:var(--green);font-size:8.5px;margin-top:2px;font-weight:800;">[BC − 1: ASSIGN THIS!]</small>
+      </div>
+
+      <!-- Broadcast ID -->
+      <div style="background:rgba(245,158,11,0.15);padding:10px 6px;">
+        <span style="color:var(--amber);font-weight:900;display:block;font-size:9px;">BROADCAST ID</span>
+        <b id="specBc" style="color:var(--amber);font-size:11px;word-break:break-all;">172.16.159.255</b>
+        <small style="display:block;color:var(--muted);font-size:8.5px;margin-top:2px;">[All 1s Host Bits]</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL 3: BITWISE OFFSET & BORROWED BITS RULER -->
+  <div style="margin-top:16px;padding:16px;background:var(--bg-sub);border:1px solid var(--line);border-radius:10px;">
+    <div style="font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;font-family:'JetBrains Mono',monospace;margin-bottom:10px;">
+      🔬 VISUAL 3: 32-BIT BINARY OFFSET &amp; BORROWED BITS BREAKDOWN
+    </div>
+    <div id="nthBinaryBreakdown" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8;"></div>
+  </div>
+
+<div id="nthLogicBox" style="margin-top:14px;padding:16px;border-radius:10px;background:var(--bg-sub);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;">
     <div style="color:var(--accent, var(--red));font-weight:900;margin-bottom:8px;font-size:12px;">📌 STEP-BY-STEP CALCULATION LOGIC:</div>
     <div>1. <b>Identify Interesting Octet:</b> /19 has 19 network bits. 19 − 16 = 3 bits borrowed in <b>Octet 3</b>.</div>
     <div>2. <b>Subnet Mask:</b> 11100000 = <b>255.255.224.0</b></div>
