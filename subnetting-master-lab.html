@@ -43,7 +43,9 @@ html[data-theme="dark"] .top{background:rgba(7,13,20,0.95);box-shadow:0 4px 20px
 .btn.cyan:hover{opacity:.9}
 .btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 64px)}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 64px);transition:grid-template-columns .25s ease;}
+.layout.collapsed{grid-template-columns:0px 1fr;}
+.layout.collapsed .side{display:none !important;}
 .side{border-right:1px solid var(--line);background:var(--bg-sub);padding:18px 14px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
 .side h4{font-size:10px;letter-spacing:1.5px;color:var(--muted);margin:14px 8px 6px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
 .nav-btn{padding:9px 12px;border-radius:8px;font-size:12px;margin:3px 0;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);display:block;font-weight:600;transition:all .15s}
@@ -139,6 +141,9 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
     </div>
   </div>
   <div class="topactions">
+    <button class="btn" id="navToggleBtn" onclick="toggleNavigator()" title="Toggle Sidebar Navigator" style="font-weight:700;">
+      🧭 <span id="navToggleText">Hide Navigator</span>
+    </button>
     <a href="index.html" class="btn">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 🏠 Platform Home
     </a>
@@ -1689,6 +1694,32 @@ if($('newPrefix')) $('newPrefix').addEventListener('change', function(){
   if(Number(this.value) < pp) this.value = String(pp);
   generateFLSM();
 });
+
+
+function toggleNavigator() {
+  const layout = document.querySelector('.layout');
+  const btnText = document.getElementById('navToggleText');
+  if(!layout) return;
+  const isCollapsed = layout.classList.toggle('collapsed');
+  if(btnText) {
+    btnText.textContent = isCollapsed ? 'Show Navigator' : 'Hide Navigator';
+  }
+  try {
+    localStorage.setItem('shadowxlab-nav-collapsed', isCollapsed ? 'true' : 'false');
+  } catch(e) {}
+}
+window.toggleNavigator = toggleNavigator;
+
+(function initNavState(){
+  try {
+    if(localStorage.getItem('shadowxlab-nav-collapsed') === 'true') {
+      const layout = document.querySelector('.layout');
+      const btnText = document.getElementById('navToggleText');
+      if(layout) layout.classList.add('collapsed');
+      if(btnText) btnText.textContent = 'Show Navigator';
+    }
+  } catch(e) {}
+})();
 
 // Initialize calculations on load
 calculate();

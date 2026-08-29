@@ -744,6 +744,25 @@ html[data-theme="dark"] .nav {
 @media(max-width:850px){.sx-si-grid,.sx-si-scenarios{grid-template-columns:1fr}.sx-si-results{grid-template-columns:1fr 1fr}}
 </style>
 
+
+<style id="navCollapsedStyles">
+body.nav-collapsed {
+  padding-left: 0 !important;
+}
+body.nav-collapsed .sxside {
+  display: none !important;
+  transform: translateX(-100%) !important;
+}
+body.nav-collapsed .nav {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  width: 100% !important;
+}
+body.nav-collapsed .container, body.nav-collapsed main {
+  max-width: 100% !important;
+}
+</style>
+
 </head>
 <body>
 <div class="noise"></div>
@@ -4379,6 +4398,32 @@ PORT    STATE SERVICE<br>
   out.scrollTop = out.scrollHeight;
   input.value = '';
 };
+</script>
+
+
+<script>
+function toggleMainNavigator() {
+  const body = document.body;
+  const btnText = document.getElementById('navToggleText');
+  const isCollapsed = body.classList.toggle('nav-collapsed');
+  if(btnText) {
+    btnText.textContent = isCollapsed ? 'Show Navigator' : 'Hide Navigator';
+  }
+  try {
+    localStorage.setItem('shadowxlab-main-nav-collapsed', isCollapsed ? 'true' : 'false');
+  } catch(e) {}
+}
+window.toggleMainNavigator = toggleMainNavigator;
+
+(function initMainNavState(){
+  try {
+    if(localStorage.getItem('shadowxlab-main-nav-collapsed') === 'true') {
+      document.body.classList.add('nav-collapsed');
+      const btnText = document.getElementById('navToggleText');
+      if(btnText) btnText.textContent = 'Show Navigator';
+    }
+  } catch(e) {}
+})();
 </script>
 
 </body>
