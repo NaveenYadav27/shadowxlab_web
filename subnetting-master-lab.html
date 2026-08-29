@@ -121,6 +121,101 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
 .toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:100;font-size:12px;font-weight:700;box-shadow:var(--shadow)}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}.side{display:none}}
 </style>
+
+<style id="sxUniversalNavToggleStyles">
+/* UNIVERSAL SIDEBAR NAVIGATOR TOGGLE STYLES */
+.sx-nav-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card, #0d1622);
+  color: var(--text, var(--ink, #e6e9ef));
+  border: 1px solid var(--border, var(--line, #202f40));
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', Inter, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+.sx-nav-toggle-btn:hover {
+  border-color: var(--accent, #ff3b30);
+  color: var(--accent, #ff3b30);
+  background: rgba(255, 59, 48, 0.08);
+  box-shadow: 0 0 10px rgba(255, 59, 48, 0.2);
+}
+.sx-floating-nav-tab {
+  position: fixed;
+  left: 0;
+  top: 100px;
+  z-index: 999;
+  background: var(--accent, #ff3b30);
+  color: #ffffff;
+  border: none;
+  border-radius: 0 8px 8px 0;
+  padding: 8px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 2px 0 14px rgba(0, 0, 0, 0.35);
+  display: none;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s ease;
+}
+.sx-floating-nav-tab:hover {
+  transform: translateX(3px);
+  filter: brightness(1.1);
+}
+
+/* COLLAPSED STATE OVERRIDES FOR INDEX & LAB PAGES */
+body.nav-collapsed {
+  padding-left: 0 !important;
+}
+body.nav-collapsed .sxside {
+  transform: translateX(-100%) !important;
+  display: none !important;
+}
+body.nav-collapsed .sx-floating-nav-tab {
+  display: inline-flex !important;
+}
+body.nav-collapsed .nav {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  width: 100% !important;
+}
+body.nav-collapsed .container,
+body.nav-collapsed main {
+  max-width: 1400px !important;
+  margin: 0 auto !important;
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+
+/* For subnetting-master-lab .layout */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100vh - 64px);
+  transition: grid-template-columns 0.25s ease;
+}
+.layout.collapsed {
+  grid-template-columns: 0px 1fr !important;
+}
+.layout.collapsed .side {
+  display: none !important;
+}
+.layout.collapsed + .sx-floating-nav-tab,
+body.nav-collapsed .sx-floating-nav-tab {
+  display: inline-flex !important;
+}
+</style>
+
 </head>
 <body>
 <header class="top">
@@ -136,14 +231,17 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
         </span>
       </div>
     </a>
+<button id="sidebarToggleNavBtn" class="sx-nav-toggle-btn" onclick="toggleSidebarNavigator()" title="Toggle Navigator Sidebar (Ctrl + B)">
+  <span class="sidebarToggleIcon" style="color:var(--accent,#ff3b30);">◀</span>
+  <span class="sidebarToggleLabelText">Hide Navigator</span>
+</button>
+
     <div style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);font-weight:700;border-left:1px solid var(--line);padding-left:12px;display:none;@media(min-width:768px){display:block}">
       SUBNETTING &amp; VLSM ARCHITECTURE
     </div>
   </div>
   <div class="topactions">
-    <button class="btn" id="navToggleBtn" onclick="toggleNavigator()" title="Toggle Sidebar Navigator" style="font-weight:700;">
-      🧭 <span id="navToggleText">Hide Navigator</span>
-    </button>
+    
     <a href="index.html" class="btn">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> 🏠 Platform Home
     </a>
@@ -1731,5 +1829,67 @@ testMembership();
 calculateNthSubnet();
 sxGenQuestion();
 </script>
+
+<button class="sx-floating-nav-tab" onclick="toggleSidebarNavigator()" title="Show Navigator (Ctrl + B)">
+  ▶ <span>Navigator</span>
+</button>
+
+<script>
+function toggleSidebarNavigator() {
+  const isSubnetLab = document.querySelector('.layout');
+  const body = document.body;
+  let isCollapsed = false;
+
+  if (isSubnetLab) {
+    isCollapsed = isSubnetLab.classList.toggle('collapsed');
+  } else {
+    isCollapsed = body.classList.toggle('nav-collapsed');
+  }
+
+  // Update all toggle buttons on page
+  const labels = document.querySelectorAll('.sidebarToggleLabelText');
+  labels.forEach(el => {
+    el.textContent = isCollapsed ? 'Show Navigator' : 'Hide Navigator';
+  });
+
+  const icons = document.querySelectorAll('.sidebarToggleIcon');
+  icons.forEach(el => {
+    el.textContent = isCollapsed ? '▶' : '◀';
+  });
+
+  try {
+    localStorage.setItem('shadowxlab-nav-collapsed', isCollapsed ? 'true' : 'false');
+  } catch(e) {}
+}
+window.toggleSidebarNavigator = toggleSidebarNavigator;
+
+// Hotkey: Ctrl + B or Cmd + B
+window.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+    e.preventDefault();
+    toggleSidebarNavigator();
+  }
+});
+
+// Initialize on page load
+(function initNavigatorState() {
+  try {
+    const saved = localStorage.getItem('shadowxlab-nav-collapsed');
+    if (saved === 'true') {
+      const isSubnetLab = document.querySelector('.layout');
+      if (isSubnetLab) {
+        isSubnetLab.classList.add('collapsed');
+      } else {
+        document.body.classList.add('nav-collapsed');
+      }
+      const labels = document.querySelectorAll('.sidebarToggleLabelText');
+      labels.forEach(el => el.textContent = 'Show Navigator');
+      const icons = document.querySelectorAll('.sidebarToggleIcon');
+      icons.forEach(el => el.textContent = '▶');
+    }
+  } catch(e) {}
+})();
+</script>
+
 </body>
 </html>
