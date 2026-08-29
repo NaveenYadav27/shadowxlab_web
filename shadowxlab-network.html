@@ -851,12 +851,25 @@ body.nav-collapsed .container, body.nav-collapsed main {
 </style>
 
 
-<style id="sxTopLeftLogoFix">
-/* PERMANENT TOP-LEFT LOGO & FULL-WIDTH HEADER */
+
+
+
+<style id="sxFullWidthHoverStyles">
+/* ============================================================
+   FULL-WIDTH CONTENT EXPANSION & SMOOTH HOVER NAVIGATOR
+   ============================================================ */
+
+/* 1. Reset Body & Global Sizing for 100% Canvas Utilization */
 body {
   padding-left: 0 !important;
+  padding-right: 0 !important;
   margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
 }
+
+/* 2. Seamless Full-Width Header */
 .nav {
   position: sticky !important;
   top: 0 !important;
@@ -877,73 +890,135 @@ html[data-theme="dark"] .nav {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  padding: 0 20px !important;
+  padding: 0 24px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   height: var(--nav-h, 58px) !important;
   box-sizing: border-box !important;
 }
-
-/* Ensure logo is always hard-anchored at top-left */
 .nav-inner .sx-brand-link {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
   text-decoration: none !important;
   flex-shrink: 0 !important;
-  margin-right: 12px !important;
 }
 
-/* Sidebar positioned cleanly below the header */
+/* 3. Expand Main Content to Full Width (No Right-Side Squeeze) */
+.container,
+main,
+.hero,
+.main,
+footer,
+.sxl-network-curriculum-flow,
+.layout main {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 28px !important;
+  padding-right: 28px !important;
+  box-sizing: border-box !important;
+}
+
+/* 4. Hover-Activated Slide-Out Sidebar Navigator */
 .sxside {
   position: fixed !important;
   left: 0 !important;
   top: var(--nav-h, 58px) !important;
-  width: 264px !important;
+  width: 290px !important;
   height: calc(100vh - var(--nav-h, 58px)) !important;
-  z-index: 140 !important;
+  z-index: 999 !important;
   background: var(--bg-card, #0d1622) !important;
   border-right: 1px solid var(--border, #202f40) !important;
-  transition: transform 0.25s ease !important;
+  transform: translateX(-276px) !important; /* leaves a slim 14px hover indicator tab */
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease !important;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25) !important;
+  overflow-y: auto !important;
 }
 
-/* On desktop, only offset main content, never the header/logo */
-@media (min-width: 1100px) {
-  body:not(.nav-collapsed) .hero,
-  body:not(.nav-collapsed) .main,
-  body:not(.nav-collapsed) .container,
-  body:not(.nav-collapsed) footer,
-  body:not(.nav-collapsed) .sxl-network-curriculum-flow {
-    margin-left: 264px !important;
-    width: calc(100% - 264px) !important;
-    max-width: calc(100% - 264px) !important;
-    box-sizing: border-box !important;
-  }
-  body:not(.nav-collapsed) .sxside {
-    transform: translateX(0) !important;
-    display: block !important;
-  }
+/* Sleek Edge Indicator */
+.sxside::after {
+  content: '🧭 NAV';
+  position: absolute;
+  right: 0;
+  top: 35%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: right center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  background: var(--accent, #ff3b30);
+  padding: 4px 12px;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
 }
 
-/* When collapsed or on mobile */
-body.nav-collapsed .hero,
-body.nav-collapsed .main,
-body.nav-collapsed .container,
-body.nav-collapsed footer,
-body.nav-collapsed .sxl-network-curriculum-flow,
-@media (max-width: 1099px) {
-  .hero, .main, .container, footer, .sxl-network-curriculum-flow {
-    margin-left: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-  .sxside {
-    transform: translateX(-100%) !important;
-  }
-  .sxside.sxside-open {
-    transform: translateX(0) !important;
-  }
+/* Hovering opens the drawer instantly */
+.sxside:hover,
+.sxside:focus-within,
+.sxside.sxside-open {
+  transform: translateX(0) !important;
+  box-shadow: 12px 0 45px rgba(0, 0, 0, 0.55) !important;
+}
+.sxside:hover::after,
+.sxside:focus-within::after,
+.sxside.sxside-open::after {
+  opacity: 0 !important;
+}
+
+/* Subnetting Master Lab .layout adjustments */
+.layout {
+  display: block !important;
+  min-height: calc(100vh - 64px);
+  width: 100% !important;
+}
+.layout .side {
+  position: fixed !important;
+  left: 0 !important;
+  top: 64px !important;
+  width: 290px !important;
+  height: calc(100vh - 64px) !important;
+  z-index: 999 !important;
+  background: var(--bg-card, #0d1622) !important;
+  border-right: 1px solid var(--border, #202f40) !important;
+  transform: translateX(-276px) !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease !important;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25) !important;
+  overflow-y: auto !important;
+}
+.layout .side::after {
+  content: '🧭 NAV';
+  position: absolute;
+  right: 0;
+  top: 35%;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: right center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  background: var(--red, #ff3b30);
+  padding: 4px 12px;
+  border-radius: 6px 6px 0 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.layout .side:hover,
+.layout .side:focus-within {
+  transform: translateX(0) !important;
+  box-shadow: 12px 0 45px rgba(0, 0, 0, 0.55) !important;
+}
+.layout .side:hover::after,
+.layout .side:focus-within::after {
+  opacity: 0 !important;
 }
 </style>
 
@@ -963,10 +1038,7 @@ body.nav-collapsed .sxl-network-curriculum-flow,
     </span>
   </div>
 </a>
-<button id="sidebarToggleNavBtn" class="sx-nav-toggle-btn" onclick="toggleSidebarNavigator()" title="Toggle Navigator Sidebar (Ctrl + B)">
-  <span class="sidebarToggleIcon" style="color:var(--accent,#ff3b30);">◀</span>
-  <span class="sidebarToggleLabelText">Hide Navigator</span>
-</button>
+
 
 <div class="nav-links">
 <a class="nav-link" href="#stage-1">1. L1/L2 Foundations</a>
@@ -4615,9 +4687,7 @@ window.toggleMainNavigator = toggleMainNavigator;
 </script>
 
 
-<button class="sx-floating-nav-tab" onclick="toggleSidebarNavigator()" title="Show Navigator (Ctrl + B)">
-  ▶ <span>Navigator</span>
-</button>
+
 
 <script>
 function toggleSidebarNavigator() {
