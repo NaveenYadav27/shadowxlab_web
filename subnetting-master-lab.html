@@ -149,6 +149,7 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
 <button class="nav-btn" onclick="jumpTo('membershipSection')">05 · Host Membership</button>
 <button class="nav-btn" onclick="jumpTo('aggregateSection')">06 · Supernetting</button>
 <button class="nav-btn" onclick="jumpTo('unansweredSection')">07 · Practice Drills (8 Scenarios)</button>
+<button class="nav-btn" onclick="jumpTo('nthSubnetSection')">08 · Nth Subnet &amp; Host Finder</button>
 <div class="mini">Interactive Layer 3 Workbench: Inspect IPv4 network/host boundary, allocate departments, and calculate subnets in real time.</div>
 </aside>
 
@@ -263,6 +264,47 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
 192.168.2.0/24
 192.168.3.0/24</textarea></div>
 <div id="aggregateResult" class="metric" style="margin-top:12px">Enter adjacent networks to calculate the summary route.</div>
+</div>
+</section>
+
+
+<!-- ============================================================
+     Nth SUBNET & LAST VALID HOST LOCATOR ENGINE
+     ============================================================ -->
+<section class="section" id="nthSubnetSection">
+<div class="sectionhead">
+  <div>
+    <h2>08 · Nth Subnet &amp; Host Target Finder</h2>
+    <p>Calculate the Network ID, Broadcast, and exact First/Last usable host for any Nth subnet allocation instantly.</p>
+  </div>
+  <button class="btn red" onclick="calculateNthSubnet()">Solve Nth Subnet</button>
+</div>
+<div class="body">
+  <div class="controls">
+    <div class="field"><label>BASE NETWORK</label><input id="nthBase" value="172.16.0.0"></div>
+    <div class="field"><label>BASE PREFIX (CLASS / ROOT)</label><select id="nthBasePrefix"><option value="8">/8 (Class A)</option><option value="16" selected>/16 (Class B)</option><option value="24">/24 (Class C)</option></select></div>
+    <div class="field"><label>TARGET SUBNET PREFIX (CIDR)</label><select id="nthTargetPrefix"></select></div>
+    <div class="field"><label>TARGET SUB-BLOCK (Nth Subnet)</label><input id="nthIndex" type="number" min="1" max="256" value="5"></div>
+  </div>
+
+  <div class="four" style="margin-top:14px;">
+    <div class="metric redline"><small>5th Subnet Network ID</small><b id="nthResNet">172.16.128.0/19</b></div>
+    <div class="metric"><small>First Usable Host</small><b id="nthResFirst">172.16.128.1</b></div>
+    <div class="metric" style="border-left:4px solid var(--green);"><small>Target: Last Usable Host</small><b id="nthResLast" style="color:var(--green);">172.16.159.254</b></div>
+    <div class="metric"><small>Broadcast Address</small><b id="nthResBc">172.16.159.255</b></div>
+  </div>
+
+  <!-- Detailed Step-by-Step Logic Breakdown -->
+  <div id="nthLogicBox" style="margin-top:14px;padding:16px;border-radius:10px;background:var(--bg-sub);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;">
+    <div style="color:var(--accent, var(--red));font-weight:900;margin-bottom:8px;font-size:12px;">📌 STEP-BY-STEP CALCULATION LOGIC:</div>
+    <div>1. <b>Identify Interesting Octet:</b> /19 has 19 network bits. 19 − 16 = 3 bits borrowed in <b>Octet 3</b>.</div>
+    <div>2. <b>Subnet Mask:</b> 11100000 = <b>255.255.224.0</b></div>
+    <div>3. <b>Block Size (Magic Number):</b> 256 − 224 = <b>32</b> (or 2^(8−3) = 2^5 = 32).</div>
+    <div>4. <b>Nth Subnet Formula:</b> For the <b>5th subnet</b>, offset = (5 − 1) × 32 = 4 × 32 = <b>128</b> in Octet 3.</div>
+    <div>5. <b>Network Address:</b> 172.16.<b>128</b>.0/19</div>
+    <div>6. <b>Broadcast Address:</b> (128 + 32 − 1) in Octet 3 and 255 in Octet 4 = 172.16.<b>159.255</b></div>
+    <div>7. <b>Last Valid Host:</b> Broadcast − 1 = <b style="color:var(--green);font-size:13px;">172.16.159.254</b></div>
+  </div>
 </div>
 </section>
 
