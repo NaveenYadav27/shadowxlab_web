@@ -461,6 +461,7 @@ function calculate(){
  let netPct=q.p/32*100,hostPct=100-netPct;
  $('rangebar').innerHTML='<div class="network" style="width:'+netPct+'%">NETWORK · /'+q.p+' ('+q.p+' BITS)</div><div class="hosts" style="width:'+hostPct+'%">HOSTS · '+(32-q.p)+' BITS ('+q.usable.toLocaleString()+' USABLE)</div>';
  renderOctets(q.x,q.p,q.mask);
+ renderAndVisual(q.x, q.mask, q.p);
  $('ipBinary').textContent=binary(q.x).match(/.{8}/g).join(' ');
  $('maskBinary').textContent=binary(q.mask).match(/.{8}/g).join(' ');
 }
