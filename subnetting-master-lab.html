@@ -150,6 +150,7 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
 <button class="nav-btn" onclick="jumpTo('aggregateSection')">06 · Supernetting</button>
 <button class="nav-btn" onclick="jumpTo('unansweredSection')">07 · Practice Drills (8 Scenarios)</button>
 <button class="nav-btn" onclick="jumpTo('nthSubnetSection')">08 · Nth Subnet &amp; Host Finder</button>
+<button class="nav-btn" onclick="jumpTo('subnettingNetArenaSection')">09 · Subnetting.net Practice Arena</button>
 <div class="mini">Interactive Layer 3 Workbench: Inspect IPv4 network/host boundary, allocate departments, and calculate subnets in real time.</div>
 </aside>
 
@@ -368,6 +369,112 @@ main{max-width:1440px;width:100%;margin:auto;padding:28px 24px 80px}
     <div>5. <b>Network Address:</b> 172.16.<b>128</b>.0/19</div>
     <div>6. <b>Broadcast Address:</b> (128 + 32 − 1) in Octet 3 and 255 in Octet 4 = 172.16.<b>159.255</b></div>
     <div>7. <b>Last Valid Host:</b> Broadcast − 1 = <b style="color:var(--green);font-size:13px;">172.16.159.254</b></div>
+  </div>
+</div>
+</section>
+
+
+<!-- ============================================================
+     SHADOWXLAB SPEED SUBNETTING ARENA & VISUAL CALCULATION ENGINE
+     (Inspired by subnetting.net with Full Dynamic Visual Calculations)
+     ============================================================ -->
+<section class="section" id="subnettingNetArenaSection">
+<div class="sectionhead">
+  <div>
+    <h2>09 · Interactive Subnetting Practice Arena &amp; Visual Solver</h2>
+    <p>Dynamic random questions covering all CCNA &amp; JNCIA question types with animated, step-by-step visual calculations.</p>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn cyan" onclick="sxGenQuestion()">🎲 New Random Question</button>
+    <button class="btn red" id="sxGameToggleBtn" onclick="sxToggleGame()">⏱️ Start 5-Min Timed Challenge</button>
+  </div>
+</div>
+
+<div class="body">
+  <!-- Mode Selector & Stats Bar -->
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px;background:var(--bg-sub);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <label style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;font-family:'JetBrains Mono',monospace;">QUESTION TYPE:</label>
+      <select id="sxQTypeSelect" onchange="sxGenQuestion(this.value)" style="padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg-card);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;">
+        <option value="all">🎲 All 11 Question Types (Mixed Random)</option>
+        <option value="net_id">1. Find the Network Address</option>
+        <option value="bc_id">2. Find the Broadcast Address</option>
+        <option value="first_host">3. Find the First Usable Host</option>
+        <option value="last_host">4. Find the Last Usable Host</option>
+        <option value="host_range">5. Find the Full Usable Host Range</option>
+        <option value="num_subnets">6. Max Subnets &amp; Hosts per Subnet</option>
+        <option value="mask_for_hosts">7. Subnet Mask Required for X Hosts</option>
+        <option value="mask_for_subnets">8. Subnet Mask Required for N Subnets</option>
+        <option value="valid_host_check">9. Host vs Network vs Broadcast Validity</option>
+        <option value="cidr_to_mask">10. Convert CIDR Prefix to Dotted Decimal</option>
+        <option value="mask_to_cidr">11. Convert Dotted Decimal Mask to CIDR</option>
+      </select>
+    </div>
+
+    <!-- Score & Timer Stats -->
+    <div style="display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:12px;">
+      <div><span style="color:var(--muted);font-size:10px;">SCORE:</span> <b id="sxGameScore" style="color:var(--green);font-size:14px;">0 XP</b></div>
+      <div><span style="color:var(--muted);font-size:10px;">STREAK:</span> <b id="sxGameStreak" style="color:var(--accent, var(--red));font-size:14px;">0🔥</b></div>
+      <div id="sxGameTimerBox" style="display:none;background:var(--red);color:#fff;padding:3px 10px;border-radius:6px;font-weight:800;">
+        ⏱️ <span id="sxGameTimer">05:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Question Card -->
+  <div style="padding:20px;background:var(--bg-card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span id="sxQBadge" style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:800;color:var(--accent, var(--red));background:rgba(255,59,48,0.12);padding:3px 8px;border-radius:6px;border:1px solid var(--accent, var(--red));">QUESTION #1 · NETWORK ID</span>
+      <span id="sxQDiff" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);">DIFFICULTY: CCNA STANDARD</span>
+    </div>
+
+    <h3 id="sxQText" style="font-size:16px;line-height:1.45;color:var(--ink);margin:0 0 16px;font-weight:800;">
+      What is the network address for 172.24.115.89/20?
+    </h3>
+
+    <!-- Interactive User Input Box -->
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+      <input id="sxUserAnswer" type="text" placeholder="Enter your answer (e.g. 172.24.112.0)..." onkeydown="if(event.key==='Enter')sxCheckAnswer()" style="flex:1;min-width:240px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg-input);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;" />
+      <button class="btn red" onclick="sxCheckAnswer()" style="padding:10px 18px;font-size:12px;">Submit Answer</button>
+      <button class="btn" id="sxToggleVisualBtn" onclick="sxToggleVisualSolution()" style="padding:10px 14px;font-size:12px;">Show Visual Calculation &amp; Steps</button>
+    </div>
+
+    <!-- Live Feedback Banner -->
+    <div id="sxAnswerFeedback" style="display:none;padding:12px 14px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;margin-bottom:14px;"></div>
+
+    <!-- DYNAMIC VISUAL CALCULATION ACCELERATOR CONTAINER -->
+    <div id="sxVisualSolutionBox" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:16px;">
+      
+      <!-- Visual Step 1: Magic Number Ladder & Octet Multiples -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;margin-bottom:14px;">
+        <div style="padding:12px;background:var(--bg-sub);border:1px solid var(--line);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span style="color:var(--muted);display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;">1. SUB-NETTING MASK &amp; MAGIC NUMBER</span>
+          <div id="visStepMask" style="color:var(--ink);font-size:12px;margin-top:4px;font-weight:700;">—</div>
+        </div>
+
+        <div style="padding:12px;background:var(--bg-sub);border:1px solid var(--line);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:11px;">
+          <span style="color:var(--muted);display:block;font-size:9.5px;font-weight:800;text-transform:uppercase;">2. OCTET MULTIPLES LADDER</span>
+          <div id="visStepLadder" style="color:var(--accent, var(--red));font-size:12px;margin-top:4px;font-weight:800;">—</div>
+        </div>
+      </div>
+
+      <!-- Visual Step 2: 3-Row Bitwise AND Gate Visual -->
+      <div style="padding:14px;background:var(--bg-input);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;">
+        <div style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--muted);margin-bottom:8px;">
+          3. BITWISE AND OPERATION MATRIX (IP ∧ MASK = NETWORK)
+        </div>
+        <div id="visBitwiseTable" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.7;"></div>
+      </div>
+
+      <!-- Visual Step 3: Graphic Host Span Spectrum -->
+      <div style="padding:14px;background:var(--bg-sub);border:1px solid var(--line);border-radius:10px;">
+        <div style="font-size:10px;font-family:'JetBrains Mono',monospace;font-weight:800;color:var(--muted);margin-bottom:8px;">
+          4. SUBNET HOST ALLOCATION SPECTRUM
+        </div>
+        <div id="visHostSpectrum" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:6px;font-family:'JetBrains Mono',monospace;font-size:10px;text-align:center;"></div>
+      </div>
+
+    </div>
   </div>
 </div>
 </section>
