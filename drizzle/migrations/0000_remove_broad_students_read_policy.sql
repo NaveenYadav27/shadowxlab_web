@@ -1,0 +1,1 @@
+DROP POLICY "Deny anonymous access to students" ON public.students;
